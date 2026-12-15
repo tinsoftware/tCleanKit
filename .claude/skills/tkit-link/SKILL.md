@@ -23,7 +23,7 @@ description: Quy ước liên kết giữa các app máy tính tinsoftware (tKit
 | `tfa` | tFolderAudit | `tFolderAudit(.exe)` | `tFolderAudit-cli.exe` · `tfolderaudit-cli` | `tinsoftware/tFolderAudit-releases` | tinsoftware.net/app/tfolderaudit |
 | `tnk` | tNetKit | `tNetKit(.exe)` | `tNetKit-cli.exe` · `tnkcli` | `tinsoftware/tNetKit` | tinsoftware.net/app/tnetkit |
 | `tva` | tVideoAuto | `tVideoAuto(.exe)` | `tVideoAuto-cli(.exe)` | `tinsoftware/tVideoAuto-releases` | tinsoftware.net/app/tvideoauto |
-| `tck` | tCleanKit | `tCleanKit(.exe)` | `tCleanKit-cli.exe` · `tckcli` | `tinsoftware/tCleanKit-releases` | tinsoftware.net/app/tcleankit |
+| `tck` | tCleanKit (gọi tắt tCK) | `tCleanKit(.exe)` | `tCleanKit-cli.exe` · `tckcli` | `tinsoftware/tCleanKit-releases` | tinsoftware.net/app/tcleankit |
 
 App mới: thêm một dòng vào bảng này + `KIT_APPS` (bản gốc) rồi chép sang mọi app. Exe đổi tên / thêm bản dòng lệnh → sửa ở đây.
 
@@ -76,7 +76,7 @@ Gọi sớm lúc khởi động, ở **cả bản giao diện lẫn bản dòng 
 | tVideoAuto | `find-videos` | (dòng lệnh) `--find-videos ["<thư mục>"] [--csv <tệp>]` | liệt kê video trên máy (Thư viện) |
 | tVideoAuto | `process` | (dòng lệnh) `--process <chuỗi \| mẫu> <file…> [--out <thư mục>]` | xử lý video (cắt, đổi khung, tốc độ…) |
 | tVideoAuto | `mcp` | (dòng lệnh) `--mcp` | máy chủ MCP cho trợ lý AI |
-| tCleanKit | `page` | `--page clean\|details\|storage\|ai\|apps\|software\|history\|settings\|scan` | mở thẳng thẻ (`scan` = thẻ Dọn dẹp và quét rác ngay – chỉ đọc) |
+| tCleanKit | `page` | `--page clean\|details\|storage\|ai\|apps\|software\|history\|settings\|scan` | mở thẳng thẻ (`storage` = Dung lượng: chuyển dữ liệu ứng dụng sang ổ khác, nén · `scan` = thẻ Dọn dẹp và quét rác ngay – chỉ đọc) |
 | tCleanKit | `scan` | (dòng lệnh) `--scan [--rules <id,…>] [--json]` | quét rác chỉ đọc: dung lượng theo quy tắc, mức an toàn |
 | tCleanKit | `mcp`, `mcp-clients` | (dòng lệnh) `--mcp` · `--mcp-clients` / `--mcp-install <key\|all>` / `--mcp-uninstall <key\|all>` | máy chủ MCP cho trợ lý AI · tự thêm vào trợ lý AI (mục 7a) |
 | tFolderAudit → tCleanKit | `page` | Ổ đĩa & chia sẻ › Thùng rác › **Dọn rác khác…** → `--page clean` · chuột phải thư mục rác / cache trong cây (`CleanKitPageFor`: Temp, Cache, Logs… → `clean`; `.ollama`, `huggingface`, `node_modules`, `.npm`, `pip`, `.gradle`, `.nuget`, `.cache`… → `ai`; `Zalo`, `ZaloPC` → `apps`) › **Dọn bằng tCleanKit…** · không có cap → mở thường | tFA chỉ chỉ chỗ – không tự xoá thay tCleanKit |
