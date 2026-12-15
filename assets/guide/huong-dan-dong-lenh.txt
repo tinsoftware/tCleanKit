@@ -16,6 +16,8 @@ TR	`--quarantine`	Các lần dọn còn tệp trong cách ly
 TR	`--purge <mã lần dọn>` · `--purge expired`	Xả cách ly (xoá hẳn) một lần dọn · mọi lần đã quá hạn
 TR	`--installed [--all]`	Phần mềm đã cài, dung lượng cài đặt, tổng (Linux: chỉ ứng dụng; `--all` cả thư viện / gói hệ thống)
 TR	`--leftovers "<tên>" [--publisher <nhà phát hành>] [--yes]`	Tìm tệp còn sót của phần mềm **đã gỡ**; `--yes` dọn vào cách ly (hoàn tác bằng `--undo`), mã thoát 3 khi thiếu `--yes`. Registry còn sót chỉ báo
+TR	`--system-apps [--all] [--name <tên gói>]`	Ứng dụng Windows cài sẵn kèm lời khuyên (Gỡ được · Cân nhắc · Nên giữ) và dung lượng; `--all` cả mục Nên giữ / ngoài danh mục; `--name` tra lời khuyên một gói (mọi hệ điều hành). Gỡ trong giao diện
+TR	`--startup-apps`	Ứng dụng khởi động cùng máy, đang bật / đã tắt, nơi ghi (chỉ xem)
 TR	`--apps [--min <MB>]`	Ứng dụng chiếm nhiều chỗ: ứng dụng phổ biến (liên lạc, trò chơi, trình duyệt, diệt virus…) + thư mục dữ liệu lớn tự phát hiện (mặc định từ 300 MB), cách giảm dung lượng
 TR	`--relocate`	Dữ liệu ứng dụng chuyển sang ổ khác được (kho model AI, sao lưu iPhone, SDK, bộ đệm gói…): mã, dung lượng, nơi đang ở, cách chính thức
 TR	`--move <mã> --to <thư mục ổ khác> --yes`	Chuyển sang ổ khác, để liên kết thư mục ở chỗ cũ (Windows: junction · Linux / macOS: symlink). Thiếu `--yes` chỉ in kế hoạch
@@ -55,6 +57,7 @@ C	tCleanKit-cli --purge expired
 C	tCleanKit-cli --explain win.component
 C	tCleanKit-cli --installed
 C	tCleanKit-cli --leftovers "FooBar Studio" --publisher "Acme"
+C	tCleanKit-cli --system-apps --name Microsoft.BingWeather
 C	tCleanKit-cli --apps
 C	tCleanKit-cli --relocate
 C	tCleanKit-cli --move ollama --to D:\AppData --yes

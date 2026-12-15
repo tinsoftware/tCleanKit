@@ -22,7 +22,7 @@
   xoá điểm khôi phục, **không tự gỡ phần mềm** (chỉ gỡ khi người dùng bấm, luôn qua trình gỡ chính thức – UninstallString / msiexec /X,
   `Remove-AppxPackage` cho người dùng hiện tại; tệp còn sót dọn qua `tck_clean` vào cách ly; registry còn sót chỉ báo), không đụng tài liệu / ảnh / tin nhắn / mật khẩu / cookie / lịch sử trình duyệt. Chỉ dọn mục người dùng chọn;
   quét chỉ đọc; không đi theo symlink / junction; tôn trọng `MinAge`, danh sách loại trừ; mục của ứng dụng đang mở thì bỏ qua.
-  Lời cam kết: `ScopeNote` / `PrivacyNote` (`tck_brand`), Hướng dẫn mục 11. Chuyển sang ổ khác / nén **không xoá dữ liệu**
+  Lời cam kết: `ScopeNote` / `PrivacyNote` (`tck_brand`), Hướng dẫn mục 12. Chuyển sang ổ khác / nén **không xoá dữ liệu**
   (chép → so → liên kết; nén trong suốt) nên không đi qua `tck_clean`, nhưng luôn có đường lui (Đưa về chỗ cũ / Giải nén).
 - Không đưa dữ liệu thật của người dùng (đường dẫn, tên tài khoản Zalo) vào repo / ảnh chụp – dùng bản mẫu `TCK_DEMO=1`.
 
@@ -32,7 +32,7 @@ Thẻ: **Dọn dẹp** (màn hình máy tính lớn: QUÉT RÁC → màn hình b
 mức an toàn, đường dẫn thật, cách tự dọn bằng tay) · **Dung lượng** (không xoá gì: **Chuyển sang ổ khác** – dữ liệu lớn của
 ứng dụng + liên kết thư mục ở chỗ cũ, kèm *cách chính thức* của ứng dụng; **Nén** – Compact OS, nén thư mục WOF) · **AI & Lập trình** (kho model Ollama / Hugging Face / LM Studio, model trùng →
 hard link, cache pip / npm / Docker…) · **Ứng dụng** (Dung lượng ứng dụng – tự tìm ứng dụng chiếm chỗ + cách giảm; Zalo: dung lượng, tài khoản, chuyển sang ổ khác bằng junction; Rác ứng dụng) ·
-**Phần mềm** (Đã cài đặt: dung lượng cài đặt, Gỡ cài đặt bằng trình gỡ chính thức, tệp còn sót → cách ly; Cập nhật: winget / apt / Homebrew) · **Lịch sử & cách ly** (hoàn tác, xả) · **Cài đặt**. Bản dòng lệnh `tCleanKit-cli` + máy chủ MCP.
+**Phần mềm** (Đã cài đặt: dung lượng cài đặt, Gỡ cài đặt bằng trình gỡ chính thức, tệp còn sót → cách ly; Cập nhật: winget / apt / Homebrew) · **Hệ thống** (Ứng dụng cài sẵn – Appx của Windows kèm lời khuyên Gỡ được / Cân nhắc / Nên giữ, gỡ cho tài khoản hiện tại; Khởi động cùng máy – chỉ xem) · **Lịch sử & cách ly** (hoàn tác, xả) · **Cài đặt**. Bản dòng lệnh `tCleanKit-cli` + máy chủ MCP.
 Free / Pro như tKit: Pro = lịch tự động, gói máy chủ, gộp model trùng, cho trợ lý AI dọn, báo cáo sạch (`tck_pro`).
 
 ## Kiến trúc (src/)
@@ -52,6 +52,7 @@ Free / Pro như tKit: Pro = lịch tự động, gói máy chủ, gộp model tr
 | `tck_appsize` | Ứng dụng › Dung lượng ứng dụng: `AppCatalog` (ứng dụng phổ biến theo loại chat / media / games / browser / security / cloud / dev, mỗi mục có `Tip` = cách giảm đúng của ứng dụng, `Filter` lọc thẻ Chi tiết, `Reloc` mã Chuyển sang ổ khác) + tự phát hiện thư mục ≥ 300 MB trong AppData / ProgramData / `~/.config`… (gộp theo tên, trừ phần thuộc danh mục, `PrettyPackageName`); `AppSizeScan` chỉ đọc, dừng được; CLI `--apps` | không |
 | `tck_ai` | `AiStores`, `AiModelFiles` (≥ 50 MB, tên Ollama / HF), `AiFindDuplicates` (băm 4 MB đầu + cuối), `AiDedupGroup` (SHA-256 toàn tệp, cùng ổ, hard link, tự hoàn lại khi lỗi) | không |
 | `tck_installed` | Phần mềm › Đã cài đặt: `ListInstalled` (Windows: registry Uninstall HKLM 64/32 + HKCU, chỉ đọc, bỏ SystemComponent / bản cập nhật; Linux: dpkg / rpm + Flatpak + Snap, `IsApp` = gói có `.desktop`; macOS: /Applications), `EstimatedSize` hoặc đo thư mục cài đặt; `RunUninstaller` (`ShellExecuteExW` UninstallString, MSI `/X`, chờ khoá Uninstall biến mất ≤ 30 phút); `FindLeftovers` (thư mục cài đặt, trùng tên / nhà phát hành › tên, lối tắt; bỏ tên phần mềm khác còn cài; registry chỉ báo); `LeftoversToResult` → quy tắc nội bộ `tck.leftovers` (`LEFTOVER_RULE`, mức 1, `KillBase`) qua `tck_clean` cách ly; CLI `--installed`, `--leftovers` | không |
+| `tck_sysapps` | Hệ thống: `SysAppCatalog` (mẫu tên gói Appx → tên, mức `slRemove / slConsider / slKeep`, lời khuyên; mục đầu khớp thắng – mẫu chung `microsoft.windows.*` để cuối), `ListSysApps` (PowerShell `Get-AppxPackage`, bỏ framework / gói tài nguyên, ngoài danh mục: chữ ký System → Nên giữ, còn lại `slOther`; đo thư mục cài + `%LOCALAPPDATA%\Packages\<họ gói>`), `RemoveSysApp` (`Remove-AppxPackage` **chỉ tài khoản hiện tại** – không `-AllUsers`, không gỡ gói provisioned; tên gói kiểm ký tự), `StoreLink` (cài lại); `ListStartup` chỉ đọc (Run HKCU / HKLM 64 / 32, thư mục Startup, `StartupApproved` byte lẻ = đã tắt; Linux autostart; macOS LaunchAgents); CLI `--system-apps [--name]`, `--startup-apps` | không |
 | `tck_soft` | `ListOutdated` / `UpgradeOne` (winget / apt / brew; `ParseWinget` theo vị trí cột) | không |
 | `tck_sched` | lịch dọn tự động: Task Scheduler (`tinsoftware\tCleanKit-auto`, XML) / systemd user timer / launchd → `tCleanKit-cli --auto` | không |
 | `tck_mcp` | máy chủ MCP stdio: 8 công cụ chỉ đọc + `clean_confirm` / `undo_run` (cần `McpWrite` + Pro); dọn luôn qua `plan_clean` (mã xác nhận) | không |
@@ -59,10 +60,10 @@ Free / Pro như tKit: Pro = lịch tự động, gói máy chủ, gộp model tr
 | `tck_cli` | bản dòng lệnh (xem `docs/huong-dan-dong-lenh.md`); mã thoát 0 / 1 / 2 / 3 cần `--yes` / 4 Pro | không |
 | `tck_drive` | `TDriveTile` – ô ổ đĩa trên cùng thẻ Dọn dẹp (hình ổ, % đã dùng, rê chuột phóng to số %) | có |
 | `tck_stage` | `TStage` – **màn hình máy tính lớn** thẻ Dọn dẹp: trạng thái `ssIdle / ssScanning / ssMessy / ssCleaning / ssSpotless`, ảnh SVG gốc tự vẽ `assets/stage/*.svg` → PNG `ST_*` (`gen_assets.py`), co giãn bằng `TLazCanvas` + Mitchell; tô gradient qua `Grad` (đặt lại `Pen.Style := psSolid` – `GradientFill` của LCL vẽ bằng bút, bút `psClear` sót lại làm Windows không tô → bóng ma) (ảnh 32 bit có alpha: `Init_BPP32_B8G8R8A8_BIO_TTB` gán qua biến – gán thẳng vào thuộc tính `DataDescription` bị mất), rác rải tránh cột giữa, robot đi zigzag hút rác, pháo giấy; `Anim` tắt hiệu ứng | có |
-| `tck_main` | cửa sổ chính, 8 thẻ, việc nền `TBgTask` (tiến độ chép / nén: `OnBgProg` ghi dưới `FProgLock`, đồng hồ đọc), cập nhật, bản mẫu `TCK_DEMO` | có |
+| `tck_main` | cửa sổ chính, 9 thẻ (thanh thẻ hẹp: thẻ không chọn chỉ còn biểu tượng – `TTabBar.Measure`), việc nền `TBgTask` (tiến độ chép / nén: `OnBgProg` ghi dưới `FProgLock`, đồng hồ đọc), cập nhật, bản mẫu `TCK_DEMO` | có |
 | `tck_dialogs` | Giới thiệu, `AskConfirm`, `AskText` (dữ liệu cá nhân xanh lá), Có bản mới, đếm ngược | có |
 | `tck_update`, `tck_license`, `tck_ed25519`, `tck_sha256`, `tck_pro`, `tck_proform` | tự cập nhật; mã kích hoạt tKit (`TCK-…` / `TCK1-…`), dùng thử 30 ngày | — |
-| `tkit_link`, `tck_kitlink` | tKit Link – `tkit_link` chép **y nguyên** từ tFolderAudit; `TCK_PAGES`, `TCK_CAPS` (`page,scan,mcp,mcp-clients,capabilities,find-app` – thêm thì sửa bảng mục 5 của skill ở bản gốc tFolderAudit), nhận `--page <clean\|details\|storage\|ai\|apps\|software\|history\|settings\|scan>` | — |
+| `tkit_link`, `tck_kitlink` | tKit Link – `tkit_link` chép **y nguyên** từ tFolderAudit; `TCK_PAGES`, `TCK_CAPS` (`page,scan,mcp,mcp-clients,capabilities,find-app` – thêm thì sửa bảng mục 5 của skill ở bản gốc tFolderAudit), nhận `--page <clean\|details\|storage\|ai\|apps\|software\|system\|history\|settings\|scan>` | — |
 | `tck_ui`, `tck_field`, `tck_combo`, `tck_menu`, `tck_subnav`, `tck_assets`, `tck_promo`, `tck_guide`, `tck_guideform`, `tck_i18n` | bộ giao diện tGKIT, Hướng dẫn, i18n | — |
 
 - Luồng nền (`TScanThread`, `TCleanThread`, `TBgTask`, `TUpdTask`) **không gọi ngược** vào giao diện: đồng hồ 300 ms hỏi tiến độ.
@@ -98,14 +99,14 @@ Free / Pro như tKit: Pro = lịch tự động, gói máy chủ, gộp model tr
 - Mã chỉ-Windows: `bash scripts/cross-win64.sh` (biên dịch chéo `bin/tCleanKit.exe`, lần đầu ~5 phút);
   CLI: `ppcx64 -Twin64 -Fu$HOME/.cache/tck-cross/win64u -dTCK_CONSOLE -Fusrc -FUlib/cliw -FEbin tckcli.lpr`.
 - Ảnh giao diện: `TCK_DATA=<thư mục tạm> TCK_DEMO=1 TCK_STATIC=1 xvfb-run ./bin/tCleanKit` với `TCK_STAGE=idle|scan|messy|clean|done`,
-  `TCK_TAB=0..7` (Dọn dẹp · Chi tiết · Dung lượng · AI & Lập trình · Ứng dụng · Phần mềm · Lịch sử & cách ly · Cài đặt),
+  `TCK_TAB=0..8` (Dọn dẹp · Chi tiết · Dung lượng · AI & Lập trình · Ứng dụng · Phần mềm · Hệ thống · Lịch sử & cách ly · Cài đặt),
   `TCK_STOPAGE=0..1` (Chuyển sang ổ khác · Nén), `TCK_AIPAGE=0..1`,
   `TCK_APPPAGE=0..2` (Dung lượng ứng dụng · Zalo · Rác ứng dụng), `TCK_SETPAGE=0..4` (Chung · Dọn dẹp & an toàn · Lịch tự động · Trợ lý AI (MCP) · Ứng dụng liên kết),
-  `TCK_SOFTPAGE=0..1` (Đã cài đặt · Cập nhật), `TCK_LEFT=1` (bảng tệp còn sót mẫu), `TCK_SOFT=1` (danh sách cập nhật mẫu), `TCK_DLG=about|pro|confirm|text|update|restart`. `TCK_DATA` cũng tắt tự kiểm tra cập nhật.
+  `TCK_SOFTPAGE=0..1` (Đã cài đặt · Cập nhật), `TCK_SYSPAGE=0..1` (Ứng dụng cài sẵn · Khởi động cùng máy), `TCK_LEFT=1` (bảng tệp còn sót mẫu), `TCK_SOFT=1` (danh sách cập nhật mẫu), `TCK_DLG=about|pro|confirm|text|update|restart`. `TCK_DATA` cũng tắt tự kiểm tra cập nhật.
 - Tự cập nhật: `UpdateRepo` (`tinsoftware/tCleanKit-releases`) → `UpdateRepo2` (`tinsoftware/tCleanKit`) → `UpdateJsonUrl`; cách làm như tNetKit.
 - Phát hành: Actions › Run workflow › tích *Phát hành bản mới* – số tự tăng `VERSION` + `.n`; ghi chú tự sinh từ lịch sử git
   (`scripts/release-notes.sh`). Cần secret `RELEASES_TOKEN` để đăng lên `tCleanKit-releases`. CI đóng gói Windows (zip, tạo Release) · Linux `tCleanKit-linux-x86_64.tar.gz` (GTK2, build trên Ubuntu 24.04) · macOS `tCleanKit-macos.zip` (.app chưa ký, `continue-on-error`) – Linux / macOS chờ Release của Windows rồi thêm file + `.sha256` bằng `scripts/release-add.sh`. **Không** tự đổi `VERSION`.
 - **Hướng dẫn sử dụng** `docs/huong-dan-su-dung.md` (vi) + `docs/user-guide.md` (en) + `docs/huong-dan-dong-lenh.md` + Cẩm nang tự dọn
   `docs/tra-cuu.md` / `docs/reference.md`: đổi tính năng → **sửa cả 2 bản** rồi `scripts/build-guide.sh` (CI `gen_guide.py --check`).
-  Giữ số mục giống nhau – F1 mở mục theo thẻ (`TabSec`: Dọn dẹp 3 · Chi tiết 4 · Dung lượng 5 · AI & Lập trình 6 · Ứng dụng 7 · Phần mềm 8 · Lịch sử 9 ·
-  Cài đặt 10). Cam kết an toàn: mục 11.
+  Giữ số mục giống nhau – F1 mở mục theo thẻ (`TabSec`: Dọn dẹp 3 · Chi tiết 4 · Dung lượng 5 · AI & Lập trình 6 · Ứng dụng 7 · Phần mềm 8 · Hệ thống 9 ·
+  Lịch sử 10 · Cài đặt 11). Cam kết an toàn: mục 12.

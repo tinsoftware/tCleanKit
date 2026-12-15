@@ -2,7 +2,7 @@ H1	tCleanKit User Guide
 P	**tCleanKit** cleans junk from your computer **safely and transparently**: temporary files, system and browser caches, Zalo and other app caches, **AI junk** (partial model downloads, orphaned Ollama blobs, pip / conda / PyTorch / Hugging Face caches), developer caches (npm, Gradle, Go, Cargo, Docker…) and Windows Server housekeeping (RDS, IIS, SQL Server, WSUS). Every item tells you **what it deletes, where, how risky it is, and how to clean it by hand**. Anything uncertain goes to **quarantine** so you can **undo**.
 P	Runs on Windows 10/11, Windows Server 2016 and later, Linux and macOS. Includes a command-line edition (`tCleanKit-cli`) and an MCP server for AI assistants.
 P	Product page: https://tinsoftware.net/app/tcleankit · Support: tinsoftware89@gmail.com
-Q	i	✅ **Safety promise:** no scare tactics ("3,000 problems found"), no registry cleaning, no disabling Windows services, never touches your documents / photos / messages. tCleanKit only cleans **what you select**, lets you preview **every file**, and logs every run. See section 11.
+Q	i	✅ **Safety promise:** no scare tactics ("3,000 problems found"), no registry cleaning, no disabling Windows services, never touches your documents / photos / messages. tCleanKit only cleans **what you select**, lets you preview **every file**, and logs every run. See section 12.
 H2	1-install--first-run	1. Install & first run
 LI	**Windows:** unzip and run `tCleanKit.exe`. No installer. Cleaning your own files needs **no admin rights**; some system items (Windows Update, WinSxS, Prefetch, Windows temp) need **Run as administrator** – they are marked "needs admin" and skipped otherwise.
 LI	**Linux:** unzip and run `tCleanKit`. System logs / apt packages need `sudo` (run the command-line edition with `sudo`).
@@ -23,7 +23,7 @@ P	The strip at the top shows **a drive picture per drive**: percent used, a usag
 Q	i	💡 The animation is just presentation – the numbers are real, measured on disk. On a slow PC, or if you prefer a static view, turn it off in Settings › General › **Clean-up animation**.
 H2	4-details--pick-each-item	4. Details – pick each item
 P	The list of **cleaning rules** in groups: **System · Browsers · Apps & Zalo · AI junk · Developer · Server**. Only rules for the running OS are shown.
-LI	**Level**: **Safe** (green) · **Review** (orange) · **Expert** (red) – see section 11.
+LI	**Level**: **Safe** (green) · **Review** (orange) · **Expert** (red) – see section 12.
 LI	**Size / Files**: after a scan. "unknown" = the item runs a system cleanup command (DISM, journalctl…) that measures itself.
 LI	**Note**: "needs admin", "close Chrome first"…
 LI	**Tree view**: one row per group (with its item count); click the arrow, double-click or press ← → to **expand or collapse**; the two arrow buttons on the toolbar **expand all / collapse all**.
@@ -79,21 +79,32 @@ P	**Installed** – the software on this PC (read on first visit, read-only) wit
 P	**Uninstall…** (Windows): pick a program → confirm → tCleanKit runs **its official uninstaller** (exactly like Uninstall in Windows Settings; MSI installs use `msiexec /X`). Follow the on-screen steps – Windows may ask for admin rights. tCleanKit waits until the program has really disappeared from the list (✕ to stop waiting), then looks for **leftovers**:
 LI	the remaining **install folder**; folders **named after the program** or **publisher › program** in Program Files, AppData (Roaming, Local, LocalLow), ProgramData; leftover **Start menu shortcuts**;
 LI	folders named after **another installed program** are skipped and folder links are never followed;
-LI	leftover **registry keys** are only **reported** – tCleanKit does not clean the registry (section 11).
+LI	leftover **registry keys** are only **reported** – tCleanKit does not clean the registry (section 12).
 P	Check the **Leftovers** list (untick anything you still need) → **Clean leftovers**: files go to **quarantine**, undo from History & quarantine. Linux / macOS: **Uninstall…** shows the OS command (e.g. `sudo apt remove …`, `flatpak uninstall …`) for you to run; afterwards press **Scan** – tCleanKit looks for leftovers in `~/.config`, `~/.local/share`, `~/.cache` (macOS: `~/Library`).
 P	**Updates** – old software often has **security holes**. **Check for updates** asks the official package manager – **winget** (Windows), **apt** (Ubuntu / Debian), **Homebrew** (macOS) – and lists software with newer versions. Tick and **Update ticked**. Installers come from the publisher; the package manager verifies hashes.
-H2	9-history--quarantine	9. History & quarantine
+H2	9-system	9. System
+P	Two pages: **Preinstalled apps** · **Startup apps**.
+P	**Preinstalled apps** (Windows 10 / 11) – Microsoft Store apps that ship with Windows or were added by the PC maker (Clipchamp, News, Weather, Solitaire, Xbox, Copilot, McAfee trials, Dell / HP / Lenovo tools…). tCleanKit lists them with `Get-AppxPackage` (read-only, runs the first time you open the tab) and gives **advice for each one**:
+TR	Advice	Meaning	Examples
+TR	**Removable**	No side effects if you don't use it.	Clipchamp, News, Weather, Solitaire, Tips, Get Help, Feedback Hub, Teams (personal), promo apps, antivirus trials
+TR	**Review**	Removable, but read the advice first – you may be using it.	Xbox, Game Bar, Copilot, new Outlook, Phone Link, Widgets, Media Player, PC maker tools
+TR	**Keep**	Cannot be removed here – Windows or other features need it.	Microsoft Store, App Installer (winget), Windows Security, image / video codecs, Xbox sign-in, audio / graphics control panels
+/T
+P	By default only **Removable** and **Review** are shown; tick **Show all** to also see **Keep** items and apps **not in the catalog** (look up the package name before removing). Click a row – the status bar shows the full advice.
+P	**Remove for this account…** runs Windows' `Remove-AppxPackage` – **for the signed-in account only**: other accounts and the Windows image are unchanged, no services are disabled, the registry is not edited. The app's own local data is removed with it. To get it back: select the row → **Open in Store** → Install. To be honest: removing preinstalled apps usually frees only **a few hundred MB** – the real benefit is a tidier Start menu, fewer notifications and background processes. Big Windows updates sometimes reinstall a few of them.
+P	**Startup apps** – apps that start when the PC boots / you sign in (the more, the slower the start), with **On / Off** state and where they are registered (Run keys, Startup folders; Linux: `~/.config/autostart`; macOS: LaunchAgents). **View only** – turn them on / off in **Settings › Apps › Startup** (button **Open Settings › Startup**) or Task Manager; tCleanKit doesn't edit the registry. Usually safe to turn off: updaters, chat apps, Steam / Epic; keep: antivirus, audio / touchpad drivers, OneDrive if you need sync.
+H2	10-history--quarantine	10. History & quarantine
 P	Every run (manual, scheduled, command line, AI assistant) is recorded: time, source, cleaned, freed right away, in quarantine, files, skipped. The lower pane shows the run's **CSV log** (each file: action, size, rule).
 LI	**Quarantine**: files are **moved** to `…/quarantine/<run id>/` instead of deleted. Kept **7 days** (Settings) then purged.
 LI	**Undo**: restores every quarantined file of the run to **its original place** (never overwrites a newer file).
 LI	**Purge**: deletes the run's quarantined files for good. **Purge expired**: purges every run older than the retention.
 LI	**Deleted** files (Safe items) and **system cleanup commands** (DISM, journalctl, docker prune) cannot be undone.
-H2	10-settings	10. Settings
+H2	11-settings	11. Settings
 LI	**General:** language, text size, clean-up animation, tinsoftware app promo, tCleanKit updates (auto check / auto install, proxy), **cleaning rules** (auto-download new rules – paths for new apps without updating tCleanKit), Pro license.
 LI	**Cleaning & safety:** **clean mode** – *By safety level* (recommended: Safe deleted, Review / Expert quarantined) · *Always quarantine* · *To the Recycle Bin* · *Delete*; quarantine days; **exclusions** (never scanned / cleaned); extra AI model folders; data folder.
-LI	**Schedule** (Pro): section 12. **AI assistant (MCP):** section 13.
+LI	**Schedule** (Pro): section 13. **AI assistant (MCP):** section 14.
 LI	**Linked apps:** find & open other tinsoftware apps (tFolderAudit, tNetKit, tVideoAuto) – identical in every tKit app.
-H2	11-safety-levels--what-is-never-touched	11. Safety levels & what is never touched
+H2	12-safety-levels--what-is-never-touched	12. Safety levels & what is never touched
 TR	Level	Meaning	Default action
 TR	**Safe**	Caches, temp files – apps recreate them.	Delete
 TR	**Review**	Small loss of convenience: re-downloads (Windows Update cache, downloaded models), thumbnails, Recycle Bin.	Quarantine 7 days
@@ -101,37 +112,37 @@ TR	**Expert**	Only if you understand it: Windows.old, Prefetch, LM Studio models
 /T
 P	tCleanKit **never**:
 LI	cleans the **registry** ("registry fixing" doesn't make PCs faster and can break Windows – Microsoft does not support it);
-LI	disables services, deletes restore points, touches drivers; uninstalls software **on its own** – only when **you press Uninstall**, and always with the program's / Windows' **official uninstaller** (section 8); leftovers go to quarantine, leftover registry keys are only reported;
+LI	disables services, deletes restore points, touches drivers; uninstalls software **on its own** – only when **you press Uninstall**, and always with the program's / Windows' **official uninstaller** (section 8); leftovers go to quarantine, leftover registry keys are only reported; preinstalled apps are removed only when you press Remove, with `Remove-AppxPackage` for the current account, and can be reinstalled from Microsoft Store (section 9);
 LI	touches **documents, photos, messages, passwords, cookies, history, bookmarks**;
 LI	deletes open files, files newer than the rule's minimum age, **excluded** paths, or follows **links** (symlinks / junctions) out of a rule's folder;
 LI	sends scan results to tinsoftware – everything runs and stays **on this PC**.
-H2	12-scheduled-cleaning--servers	12. Scheduled cleaning & servers
+H2	13-scheduled-cleaning--servers	13. Scheduled cleaning & servers
 P	**Scheduled cleaning** (Pro) – Settings › Schedule: daily / weekly / monthly, hour, only when idle, only on AC power, only when the system drive has less than N% free → **Schedule**. The OS runs `tCleanKit-cli --auto` (Windows **Task Scheduler** – folder `tinsoftware`, Linux **systemd** user timer, macOS **launchd**) – no need to open the app. Scheduled runs **only clean selected Safe items** and are logged like manual runs.
 P	**Server pack** (Pro, Server group) for Windows Server / RDS: temp files & browser caches of **all users** (Remote Desktop hosts), IIS logs older than 30 days, old SQL Server ERRORLOGs, WSUS cleanup (`Invoke-WsusServerCleanup`), Exchange transaction log report (report only – truncate them properly with a full backup). Run as administrator.
-H2	13-ai-assistant-mcp	13. AI assistant (MCP)
+H2	14-ai-assistant-mcp	14. AI assistant (MCP)
 P	tCleanKit has an **MCP server** (Model Context Protocol) so Claude Desktop, VS Code, Cursor… can check disks, scan junk, explain rules, list AI models, outdated software and history in the chat. The assistant runs `tCleanKit-cli --mcp` itself – no need to open the app.
 P	**Quick way:** Settings › AI assistant (MCP) › click **ADD TO EVERY AI ASSISTANT ON THIS COMPUTER**. tCleanKit writes the right config file for Claude Desktop (including the Microsoft Store version), Claude Code, Cursor, Windsurf, Antigravity, Gemini CLI, VS Code (Copilot), Cline, Codex and LM Studio – only the ones installed. The old file is backed up as `<file>.bak-tck-<time>` first; other entries are kept; a file broken by a pasted second `{ }` block or an entry pasted into `"preferences"` is repaired. Each assistant has a status line (*not found on this computer* · *installed, not added* · **added** · *config error*) with **Add / fix** and **Remove**. Then **quit** the assistant completely (Claude Desktop: right-click the tray icon › Quit) and open it again.
 P	**By hand:** the same page shows the config snippet (with this computer's path) + **Copy config** for `claude_desktop_config.json` (Claude Desktop › Settings › Developer › Edit Config), the command `claude mcp add --scope user tcleankit -- "<tCleanKit-cli>" --mcp` for Claude Code and `.vscode/mcp.json` for VS Code. Command line: `--mcp-clients`, `--mcp-install <name|all>`, `--mcp-uninstall <name|all>`.
 P	Try asking: *"How much junk is on my PC? Which items are safe to clean?"* · *"How much space do my Ollama models use – any duplicates?"*
 P	Cleaning through an assistant is always **two steps**: the assistant calls `plan_clean` → gets a plan with a **6-digit confirmation code** (valid 10 minutes) → only after you agree does it call `clean_confirm` with that code. Turn off **Allow the assistant to clean & undo** and it can only look. Data only goes to the assistant you use, never to tinsoftware.
-H2	14-command-line	14. Command line
+H2	15-command-line	15. Command line
 P	`tCleanKit-cli` (Windows `tCleanKit-cli.exe`) does everything the app does: scan, clean, undo, Zalo, AI models, outdated software, schedule, MCP. See the **Command-line guide** (button at the top of the Guide window).
 C	tCleanKit-cli --scan
 C	tCleanKit-cli --clean --yes
 C	tCleanKit-cli --history
 C	tCleanKit-cli --undo 20261215-093000
 /C
-H2	15-troubleshooting	15. Troubleshooting
+H2	16-troubleshooting	16. Troubleshooting
 LI	**"needs admin"**: Windows – right-click `tCleanKit.exe` › Run as administrator. Linux – `sudo tCleanKit-cli --clean …`.
 LI	**"close … first"**: the open app holds its files – close it (including the tray icon) and **Scan again**.
 LI	**Drive still full after cleaning**: quarantined files free space only when purged (History & quarantine › Purge). Check AI & Developer (models, WSL disks) and Zalo – usually the biggest. To find large files by folder, use **tFolderAudit**.
 LI	**Many files skipped**: files in use, or locked by antivirus – normal, they go next time.
 LI	**Antivirus warning**: the app deletes many files quickly – allow it. Official builds come from tinsoftware's GitHub Releases with SHA-256 checksums.
-H2	16-faq	16. FAQ
+H2	17-faq	17. FAQ
 LI	**Will clearing browser cache sign me out?** No – only *Cache / Code Cache / GPUCache* folders; cookies, passwords, history stay.
 LI	**How often should I clean?** Office PCs: once a month is plenty. Caches grow back; cleaning too often makes apps slower at first.
 LI	**Will it make my PC faster?** Mostly it **reclaims space**. A PC gets noticeably faster only when the system drive is **nearly full** (under 10–15% free).
-LI	**Does it clean the registry?** No, and you shouldn't use any tool that does – section 11.
+LI	**Does it clean the registry?** No, and you shouldn't use any tool that does – section 12.
 LI	**Does tCleanKit run in the background?** No. Scheduled cleaning is the OS starting the command-line edition, which then exits.
-H2	17-pro-license	17. Pro license
+H2	18-pro-license	18. Pro license
 P	Free forever: scan & clean every junk group manually (except Server), quarantine & undo, Zalo, outdated software, read-only MCP, command line. **Pro** (30-day trial): scheduled cleaning, server pack (RDS, IIS, SQL Server, WSUS, Exchange), merging duplicate AI models, letting the AI assistant clean & undo, cleaning reports. The tKit license is shared between tinsoftware apps. Activate in Settings › General › **Activate Pro** or `tCleanKit-cli --activate <key>`.

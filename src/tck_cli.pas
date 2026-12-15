@@ -15,7 +15,7 @@ implementation
 uses
   Classes, SysUtils, StrUtils, Math, fpjson, tck_brand, tck_sys, tck_i18n, tck_rules, tck_scan, tck_model, tck_clean,
   tck_jobs, tck_zalo, tck_ai, tck_soft, tck_sched, tck_mcp, tck_update, tck_license, tck_pro, tkit_link, tck_kitlink, tck_mcpclients,
-  tck_relocate, tck_compact, tck_appsize, tck_installed;
+  tck_relocate, tck_compact, tck_appsize, tck_installed, tck_sysapps;
 
 function HasOpt(const Name: string): Boolean;
 var
@@ -38,12 +38,13 @@ begin
 end;
 
 const
-  CLI_OPTS: array[0..46] of string = ('--scan', '--clean', '--auto', '--rules', '--explain', '--history', '--undo',
+  CLI_OPTS: array[0..48] of string = ('--scan', '--clean', '--auto', '--rules', '--explain', '--history', '--undo',
     '--purge', '--quarantine', '--disk', '--zalo', '--move-zalo', '--unmove-zalo', '--ai', '--ai-dups', '--ai-dedup',
     '--outdated', '--upgrade', '--schedule', '--mcp', '--mcp-config', '--capabilities', '--find-app', '--version',
     '--help', '-h', '--check-update', '--license', '--machine-id', '--activate', '--deactivate', '--rules-json',
     '--update-rules', '--paths', '--mcp-clients', '--mcp-install', '--mcp-uninstall', '--relocate', '--move',
-    '--move-back', '--compact', '--uncompact', '--compact-info', '--compact-os', '--apps', '--installed', '--leftovers');   {noi18n}
+    '--move-back', '--compact', '--uncompact', '--compact-info', '--compact-os', '--apps', '--installed', '--leftovers',
+    '--system-apps', '--startup-apps');   {noi18n}
 
 function IsCliMode: Boolean;
 var
@@ -74,6 +75,9 @@ begin
   WriteLn(_('Phần mềm:'));
   WriteLn('  --installed [--all]                                ' + _('phần mềm đã cài, dung lượng, tổng dung lượng (--all: cả thư viện / gói hệ thống trên Linux)'));  {noi18n}
   WriteLn('  --leftovers "<tên phần mềm đã gỡ>" [--publisher <nhà phát hành>] [--yes]  ' + _('tìm tệp còn sót sau khi gỡ; --yes: dọn vào cách ly'));  {noi18n}
+  WriteLn(_('Hệ thống:'));
+  WriteLn('  --system-apps [--all] [--name <tên gói>]           ' + _('ứng dụng cài sẵn (Windows) kèm lời khuyên: Gỡ được · Cân nhắc · Nên giữ; --name: tra một gói'));  {noi18n}
+  WriteLn('  --startup-apps                                     ' + _('ứng dụng khởi động cùng máy (chỉ xem)'));  {noi18n}
   WriteLn(_('Dung lượng:'));
   WriteLn('  --apps [--min <MB>]                                ' + _('ứng dụng chiếm nhiều chỗ (danh mục + tự phát hiện), cách giảm dung lượng'));  {noi18n}
   WriteLn('  --relocate                                         ' + _('dữ liệu ứng dụng chuyển sang ổ khác được (kho model AI, SDK…) và nơi đang ở'));  {noi18n}
@@ -466,6 +470,57 @@ begin
     end;
   end;
   WriteLn(Format(_('Tổng dung lượng cài đặt: %s (%d phần mềm có khai báo dung lượng)'), [HumanBytes(tot), n]));
+  Result := 0;
+end;
+
+function CmdSysApps: Integer;
+var
+  l: TSysApps;
+  a: TSysApp;
+  err: string;
+begin
+  Result := 0;
+  if OptVal('--name') <> '' then
+  begin
+    a := Default(TSysApp);
+    a.PkgName := OptVal('--name');
+    ClassifySysApp(a, SysAppCatalog);
+    WriteLn(a.PkgName + ' → ' + a.Name);   {noi18n}
+    WriteLn(SysLevelName(a.Level) + ': ' + a.Why);   {noi18n}
+    Exit;
+  end;
+  if not SysAppsSupported then
+  begin
+    WriteLn(_('Danh sách ứng dụng cài sẵn chỉ có trên Windows 10 / 11. Trên Linux / macOS, ứng dụng cài sẵn là gói của hệ điều hành – gỡ bằng trình quản lý gói có thể làm hỏng môi trường máy tính.'));
+    Exit;
+  end;
+  l := ListSysApps(True, nil, err);
+  if err <> '' then
+  begin
+    WriteLn(_('Lỗi:') + ' ' + err);
+    Exit(1);
+  end;
+  for a in l do
+  begin
+    if (a.Level in [slKeep, slOther]) and not HasOpt('--all') then
+      Continue;
+    WriteLn(Format('%-12s %10s  %-36s %s', [SysLevelName(a.Level), IfThen(a.Bytes > 0, HumanBytes(a.Bytes), '–'),
+      Copy(a.Name, 1, 36), a.PkgName]));   {noi18n}
+    WriteLn('    ' + a.Why);   {noi18n}
+  end;
+  WriteLn(_('Gỡ trong giao diện: thẻ Hệ thống › Ứng dụng cài sẵn (chỉ tài khoản hiện tại, cài lại được từ Microsoft Store).'));
+end;
+
+function CmdStartupApps: Integer;
+var
+  l: TStartupItems;
+  it: TStartupItem;
+begin
+  l := ListStartup;
+  for it in l do
+    WriteLn(Format('%-6s %-32s %-28s %s', [IfThen(it.Enabled, _('bật'), _('tắt')), Copy(it.Name, 1, 32),
+      Copy(it.Where, 1, 28), it.Command]));   {noi18n}
+  WriteLn(Format(_('%d mục. Chỉ xem – bật / tắt trong cài đặt của hệ điều hành.'), [Length(l)]));
   Result := 0;
 end;
 
@@ -1044,6 +1099,10 @@ begin
     Result := CmdInstalled
   else if HasOpt('--leftovers') then
     Result := CmdLeftovers
+  else if HasOpt('--system-apps') then
+    Result := CmdSysApps
+  else if HasOpt('--startup-apps') then
+    Result := CmdStartupApps
   else if HasOpt('--move') then
     Result := CmdRelMove(False)
   else if HasOpt('--move-back') then

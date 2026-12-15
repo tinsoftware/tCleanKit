@@ -14,7 +14,7 @@ uses
   Clipbrd, Math, StrUtils, tck_field, tck_ui, tck_combo, tck_menu, tck_subnav, tck_promo, tck_brand, tck_i18n, tck_sys,
   tck_rules, tck_scan, tck_clean, tck_model, tck_jobs, tck_zalo, tck_ai, tck_soft, tck_sched, tck_stage, tck_update,
   tck_guideform, tck_dialogs, tck_mcp, tck_license, tck_pro, tck_proform, tkit_link, tck_kitlink, tck_mcpclients,
-  tck_relocate, tck_compact, tck_drive, tck_appsize, tck_installed, SyncObjs;
+  tck_relocate, tck_compact, tck_drive, tck_appsize, tck_installed, tck_sysapps, SyncObjs;
 
 type
   { Dung lượng › Nén: một dòng thư mục }
@@ -58,7 +58,7 @@ type
     LangMenu, ZoomMenu: TTckPopup;
     Pages: TPageControl;
     TabBar: TTabBar;
-    TsClean, TsRules, TsStorage, TsAi, TsApps, TsSoft, TsHist, TsSettings: TTabSheet;
+    TsClean, TsRules, TsStorage, TsAi, TsApps, TsSoft, TsSys, TsHist, TsSettings: TTabSheet;
     StatusBar: TPanel;
     LblStatus: TLabel;
     Promo: TPromoSlot;
@@ -117,6 +117,20 @@ type
     FLeft: TLeftovers;
     FLeftSel: array of Boolean;
     BtnSoftCheck, BtnSoftUp: TTckButton;
+    // Hệ thống
+    SysNav: TTckSubNav;
+    LvSys, LvStart: TListView;
+    LblSys, LblStart: TLabel;
+    ESysFilter: TEdit;
+    XSysAll: TCheckBox;
+    BtnSysStop: TTckButton;
+    ILLevels: TImageList;
+    FSys, FSysNew: TSysApps;
+    FSysView: array of Integer;
+    FSysScanned, FSysCancel, FSysRemOk, FStartShown: Boolean;
+    FSysErr: string;
+    FSysRem: TSysApp;
+    FStart: TStartupItems;
     // Lịch sử
     LvRuns: TListView;
     MLog: TMemo;
@@ -266,6 +280,22 @@ type
     procedure ShowLeft(const AppName: string);
     function SelInst: Integer;
     procedure DemoInst;
+    procedure BuildSysTab;
+    procedure BgSysList;
+    procedure BgSysRemove;
+    procedure SysScanClick(Sender: TObject);
+    procedure SysStopClick(Sender: TObject);
+    procedure SysRemoveClick(Sender: TObject);
+    procedure SysStoreClick(Sender: TObject);
+    procedure SysFilterChange(Sender: TObject);
+    procedure ShowSys;
+    procedure SysSelect(Sender: TObject; Item: TListItem; Selected: Boolean);
+    function SelSys: Integer;
+    procedure DemoSys;
+    procedure StartRefreshClick(Sender: TObject);
+    procedure StartSettingsClick(Sender: TObject);
+    procedure StartOpenClick(Sender: TObject);
+    procedure ShowStartup;
     procedure AppScanCur(const Cur: string);
     procedure AppSizeScanClick(Sender: TObject);
     procedure AppSizeStopClick(Sender: TObject);
@@ -411,6 +441,8 @@ const
   BG_INSTLIST = 16;
   BG_UNINST = 17;
   BG_LEFTCLEAN = 18;
+  BG_SYSLIST = 19;
+  BG_SYSREMOVE = 20;
 
 { ---------- TUpdTask ---------- }
 
@@ -661,7 +693,7 @@ begin
   Pages.ShowTabs := False;   // hàng thẻ tự vẽ (TTabBar) ở trên
   Pages.OnChange := @PagesChange;
   TabBar := TTabBar.Create(Self, Pages);
-  TabBar.Icons := ['sparkles', 'list-checks', 'hard-drive', 'bot', 'message-circle', 'package', 'history', 'settings'];
+  TabBar.Icons := ['sparkles', 'list-checks', 'hard-drive', 'bot', 'message-circle', 'package', 'monitor-cog', 'history', 'settings'];
   TabBar.Parent := Self;
   TabBar.Align := alTop;
   TabBar.Top := 10000;
@@ -674,6 +706,7 @@ begin
   BuildAiTab;
   BuildAppsTab;
   BuildSoftTab;
+  BuildSysTab;
   BuildHistTab;
   BuildSettingsTab;
   Pages.ActivePageIndex := 0;
@@ -1122,6 +1155,101 @@ begin
   bot.BorderSpacing.Around := S(10);
   LvSoft := MkList(bot, [_('Phần mềm'), _('Mã gói'), _('Đang dùng'), _('Bản mới'), _('Nguồn')], [300, 300, 140, 140, 100]);
   LvSoft.Checkboxes := True;
+end;
+
+procedure TMainForm.BuildSysTab;
+var
+  pg, bar, bot: TPanel;
+  b: TTckButton;
+  v: string;
+begin
+  TsSys := Pages.AddTabSheet;
+  TsSys.Caption := _('Hệ thống');
+  SysNav := TTckSubNav.CreateNav(Self, TsSys, True);
+  // Ứng dụng cài sẵn (Windows – Appx): lời khuyên từng mục, gỡ cho tài khoản hiện tại
+  pg := SysNav.AddPage(_('Ứng dụng cài sẵn'), 'package-minus');
+  bar := MkBar(pg);
+  b := MkBtn(bar, _('Quét'), 'scan-search', bkPrimary, @SysScanClick);
+  b.Upper := True;
+  b.FitWidth;
+  bar.Tag := b.Left + b.Width + S(6);
+  BtnSysStop := MkBtn(bar, '', 'x', bkLight, @SysStopClick);
+  BtnSysStop.IconOnly := True;
+  BtnSysStop.Hint := _('Dừng');
+  BtnSysStop.ShowHint := True;
+  BtnSysStop.Enabled := False;
+  b := MkBtn(bar, _('Gỡ cho tài khoản này…'), 'trash-2', bkLight, @SysRemoveClick);
+  b.Hint := _('Remove-AppxPackage của Windows, chỉ tài khoản đang đăng nhập – cài lại được từ Microsoft Store');
+  b.ShowHint := True;
+  b := MkBtn(bar, _('Mở trong Store'), 'store', bkLight, @SysStoreClick);
+  b.Hint := _('Trang ứng dụng trong Microsoft Store – để cài lại ứng dụng đã gỡ');
+  b.ShowHint := True;
+  ESysFilter := TEdit.Create(Self);
+  ESysFilter.Parent := bar;
+  ESysFilter.TextHint := _('Lọc');
+  ESysFilter.SetBounds(bar.Tag + S(10), S(10), S(170), S(30));
+  ESysFilter.OnChange := @SysFilterChange;
+  XSysAll := TCheckBox.Create(Self);
+  XSysAll.Parent := bar;
+  XSysAll.Caption := _('Hiện tất cả');
+  XSysAll.Hint := _('Hiện cả mục Nên giữ (thành phần Windows, driver) và ứng dụng ngoài danh mục');
+  XSysAll.ShowHint := True;
+  XSysAll.SetBounds(ESysFilter.Left + ESysFilter.Width + S(14), S(13), S(160), S(24));
+  XSysAll.OnChange := @SysFilterChange;
+  if SysAppsSupported then
+    v := _('Bấm Quét để xem ứng dụng Windows cài sẵn kèm lời khuyên: Gỡ được · Cân nhắc · Nên giữ. Gỡ chỉ cho tài khoản này, cài lại được từ Microsoft Store.')
+  else
+    v := _('Ứng dụng cài sẵn chỉ có trên Windows 10 / 11.') + ' ' +
+      _('Trên Linux / macOS, ứng dụng cài sẵn là gói của hệ điều hành – gỡ bằng trình quản lý gói có thể làm hỏng môi trường máy tính, tCleanKit không làm việc này.');
+  LblSys := MkNote(pg, v);
+  LblSys.Font.Color := ClrText;
+  LblSys.BorderSpacing.Top := S(4);
+  bot := TPanel.Create(Self);
+  bot.Parent := pg;
+  bot.Align := alClient;
+  bot.BevelOuter := bvNone;
+  bot.Color := clWhite;
+  bot.BorderSpacing.Around := S(10);
+  LvSys := MkList(bot, [_('Ứng dụng'), _('Lời khuyên'), _('Dung lượng'), _('Vì sao'), _('Mã gói')], [280, 110, 100, 560, 280]);
+  ILLevels := MakeImageList(Self, 16);
+  AddIconToList(ILLevels, 'circle-check', 'O');   {noi18n}
+  AddIconToList(ILLevels, 'circle-alert', 'G');   {noi18n}
+  AddIconToList(ILLevels, 'lock', 'M');   {noi18n}
+  AddIconToList(ILLevels, 'circle-help', 'M');   {noi18n}
+  LvSys.SmallImages := ILLevels;
+  LvSys.OnSelectItem := @SysSelect;
+
+  // Khởi động cùng máy (chỉ xem)
+  pg := SysNav.AddPage(_('Khởi động cùng máy'), 'rocket');
+  bar := MkBar(pg);
+  b := MkBtn(bar, _('Làm mới'), 'refresh-cw', bkPrimary, @StartRefreshClick);
+  b.Upper := True;
+  b.FitWidth;
+  bar.Tag := b.Left + b.Width + S(6);
+  if StartupSettingsUrl <> '' then
+    MkBtn(bar, {$IFDEF WINDOWS}_('Mở Cài đặt › Khởi động'){$ELSE}_('Mở Mục đăng nhập'){$ENDIF}, 'external-link', bkLight,
+      @StartSettingsClick);
+  b := MkBtn(bar, '', 'folder-open', bkLight, @StartOpenClick);
+  b.IconOnly := True;
+  b.Hint := _('Mở thư mục chứa');
+  b.ShowHint := True;
+  {$IFDEF WINDOWS}
+  v := _('Chỉ xem: ứng dụng tự chạy khi bật máy làm máy khởi động chậm, tốn RAM. Tắt / bật trong Cài đặt › Ứng dụng › Khởi động hoặc Trình quản lý tác vụ (Ctrl+Shift+Esc) – tCleanKit không sửa registry.');
+  {$ELSE}{$IFDEF DARWIN}
+  v := _('Chỉ xem: ứng dụng tự chạy khi đăng nhập. Tắt / bật trong Cài đặt hệ thống › Chung › Mục đăng nhập.');
+  {$ELSE}
+  v := _('Chỉ xem: ứng dụng tự chạy khi đăng nhập (~/.config/autostart, /etc/xdg/autostart). Tắt / bật trong ứng dụng "Ứng dụng khởi động" của môi trường máy tính.');
+  {$ENDIF}{$ENDIF}
+  LblStart := MkNote(pg, v);
+  LblStart.Font.Color := ClrText;
+  LblStart.BorderSpacing.Top := S(4);
+  bot := TPanel.Create(Self);
+  bot.Parent := pg;
+  bot.Align := alClient;
+  bot.BevelOuter := bvNone;
+  bot.Color := clWhite;
+  bot.BorderSpacing.Around := S(10);
+  LvStart := MkList(bot, [_('Ứng dụng'), _('Trạng thái'), _('Nơi ghi'), _('Lệnh')], [240, 100, 240, 640]);
 end;
 
 procedure TMainForm.BuildHistTab;
@@ -4326,6 +4454,337 @@ begin
   OpenDocument(QuarantineRoot);
 end;
 
+{ ---------- Hệ thống ---------- }
+
+procedure TMainForm.BgSysList;
+begin
+  FSysNew := ListSysApps(True, @FSysCancel, FSysErr);
+end;
+
+procedure TMainForm.BgSysRemove;
+begin
+  FSysRemOk := RemoveSysApp(FSysRem, FSysErr);
+end;
+
+procedure TMainForm.SysScanClick(Sender: TObject);
+begin
+  if FDemo then
+  begin
+    DemoSys;
+    Exit;
+  end;
+  if not SysAppsSupported then
+    Exit;
+  FSysCancel := False;
+  if StartBg(@BgSysList, BG_SYSLIST, _('Đang đọc danh sách ứng dụng cài sẵn…')) then
+    BtnSysStop.Enabled := True;
+end;
+
+procedure TMainForm.SysStopClick(Sender: TObject);
+begin
+  FSysCancel := True;
+end;
+
+procedure TMainForm.SysFilterChange(Sender: TObject);
+begin
+  ShowSys;
+end;
+
+function TMainForm.SelSys: Integer;
+begin
+  Result := -1;
+  if (LvSys.Selected <> nil) and (LvSys.Selected.Index <= High(FSysView)) then
+    Result := FSysView[LvSys.Selected.Index];
+end;
+
+procedure TMainForm.ShowSys;
+var
+  i, nR, nC, nK: Integer;
+  bR: Int64;
+  f: string;
+  it: TListItem;
+  a: TSysApp;
+begin
+  f := LowerCase(Trim(ESysFilter.Text));
+  FSysView := nil;
+  nR := 0;
+  nC := 0;
+  nK := 0;
+  bR := 0;
+  for i := 0 to High(FSys) do
+  begin
+    a := FSys[i];
+    case a.Level of
+      slRemove:
+        if not a.Removed then
+        begin
+          Inc(nR);
+          if a.Bytes > 0 then
+            Inc(bR, a.Bytes);
+        end;
+      slConsider: Inc(nC);
+    else
+      Inc(nK);
+    end;
+    if (a.Level in [slKeep, slOther]) and not XSysAll.Checked then
+      Continue;
+    if (f <> '') and (Pos(f, LowerCase(a.Name + ' ' + a.PkgName)) = 0) then
+      Continue;
+    SetLength(FSysView, Length(FSysView) + 1);
+    FSysView[High(FSysView)] := i;
+  end;
+  LvSys.Items.BeginUpdate;
+  try
+    LvSys.Items.Clear;
+    for i in FSysView do
+    begin
+      a := FSys[i];
+      it := LvSys.Items.Add;
+      it.Caption := a.Name + IfThen(a.Removed, ' ' + _('(đã gỡ)'), '');
+      it.ImageIndex := Ord(a.Level);
+      it.SubItems.Add(SysLevelName(a.Level));
+      it.SubItems.Add(IfThen(a.Bytes > 0, HumanBytes(a.Bytes), '–'));
+      it.SubItems.Add(a.Why);
+      it.SubItems.Add(a.PkgName);
+    end;
+  finally
+    LvSys.Items.EndUpdate;
+  end;
+  if not FSysScanned then
+    Exit;
+  LblSys.Caption := Format(_('%d ứng dụng cài sẵn · Gỡ được: %d (%s) · Cân nhắc: %d · Nên giữ / ngoài danh mục: %d.'),
+    [Length(FSys), nR, HumanBytes(bR), nC, nK]) + ' ' +
+    _('Gỡ ứng dụng cài sẵn thường chỉ lấy lại vài trăm MB – lợi ích chính là menu Start gọn, bớt thông báo và tiến trình chạy nền.');
+end;
+
+procedure TMainForm.SysSelect(Sender: TObject; Item: TListItem; Selected: Boolean);
+var
+  k: Integer;
+begin
+  k := SelSys;
+  if Selected and (k >= 0) then
+    SetStatus(FSys[k].Name + ' – ' + SysLevelName(FSys[k].Level) + ': ' + FSys[k].Why);
+end;
+
+procedure TMainForm.SysRemoveClick(Sender: TObject);
+var
+  k: Integer;
+  a: TSysApp;
+  txt: string;
+begin
+  k := SelSys;
+  if k < 0 then
+  begin
+    SetStatus(_('Chọn một ứng dụng trong danh sách trước.'));
+    Exit;
+  end;
+  a := FSys[k];
+  if a.Removed then
+  begin
+    SetStatus(Format(_('Đã gỡ %s – muốn dùng lại thì bấm Mở trong Store.'), [a.Name]));
+    Exit;
+  end;
+  if (a.Level = slKeep) or a.NonRemovable then
+  begin
+    SetStatus(Format(_('%s – nên giữ: %s'), [a.Name, a.Why]));
+    Exit;
+  end;
+  txt := '';
+  if a.Level = slOther then
+    txt := _('Ứng dụng này ngoài danh mục của tCleanKit – chỉ gỡ khi bạn biết chắc nó là gì.') + LineEnding + LineEnding;
+  txt := txt + SysLevelName(a.Level) + ': ' + a.Why + LineEnding + LineEnding +
+    _('tCleanKit chạy Remove-AppxPackage của Windows, chỉ cho tài khoản đang đăng nhập – tài khoản khác và bộ cài Windows không đổi. Dữ liệu riêng của ứng dụng trên máy bị xoá cùng.') +
+    LineEnding + _('Muốn dùng lại: cài từ Microsoft Store (nút Mở trong Store).');
+  if not AskConfirm(Self, Format(_('Gỡ %s?'), [a.Name]), txt, VnUpper(_('Gỡ')), 'trash-2', True) then
+    Exit;
+  if FDemo then
+  begin
+    FSys[k].Removed := True;
+    ShowSys;
+    Exit;
+  end;
+  FSysRem := a;
+  StartBg(@BgSysRemove, BG_SYSREMOVE, Format(_('Đang gỡ %s…'), [a.Name]));
+end;
+
+procedure TMainForm.SysStoreClick(Sender: TObject);
+var
+  k: Integer;
+begin
+  k := SelSys;
+  if (k >= 0) and (FSys[k].Family <> '') then
+    OpenURL(StoreLink(FSys[k]))
+  else
+    SetStatus(_('Chọn một ứng dụng trong danh sách trước.'));
+end;
+
+procedure TMainForm.ShowStartup;
+var
+  i, nOn: Integer;
+  it: TListItem;
+begin
+  FStartShown := True;
+  nOn := 0;
+  LvStart.Items.BeginUpdate;
+  try
+    LvStart.Items.Clear;
+    for i := 0 to High(FStart) do
+    begin
+      it := LvStart.Items.Add;
+      it.Caption := FStart[i].Name;
+      it.SubItems.Add(IfThen(FStart[i].Enabled, _('Đang bật'), _('Đã tắt')));
+      it.SubItems.Add(FStart[i].Where);
+      it.SubItems.Add(FStart[i].Command);
+      if FStart[i].Enabled then
+        Inc(nOn);
+    end;
+  finally
+    LvStart.Items.EndUpdate;
+  end;
+  if Pages.ActivePage = TsSys then
+    SetStatus(Format(_('Khởi động cùng máy: %d ứng dụng, %d đang bật.'), [Length(FStart), nOn]));
+end;
+
+procedure TMainForm.StartRefreshClick(Sender: TObject);
+begin
+  if FDemo then
+    DemoSys
+  else
+    FStart := ListStartup;
+  ShowStartup;
+end;
+
+procedure TMainForm.StartSettingsClick(Sender: TObject);
+begin
+  OpenURL(StartupSettingsUrl);
+end;
+
+{ "C:\Program Files\X\x.exe" --tray → thư mục chứa x.exe }
+function CmdDir(const Cmd: string): string;
+var
+  c: string;
+  p: Integer;
+begin
+  c := Trim(Cmd);
+  if (c <> '') and (c[1] = '"') then
+  begin
+    p := PosEx('"', c, 2);
+    if p > 0 then
+      c := Copy(c, 2, p - 2);
+  end
+  else
+  begin
+    p := Pos('.exe', LowerCase(c));   {noi18n}
+    if p > 0 then
+      c := Copy(c, 1, p + 3);
+  end;
+  Result := ExtractFileDir(c);
+end;
+
+procedure TMainForm.StartOpenClick(Sender: TObject);
+var
+  k: Integer;
+  d: string;
+begin
+  if LvStart.Selected = nil then
+  begin
+    SetStatus(_('Chọn một ứng dụng trong danh sách trước.'));
+    Exit;
+  end;
+  k := LvStart.Selected.Index;
+  d := FStart[k].Path;
+  if FileExists(d) then
+    d := ExtractFileDir(d);
+  if not DirectoryExists(d) then
+    d := CmdDir(FStart[k].Command);
+  if DirectoryExists(d) then
+    OpenDocument(d)
+  else
+    SetStatus(Format(_('Mục này ghi ở %s.'), [FStart[k].Path]));
+end;
+
+procedure TMainForm.DemoSys;
+const
+  MB = Int64(1024) * 1024;
+  procedure A(const P: string; B: Int64);
+  var
+    k: Integer;
+  begin
+    k := Length(FSys);
+    SetLength(FSys, k + 1);
+    FSys[k] := Default(TSysApp);
+    FSys[k].PkgName := P;
+    FSys[k].FullName := P + '_1.0.0.0_x64__8wekyb3d8bbwe';   {noi18n}
+    FSys[k].Family := P + '_8wekyb3d8bbwe';   {noi18n}
+    FSys[k].Signature := 'Store';   {noi18n}
+    FSys[k].Bytes := B;
+    ClassifySysApp(FSys[k], SysAppCatalog);
+  end;
+  procedure St(const N, C, W: string; E: Boolean);
+  var
+    k: Integer;
+  begin
+    k := Length(FStart);
+    SetLength(FStart, k + 1);
+    FStart[k].Name := N;
+    FStart[k].Command := C;
+    FStart[k].Where := W;
+    FStart[k].Enabled := E;
+  end;
+var
+  i, j: Integer;
+  t: TSysApp;
+begin
+  FSys := nil;
+  A('Clipchamp.Clipchamp', 412 * MB);   {noi18n}
+  A('Microsoft.BingNews', 38 * MB);   {noi18n}
+  A('Microsoft.BingWeather', 31 * MB);   {noi18n}
+  A('Microsoft.MicrosoftSolitaireCollection', 186 * MB);   {noi18n}
+  A('Microsoft.GetHelp', 12 * MB);   {noi18n}
+  A('Microsoft.WindowsFeedbackHub', 64 * MB);   {noi18n}
+  A('Microsoft.MicrosoftOfficeHub', 22 * MB);   {noi18n}
+  A('MicrosoftTeams', 96 * MB);   {noi18n}
+  A('5A894077.McAfeeSecurity', 240 * MB);   {noi18n}
+  A('Microsoft.GamingApp', 145 * MB);   {noi18n}
+  A('Microsoft.XboxGamingOverlay', 118 * MB);   {noi18n}
+  A('Microsoft.Copilot', 54 * MB);   {noi18n}
+  A('Microsoft.OutlookForWindows', 280 * MB);   {noi18n}
+  A('Microsoft.YourPhone', 210 * MB);   {noi18n}
+  A('MicrosoftWindows.Client.WebExperience', 260 * MB);   {noi18n}
+  A('SpotifyAB.SpotifyMusic', 175 * MB);   {noi18n}
+  A('DellInc.DellSupportAssistforPCs', 90 * MB);   {noi18n}
+  A('Microsoft.WindowsStore', 70 * MB);   {noi18n}
+  A('Microsoft.DesktopAppInstaller', 120 * MB);   {noi18n}
+  A('Microsoft.SecHealthUI', 40 * MB);   {noi18n}
+  A('Microsoft.HEVCVideoExtension', 6 * MB);   {noi18n}
+  A('RealtekSemiconductorCorp.RealtekAudioControl', 25 * MB);   {noi18n}
+  A('Microsoft.XboxIdentityProvider', 3 * MB);   {noi18n}
+  // xếp như ListSysApps: mức rồi dung lượng
+  for i := 1 to High(FSys) do
+  begin
+    t := FSys[i];
+    j := i - 1;
+    while (j >= 0) and ((Ord(t.Level) < Ord(FSys[j].Level)) or
+      ((t.Level = FSys[j].Level) and (t.Bytes > FSys[j].Bytes))) do
+    begin
+      FSys[j + 1] := FSys[j];
+      Dec(j);
+    end;
+    FSys[j + 1] := t;
+  end;
+  FSysScanned := True;
+  ShowSys;
+  FStart := nil;
+  St('OneDrive', '"C:\Program Files\Microsoft OneDrive\OneDrive.exe" /background', _('Tài khoản này (Run)'), True);   {noi18n}
+  St('Zalo', '"C:\Users\an\AppData\Local\Programs\Zalo\Zalo.exe" --startup', _('Tài khoản này (Run)'), True);   {noi18n}
+  St('Discord', '"C:\Users\an\AppData\Local\Discord\Update.exe" --processStart Discord.exe', _('Tài khoản này (Run)'), False);   {noi18n}
+  St('Steam', '"C:\Program Files (x86)\Steam\steam.exe" -silent', _('Mọi tài khoản (Run, 32 bit)'), False);   {noi18n}
+  St('SecurityHealth', '%windir%\system32\SecurityHealthSystray.exe', _('Mọi tài khoản (Run)'), True);   {noi18n}
+  St('RtkAudUService', '"C:\Windows\System32\RtkAudUService64.exe" -background', _('Mọi tài khoản (Run)'), True);   {noi18n}
+  St('Send to OneNote', 'C:\Users\an\AppData\Roaming\Microsoft\Windows\Start Menu\Programs\Startup\Send to OneNote.lnk', _('Thư mục Startup (tài khoản này)'), True);   {noi18n}
+  ShowStartup;
+end;
+
 { ---------- việc nền ---------- }
 
 function TMainForm.StartBg(AProc: TBgProc; Kind: Integer; const Msg: string): Boolean;
@@ -4351,6 +4810,7 @@ end;
 procedure TMainForm.BgFinished;
 var
   t: TBgTask;
+  i: Integer;
 begin
   t := FBg;
   FBg := nil;
@@ -4416,6 +4876,29 @@ begin
               [FUninstApp.Name, Length(FLeft)]));
           RefreshDisks;
         end;
+      end;
+    BG_SYSLIST:
+      begin
+        FSysScanned := True;
+        BtnSysStop.Enabled := False;
+        FSys := FSysNew;
+        ShowSys;
+        if FSysErr <> '' then
+          SetStatus(_('Lỗi:') + ' ' + FSysErr);
+      end;
+    BG_SYSREMOVE:
+      begin
+        if FSysRemOk then
+        begin
+          for i := 0 to High(FSys) do
+            if FSys[i].PkgName = FSysRem.PkgName then
+              FSys[i].Removed := True;
+          ShowSys;
+          SetStatus(Format(_('Đã gỡ %s cho tài khoản này. Muốn dùng lại: chọn dòng rồi bấm Mở trong Store.'), [FSysRem.Name]));
+          RefreshDisks;
+        end
+        else
+          SetStatus(_('Lỗi:') + ' ' + FSysErr);
       end;
     BG_LEFTCLEAN:
       begin
@@ -5109,6 +5592,16 @@ begin
     AppSizeScanClick(nil);
   if (Pages.ActivePage = TsSoft) and not FInstScanned and not FDemo and (FBg = nil) then
     InstScanClick(nil);
+  if (Pages.ActivePage = TsSys) and not FDemo then
+  begin
+    if not FStartShown then
+    begin
+      FStart := ListStartup;
+      ShowStartup;
+    end;
+    if not FSysScanned and SysAppsSupported and (FBg = nil) then
+      SysScanClick(nil);
+  end;
 end;
 
 procedure TMainForm.TimerTick(Sender: TObject);
@@ -5166,7 +5659,7 @@ end;
 { F1: mở Hướng dẫn đúng mục của thẻ đang xem (số mục giống nhau ở bản Việt / Anh) }
 procedure TMainForm.FormKey(Sender: TObject; var Key: Word; Shift: TShiftState);
 const
-  TabSec: array[0..7] of string = ('3', '4', '5', '6', '7', '8', '9', '10');
+  TabSec: array[0..8] of string = ('3', '4', '5', '6', '7', '8', '9', '10', '11');
 begin
   if (Key = VK_OEM_COMMA) and (Shift = [ssCtrl]) then
   begin
@@ -5176,7 +5669,7 @@ begin
   else if (Key = VK_F1) and (Shift = []) then
   begin
     Key := 0;
-    if Pages.ActivePageIndex in [0..7] then
+    if Pages.ActivePageIndex in [0..8] then
       ShowGuide(gkUser, TabSec[Pages.ActivePageIndex])
     else
       ShowGuide(gkUser);
@@ -5292,6 +5785,9 @@ begin
   v := EnvUtf8('TCK_SOFTPAGE');
   if v <> '' then
     SoftNav.ActivePage := SoftNav.PageAt(EnsureRange(StrToIntDef(v, 0), 0, SoftNav.Count - 1));
+  v := EnvUtf8('TCK_SYSPAGE');
+  if v <> '' then
+    SysNav.ActivePage := SysNav.PageAt(EnsureRange(StrToIntDef(v, 0), 0, SysNav.Count - 1));
   v := EnvUtf8('TCK_STOPAGE');
   if v <> '' then
     StoNav.ActivePage := StoNav.PageAt(EnsureRange(StrToIntDef(v, 0), 0, StoNav.Count - 1));
@@ -5381,6 +5877,7 @@ begin
     DemoStorage;
     DemoAppSize;
     DemoInst;
+    DemoSys;
   end;
   v := LowerCase(EnvUtf8('TCK_DLG'));
   if v = 'about' then

@@ -126,6 +126,20 @@ run=$(grep -oE '[0-9]{8}-[0-9]{6}(-[0-9]+)?' "$T/left2.txt" | head -1)
 $L "$CLI" --undo "$run" > /dev/null
 [ "$(cat "$H5/.config/foobar-studio/sub/a.txt")" = a ] && [ -f "$H5/.local/share/Acme Soft/FooBar Studio/c" ] || fail 'hoàn tác tệp còn sót không trả lại'
 
+echo '== Hệ thống (--system-apps --name: lời khuyên theo danh mục · --startup-apps: autostart, tệp người dùng ghi đè)'
+"$CLI" --lang vi --system-apps --name Microsoft.BingWeather | grep -q '^Gỡ được' || fail 'BingWeather phải là Gỡ được'
+"$CLI" --lang vi --system-apps --name Microsoft.WindowsStore | grep -q '^Nên giữ' || fail 'Microsoft Store phải là Nên giữ'
+"$CLI" --lang vi --system-apps --name Microsoft.HEVCVideoExtension | grep -q '^Nên giữ' || fail 'bộ giải mã phải là Nên giữ'
+"$CLI" --lang vi --system-apps --name Microsoft.XboxIdentityProvider | grep -q '^Nên giữ' || fail 'Xbox Identity phải là Nên giữ'
+"$CLI" --lang vi --system-apps --name Microsoft.GamingApp | grep -q '^Cân nhắc' || fail 'Xbox phải là Cân nhắc'
+"$CLI" --lang vi --system-apps --name MicrosoftWindows.Client.CBS | grep -q '^Nên giữ' || fail 'thành phần Windows phải là Nên giữ'
+H6=$T/autohome; mkdir -p "$H6/cfg/autostart"
+printf '[Desktop Entry]\nName=Chat App\nExec=/opt/chat --min\n' > "$H6/cfg/autostart/chat.desktop"
+printf '[Desktop Entry]\nName=Updater\nExec=/opt/upd\nHidden=true\n' > "$H6/cfg/autostart/upd.desktop"
+env XDG_CONFIG_HOME="$H6/cfg" "$CLI" --lang vi --startup-apps > "$T/start.txt"
+grep -q 'Chat App' "$T/start.txt" && grep -q '/opt/chat --min' "$T/start.txt" || fail '--startup-apps thiếu mục'
+grep 'Updater' "$T/start.txt" | grep -qv 'bật' || fail 'mục Hidden=true phải là đã tắt'
+
 echo '== Dung lượng › Chuyển sang ổ khác (--move / --move-back, /dev/shm làm "ổ khác")'
 if [ -d /dev/shm ] && [ "$(stat -c %d /dev/shm)" != "$(stat -c %d "$T")" ]; then
   H3=$T/relhome; mkdir -p "$H3/.gradle/caches/x" "$H3/.gradle/wrapper"

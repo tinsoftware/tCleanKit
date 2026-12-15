@@ -80,6 +80,9 @@ function HomeDir: string;
 { tệp dữ liệu quy tắc nhúng trong exe }
 function EmbeddedRulesJson: string;
 
+{ khớp mẫu * và ? (phân biệt hoa thường) }
+function WildMatch(const S, P: string): Boolean;
+
 implementation
 
 uses

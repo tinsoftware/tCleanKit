@@ -114,6 +114,7 @@ type
     FHover, FLastIdx: Integer;
     FLastCaps: string;
     FRects: array of TRect;
+    FIconOnly: array of Boolean;   // hẹp quá: thẻ không chọn chỉ còn biểu tượng (tên hiện khi rê chuột)
     function Caps: string;
     procedure SplitCap(const C: string; out T, N: string);
     procedure Measure;
@@ -762,24 +763,41 @@ end;
 
 procedure TTabBar.Measure;
 var
-  i, x, w: Integer;
+  i, x, w, pad, pass, tot: Integer;
   t, n: string;
+  ico: Boolean;
 begin
   SetLength(FRects, FPages.PageCount);
+  SetLength(FIconOnly, FPages.PageCount);
   Canvas.Font := Font;
   Canvas.Font.Name := UIFontHead;
   Canvas.Font.Style := [fsBold];
-  x := S(12);
-  for i := 0 to FPages.PageCount - 1 do
+  // 0: rộng rãi · 1: bớt khoảng đệm · 2: thẻ không chọn chỉ còn biểu tượng
+  for pass := 0 to 2 do
   begin
-    SplitCap(FPages.Pages[i].Caption, t, n);
-    w := Canvas.TextWidth(t) + S(28);
-    if (i <= High(Icons)) and (Icons[i] <> '') then
-      Inc(w, S(24));
-    if n <> '' then
-      Inc(w, Canvas.TextWidth(n) + S(18));
-    FRects[i] := Rect(x, 0, x + w, ClientHeight);
-    Inc(x, w + S(2));
+    pad := IfThen(pass = 0, S(28), S(16));
+    x := S(12);
+    for i := 0 to FPages.PageCount - 1 do
+    begin
+      SplitCap(FPages.Pages[i].Caption, t, n);
+      ico := (i <= High(Icons)) and (Icons[i] <> '');
+      FIconOnly[i] := (pass = 2) and ico and (i <> FPages.ActivePageIndex);
+      if FIconOnly[i] then
+        w := S(46)
+      else
+      begin
+        w := Canvas.TextWidth(t) + pad;
+        if ico then
+          Inc(w, S(24));
+        if n <> '' then
+          Inc(w, Canvas.TextWidth(n) + S(18));
+      end;
+      FRects[i] := Rect(x, 0, x + w, ClientHeight);
+      Inc(x, w + S(2));
+    end;
+    tot := x;
+    if tot <= ClientWidth then
+      Break;
   end;
 end;
 
@@ -832,7 +850,11 @@ begin
     end;
     cv.Brush.Style := bsClear;
     cy := (ClientHeight - cv.TextHeight(t)) div 2;
-    x := r.Left + S(14);
+    x := r.Left + (r.Right - r.Left - cv.TextWidth(t) - S(24) - IfThen(n <> '', cv.TextWidth(n) + S(18), 0)) div 2;
+    if (i <= High(FIconOnly)) and FIconOnly[i] then
+      x := r.Left + (r.Right - r.Left - S(18)) div 2
+    else if not ((i <= High(Icons)) and (Icons[i] <> '')) then
+      Inc(x, S(12));
     if (i <= High(Icons)) and (Icons[i] <> '') then
     begin
       if act then
@@ -841,6 +863,10 @@ begin
         DrawIcon(cv, Icons[i], 'M', x, (ClientHeight - S(18)) div 2, S(18));
       Inc(x, S(24));
     end;
+    if (i <= High(FIconOnly)) and FIconOnly[i] then
+      t := '';
+    if t = '' then
+      n := '';
     cv.TextOut(x, cy, t);
     Inc(x, cv.TextWidth(t) + S(6));
     if n <> '' then
@@ -898,6 +924,13 @@ begin
       Cursor := crHandPoint
     else
       Cursor := crDefault;
+    // thẻ chỉ còn biểu tượng: tên hiện khi rê chuột
+    ShowHint := (i >= 0) and (i <= High(FIconOnly)) and FIconOnly[i];
+    if ShowHint then
+      Hint := FPages.Pages[i].Caption
+    else
+      Hint := '';
+    Application.CancelHint;
     Invalidate;
   end;
 end;

@@ -12,6 +12,7 @@ trang sản phẩm: https://tinsoftware.net/app/tcleankit
 - **Dung lượng (không xoá gì):** chuyển kho model AI, bản sao lưu iPhone, Android SDK, bộ đệm gói… **sang ổ khác** (liên kết
   thư mục ở chỗ cũ, đưa về được); **nén** thư mục game / chương trình và **Compact OS** bằng nén trong suốt có sẵn của Windows.
 - **Phần mềm:** dung lượng cài đặt từng phần mềm + tổng; gỡ cài đặt bằng trình gỡ chính thức rồi tìm tệp còn sót (vào cách ly, registry chỉ báo); kiểm tra & cập nhật qua winget / apt / Homebrew.
+- **Hệ thống:** ứng dụng Windows cài sẵn (Clipchamp, Tin tức, Xbox, Copilot, bản dùng thử…) kèm lời khuyên từng mục – Gỡ được · Cân nhắc · Nên giữ; gỡ cho tài khoản hiện tại, cài lại từ Microsoft Store; xem ứng dụng khởi động cùng máy.
 - **Máy chủ Windows / RDS** (Pro), **lịch dọn tự động** (Pro), **bản dòng lệnh**, **máy chủ MCP** cho trợ lý AI (dọn qua 2 bước xác nhận).
 - Không dọn registry, không thủ thuật hù doạ, không gửi dữ liệu về tinsoftware.
 
