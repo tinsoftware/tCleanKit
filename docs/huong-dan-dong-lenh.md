@@ -21,6 +21,7 @@ Cài đặt (cách dọn, số ngày cách ly, danh sách loại trừ, mục đ
 | `--undo <mã lần dọn>` | Trả các tệp đang cách ly về chỗ cũ |
 | `--quarantine` | Các lần dọn còn tệp trong cách ly |
 | `--purge <mã lần dọn>` · `--purge expired` | Xả cách ly (xoá hẳn) một lần dọn · mọi lần đã quá hạn |
+| `--apps [--min <MB>]` | Ứng dụng chiếm nhiều chỗ: ứng dụng phổ biến (liên lạc, trò chơi, trình duyệt, diệt virus…) + thư mục dữ liệu lớn tự phát hiện (mặc định từ 300 MB), cách giảm dung lượng |
 | `--relocate` | Dữ liệu ứng dụng chuyển sang ổ khác được (kho model AI, sao lưu iPhone, SDK, bộ đệm gói…): mã, dung lượng, nơi đang ở, cách chính thức |
 | `--move <mã> --to <thư mục ổ khác> --yes` | Chuyển sang ổ khác, để liên kết thư mục ở chỗ cũ (Windows: junction · Linux / macOS: symlink). Thiếu `--yes` chỉ in kế hoạch |
 | `--move-back <mã> --yes` | Đưa về chỗ cũ, bỏ liên kết |
@@ -64,6 +65,7 @@ tCleanKit-cli --history
 tCleanKit-cli --undo 20261215-093000
 tCleanKit-cli --purge expired
 tCleanKit-cli --explain win.component
+tCleanKit-cli --apps
 tCleanKit-cli --relocate
 tCleanKit-cli --move ollama --to D:\AppData --yes
 tCleanKit-cli --compact "C:\Program Files (x86)\Steam\steamapps\common" --algo xpress8k --yes

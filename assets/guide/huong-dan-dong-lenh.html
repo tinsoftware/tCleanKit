@@ -76,6 +76,7 @@ footer{margin-top:48px;padding-top:14px;border-top:1px solid var(--line);color:v
 <tr><td><code>--undo &lt;mã lần dọn&gt;</code></td><td>Trả các tệp đang cách ly về chỗ cũ</td></tr>
 <tr><td><code>--quarantine</code></td><td>Các lần dọn còn tệp trong cách ly</td></tr>
 <tr><td><code>--purge &lt;mã lần dọn&gt;</code> · <code>--purge expired</code></td><td>Xả cách ly (xoá hẳn) một lần dọn · mọi lần đã quá hạn</td></tr>
+<tr><td><code>--apps [--min &lt;MB&gt;]</code></td><td>Ứng dụng chiếm nhiều chỗ: ứng dụng phổ biến (liên lạc, trò chơi, trình duyệt, diệt virus…) + thư mục dữ liệu lớn tự phát hiện (mặc định từ 300 MB), cách giảm dung lượng</td></tr>
 <tr><td><code>--relocate</code></td><td>Dữ liệu ứng dụng chuyển sang ổ khác được (kho model AI, sao lưu iPhone, SDK, bộ đệm gói…): mã, dung lượng, nơi đang ở, cách chính thức</td></tr>
 <tr><td><code>--move &lt;mã&gt; --to &lt;thư mục ổ khác&gt; --yes</code></td><td>Chuyển sang ổ khác, để liên kết thư mục ở chỗ cũ (Windows: junction · Linux / macOS: symlink). Thiếu <code>--yes</code> chỉ in kế hoạch</td></tr>
 <tr><td><code>--move-back &lt;mã&gt; --yes</code></td><td>Đưa về chỗ cũ, bỏ liên kết</td></tr>
@@ -114,6 +115,7 @@ tCleanKit-cli --history
 tCleanKit-cli --undo 20261215-093000
 tCleanKit-cli --purge expired
 tCleanKit-cli --explain win.component
+tCleanKit-cli --apps
 tCleanKit-cli --relocate
 tCleanKit-cli --move ollama --to D:\AppData --yes
 tCleanKit-cli --compact &quot;C:\Program Files (x86)\Steam\steamapps\common&quot; --algo xpress8k --yes

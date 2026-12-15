@@ -163,6 +163,24 @@ panel). **Pick & clean in Details** jumps to the rule list.
 
 ## 7. Apps & Zalo
 
+The tab has 3 pages: **App storage** · **Zalo** · **App junk**.
+
+**App storage** – tCleanKit **finds** the apps taking the most space (measured on first visit, read-only, nothing is deleted):
+
+- **Popular apps** by kind: **Communication** (Zalo, Telegram, Discord, Teams, Slack, Zoom, Viber, WhatsApp, Messenger…),
+  **Media** (Spotify, CapCut, Adobe, OBS, iPhone backups), **Games** (Steam, Epic Games, Riot Games, Battle.net, EA app, Ubisoft,
+  GOG, Xbox, Garena, Roblox, Minecraft), **Browsers** (Chrome, Edge, Firefox, Cốc Cốc, Brave, Opera), **Antivirus** (Microsoft
+  Defender, Kaspersky, Avast / AVG, ESET, Bitdefender, Norton, McAfee, Malwarebytes, Bkav), **Cloud & office** (OneDrive, Google
+  Drive, Dropbox, Outlook), **Developer & AI** (Docker, JetBrains, VS Code, Android SDK, Ollama, LM Studio).
+- **Auto-detected**: other large data folders (300 MB and up) in AppData / ProgramData (Linux: `~/.config`, `~/.local/share`,
+  `~/.cache`; macOS: `~/Library`) – Microsoft Store package names are shortened. Folders of uninstalled apps may show up here
+  too (leftovers).
+- **How to reduce** column: the app's **own proper way** (e.g. Telegram › Manage storage, Steam uninstall games / move library,
+  OneDrive *Files On-Demand*, Outlook keep less mail offline). Antivirus: virus definitions are **not deleted** – use **one**
+  antivirus only.
+- **Clean this app's junk**: opens Details filtered to the selected app. **Move to another drive…**: opens Storage with the item
+  selected (if the app is in the catalog). A **+** after the size: some folders need admin rights to measure fully.
+
 **Zalo PC** often takes tens of GB because it keeps every photo, video and file received. Press **Scan Zalo**:
 
 - Top: **Zalo data** (`%APPDATA%\ZaloPC`), cache (`%LOCALAPPDATA%\ZaloPC`), **Zalo Received Files** – size, files, whether it is
@@ -178,7 +196,7 @@ panel). **Pick & clean in Details** jumps to the rule list.
 > ⚠️ Quit Zalo completely (including the tray icon) before moving. Zalo paths may change between Zalo versions – if tCleanKit
 > can't find Zalo, please send feedback to tinsoftware.
 
-**Other apps** – grouped: **Communication apps** (Zalo, Telegram Desktop, Discord, Microsoft Teams classic), **Media**
+**App junk** – grouped: **Communication apps** (Zalo, Telegram Desktop, Discord, Microsoft Teams classic), **Media**
 (Spotify, Adobe Media Cache, CapCut), **Games** (Steam web cache, Epic Games Launcher, Steam game shader cache, DirectX / NVIDIA /
 AMD shader cache) and **Other apps** (Microsoft Office). **Caches only** – accounts, messages, projects and installed games are
 untouched. Items of **running** apps are skipped. VS Code is in the Developer group.

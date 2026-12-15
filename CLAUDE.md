@@ -30,7 +30,7 @@
 Thẻ: **Dọn dẹp** (màn hình máy tính lớn: QUÉT RÁC → màn hình bừa bộn → robot hút bụi dọn → SẠCH BONG!) · **Chi tiết** (quy tắc,
 mức an toàn, đường dẫn thật, cách tự dọn bằng tay) · **Dung lượng** (không xoá gì: **Chuyển sang ổ khác** – dữ liệu lớn của
 ứng dụng + liên kết thư mục ở chỗ cũ, kèm *cách chính thức* của ứng dụng; **Nén** – Compact OS, nén thư mục WOF) · **AI & Lập trình** (kho model Ollama / Hugging Face / LM Studio, model trùng →
-hard link, cache pip / npm / Docker…) · **Ứng dụng** (Zalo: dung lượng, tài khoản, chuyển sang ổ khác bằng junction; ứng dụng khác) ·
+hard link, cache pip / npm / Docker…) · **Ứng dụng** (Dung lượng ứng dụng – tự tìm ứng dụng chiếm chỗ + cách giảm; Zalo: dung lượng, tài khoản, chuyển sang ổ khác bằng junction; Rác ứng dụng) ·
 **Phần mềm** (winget / apt / Homebrew) · **Lịch sử & cách ly** (hoàn tác, xả) · **Cài đặt**. Bản dòng lệnh `tCleanKit-cli` + máy chủ MCP.
 Free / Pro như tKit: Pro = lịch tự động, gói máy chủ, gộp model trùng, cho trợ lý AI dọn, báo cáo sạch (`tck_pro`).
 
@@ -48,6 +48,7 @@ Free / Pro như tKit: Pro = lịch tự động, gói máy chủ, gộp model tr
 | `tck_zalo` | `ZaloScan` (thư mục, tài khoản = thư mục số), `ZaloMove` / `ZaloUnmove` (Windows) = `RelocMove` / `RelocBack` với `Zalo.exe`, nhật ký `zalo-moves.tsv` | không |
 | `tck_relocate` | Dung lượng › Chuyển sang ổ khác: danh mục `RelocCatalog` (Ollama, LM Studio, Hugging Face, sao lưu iPhone, Telegram, Android SDK / AVD, Gradle, NuGet, npm, pip – mỗi mục có `Official` = cách chính thức), `RelocScan`, `RelocMove` (đóng app → chưa là liên kết → khác ổ, không ổ rời / mạng → đủ chỗ +512 MB → chép giữ ngày / thuộc tính / quyền, symlink bên trong chép nguyên → so số tệp & byte → `.tck-old` → junction (Win) / symlink → xoá; lỗi thì trả lại; `moves.tsv`), `RelocBack`, `LinkTarget`, `DirStats`, `SameVolume`. **Windows: tệp reparse (tệp nén WOF, OneDrive) là tệp thường – chỉ thư mục reparse mới là liên kết** (`IsLinkEntry`) | không |
 | `tck_compact` | Dung lượng › Nén (Windows 10+, NTFS): `wofutil.dll` nạp động – `CompactDir` / `UncompactDir` (XPRESS 4K/8K/16K, LZX; bỏ tệp < 8 KB, đuôi đã nén, tệp đang mở), `CompactMeasure` (`GetCompressedFileSizeW`), `CompactRefuse` (gốc ổ, thư mục Windows, không NTFS), `CompactOsState` (đoán qua tệp hệ thống đã nén WOF) / `CompactOsSet` (`compact /CompactOS:always\|never`, quyền quản trị) | không |
+| `tck_appsize` | Ứng dụng › Dung lượng ứng dụng: `AppCatalog` (ứng dụng phổ biến theo loại chat / media / games / browser / security / cloud / dev, mỗi mục có `Tip` = cách giảm đúng của ứng dụng, `Filter` lọc thẻ Chi tiết, `Reloc` mã Chuyển sang ổ khác) + tự phát hiện thư mục ≥ 300 MB trong AppData / ProgramData / `~/.config`… (gộp theo tên, trừ phần thuộc danh mục, `PrettyPackageName`); `AppSizeScan` chỉ đọc, dừng được; CLI `--apps` | không |
 | `tck_ai` | `AiStores`, `AiModelFiles` (≥ 50 MB, tên Ollama / HF), `AiFindDuplicates` (băm 4 MB đầu + cuối), `AiDedupGroup` (SHA-256 toàn tệp, cùng ổ, hard link, tự hoàn lại khi lỗi) | không |
 | `tck_soft` | `ListOutdated` / `UpgradeOne` (winget / apt / brew; `ParseWinget` theo vị trí cột) | không |
 | `tck_sched` | lịch dọn tự động: Task Scheduler (`tinsoftware\tCleanKit-auto`, XML) / systemd user timer / launchd → `tCleanKit-cli --auto` | không |
@@ -70,7 +71,7 @@ Free / Pro như tKit: Pro = lịch tự động, gói máy chủ, gộp model tr
 ## Thêm / sửa quy tắc dọn
 
 - Nhóm: `system`, `browser`, `chat` (ứng dụng liên lạc), `media`, `games`, `apps` (ứng dụng khác), `ai`, `dev`, `server` –
-  thẻ Ứng dụng › Ứng dụng khác hiện `chat`, `media`, `games`, `apps`; AI & Lập trình hiện `ai`, `dev`.
+  thẻ Ứng dụng › Rác ứng dụng hiện `chat`, `media`, `games`, `apps`; AI & Lập trình hiện `ai`, `dev`.
 - Sửa `data/rules.json` (id duy nhất `<hđh|nhóm>.<tên>`; có đủ `vi` / `en` / `dvi` / `den` / `how_vi` / `how_en`; đường dẫn dùng biến
   `%LOCALAPPDATA%`, `~`, `*` cho hồ sơ). Mức: 0 An toàn (cache tự tạo lại) · 1 Cân nhắc (mất tiện lợi / tải lại) · 2 Chuyên gia.
   **Không** thêm quy tắc xoá dữ liệu người dùng, registry, `WinSxS` / `Installer` xoá tay. Rồi `bash scripts/build-assets.sh` (kiểm tra
@@ -97,7 +98,7 @@ Free / Pro như tKit: Pro = lịch tự động, gói máy chủ, gộp model tr
 - Ảnh giao diện: `TCK_DATA=<thư mục tạm> TCK_DEMO=1 TCK_STATIC=1 xvfb-run ./bin/tCleanKit` với `TCK_STAGE=idle|scan|messy|clean|done`,
   `TCK_TAB=0..7` (Dọn dẹp · Chi tiết · Dung lượng · AI & Lập trình · Ứng dụng · Phần mềm · Lịch sử & cách ly · Cài đặt),
   `TCK_STOPAGE=0..1` (Chuyển sang ổ khác · Nén), `TCK_AIPAGE=0..1`,
-  `TCK_APPPAGE=0..1`, `TCK_SETPAGE=0..4` (Chung · Dọn dẹp & an toàn · Lịch tự động · Trợ lý AI (MCP) · Ứng dụng liên kết),
+  `TCK_APPPAGE=0..2` (Dung lượng ứng dụng · Zalo · Rác ứng dụng), `TCK_SETPAGE=0..4` (Chung · Dọn dẹp & an toàn · Lịch tự động · Trợ lý AI (MCP) · Ứng dụng liên kết),
   `TCK_SOFT=1` (danh sách phần mềm mẫu), `TCK_DLG=about|pro|confirm|text|update|restart`. `TCK_DATA` cũng tắt tự kiểm tra cập nhật.
 - Tự cập nhật: `UpdateRepo` (`tinsoftware/tCleanKit-releases`) → `UpdateRepo2` (`tinsoftware/tCleanKit`) → `UpdateJsonUrl`; cách làm như tNetKit.
 - Phát hành: Actions › Run workflow › tích *Phát hành bản mới* – số tự tăng `VERSION` + `.n`; ghi chú tự sinh từ lịch sử git

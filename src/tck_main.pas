@@ -14,7 +14,7 @@ uses
   Clipbrd, Math, StrUtils, tck_field, tck_ui, tck_combo, tck_menu, tck_subnav, tck_promo, tck_brand, tck_i18n, tck_sys,
   tck_rules, tck_scan, tck_clean, tck_model, tck_jobs, tck_zalo, tck_ai, tck_soft, tck_sched, tck_stage, tck_update,
   tck_guideform, tck_dialogs, tck_mcp, tck_license, tck_pro, tck_proform, tkit_link, tck_kitlink, tck_mcpclients,
-  tck_relocate, tck_compact, tck_drive, SyncObjs;
+  tck_relocate, tck_compact, tck_drive, tck_appsize, SyncObjs;
 
 type
   { Dung lượng › Nén: một dòng thư mục }
@@ -144,6 +144,14 @@ type
     FRelProcs: TStringArray;
     FRelApp: string;
     FRelScanned: Boolean;
+    FRelWant: string;               // mục Chuyển sang ổ khác cần chọn sau khi đo xong (từ thẻ Ứng dụng)
+    // Ứng dụng › Dung lượng ứng dụng
+    LvAppSize: TListView;
+    LblAppSize: TLabel;
+    BtnAppStop: TTckButton;
+    ILKinds: TImageList;
+    FAppUse: TAppUses;
+    FAppCancel, FAppScanned: Boolean;
     FComp: array of TCompRow;
     FCompExtra: TStringArray;
     FCompDir: string;
@@ -226,6 +234,17 @@ type
     procedure OnBgProg(const Cur: string; Done, Total: Int64);
     procedure RelScanClick(Sender: TObject);
     procedure BgRelScan;
+    procedure BgAppSize;
+    procedure AppScanCur(const Cur: string);
+    procedure AppSizeScanClick(Sender: TObject);
+    procedure AppSizeStopClick(Sender: TObject);
+    procedure AppSizeCleanClick(Sender: TObject);
+    procedure AppSizeMoveClick(Sender: TObject);
+    procedure AppSizeOpenClick(Sender: TObject);
+    procedure AppSizeSelect(Sender: TObject; Item: TListItem; Selected: Boolean);
+    procedure ShowAppSize;
+    function SelAppUse: Integer;
+    procedure DemoAppSize;
     procedure ShowReloc;
     function SelReloc: Integer;
     procedure RelOpenClick(Sender: TObject);
@@ -357,6 +376,7 @@ const
   BG_COMPSCAN = 12;
   BG_COMP = 13;
   BG_COMPOS = 14;
+  BG_APPSIZE = 15;
 
 { ---------- TUpdTask ---------- }
 
@@ -857,6 +877,7 @@ end;
 
 procedure TMainForm.BuildAppsTab;
 var
+  v: string;
   pg, bar, tp, bot: TPanel;
   b: TTckButton;
   sp: TSplitter;
@@ -864,6 +885,44 @@ begin
   TsApps := Pages.AddTabSheet;
   TsApps.Caption := _('Ứng dụng');
   AppNav := TTckSubNav.CreateNav(Self, TsApps, True);
+  // Dung lượng ứng dụng: tự tìm ứng dụng chiếm nhiều chỗ (danh mục + tự phát hiện)
+  pg := AppNav.AddPage(_('Dung lượng ứng dụng'), 'hard-drive');
+  bar := MkBar(pg);
+  b := MkBtn(bar, _('Quét'), 'scan-search', bkPrimary, @AppSizeScanClick);
+  b.Upper := True;
+  b.FitWidth;
+  bar.Tag := b.Left + b.Width + S(6);
+  BtnAppStop := MkBtn(bar, '', 'x', bkLight, @AppSizeStopClick);
+  BtnAppStop.IconOnly := True;
+  BtnAppStop.Hint := _('Dừng');
+  BtnAppStop.ShowHint := True;
+  BtnAppStop.Enabled := False;
+  b := MkBtn(bar, _('Dọn rác của ứng dụng'), 'brush-cleaning', bkLight, @AppSizeCleanClick);
+  b.Hint := _('Mở thẻ Chi tiết, lọc sẵn các mục dọn của ứng dụng đang chọn');
+  b.ShowHint := True;
+  MkBtn(bar, _('Chuyển sang ổ khác…'), 'folder-input', bkLight, @AppSizeMoveClick);
+  b := MkBtn(bar, '', 'folder-open', bkLight, @AppSizeOpenClick);
+  b.IconOnly := True;
+  b.Hint := _('Mở thư mục đang chọn');
+  b.ShowHint := True;
+  LblAppSize := MkNote(pg, _('tCleanKit tự tìm ứng dụng đang chiếm nhiều chỗ: ứng dụng phổ biến (liên lạc, trò chơi, trình duyệt, diệt virus…) và thư mục dữ liệu lớn khác.') + ' ' +
+    _('Chỉ đo, không xoá gì. Chọn một dòng để xem cách giảm dung lượng đúng cách.'));
+  LblAppSize.Font.Color := ClrText;
+  LblAppSize.BorderSpacing.Top := S(4);
+  bot := TPanel.Create(Self);
+  bot.Parent := pg;
+  bot.Align := alClient;
+  bot.BevelOuter := bvNone;
+  bot.Color := clWhite;
+  bot.BorderSpacing.Around := S(10);
+  LvAppSize := MkList(bot, [_('Ứng dụng'), _('Loại'), _('Dung lượng'), _('Tệp'), _('Cách giảm dung lượng'), _('Thư mục')],
+    [190, 150, 100, 70, 520, 330]);
+  ILKinds := MakeImageList(Self, 16);
+  for v in ['message-circle', 'clapperboard', 'gamepad-2', 'globe', 'shield-check', 'cloud-download', 'terminal', 'app-window'] do   {noi18n}
+    AddIconToList(ILKinds, v, 'D');
+  LvAppSize.SmallImages := ILKinds;
+  LvAppSize.OnSelectItem := @AppSizeSelect;
+
   pg := AppNav.AddPage('Zalo', 'message-circle');  {noi18n}
   bar := MkBar(pg);
   b := MkBtn(bar, _('Quét Zalo'), 'scan-search', bkPrimary, @ZaloScanClick);
@@ -909,7 +968,7 @@ begin
   LvZAcc.OnCustomDrawSubItem := @RulesDraw;
   LvZAcc.OnCustomDrawItem := @RulesDrawItem;
 
-  pg := AppNav.AddPage(_('Ứng dụng khác'), 'app-window');
+  pg := AppNav.AddPage(_('Rác ứng dụng'), 'brush-cleaning');
   bar := MkBar(pg);
   MkBtn(bar, _('Quét'), 'scan-search', bkLight, @ScanClick);
   b := MkBtn(bar, _('Chọn & dọn ở thẻ Chi tiết'), 'list-checks', bkPrimary, @GoDetailsGroup);
@@ -2601,6 +2660,248 @@ begin
   RefreshRules;
 end;
 
+{ ---------- Ứng dụng › Dung lượng ứng dụng ---------- }
+
+procedure TMainForm.AppScanCur(const Cur: string);
+begin
+  FProgLock.Enter;
+  try
+    FProgCur := Cur;
+  finally
+    FProgLock.Leave;
+  end;
+end;
+
+procedure TMainForm.BgAppSize;
+begin
+  FAppUse := AppSizeScan(APP_MIN_AUTO, @FAppCancel, @AppScanCur);
+end;
+
+procedure TMainForm.AppSizeScanClick(Sender: TObject);
+begin
+  if FDemo then
+  begin
+    DemoAppSize;
+    Exit;
+  end;
+  FAppCancel := False;
+  if StartBg(@BgAppSize, BG_APPSIZE, _('Đang đo dung lượng ứng dụng…')) then
+    BtnAppStop.Enabled := True;
+end;
+
+procedure TMainForm.AppSizeStopClick(Sender: TObject);
+begin
+  FAppCancel := True;
+end;
+
+function TMainForm.SelAppUse: Integer;
+begin
+  Result := -1;
+  if (LvAppSize.Selected <> nil) and (LvAppSize.Selected.Index <= High(FAppUse)) then
+    Result := LvAppSize.Selected.Index;
+end;
+
+function KindImg(const Kind: string): Integer;
+begin
+  case Kind of
+    'chat': Result := 0;
+    'media': Result := 1;
+    'games': Result := 2;
+    'browser': Result := 3;
+    'security': Result := 4;
+    'cloud': Result := 5;
+    'dev': Result := 6;
+  else
+    Result := 7;
+  end;
+end;
+
+procedure TMainForm.ShowAppSize;
+var
+  u: TAppUse;
+  it: TListItem;
+  tot: Int64;
+  dirs: string;
+begin
+  tot := 0;
+  LvAppSize.Items.BeginUpdate;
+  try
+    LvAppSize.Items.Clear;
+    for u in FAppUse do
+    begin
+      it := LvAppSize.Items.Add;
+      it.Caption := u.Name;
+      it.ImageIndex := KindImg(u.Kind);
+      if u.Def < 0 then
+        it.SubItems.Add(_('Tự phát hiện'))
+      else
+        it.SubItems.Add(AppKindName(u.Kind));
+      it.SubItems.Add(HumanBytes(u.Bytes) + IfThen(u.Denied > 0, '+', ''));
+      it.SubItems.Add(IntToStr(u.Files));
+      dirs := string.Join('  ·  ', u.Dirs);
+      if u.Tip <> '' then
+        it.SubItems.Add(u.Tip)
+      else if u.Def < 0 then
+        it.SubItems.Add(_('Thư mục dữ liệu lớn – mở xem là của ứng dụng nào; còn dùng thì giữ, đã gỡ ứng dụng thì có thể là tệp còn sót.'))
+      else if u.Filter <> '' then
+        it.SubItems.Add(_('Bộ nhớ đệm dọn ở thẻ Chi tiết.'))
+      else
+        it.SubItems.Add('');
+      it.SubItems.Add(dirs);
+      Inc(tot, u.Bytes);
+    end;
+  finally
+    LvAppSize.Items.EndUpdate;
+  end;
+  if Length(FAppUse) = 0 then
+    LblAppSize.Caption := _('Không thấy ứng dụng nào đáng kể.')
+  else
+    LblAppSize.Caption := Format(_('%d ứng dụng / thư mục dữ liệu, tổng %s. Dấu + = có thư mục cần quyền quản trị mới đo hết. Chọn một dòng để xem cách giảm dung lượng đúng cách.'),
+      [Length(FAppUse), HumanBytes(tot)]);
+  if Pages.ActivePage = TsApps then
+    SetStatus(IfThen(FAppCancel, _('Đã dừng.') + ' ', '') + Format(_('%d mục, tổng %s.'), [Length(FAppUse), HumanBytes(tot)]));
+end;
+
+procedure TMainForm.AppSizeSelect(Sender: TObject; Item: TListItem; Selected: Boolean);
+var
+  k: Integer;
+  u: TAppUse;
+  t: string;
+begin
+  k := SelAppUse;
+  if not Selected or (k < 0) then
+    Exit;
+  u := FAppUse[k];
+  t := u.Name + ' · ' + HumanBytes(u.Bytes) + ' · ' + AppKindName(u.Kind);   {noi18n}
+  if u.Tip <> '' then
+    t := t + LineEnding + u.Tip;
+  if u.Denied > 0 then
+    t := t + LineEnding + Format(_('%d thư mục không đọc được (cần quyền quản trị) – dung lượng thật lớn hơn.'), [u.Denied]);
+  if (u.Filter = '') and (u.Reloc = '') and (u.Def >= 0) then
+    t := t + LineEnding + _('Chưa có quy tắc dọn riêng cho ứng dụng này – giảm dung lượng ngay trong ứng dụng.');
+  LblAppSize.Caption := t;
+end;
+
+procedure TMainForm.AppSizeCleanClick(Sender: TObject);
+var
+  k: Integer;
+begin
+  k := SelAppUse;
+  if k < 0 then
+  begin
+    SetStatus(_('Chọn một ứng dụng trong danh sách trước.'));
+    Exit;
+  end;
+  if FAppUse[k].Filter = '' then
+  begin
+    SetStatus(Format(_('Chưa có quy tắc dọn cho %s – xem cột Cách giảm dung lượng.'), [FAppUse[k].Name]));
+    Exit;
+  end;
+  if FAppUse[k].Filter = 'zalo' then   {noi18n}
+  begin
+    AppNav.ActivePage := AppNav.PageAt(1);
+    Exit;
+  end;
+  Pages.ActivePage := TsRules;
+  FCollapsed.Clear;
+  EFilter.Text := FAppUse[k].Filter;   // FilterChange → RefreshRules
+  RefreshRules;
+  PagesChange(nil);
+end;
+
+procedure TMainForm.AppSizeMoveClick(Sender: TObject);
+var
+  k: Integer;
+begin
+  k := SelAppUse;
+  if k < 0 then
+  begin
+    SetStatus(_('Chọn một ứng dụng trong danh sách trước.'));
+    Exit;
+  end;
+  if FAppUse[k].Filter = 'zalo' then   {noi18n}
+  begin
+    AppNav.ActivePage := AppNav.PageAt(1);
+    Exit;
+  end;
+  if FAppUse[k].Reloc = '' then
+  begin
+    SetStatus(Format(_('%s chưa có trong danh mục Chuyển sang ổ khác – xem cột Cách giảm dung lượng (nhiều ứng dụng có cách chuyển riêng).'),
+      [FAppUse[k].Name]));
+    Exit;
+  end;
+  FRelWant := FAppUse[k].Reloc;
+  Pages.ActivePage := TsStorage;
+  StoNav.ActivePage := StoNav.PageAt(0);
+  if FRelScanned then
+    ShowReloc
+  else
+    PagesChange(nil);
+end;
+
+procedure TMainForm.AppSizeOpenClick(Sender: TObject);
+var
+  k: Integer;
+begin
+  k := SelAppUse;
+  if (k >= 0) and (Length(FAppUse[k].Dirs) > 0) then
+    OpenDocument(FAppUse[k].Dirs[0]);
+end;
+
+procedure TMainForm.DemoAppSize;
+const
+  GB = Int64(1024) * 1024 * 1024;
+  MB = Int64(1024) * 1024;
+  procedure A(const Id, Dir: string; B: Int64; F: Integer);
+  var
+    cat: TAppDefs;
+    i, n: Integer;
+  begin
+    cat := AppCatalog;
+    n := Length(FAppUse);
+    SetLength(FAppUse, n + 1);
+    FAppUse[n] := Default(TAppUse);
+    FAppUse[n].Def := -1;
+    FAppUse[n].Kind := 'other';   {noi18n}
+    FAppUse[n].Name := Id;
+    for i := 0 to High(cat) do
+      if cat[i].Id = Id then
+      begin
+        FAppUse[n].Def := i;
+        FAppUse[n].Name := cat[i].Name;
+        FAppUse[n].Kind := cat[i].Kind;
+        FAppUse[n].Tip := cat[i].Tip;
+        FAppUse[n].Filter := cat[i].Filter;
+        FAppUse[n].Reloc := cat[i].Reloc;
+      end;
+    FAppUse[n].Dirs := [Dir];
+    FAppUse[n].Bytes := B;
+    FAppUse[n].Files := F;
+  end;
+begin
+  FAppUse := nil;
+  {$IFDEF WINDOWS}
+  A('steam', 'C:\Program Files (x86)\Steam', 186 * GB, 41200);   {noi18n}
+  A('telegram', 'C:\Users\an\AppData\Roaming\Telegram Desktop', 23 * GB, 18800);   {noi18n}
+  A('chrome', 'C:\Users\an\AppData\Local\Google\Chrome\User Data', 6 * GB, 52000);   {noi18n}
+  A('discord', 'C:\Users\an\AppData\Roaming\discord', 2 * GB, 7400);   {noi18n}
+  A('kaspersky', 'C:\ProgramData\Kaspersky Lab', 1800 * MB, 3100);   {noi18n}
+  A('Unity', 'C:\Users\an\AppData\LocalLow\Unity', 1400 * MB, 2200);   {noi18n}
+  A('defender', 'C:\ProgramData\Microsoft\Windows Defender', 1200 * MB, 900);   {noi18n}
+  A('spotify', 'C:\Users\an\AppData\Local\Spotify', 900 * MB, 1300);   {noi18n}
+  {$ELSE}
+  A('steam', '~/.local/share/Steam', 186 * GB, 41200);   {noi18n}
+  A('telegram', '~/.local/share/TelegramDesktop', 23 * GB, 18800);   {noi18n}
+  A('chrome', '~/.config/google-chrome', 6 * GB, 52000);   {noi18n}
+  A('flatpak', '~/.local/share/flatpak', 3 * GB, 60000);   {noi18n}
+  A('discord', '~/.config/discord', 2 * GB, 7400);   {noi18n}
+  A('Unity', '~/.config/unity3d', 1400 * MB, 2200);   {noi18n}
+  A('spotify', '~/.cache/spotify', 900 * MB, 1300);   {noi18n}
+  {$ENDIF}
+  FAppScanned := True;
+  ShowAppSize;
+end;
+
 { ---------- Dung lượng ---------- }
 
 procedure TMainForm.BuildStorageTab;
@@ -2772,6 +3073,7 @@ end;
 
 procedure TMainForm.ShowReloc;
 var
+  k: Integer;
   r: TRelocState;
   it: TListItem;
   tot: Int64;
@@ -2796,6 +3098,16 @@ begin
     end;
   finally
     LvReloc.Items.EndUpdate;
+  end;
+  if FRelWant <> '' then
+  begin
+    for k := 0 to High(FReloc) do
+      if FReloc[k].Item.Id = FRelWant then
+      begin
+        LvReloc.Items[k].Selected := True;
+        LvReloc.Items[k].MakeVisible(False);
+      end;
+    FRelWant := '';
   end;
   if Pages.ActivePage <> TsStorage then
     // bản mẫu / quét ngầm: không ghi đè dòng trạng thái của thẻ khác
@@ -3583,6 +3895,12 @@ begin
         FRelScanned := True;
         ShowReloc;
       end;
+    BG_APPSIZE:
+      begin
+        FAppScanned := True;
+        BtnAppStop.Enabled := False;
+        ShowAppSize;
+      end;
     BG_RELMOVE, BG_RELBACK:
       begin
         ShowReloc;
@@ -4258,6 +4576,8 @@ begin
   // lần đầu mở thẻ Dung lượng: tự đo (chỉ đọc)
   if (Pages.ActivePage = TsStorage) and not FRelScanned and not FDemo and (FBg = nil) then
     RelScanClick(nil);
+  if (Pages.ActivePage = TsApps) and not FAppScanned and not FDemo and (FBg = nil) then
+    AppSizeScanClick(nil);
 end;
 
 procedure TMainForm.TimerTick(Sender: TObject);
@@ -4299,7 +4619,9 @@ begin
     end;
     if total > 0 then
       SetStatus(Format('%s %d%% · %s / %s · %s', [FBgMsg, Round(files * 100 / total), HumanBytes(files),   {noi18n}
-        HumanBytes(total), ExtractFileName(cur)]));
+        HumanBytes(total), ExtractFileName(cur)]))
+    else if cur <> '' then
+      SetStatus(FBgMsg + ' ' + ExtractFileName(ExtractFileDir(cur)) + PathDelim + ExtractFileName(cur));
   end;
   if (FBg <> nil) and FBg.Done then
     BgFinished;
@@ -4523,6 +4845,7 @@ begin
     FAiDups[0].Saving := FAiFiles[0].Size;
     ShowAi;
     DemoStorage;
+    DemoAppSize;
   end;
   v := LowerCase(EnvUtf8('TCK_DLG'));
   if v = 'about' then

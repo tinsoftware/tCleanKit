@@ -15,7 +15,7 @@ implementation
 uses
   Classes, SysUtils, StrUtils, Math, fpjson, tck_brand, tck_sys, tck_i18n, tck_rules, tck_scan, tck_model, tck_clean,
   tck_jobs, tck_zalo, tck_ai, tck_soft, tck_sched, tck_mcp, tck_update, tck_license, tck_pro, tkit_link, tck_kitlink, tck_mcpclients,
-  tck_relocate, tck_compact;
+  tck_relocate, tck_compact, tck_appsize;
 
 function HasOpt(const Name: string): Boolean;
 var
@@ -38,12 +38,12 @@ begin
 end;
 
 const
-  CLI_OPTS: array[0..43] of string = ('--scan', '--clean', '--auto', '--rules', '--explain', '--history', '--undo',
+  CLI_OPTS: array[0..44] of string = ('--scan', '--clean', '--auto', '--rules', '--explain', '--history', '--undo',
     '--purge', '--quarantine', '--disk', '--zalo', '--move-zalo', '--unmove-zalo', '--ai', '--ai-dups', '--ai-dedup',
     '--outdated', '--upgrade', '--schedule', '--mcp', '--mcp-config', '--capabilities', '--find-app', '--version',
     '--help', '-h', '--check-update', '--license', '--machine-id', '--activate', '--deactivate', '--rules-json',
     '--update-rules', '--paths', '--mcp-clients', '--mcp-install', '--mcp-uninstall', '--relocate', '--move',
-    '--move-back', '--compact', '--uncompact', '--compact-info', '--compact-os');   {noi18n}
+    '--move-back', '--compact', '--uncompact', '--compact-info', '--compact-os', '--apps');   {noi18n}
 
 function IsCliMode: Boolean;
 var
@@ -72,6 +72,7 @@ begin
   WriteLn('  tCleanKit-cli --quarantine | --purge [mã|expired]  ' + _('xem / xả cách ly (xoá hẳn)'));  {noi18n}
   WriteLn;
   WriteLn(_('Dung lượng:'));
+  WriteLn('  --apps [--min <MB>]                                ' + _('ứng dụng chiếm nhiều chỗ (danh mục + tự phát hiện), cách giảm dung lượng'));  {noi18n}
   WriteLn('  --relocate                                         ' + _('dữ liệu ứng dụng chuyển sang ổ khác được (kho model AI, SDK…) và nơi đang ở'));  {noi18n}
   WriteLn('  --move <mã> --to <thư mục ổ khác> --yes            ' + _('chuyển sang ổ khác, để liên kết thư mục ở chỗ cũ'));  {noi18n}
   WriteLn('  --move-back <mã> --yes                             ' + _('đưa về chỗ cũ'));  {noi18n}
@@ -421,6 +422,22 @@ begin
     WriteLn(_('Lỗi:') + ' ' + err);
     Result := 1;
   end;
+end;
+
+function CmdApps: Integer;
+var
+  u: TAppUse;
+  min: Int64;
+begin
+  min := Int64(StrToIntDef(OptVal('--min'), 300)) * 1024 * 1024;
+  for u in AppSizeScan(min, nil, nil) do
+  begin
+    WriteLn(Format('%-26s %-22s %10s  %s', [u.Name, IfThen(u.Def < 0, _('Tự phát hiện'), AppKindName(u.Kind)),
+      HumanBytes(u.Bytes) + IfThen(u.Denied > 0, '+', ''), string.Join(' · ', u.Dirs)]));   {noi18n}
+    if u.Tip <> '' then
+      WriteLn('    ' + u.Tip);
+  end;
+  Result := 0;
 end;
 
 function CmdRelocate: Integer;
@@ -932,6 +949,8 @@ begin
     Result := CmdMoveZalo(True)
   else if HasOpt('--relocate') then
     Result := CmdRelocate
+  else if HasOpt('--apps') then
+    Result := CmdApps
   else if HasOpt('--move') then
     Result := CmdRelMove(False)
   else if HasOpt('--move-back') then

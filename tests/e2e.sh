@@ -103,6 +103,14 @@ ls "$H2/.config/Claude/" | grep -q 'bak-tck-' || fail '--mcp-install không sao 
 $M "$CLI" --lang vi --mcp-clients > "$T/mc.txt"; grep -q '^claude-desktop .*đã thêm' "$T/mc.txt" || fail '--mcp-clients sai'
 $M "$CLI" --mcp-uninstall cursor > /dev/null && ! grep -q tcleankit "$H2/.cursor/mcp.json" || fail '--mcp-uninstall sai'
 
+echo '== Ứng dụng › Dung lượng ứng dụng (--apps: danh mục + tự phát hiện, không đi theo symlink)'
+H4=$T/apphome; mkdir -p "$H4/.config/discord/Cache" "$H4/.config/BigThing" "$H4/.config/tiny" "$H4/.local/share"
+head -c 3000000 /dev/urandom > "$H4/.config/discord/Cache/a"; head -c 2500000 /dev/urandom > "$H4/.config/BigThing/b"
+echo x > "$H4/.config/tiny/c"; ln -s "$H4/.config/BigThing" "$H4/.local/share/LinkToBig"
+env HOME=$H4 "$CLI" --lang vi --apps --min 2 > "$T/apps.txt"
+grep -q '^Discord .*Liên lạc' "$T/apps.txt" && grep -q '^BigThing .*Tự phát hiện' "$T/apps.txt" || fail '--apps thiếu ứng dụng'
+! grep -q -e '^tiny' -e 'LinkToBig' "$T/apps.txt" || fail '--apps hiện mục nhỏ / đi theo symlink'
+
 echo '== Dung lượng › Chuyển sang ổ khác (--move / --move-back, /dev/shm làm "ổ khác")'
 if [ -d /dev/shm ] && [ "$(stat -c %d /dev/shm)" != "$(stat -c %d "$T")" ]; then
   H3=$T/relhome; mkdir -p "$H3/.gradle/caches/x" "$H3/.gradle/wrapper"

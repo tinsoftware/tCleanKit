@@ -71,6 +71,8 @@ function SameVolume(const A, B: string): Boolean;
 { ổ rời / ổ mạng – không nên làm nơi chứa dữ liệu ứng dụng }
 function IsRemovableOrRemote(const Dir: string): Boolean;
 function KillTreeDir(const Dir: string): Boolean;
+{ mục là liên kết – Windows: chỉ thư mục reparse (tệp nén WOF / OneDrive là tệp thường) }
+function IsLinkEntry(const Attr: LongInt): Boolean;
 
 implementation
 

@@ -163,6 +163,24 @@ build cache), Xcode DerivedData, **ổ ảo WSL / Docker Desktop phình to** (ch
 
 ## 7. Ứng dụng & Zalo
 
+Thẻ có 3 trang: **Dung lượng ứng dụng** · **Zalo** · **Rác ứng dụng**.
+
+**Dung lượng ứng dụng** – tCleanKit **tự tìm** ứng dụng đang chiếm nhiều chỗ (tự đo lần đầu mở thẻ, chỉ đọc, không xoá gì):
+
+- **Ứng dụng phổ biến** theo loại: **Liên lạc** (Zalo, Telegram, Discord, Teams, Slack, Zoom, Viber, WhatsApp, Messenger…),
+  **Đa phương tiện** (Spotify, CapCut, Adobe, OBS, sao lưu iPhone), **Trò chơi** (Steam, Epic Games, Riot Games, Battle.net, EA app,
+  Ubisoft, GOG, Xbox, Garena, Roblox, Minecraft), **Trình duyệt** (Chrome, Edge, Firefox, Cốc Cốc, Brave, Opera), **Diệt virus**
+  (Microsoft Defender, Kaspersky, Avast / AVG, ESET, Bitdefender, Norton, McAfee, Malwarebytes, Bkav), **Đám mây & văn phòng**
+  (OneDrive, Google Drive, Dropbox, Outlook), **Lập trình & AI** (Docker, JetBrains, VS Code, Android SDK, Ollama, LM Studio).
+- **Tự phát hiện**: thư mục dữ liệu lớn khác (từ 300 MB) trong AppData / ProgramData (Linux: `~/.config`, `~/.local/share`,
+  `~/.cache`; macOS: `~/Library`) – tên gói Microsoft Store được rút gọn cho dễ đọc. Thư mục của ứng dụng đã gỡ cũng có thể nằm
+  ở đây (tệp còn sót).
+- Cột **Cách giảm dung lượng**: cách **đúng của chính ứng dụng** (VD Telegram › Quản lý bộ nhớ, Steam gỡ game / chuyển thư viện,
+  OneDrive *Tệp theo yêu cầu*, Outlook giảm thư giữ ngoại tuyến). Phần mềm diệt virus: dữ liệu nhận diện virus **không xoá** –
+  chỉ nên dùng **một** phần mềm diệt virus.
+- **Dọn rác của ứng dụng**: mở thẻ Chi tiết lọc sẵn các mục dọn của ứng dụng đang chọn. **Chuyển sang ổ khác…**: mở thẻ
+  Dung lượng, chọn sẵn mục (nếu ứng dụng có trong danh mục). Dấu **+** sau dung lượng: có thư mục cần quyền quản trị mới đo hết.
+
 **Zalo PC** thường chiếm hàng chục GB vì lưu mọi ảnh, video, tệp đã nhận. Bấm **Quét Zalo**:
 
 - Bảng trên: **Dữ liệu Zalo** (`%APPDATA%\ZaloPC`), bộ đệm (`%LOCALAPPDATA%\ZaloPC`), **Zalo Received Files** – dung lượng, số tệp,
@@ -178,7 +196,7 @@ build cache), Xcode DerivedData, **ổ ảo WSL / Docker Desktop phình to** (ch
 > ⚠️ Thoát hẳn Zalo (cả biểu tượng ở khay hệ thống) trước khi chuyển. Đường dẫn Zalo có thể thay đổi theo phiên bản Zalo – nếu
 > tCleanKit không thấy Zalo, gửi phản hồi cho tinsoftware.
 
-**Ứng dụng khác** – chia nhóm: **Ứng dụng liên lạc** (Zalo, Telegram Desktop, Discord, Microsoft Teams bản cổ điển),
+**Rác ứng dụng** – chia nhóm: **Ứng dụng liên lạc** (Zalo, Telegram Desktop, Discord, Microsoft Teams bản cổ điển),
 **Đa phương tiện** (Spotify, Adobe Media Cache, CapCut), **Trò chơi** (bộ đệm trang web Steam, Epic Games Launcher, shader của
 game Steam, bộ nhớ đệm đồ hoạ DirectX / NVIDIA / AMD) và **Ứng dụng khác** (Microsoft Office). Chỉ dọn **bộ nhớ đệm** – dữ liệu
 tài khoản, tin nhắn, dự án, game đã cài **không bị đụng tới**. Mục của ứng dụng **đang mở** sẽ tự bỏ qua. VS Code nằm ở nhóm
