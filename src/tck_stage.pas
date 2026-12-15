@@ -196,6 +196,9 @@ begin
   inherited Create(AOwner);
   ControlStyle := ControlStyle + [csOpaque];
   FBuf := TBitmap.Create;
+  // 24 bit = đục hẳn: bản 32 bit trên Windows bị LCL coi là có alpha sau khi vẽ sprite PNG → nền gradient
+  // (alpha 0) trong suốt, khung cũ lúc phóng to / thu nhỏ hiện chồng lên (bóng ma)
+  FBuf.PixelFormat := pf24bit;
   FCache := TStringList.Create;
   FCache.OwnsObjects := True;
   FCache.Sorted := True;
