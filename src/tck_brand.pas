@@ -17,7 +17,7 @@ const
   UpdateRepo2  = 'tinsoftware/tCleanKit';
   UpdateJsonUrl = 'https://www.tinsoftware.net/tCleanKit-update.json';
   { bộ quy tắc dọn cập nhật qua mạng (có SHA-256 trong tệp kèm) – bản nhúng trong exe luôn dùng được khi không có mạng }
-  RulesUrl     = 'https://www.tinsoftware.net/tCleanKit-rules.json';
+  RulesUrl     = 'https://github.com/tinsoftware/tCleanKit-releases/releases/latest/download/tCleanKit-rules.json';   {noi18n}
   AppUrl       = 'https://tinsoftware.net/app/tcleankit';
   ReleasesUrl  = 'https://github.com/' + UpdateRepo + '/releases/latest';
   { hướng dẫn sử dụng – CI chép docs/*.md sang kho phát hành (công khai) khi phát hành }

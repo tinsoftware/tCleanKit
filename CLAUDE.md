@@ -67,7 +67,7 @@ Free / Pro như tKit: Pro = lịch tự động, gói máy chủ, gộp model tr
 - Sửa `data/rules.json` (id duy nhất `<hđh|nhóm>.<tên>`; có đủ `vi` / `en` / `dvi` / `den` / `how_vi` / `how_en`; đường dẫn dùng biến
   `%LOCALAPPDATA%`, `~`, `*` cho hồ sơ). Mức: 0 An toàn (cache tự tạo lại) · 1 Cân nhắc (mất tiện lợi / tải lại) · 2 Chuyên gia.
   **Không** thêm quy tắc xoá dữ liệu người dùng, registry, `WinSxS` / `Installer` xoá tay. Rồi `bash scripts/build-assets.sh` (kiểm tra
-  JSON, dựng `tck_data.res`) – commit cả `.res`. Bản phát hành bộ quy tắc: `RulesUrl` (app tự tải khi bật `RulesAutoUpdate`).
+  JSON, dựng `tck_data.res`) – commit cả `.res`. Bản phát hành bộ quy tắc: CI đăng `data/rules.json` thành `tCleanKit-rules.json` trong mỗi Release; `RulesUrl` = `releases/latest/download/tCleanKit-rules.json` của tCleanKit-releases (Cài đặt › Tải bộ quy tắc mới, `--update-rules`).
 - Đường dẫn ứng dụng chưa thử trên máy thật (VD Zalo các bản mới) ghi rõ trong mô tả / hướng dẫn, chờ phản hồi người dùng.
 
 ## Quy ước mã

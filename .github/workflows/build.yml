@@ -204,9 +204,11 @@ jobs:
           }
           # <tệp>.sha256 – tKit Link (KitInstall của app khác) kiểm SHA-256 trước khi cài: skill tkit-link mục 2
           [IO.File]::WriteAllText("$zip.sha256", "$sha  $zip`n", (New-Object Text.UTF8Encoding $false))
+          # bộ quy tắc của bản này – app tải ở Cài đặt › Tải bộ quy tắc mới (RulesUrl = releases/latest/download/tCleanKit-rules.json)
+          Copy-Item data/rules.json tCleanKit-rules.json
           Write-Manifest '${{ github.repository }}'
-          gh release create $tag $zip "$zip.sha256" tCleanKit-update.json --title "tCleanKit $tag" --notes-file $nf --latest --target $env:GITHUB_SHA
-          if ($LASTEXITCODE -ne 0) { gh release upload $tag $zip "$zip.sha256" tCleanKit-update.json --clobber; gh release edit $tag --notes-file $nf }
+          gh release create $tag $zip "$zip.sha256" tCleanKit-rules.json tCleanKit-update.json --title "tCleanKit $tag" --notes-file $nf --latest --target $env:GITHUB_SHA
+          if ($LASTEXITCODE -ne 0) { gh release upload $tag $zip "$zip.sha256" tCleanKit-rules.json tCleanKit-update.json --clobber; gh release edit $tag --notes-file $nf }
           # kho chỉ chứa bản phát hành, luôn công khai – cần secret RELEASES_TOKEN (fine-grained, Contents: write cho tinsoftware/tCleanKit-releases)
           if (-not $env:RELEASES_TOKEN) {
             Write-Warning 'Chưa có secret RELEASES_TOKEN – bỏ qua kho tinsoftware/tCleanKit-releases'
@@ -215,8 +217,8 @@ jobs:
           $env:GH_TOKEN = $env:RELEASES_TOKEN
           $rel = 'tinsoftware/tCleanKit-releases'
           Write-Manifest $rel
-          gh release create $tag $zip "$zip.sha256" tCleanKit-update.json --repo $rel --title "tCleanKit $tag" --notes-file $nf --latest
-          if ($LASTEXITCODE -ne 0) { gh release upload $tag $zip "$zip.sha256" tCleanKit-update.json --repo $rel --clobber; gh release edit $tag --repo $rel --notes-file $nf }
+          gh release create $tag $zip "$zip.sha256" tCleanKit-rules.json tCleanKit-update.json --repo $rel --title "tCleanKit $tag" --notes-file $nf --latest
+          if ($LASTEXITCODE -ne 0) { gh release upload $tag $zip "$zip.sha256" tCleanKit-rules.json tCleanKit-update.json --repo $rel --clobber; gh release edit $tag --repo $rel --notes-file $nf }
           if ($LASTEXITCODE -ne 0) { throw "Không đăng được lên $rel" }
           foreach ($g in 'huong-dan-su-dung.md', 'user-guide.md', 'huong-dan-dong-lenh.md') {
             $path = "docs/$g"

@@ -31,7 +31,7 @@ type
     AutoUpdate, AutoInstall: Boolean;
     LastUpdCheck: Double;
     SkipVersion, Proxy: string;
-    RulesAutoUpdate: Boolean;   // tải bộ quy tắc mới từ tinsoftware.net (kèm SHA-256)
+    RulesAutoUpdate: Boolean;   // tải bộ quy tắc mới từ Release chính thức (RulesUrl)
     CleanMode: Integer;
     QuarantineDays: Integer;
     Excludes: TStringList;      // loại trừ – dữ liệu cá nhân (xanh lá)
