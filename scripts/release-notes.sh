@@ -22,7 +22,7 @@ n=0
 while IFS= read -r h; do
   [ -z "$h" ] && continue
   subj=$(git log -1 --format=%s "$h" | sed -E 's/ \(#[0-9]+\)$//')
-  case "$subj" in Merge\ *|Revert\ \"Merge*|"Initial commit") continue ;; esac
+  case "$subj" in Merge\ *|Revert\ \"Merge*|"Initial commit"|TS-SKILL*|Skill\ *|i18n:*|"Ghi chú phát hành"*|CI:*|CI\ *) continue ;; esac   # việc nội bộ – người dùng không thấy
   echo "- $subj"
   n=$((n + 1))
   { git log -1 --format=%b "$h" | grep -E '^\* ' || true; } | sed -E 's/^\* +//; s/ \(#[0-9]+\)$//' | while IFS= read -r l; do
