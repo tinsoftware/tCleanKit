@@ -51,7 +51,7 @@ const
      Repo: 'tinsoftware/tNetKit'; Page: 'https://tinsoftware.net/app/tnetkit'),
     (Key: 'tva'; Name: 'tVideoAuto'; Exe: 'tVideoAuto'; Cli: 'tVideoAuto-cli'; CliUnix: 'tVideoAuto-cli';
      Repo: 'tinsoftware/tVideoAuto-releases'; Page: 'https://tinsoftware.net/app/tvideoauto'),
-    (Key: 'tck'; Name: 'tCleanKit'; Exe: 'tCleanKit'; Cli: 'tCleanKit-cli'; CliUnix: 'tcleankit-cli';
+    (Key: 'tck'; Name: 'tCleanKit'; Exe: 'tCleanKit'; Cli: 'tCleanKit-cli'; CliUnix: 'tckcli';
      Repo: 'tinsoftware/tCleanKit-releases'; Page: 'https://tinsoftware.net/app/tcleankit'));
 
 var
@@ -538,7 +538,7 @@ begin
   else if SameText(Key, 'tva') then
     Result := _('Tải video / playlist theo quy tắc, quản lý thư viện video và xử lý hàng loạt (cắt, đổi khung, tốc độ…).')
   else if SameText(Key, 'tck') then
-    Result := _('Dọn rác hệ thống, trình duyệt, Zalo, cache AI & lập trình an toàn – xem trước, cách ly, hoàn tác.')
+    Result := _('Dọn rác máy tính an toàn: tệp tạm, bộ nhớ đệm trình duyệt, Zalo, kho model AI & cache lập trình – xem trước, cách ly, hoàn tác.')
   else
     Result := '';
 end;

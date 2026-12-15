@@ -48,12 +48,13 @@ Free / Pro như tKit: Pro = lịch tự động, gói máy chủ, gộp model tr
 | `tck_soft` | `ListOutdated` / `UpgradeOne` (winget / apt / brew; `ParseWinget` theo vị trí cột) | không |
 | `tck_sched` | lịch dọn tự động: Task Scheduler (`tinsoftware\tCleanKit-auto`, XML) / systemd user timer / launchd → `tCleanKit-cli --auto` | không |
 | `tck_mcp` | máy chủ MCP stdio: 8 công cụ chỉ đọc + `clean_confirm` / `undo_run` (cần `McpWrite` + Pro); dọn luôn qua `plan_clean` (mã xác nhận) | không |
+| `tck_mcpclients` | tự thêm / gỡ máy chủ MCP `tcleankit` vào cấu hình trợ lý AI trên máy (skill tkit-link mục 7a – chép `tfa_mcpclients` của tFolderAudit): Claude Desktop (cả bản Store), Claude Code, Cursor, Windsurf, Antigravity, Gemini CLI, VS Code, Cline, Codex, LM Studio; sao lưu `.bak-tck-…`, `McpRepairJson` gộp nhiều khối `{ }`; Cài đặt › Trợ lý AI (`McpCliClick`, `McpCliRefresh`), CLI `--mcp-clients` / `--mcp-install` / `--mcp-uninstall`, e2e HOME giả | không |
 | `tck_cli` | bản dòng lệnh (xem `docs/huong-dan-dong-lenh.md`); mã thoát 0 / 1 / 2 / 3 cần `--yes` / 4 Pro | không |
 | `tck_stage` | `TStage` – **màn hình máy tính lớn** thẻ Dọn dẹp: trạng thái `ssIdle / ssScanning / ssMessy / ssCleaning / ssSpotless`, ảnh SVG gốc tự vẽ `assets/stage/*.svg` → PNG `ST_*` (`gen_assets.py`), co giãn bằng `TLazCanvas` + Mitchell (ảnh 32 bit có alpha: `Init_BPP32_B8G8R8A8_BIO_TTB` gán qua biến – gán thẳng vào thuộc tính `DataDescription` bị mất), rác rải tránh cột giữa, robot đi zigzag hút rác, pháo giấy; `Anim` tắt hiệu ứng | có |
 | `tck_main` | cửa sổ chính, 7 thẻ, việc nền `TBgTask`, cập nhật, bản mẫu `TCK_DEMO` | có |
 | `tck_dialogs` | Giới thiệu, `AskConfirm`, `AskText` (dữ liệu cá nhân xanh lá), Có bản mới, đếm ngược | có |
 | `tck_update`, `tck_license`, `tck_ed25519`, `tck_sha256`, `tck_pro`, `tck_proform` | tự cập nhật; mã kích hoạt tKit (`TCK-…` / `TCK1-…`), dùng thử 30 ngày | — |
-| `tkit_link`, `tck_kitlink` | tKit Link – `tkit_link` chép **y nguyên** từ tFolderAudit; `TCK_PAGES`, `TCK_CAPS`, nhận `--page <clean\|details\|ai\|apps\|software\|history\|settings\|scan>` | — |
+| `tkit_link`, `tck_kitlink` | tKit Link – `tkit_link` chép **y nguyên** từ tFolderAudit; `TCK_PAGES`, `TCK_CAPS` (`page,scan,mcp,mcp-clients,capabilities,find-app` – thêm thì sửa bảng mục 5 của skill ở bản gốc tFolderAudit), nhận `--page <clean\|details\|ai\|apps\|software\|history\|settings\|scan>` | — |
 | `tck_ui`, `tck_field`, `tck_combo`, `tck_menu`, `tck_subnav`, `tck_assets`, `tck_promo`, `tck_guide`, `tck_guideform`, `tck_i18n` | bộ giao diện tGKIT, Hướng dẫn, i18n | — |
 
 - Luồng nền (`TScanThread`, `TCleanThread`, `TBgTask`, `TUpdTask`) **không gọi ngược** vào giao diện: đồng hồ 300 ms hỏi tiến độ.

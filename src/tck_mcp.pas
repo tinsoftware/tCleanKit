@@ -42,7 +42,7 @@ implementation
 
 uses
   StrUtils, Math, jsonparser, tck_brand, tck_sys, tck_i18n, tck_rules, tck_scan, tck_model, tck_clean, tck_jobs,
-  tck_ai, tck_soft, tck_pro;
+  tck_ai, tck_soft, tck_pro, tck_sched;
 
 var
   Tools: array of TMcpTool;
@@ -553,9 +553,9 @@ function McpConfigSnippet: string;
 var
   exe: string;
 begin
-  exe := ExeDir + ExeName('tCleanKit-cli');
+  exe := CliPath;
   if not FileExists(exe) then
-    exe := ParamStr(0);
+    exe := ExpandFileName(ParamStr(0));
   Result := '{' + LineEnding + '  "mcpServers": {' + LineEnding + '    "tcleankit": {' + LineEnding +
     '      "command": "' + StringReplace(exe, '\', '\\', [rfReplaceAll]) + '",' + LineEnding +
     '      "args": ["--mcp"]' + LineEnding + '    }' + LineEnding + '  }' + LineEnding + '}';  {noi18n}

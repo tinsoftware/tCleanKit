@@ -91,4 +91,16 @@ out3=$(printf '%s\n' \
   "{\"jsonrpc\":\"2.0\",\"id\":5,\"method\":\"tools/call\",\"params\":{\"name\":\"clean_confirm\",\"arguments\":{\"confirm_code\":\"$code\"}}}" | "$CLI" --mcp)
 echo "$out3" | grep -qE '"isError" *: *true' || fail 'mã xác nhận dùng lại được – phải bị từ chối'
 
+echo '== Thêm vào trợ lý AI (--mcp-install): tệp Claude Desktop hai khối { } + mcpServers đặt nhầm trong preferences'
+H2=$T/mcphome; mkdir -p "$H2/.config/Claude" "$H2/.cursor" "$H2/.codex"
+printf '{"preferences":{"z":1.25,"mcpServers":{"tcleankit":{}}}}\n{"mcpServers":{"x":{"command":"y"}}}\n' > "$H2/.config/Claude/claude_desktop_config.json"
+printf 'model = "m"\n' > "$H2/.codex/config.toml"
+M="env HOME=$H2 XDG_CONFIG_HOME= PATH=/usr/bin:/bin"
+$M "$CLI" --mcp-install all > "$T/mi.txt" || { cat "$T/mi.txt"; fail '--mcp-install lỗi'; }
+python3 -c "import json,sys; d=json.load(open(sys.argv[1])); assert d['mcpServers']['tcleankit']['args']==['--mcp'] and 'x' in d['mcpServers'] and 'mcpServers' not in d['preferences'] and d['preferences']['z']==1.25, d" "$H2/.config/Claude/claude_desktop_config.json" || fail '--mcp-install Claude Desktop sai'
+python3 -c "import json,sys; assert 'tcleankit' in json.load(open(sys.argv[1]))['mcpServers']" "$H2/.cursor/mcp.json" && grep -q '^\[mcp_servers.tcleankit\]' "$H2/.codex/config.toml" || fail '--mcp-install Cursor / Codex sai'
+ls "$H2/.config/Claude/" | grep -q 'bak-tck-' || fail '--mcp-install không sao lưu'
+$M "$CLI" --lang vi --mcp-clients | grep -q '^claude-desktop .*đã thêm' || fail '--mcp-clients sai'
+$M "$CLI" --mcp-uninstall cursor > /dev/null && ! grep -q tcleankit "$H2/.cursor/mcp.json" || fail '--mcp-uninstall sai'
+
 echo "OK – mọi bước chạy đúng"

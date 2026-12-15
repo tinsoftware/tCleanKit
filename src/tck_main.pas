@@ -13,7 +13,7 @@ uses
   Classes, SysUtils, Forms, Controls, Graphics, Dialogs, StdCtrls, ExtCtrls, ComCtrls, Menus, LCLType, LCLIntf,
   Clipbrd, Math, StrUtils, tck_field, tck_ui, tck_combo, tck_menu, tck_subnav, tck_promo, tck_brand, tck_i18n, tck_sys,
   tck_rules, tck_scan, tck_clean, tck_model, tck_jobs, tck_zalo, tck_ai, tck_soft, tck_sched, tck_stage, tck_update,
-  tck_guideform, tck_dialogs, tck_mcp, tck_license, tck_pro, tck_proform, tkit_link, tck_kitlink;
+  tck_guideform, tck_dialogs, tck_mcp, tck_license, tck_pro, tck_proform, tkit_link, tck_kitlink, tck_mcpclients;
 
 type
   { TUpdTask – kiểm tra / tải bản mới }
@@ -98,6 +98,8 @@ type
     MExcl, MAiDirs, MMcpCfg: TMemo;
     LblUpd, LblClean, LblPro, LblRules, LblSched: TLabel;
     FKitLbl: array[0..High(KIT_APPS)] of TLabel;
+    FMcpCli: array of TLabel;   // Cài đặt › Trợ lý AI: trạng thái từng trợ lý AI (skill tkit-link mục 7a)
+    MMcpCode: TMemo;
     // trạng thái
     FTick: Integer;
     FScanTh: TScanThread;
@@ -224,6 +226,8 @@ type
     procedure SchedRemoveClick(Sender: TObject);
     procedure RulesUpdateClick(Sender: TObject);
     procedure CopyMcpClick(Sender: TObject);
+    procedure McpCliClick(Sender: TObject);
+    procedure McpCliRefresh;
     procedure DataDirClick(Sender: TObject);
     procedure RefreshKitApps;
     procedure KitActClick(Sender: TObject);
@@ -1199,22 +1203,77 @@ begin
   LblSched.Left := fx;
   LblSched.Width := fw;
 
+  { Trợ lý AI (MCP) – bố cục chung mọi app tKit: skill tkit-link mục 7a }
   Page(_('Trợ lý AI (MCP)'), 'bot');
   Sec(_('Trợ lý AI qua MCP'));
-  Wide(_('tCleanKit có máy chủ MCP (Model Context Protocol): Claude Desktop, VS Code, Cursor… xem ổ đĩa, quét rác, giải thích quy tắc, kho model AI, lịch sử dọn ngay trong cuộc trò chuyện.') +
+  Wide(_('Hỏi bằng lời trong Claude, Cursor, VS Code…: "máy còn bao nhiêu rác?", "model AI nào trùng?", "Zalo chiếm bao nhiêu?". Trợ lý AI tự chạy tCleanKit-cli --mcp – không cần mở app.') +
     ' ' + _('Dữ liệu chỉ đi tới trợ lý AI bạn dùng, không qua tinsoftware.'), ClrText, 60);
-  Lb(_('Cấu hình mẫu (claude_desktop_config.json)'));
+  XMcpWrite := TCheckBox.Create(Self);
+  XMcpWrite.Parent := box;
+  XMcpWrite.Caption := _('Cho trợ lý AI dọn & hoàn tác') + ProSuffix;
+  XMcpWrite.SetBounds(lx, y, S(760), S(24));
+  Inc(y, S(30));
+  KitNote(_('Mặc định chỉ xem. Bật thì vẫn luôn 2 bước: trợ lý lập kế hoạch kèm mã xác nhận, bạn đồng ý thì mới dọn.'), 22);
+  Sec(_('Thêm nhanh vào trợ lý AI trên máy này'));
+  KitNote(_('tCleanKit tự ghi đúng tệp cấu hình (cả bản Claude Desktop cài từ Microsoft Store): sao lưu tệp cũ, giữ nguyên các mục khác, tự sửa tệp lỗi do dán thêm khối { } hoặc dán nhầm vào "preferences".') +
+    ' ' + _('Xong thì thoát hẳn trợ lý AI rồi mở lại.'), 58);
+  b := MkBtnAt(box, _('Thêm vào mọi trợ lý AI có trên máy'), 'plug', bkPrimary, @McpCliClick, lx, y);
+  b.Upper := True;
+  b.FitWidth;
+  b.Tag := 9999;
+  Inc(y, S(48));
+  SetLength(FMcpCli, Length(MCP_CLIENTS));
+  for i := 0 to High(MCP_CLIENTS) do
+  begin
+    FMcpCli[i] := TLabel.Create(Self);
+    FMcpCli[i].Parent := box;
+    FMcpCli[i].ShowAccelChar := False;
+    FMcpCli[i].AutoSize := False;
+    FMcpCli[i].Layout := tlCenter;
+    FMcpCli[i].SetBounds(lx, y, S(500), S(32));
+    b := MkBtnAt(box, _('Thêm / sửa'), 'plus', bkLight, @McpCliClick, lx + S(510), y);
+    b.Tag := i * 10;
+    b := MkBtnAt(box, _('Gỡ'), 'trash-2', bkLight, @McpCliClick, b.Left + b.Width + S(8), y);
+    b.Tag := i * 10 + 1;
+    Inc(y, S(38));
+  end;
+  McpCliRefresh;
+  Inc(y, S(8));
+  Sec(_('Hoặc tự sửa tay – Claude Desktop từng bước'));
+  KitNote(_('1. Mở Claude Desktop › Settings › Developer › Edit Config (mở đúng tệp claude_desktop_config.json đang dùng).'), 22);
+  KitNote(_('2. Tệp trống hoặc chỉ có {} → thay bằng đoạn dưới. Tệp đã có nội dung → không dán thêm khối { } thứ hai: chỉ chép phần "mcpServers": {…} vào trong cặp { } ngoài cùng.'), 40);
+  KitNote(_('3. Lưu, thoát hẳn Claude (chuột phải biểu tượng ở khay hệ thống › Quit) rồi mở lại. Settings › Developer thấy tcleankit · running là xong.'), 40);
   MMcpCfg := TMemo.Create(Self);
   MMcpCfg.Parent := box;
   MMcpCfg.ReadOnly := True;
   MMcpCfg.ScrollBars := ssAutoBoth;
+  MMcpCfg.WordWrap := False;
   MMcpCfg.Text := McpConfigSnippet;
-  MMcpCfg.SetBounds(fx, y, fw, S(150));
-  Inc(y, S(158));
-  MkBtnAt(box, _('Sao chép cấu hình'), 'clipboard-copy', bkLight, @CopyMcpClick, fx, y);
+  MMcpCfg.SetBounds(lx, y, S(760), S(140));
+  Inc(y, S(148));
+  b := MkBtnAt(box, _('Sao chép cấu hình'), 'clipboard-copy', bkLight, @CopyMcpClick, lx, y);
+  b.Tag := 0;
   Inc(y, S(44));
-  XMcpWrite := Cb(_('Cho trợ lý AI dọn & hoàn tác') + ProSuffix,
-    _('Luôn 2 bước: trợ lý lập kế hoạch kèm mã xác nhận, bạn đồng ý thì mới dọn. Tắt = trợ lý chỉ xem.'));
+  Sec(_('Claude Code · VS Code'));
+  KitNote(_('Claude Code: chạy lệnh dưới trong cửa sổ lệnh rồi kiểm tra bằng claude mcp list. VS Code (Copilot – chế độ Agent): tạo .vscode/mcp.json như đoạn dưới.'), 40);
+  MMcpCode := TMemo.Create(Self);
+  MMcpCode.Parent := box;
+  MMcpCode.ReadOnly := True;
+  MMcpCode.ScrollBars := ssAutoBoth;
+  MMcpCode.WordWrap := False;
+  MMcpCode.Text := 'claude mcp add --scope user tcleankit -- "' + CliPath + '" --mcp' + LineEnding + LineEnding +   {noi18n}
+    '{' + LineEnding + '  "servers": {' + LineEnding + '    "tcleankit": { "type": "stdio", "command": "' +   {noi18n}
+    StringReplace(CliPath, '\', '\\', [rfReplaceAll]) + '", "args": ["--mcp"] }' + LineEnding + '  }' + LineEnding + '}';   {noi18n}
+  MMcpCode.SetBounds(lx, y, S(760), S(140));
+  Inc(y, S(148));
+  b := MkBtnAt(box, _('Sao chép'), 'clipboard-copy', bkLight, @CopyMcpClick, lx, y);
+  b.Tag := 1;
+  Inc(y, S(44));
+  Sec(_('Kết nối xong – hỏi thử'));
+  KitNote(_('Máy tôi có bao nhiêu rác? Mục nào an toàn để dọn?') + LineEnding +
+    _('Kho model Ollama / Hugging Face chiếm bao nhiêu, có model trùng không?') + LineEnding +
+    _('Zalo đang chiếm bao nhiêu dung lượng, của tài khoản nào?') + LineEnding +
+    _('Lập kế hoạch dọn các mục An toàn, cho tôi xem trước khi dọn.'), 84);
 
   { tKit Link – bố cục & chữ giống hệt tFolderAudit / tNetKit / tVideoAuto: skill tkit-link mục 6a }
   Page(KitLinkTitle, KIT_LINK_ICON);
@@ -2928,8 +2987,90 @@ end;
 
 procedure TMainForm.CopyMcpClick(Sender: TObject);
 begin
-  Clipboard.AsText := MMcpCfg.Text;
+  if (TComponent(Sender).Tag = 1) and (MMcpCode <> nil) then
+    Clipboard.AsText := MMcpCode.Text
+  else
+    Clipboard.AsText := MMcpCfg.Text;
   SetStatus(_('Đã chép cấu hình MCP.'));
+end;
+
+procedure TMainForm.McpCliRefresh;
+var
+  i: Integer;
+  st: TMcpClientState;
+begin
+  for i := 0 to High(FMcpCli) do
+    if FMcpCli[i] <> nil then
+    begin
+      st := McpClientState(i);
+      if st.Broken then
+      begin
+        FMcpCli[i].Caption := MCP_CLIENTS[i].Name + ' – ' + _('cấu hình lỗi / đặt sai chỗ – bấm Thêm / sửa');
+        FMcpCli[i].Font.Color := ClrDanger;
+      end
+      else if st.Configured then
+      begin
+        FMcpCli[i].Caption := MCP_CLIENTS[i].Name + ' – ' + _('đã thêm');
+        FMcpCli[i].Font.Color := ClrOk;
+      end
+      else if st.Installed then
+      begin
+        FMcpCli[i].Caption := MCP_CLIENTS[i].Name + ' – ' + _('có trên máy, chưa thêm');
+        FMcpCli[i].Font.Color := ClrInk;
+      end
+      else
+      begin
+        FMcpCli[i].Caption := MCP_CLIENTS[i].Name + ' – ' + _('không thấy trên máy');
+        FMcpCli[i].Font.Color := ClrMuted;
+      end;
+    end;
+end;
+
+{ Tag = chỉ số trợ lý AI × 10 + thao tác (0 thêm / sửa · 1 gỡ); 9999 = thêm vào mọi trợ lý AI có trên máy }
+procedure TMainForm.McpCliClick(Sender: TObject);
+var
+  k, a, i: Integer;
+  msg, all: string;
+  ok, done: Boolean;
+begin
+  k := TComponent(Sender).Tag;
+  all := '';
+  done := False;
+  Screen.Cursor := crHourGlass;
+  try
+    if k = 9999 then
+    begin
+      for i := 0 to High(MCP_CLIENTS) do
+        if McpClientState(i).Installed then
+        begin
+          ok := McpClientInstall(i, CliPath, [], msg);
+          all := all + IfThen(ok, '✓ ', '✗ ') + MCP_CLIENTS[i].Name + LineEnding + IfThen(msg <> '', msg + LineEnding);
+          done := True;
+        end;
+      if not done then
+        all := _('Không thấy trợ lý AI nào trên máy này – cài Claude Desktop (claude.ai/download) hoặc chọn từng dòng ở dưới để tạo cấu hình.');
+    end
+    else
+    begin
+      a := k mod 10;
+      k := k div 10;
+      if (k < 0) or (k > High(MCP_CLIENTS)) then
+        Exit;
+      if a = 1 then
+        ok := McpClientUninstall(k, msg)
+      else
+        ok := McpClientInstall(k, CliPath, [], msg);
+      all := IfThen(ok, IfThen(a = 1, _('Đã gỡ khỏi '), _('Đã thêm vào ')), _('Lỗi – ')) + MCP_CLIENTS[k].Name + LineEnding + msg;
+      done := ok and (a = 0);
+    end;
+  finally
+    Screen.Cursor := crDefault;
+  end;
+  McpCliRefresh;
+  if done then
+    all := all + LineEnding + _('Bước cuối: thoát hẳn trợ lý AI (Claude Desktop: chuột phải biểu tượng ở khay hệ thống › Quit) rồi mở lại.') + ' ' +
+      _('Trong chat mới hỏi: "Dùng tcleankit xem máy tôi có bao nhiêu rác?"');
+  AskConfirm(Self, _('Trợ lý AI (MCP)'), all, '', '');
 end;
 
 procedure TMainForm.DataDirClick(Sender: TObject);
@@ -3276,6 +3417,11 @@ begin
   TabBar.Sync;
   if Pages.ActivePage = TsHist then
     RefreshHistory;
+  if Pages.ActivePage = TsSettings then
+  begin
+    RefreshKitApps;
+    McpCliRefresh;
+  end;
   if (Pages.ActivePage = TsRules) and (FInfoRule < 0) then
     ShowRuleInfo(-1);
 end;

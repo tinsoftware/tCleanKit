@@ -28,6 +28,7 @@ function ShowUpdateDialog(AOwner: TComponent; const Version, Notes: string; Self
 function ShowRestartCountdown(AOwner: TComponent; const Version: string; Seconds: Integer): Boolean;
 { hộp hỏi lại theo mẫu tGKIT (thanh đầu · nội dung · chân cố định): Danger = nút chính màu cảnh báo }
 function AskConfirm(AOwner: TComponent; const Title, Txt, OkCap, OkIcon: string; Danger: Boolean = False): Boolean;
+{ OkCap = '' → hộp thông báo một nút Đóng }
 { hộp nhập một dòng chữ (VD tên gợi nhớ tài khoản Zalo – dữ liệu cá nhân, ô chữ xanh lá) }
 function AskText(AOwner: TComponent; const Title, Prompt: string; var Value: string; Personal: Boolean = False): Boolean;
 
@@ -623,6 +624,16 @@ begin
   Hd.Height := S(60);
   Hd.SubTitle := Title;
   Ft := MakeFooter(Result, W);
+  if OkCap = '' then
+  begin
+    { hộp thông báo: chỉ một nút Đóng }
+    b := DlgButton(Result, Ft, _('Đóng'), '', bkPrimary, 0, @Result.OkClick);
+    b.FitWidth;
+    b.Left := W - S(24) - b.Width;
+    b.Tag := 1;
+    Result.ActiveControl := b;
+    Exit;
+  end;
   DlgButton(Result, Ft, _('Huỷ'), '', bkLight, S(24), @Result.CancelClick);
   if Danger then
     b := DlgButton(Result, Ft, OkCap, OkIcon, bkWarn, 0, @Result.OkClick)

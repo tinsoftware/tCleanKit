@@ -14,7 +14,7 @@ uses
 const
   { khả năng tCleanKit nhận khi được app khác gọi (ghi danh + --capabilities) – thêm tham số mới thì thêm ở đây & bảng
     hợp đồng của skill tkit-link (bản gốc ở tFolderAudit) }
-  TCK_CAPS = 'page,scan,clean-plan,mcp,capabilities,find-app';   {noi18n}
+  TCK_CAPS = 'page,scan,mcp,mcp-clients,capabilities,find-app';   {noi18n}
   { giá trị --page tCleanKit hiểu (bản giao diện) }
   TCK_PAGES: array[0..6] of string = ('clean', 'details', 'ai', 'apps', 'software', 'history', 'settings');   {noi18n}
 

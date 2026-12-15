@@ -196,8 +196,24 @@ report (report only – truncate them properly with a full backup). Run as admin
 ## 12. AI assistant (MCP)
 
 tCleanKit has an **MCP server** (Model Context Protocol) so Claude Desktop, VS Code, Cursor… can check disks, scan junk, explain
-rules, list AI models, outdated software and history in the chat. Settings › AI assistant (MCP) has a **sample config** – **Copy
-config** and paste it into `claude_desktop_config.json`.
+rules, list AI models, outdated software and history in the chat. The assistant runs `tCleanKit-cli --mcp` itself – no need to
+open the app.
+
+**Quick way:** Settings › AI assistant (MCP) › click **ADD TO EVERY AI ASSISTANT ON THIS COMPUTER**. tCleanKit writes the right
+config file for Claude Desktop (including the Microsoft Store version), Claude Code, Cursor, Windsurf, Antigravity, Gemini CLI,
+VS Code (Copilot), Cline, Codex and LM Studio – only the ones installed. The old file is backed up as `<file>.bak-tck-<time>`
+first; other entries are kept; a file broken by a pasted second `{ }` block or an entry pasted into `"preferences"` is repaired.
+Each assistant has a status line (*not found on this computer* · *installed, not added* · **added** · *config error*) with
+**Add / fix** and **Remove**. Then **quit** the assistant completely (Claude Desktop: right-click the tray icon › Quit) and open it
+again.
+
+**By hand:** the same page shows the config snippet (with this computer's path) + **Copy config** for `claude_desktop_config.json`
+(Claude Desktop › Settings › Developer › Edit Config), the command `claude mcp add --scope user tcleankit -- "<tCleanKit-cli>" --mcp`
+for Claude Code and `.vscode/mcp.json` for VS Code. Command line: `--mcp-clients`, `--mcp-install <name|all>`,
+`--mcp-uninstall <name|all>`.
+
+Try asking: *"How much junk is on my PC? Which items are safe to clean?"* · *"How much space do my Ollama models use – any
+duplicates?"*
 
 Cleaning through an assistant is always **two steps**: the assistant calls `plan_clean` → gets a plan with a **6-digit
 confirmation code** (valid 10 minutes) → only after you agree does it call `clean_confirm` with that code. Turn off **Allow the

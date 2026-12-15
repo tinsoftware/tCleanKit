@@ -30,7 +30,9 @@ Cài đặt (cách dọn, số ngày cách ly, danh sách loại trừ, mục đ
 | `--schedule install\|remove\|status` | Lịch dọn tự động (PRO) theo Cài đặt |
 | `--rules-json` · `--update-rules` | In bộ quy tắc đang dùng · tải bộ quy tắc mới |
 | `--mcp` · `--mcp-config` | Máy chủ MCP (stdio) cho trợ lý AI · in cấu hình mẫu |
-| `--capabilities` · `--find-app tfa\|tnk\|tva` | tKit Link: khả năng nhận lệnh · tìm app tinsoftware khác |
+| `--mcp-clients` | Liệt kê trợ lý AI trên máy (Claude Desktop, Claude Code, Cursor, Windsurf, Antigravity, Gemini CLI, VS Code, Cline, Codex, LM Studio) và trạng thái |
+| `--mcp-install <tên\|all>` · `--mcp-uninstall <tên\|all>` | Tự thêm / gỡ `tcleankit` trong cấu hình trợ lý AI (sao lưu `<tệp>.bak-tck-…`, tự sửa tệp có hai khối `{ }`) |
+| `--capabilities` · `--find-app tfa\|tnk\|tva\|tck` | tKit Link: khả năng nhận lệnh · tìm app tinsoftware khác |
 | `--license` · `--machine-id` · `--activate <mã>` · `--deactivate` | Bản quyền Pro |
 | `--version` · `--check-update` | Phiên bản · kiểm tra bản mới |
 
@@ -77,5 +79,6 @@ tCleanKit-cli --clean --rules server --mode quarantine --yes
 `tCleanKit-cli --scan` scans (read-only). `--clean --yes` cleans the selected rules (`--rules` takes rule or group ids; without
 `--yes` it only prints the plan and exits 3). `--mode risk|quarantine|recycle|delete`, `--safe-only`, `--dry-run`. `--history`,
 `--undo <run>`, `--purge <run>|expired`. `--zalo`, `--move-zalo <dir> --to <dir>`, `--ai`, `--ai-dups`, `--ai-dedup --yes` (Pro),
-`--outdated`, `--upgrade <id>`, `--schedule install|remove|status` (Pro), `--mcp`. Exit codes: 0 ok, 1 error, 2 usage, 3 needs
+`--outdated`, `--upgrade <id>`, `--schedule install|remove|status` (Pro), `--mcp`, `--mcp-clients`, `--mcp-install <name|all>`, `--mcp-uninstall <name|all>`
+(adds / removes tcleankit in AI assistant configs, with a backup). Exit codes: 0 ok, 1 error, 2 usage, 3 needs
 `--yes`, 4 Pro locked.

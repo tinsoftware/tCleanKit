@@ -14,7 +14,7 @@ implementation
 
 uses
   Classes, SysUtils, StrUtils, Math, fpjson, tck_brand, tck_sys, tck_i18n, tck_rules, tck_scan, tck_model, tck_clean,
-  tck_jobs, tck_zalo, tck_ai, tck_soft, tck_sched, tck_mcp, tck_update, tck_license, tck_pro, tkit_link, tck_kitlink;
+  tck_jobs, tck_zalo, tck_ai, tck_soft, tck_sched, tck_mcp, tck_update, tck_license, tck_pro, tkit_link, tck_kitlink, tck_mcpclients;
 
 function HasOpt(const Name: string): Boolean;
 var
@@ -37,11 +37,11 @@ begin
 end;
 
 const
-  CLI_OPTS: array[0..33] of string = ('--scan', '--clean', '--auto', '--rules', '--explain', '--history', '--undo',
+  CLI_OPTS: array[0..36] of string = ('--scan', '--clean', '--auto', '--rules', '--explain', '--history', '--undo',
     '--purge', '--quarantine', '--disk', '--zalo', '--move-zalo', '--unmove-zalo', '--ai', '--ai-dups', '--ai-dedup',
     '--outdated', '--upgrade', '--schedule', '--mcp', '--mcp-config', '--capabilities', '--find-app', '--version',
     '--help', '-h', '--check-update', '--license', '--machine-id', '--activate', '--deactivate', '--rules-json',
-    '--update-rules', '--paths');   {noi18n}
+    '--update-rules', '--paths', '--mcp-clients', '--mcp-install', '--mcp-uninstall');   {noi18n}
 
 function IsCliMode: Boolean;
 var
@@ -80,7 +80,9 @@ begin
   WriteLn;
   WriteLn(_('Trợ lý AI & liên kết:'));
   WriteLn('  --mcp | --mcp-config                               ' + _('máy chủ MCP (stdio) cho trợ lý AI · cấu hình mẫu'));  {noi18n}
-  WriteLn('  --capabilities | --find-app tfa|tnk|tva            ' + _('tKit Link: khả năng nhận · tìm app tinsoftware khác'));  {noi18n}
+  WriteLn('  --mcp-clients                                      ' + _('liệt kê trợ lý AI trên máy (Claude Desktop, Claude Code, Cursor, VS Code…) và trạng thái'));  {noi18n}
+  WriteLn('  --mcp-install <tên|all> | --mcp-uninstall <tên|all> ' + _('tự thêm / gỡ tcleankit trong cấu hình trợ lý AI (sao lưu tệp cũ)'));  {noi18n}
+  WriteLn('  --capabilities | --find-app tfa|tnk|tva|tck        ' + _('tKit Link: khả năng nhận · tìm app tinsoftware khác'));  {noi18n}
   WriteLn;
   WriteLn(_('Bản quyền Pro (dùng thử 30 ngày; mã thoát 4 = tính năng PRO đang khoá):'));
   WriteLn('  --license | --machine-id | --activate <mã> | --deactivate');  {noi18n}
@@ -611,6 +613,68 @@ begin
   Result := 0;
 end;
 
+{ --mcp-clients · --mcp-install <key|all> · --mcp-uninstall <key|all> (skill tkit-link mục 7a) }
+function CmdMcpClients: Integer;
+var
+  v, msg, f, exe: string;
+  i: Integer;
+  st: TMcpClientState;
+  remove, ok, any: Boolean;
+begin
+  Result := 0;
+  if HasOpt('--mcp-clients') then
+  begin
+    for i := 0 to High(MCP_CLIENTS) do
+    begin
+      st := McpClientState(i);
+      WriteLn(Format('%-16s %-20s %s', [MCP_CLIENTS[i].Key, MCP_CLIENTS[i].Name,   {noi18n}
+        IfThen(st.Broken, _('cấu hình lỗi / đặt sai chỗ – chạy --mcp-install để sửa'), IfThen(st.Configured, _('đã thêm'),
+        IfThen(st.Installed, _('có trên máy – chưa thêm'), _('không thấy trên máy'))))]));
+      if st.Installed or st.Configured then
+        for f in st.Files do
+          WriteLn('                 ' + f);
+    end;
+    Exit(0);
+  end;
+  remove := HasOpt('--mcp-uninstall');
+  if remove then
+    v := OptVal('--mcp-uninstall')
+  else
+    v := OptVal('--mcp-install');
+  exe := CliPath;
+  if not FileExists(exe) then
+    exe := ExpandFileName(ParamStr(0));
+  any := False;
+  for i := 0 to High(MCP_CLIENTS) do
+  begin
+    if SameText(v, 'all') then   {noi18n}
+    begin
+      st := McpClientState(i);
+      if not (st.Installed or (remove and st.Configured)) then
+        Continue;
+    end
+    else if not SameText(v, MCP_CLIENTS[i].Key) then
+      Continue;
+    any := True;
+    if remove then
+      ok := McpClientUninstall(i, msg)
+    else
+      ok := McpClientInstall(i, exe, [], msg);
+    WriteLn(MCP_CLIENTS[i].Name + ': ' + IfThen(ok, IfThen(remove, _('đã gỡ'), _('đã thêm')), _('lỗi')));
+    if msg <> '' then
+      WriteLn('  ' + StringReplace(msg, LineEnding, LineEnding + '  ', [rfReplaceAll]));
+    if not ok then
+      Result := 1;
+  end;
+  if not any then
+  begin
+    WriteLn(_('Lỗi: cần tên trợ lý AI hoặc all – xem --mcp-clients'));
+    Exit(2);
+  end;
+  if not remove then
+    WriteLn(_('Thoát hẳn trợ lý AI (Claude Desktop: chuột phải biểu tượng ở khay hệ thống › Quit) rồi mở lại để nhận máy chủ MCP.'));
+end;
+
 function RunCli: Integer;
 var
   u: TUpdateInfo;
@@ -632,6 +696,8 @@ begin
     WriteLn(KitFindAppText(OptVal('--find-app'), Result))
   else if HasOpt('--help') or HasOpt('-h') then
     Help
+  else if HasOpt('--mcp-clients') or HasOpt('--mcp-install') or HasOpt('--mcp-uninstall') then
+    Result := CmdMcpClients
   else if HasOpt('--mcp-config') then
     WriteLn(McpConfigSnippet)
   else if HasOpt('--mcp') then

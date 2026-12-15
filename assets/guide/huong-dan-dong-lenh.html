@@ -85,7 +85,9 @@ footer{margin-top:48px;padding-top:14px;border-top:1px solid var(--line);color:v
 <tr><td><code>--schedule install\|remove\|status</code></td><td>Lịch dọn tự động (PRO) theo Cài đặt</td></tr>
 <tr><td><code>--rules-json</code> · <code>--update-rules</code></td><td>In bộ quy tắc đang dùng · tải bộ quy tắc mới</td></tr>
 <tr><td><code>--mcp</code> · <code>--mcp-config</code></td><td>Máy chủ MCP (stdio) cho trợ lý AI · in cấu hình mẫu</td></tr>
-<tr><td><code>--capabilities</code> · <code>--find-app tfa\|tnk\|tva</code></td><td>tKit Link: khả năng nhận lệnh · tìm app tinsoftware khác</td></tr>
+<tr><td><code>--mcp-clients</code></td><td>Liệt kê trợ lý AI trên máy (Claude Desktop, Claude Code, Cursor, Windsurf, Antigravity, Gemini CLI, VS Code, Cline, Codex, LM Studio) và trạng thái</td></tr>
+<tr><td><code>--mcp-install &lt;tên\|all&gt;</code> · <code>--mcp-uninstall &lt;tên\|all&gt;</code></td><td>Tự thêm / gỡ <code>tcleankit</code> trong cấu hình trợ lý AI (sao lưu <code>&lt;tệp&gt;.bak-tck-…</code>, tự sửa tệp có hai khối <code>{ }</code>)</td></tr>
+<tr><td><code>--capabilities</code> · <code>--find-app tfa\|tnk\|tva\|tck</code></td><td>tKit Link: khả năng nhận lệnh · tìm app tinsoftware khác</td></tr>
 <tr><td><code>--license</code> · <code>--machine-id</code> · <code>--activate &lt;mã&gt;</code> · <code>--deactivate</code></td><td>Bản quyền Pro</td></tr>
 <tr><td><code>--version</code> · <code>--check-update</code></td><td>Phiên bản · kiểm tra bản mới</td></tr>
 </tbody></table></div>
@@ -116,7 +118,7 @@ tCleanKit-cli --explain win.component</code></pre>
 <tr><td>4</td><td>Tính năng PRO đang khoá</td></tr>
 </tbody></table></div>
 <h2 id="5-english-summary">5. English summary</h2>
-<p><code>tCleanKit-cli --scan</code> scans (read-only). <code>--clean --yes</code> cleans the selected rules (<code>--rules</code> takes rule or group ids; without <code>--yes</code> it only prints the plan and exits 3). <code>--mode risk|quarantine|recycle|delete</code>, <code>--safe-only</code>, <code>--dry-run</code>. <code>--history</code>, <code>--undo &lt;run&gt;</code>, <code>--purge &lt;run&gt;|expired</code>. <code>--zalo</code>, <code>--move-zalo &lt;dir&gt; --to &lt;dir&gt;</code>, <code>--ai</code>, <code>--ai-dups</code>, <code>--ai-dedup --yes</code> (Pro), <code>--outdated</code>, <code>--upgrade &lt;id&gt;</code>, <code>--schedule install|remove|status</code> (Pro), <code>--mcp</code>. Exit codes: 0 ok, 1 error, 2 usage, 3 needs <code>--yes</code>, 4 Pro locked.</p>
+<p><code>tCleanKit-cli --scan</code> scans (read-only). <code>--clean --yes</code> cleans the selected rules (<code>--rules</code> takes rule or group ids; without <code>--yes</code> it only prints the plan and exits 3). <code>--mode risk|quarantine|recycle|delete</code>, <code>--safe-only</code>, <code>--dry-run</code>. <code>--history</code>, <code>--undo &lt;run&gt;</code>, <code>--purge &lt;run&gt;|expired</code>. <code>--zalo</code>, <code>--move-zalo &lt;dir&gt; --to &lt;dir&gt;</code>, <code>--ai</code>, <code>--ai-dups</code>, <code>--ai-dedup --yes</code> (Pro), <code>--outdated</code>, <code>--upgrade &lt;id&gt;</code>, <code>--schedule install|remove|status</code> (Pro), <code>--mcp</code>, <code>--mcp-clients</code>, <code>--mcp-install &lt;name|all&gt;</code>, <code>--mcp-uninstall &lt;name|all&gt;</code> (adds / removes tcleankit in AI assistant configs, with a backup). Exit codes: 0 ok, 1 error, 2 usage, 3 needs <code>--yes</code>, 4 Pro locked.</p>
 <footer>Phát triển bởi <b><span class="tin">tin</span><span class="sw">software</span></b> ·
 <a href="https://tinsoftware.net" class="ext" target="_blank">tinsoftware.net</a> · tinsoftware89@gmail.com</footer>
 </main></div><button class="top" title="↑">↑</button>

@@ -202,8 +202,21 @@ giao dịch Exchange (chỉ báo – dọn đúng cách bằng sao lưu đầy �
 ## 12. Trợ lý AI (MCP)
 
 tCleanKit có **máy chủ MCP** (Model Context Protocol) để Claude Desktop, VS Code, Cursor… xem tình trạng ổ đĩa, quét rác, giải
-thích quy tắc, kho model AI, phần mềm cũ, lịch sử dọn – ngay trong cuộc trò chuyện. Cài đặt › Trợ lý AI (MCP) có **cấu hình mẫu**
-– bấm **Sao chép cấu hình** rồi dán vào `claude_desktop_config.json`.
+thích quy tắc, kho model AI, phần mềm cũ, lịch sử dọn – ngay trong cuộc trò chuyện. Trợ lý AI tự chạy `tCleanKit-cli --mcp`, không
+cần mở app.
+
+**Cách nhanh:** Cài đặt › Trợ lý AI (MCP) › bấm **THÊM VÀO MỌI TRỢ LÝ AI CÓ TRÊN MÁY**. tCleanKit tự ghi đúng tệp cấu hình của
+Claude Desktop (cả bản cài từ Microsoft Store), Claude Code, Cursor, Windsurf, Antigravity, Gemini CLI, VS Code (Copilot), Cline,
+Codex và LM Studio – chỉ những trợ lý có trên máy. Trước khi sửa, tệp cũ được sao lưu thành `<tệp>.bak-tck-<thời gian>`; các mục
+khác giữ nguyên; tệp hỏng vì dán thêm khối `{ }` thứ hai hoặc dán nhầm vào `"preferences"` được tự sửa. Mỗi trợ lý một dòng
+trạng thái (*không thấy trên máy* · *có trên máy, chưa thêm* · **đã thêm** · *cấu hình lỗi*) với nút **Thêm / sửa** và **Gỡ**.
+Xong thì **thoát hẳn** trợ lý AI (Claude Desktop: chuột phải biểu tượng ở khay hệ thống › Quit) rồi mở lại.
+
+**Tự sửa tay:** cùng trang có đoạn cấu hình (đường dẫn đúng máy này) + **Sao chép cấu hình** để dán vào `claude_desktop_config.json`
+(Claude Desktop › Settings › Developer › Edit Config), lệnh `claude mcp add --scope user tcleankit -- "<tCleanKit-cli>" --mcp` cho
+Claude Code và `.vscode/mcp.json` cho VS Code. Dòng lệnh: `--mcp-clients`, `--mcp-install <tên|all>`, `--mcp-uninstall <tên|all>`.
+
+Hỏi thử: *"Máy tôi có bao nhiêu rác? Mục nào an toàn để dọn?"* · *"Kho model Ollama chiếm bao nhiêu, có model trùng không?"*
 
 Dọn qua trợ lý AI luôn **2 bước**: trợ lý gọi `plan_clean` → nhận kế hoạch kèm **mã xác nhận 6 số** (hết hạn sau 10 phút) → bạn
 đồng ý thì trợ lý mới gọi `clean_confirm` với đúng mã đó. Tắt **Cho trợ lý AI dọn & hoàn tác** thì trợ lý chỉ xem. Dữ liệu chỉ
