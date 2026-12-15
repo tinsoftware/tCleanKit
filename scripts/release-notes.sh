@@ -22,7 +22,7 @@ n=0
 while IFS= read -r h; do
   [ -z "$h" ] && continue
   subj=$(git log -1 --format=%s "$h" | sed -E 's/ \(#[0-9]+\)$//')
-  case "$subj" in Merge\ *|Revert\ \"Merge*) continue ;; esac
+  case "$subj" in Merge\ *|Revert\ \"Merge*|"Initial commit") continue ;; esac
   echo "- $subj"
   n=$((n + 1))
   { git log -1 --format=%b "$h" | grep -E '^\* ' || true; } | sed -E 's/^\* +//; s/ \(#[0-9]+\)$//' | while IFS= read -r l; do
@@ -34,6 +34,6 @@ while IFS= read -r h; do
 done < <(git log --no-merges --format=%H "$range" -- . ':(exclude)web' ':(exclude).github' | head -40)
 [ "$n" = 0 ] && echo "- Sửa lỗi nhỏ và cải thiện độ ổn định."
 echo
-echo "Bản Windows 64-bit portable: giải nén, chạy tCleanKit.exe (không cần Npcap, không cần quyền quản trị). Bản đang dùng tự cập nhật."
+echo "Bản Windows 64-bit portable: giải nén, chạy tCleanKit.exe (không cần cài đặt; vài mục dọn hệ thống cần chạy bằng quyền quản trị). Bản đang dùng tự cập nhật."
 [ -n "$prev" ] && echo "So với $prev."
 exit 0
