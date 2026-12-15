@@ -100,7 +100,31 @@ $M "$CLI" --mcp-install all > "$T/mi.txt" || { cat "$T/mi.txt"; fail '--mcp-inst
 python3 -c "import json,sys; d=json.load(open(sys.argv[1])); assert d['mcpServers']['tcleankit']['args']==['--mcp'] and 'x' in d['mcpServers'] and 'mcpServers' not in d['preferences'] and d['preferences']['z']==1.25, d" "$H2/.config/Claude/claude_desktop_config.json" || fail '--mcp-install Claude Desktop sai'
 python3 -c "import json,sys; assert 'tcleankit' in json.load(open(sys.argv[1]))['mcpServers']" "$H2/.cursor/mcp.json" && grep -q '^\[mcp_servers.tcleankit\]' "$H2/.codex/config.toml" || fail '--mcp-install Cursor / Codex sai'
 ls "$H2/.config/Claude/" | grep -q 'bak-tck-' || fail '--mcp-install không sao lưu'
-$M "$CLI" --lang vi --mcp-clients | grep -q '^claude-desktop .*đã thêm' || fail '--mcp-clients sai'
+$M "$CLI" --lang vi --mcp-clients > "$T/mc.txt"; grep -q '^claude-desktop .*đã thêm' "$T/mc.txt" || fail '--mcp-clients sai'
 $M "$CLI" --mcp-uninstall cursor > /dev/null && ! grep -q tcleankit "$H2/.cursor/mcp.json" || fail '--mcp-uninstall sai'
+
+echo '== Dung lượng › Chuyển sang ổ khác (--move / --move-back, /dev/shm làm "ổ khác")'
+if [ -d /dev/shm ] && [ "$(stat -c %d /dev/shm)" != "$(stat -c %d "$T")" ]; then
+  H3=$T/relhome; mkdir -p "$H3/.gradle/caches/x" "$H3/.gradle/wrapper"
+  head -c 300000 /dev/urandom > "$H3/.gradle/caches/x/a.jar"; echo hi > "$H3/.gradle/wrapper/b.txt"
+  ln -s ../wrapper/b.txt "$H3/.gradle/caches/lnk"; chmod +x "$H3/.gradle/wrapper/b.txt"
+  SUM0=$(cd "$H3/.gradle" && find . -type f -exec sha256sum {} + | sort | sha256sum)
+  DST=$(mktemp -d /dev/shm/tck-e2e.XXXX); trap 'rm -rf "$T" "$DST"' EXIT
+  R="env HOME=$H3 PATH=/usr/bin:/bin"
+  $R "$CLI" --lang vi --relocate > "$T/rel.txt"; grep -q '^gradle ' "$T/rel.txt" || fail '--relocate không thấy gradle'
+  set +e; $R "$CLI" --move gradle --to "$DST" > /dev/null; rc=$?; set -e
+  [ $rc = 3 ] || fail "--move thiếu --yes phải trả mã 3 (được $rc)"
+  $R "$CLI" --move gradle --to "$DST" --yes > /dev/null || fail '--move lỗi'
+  [ -L "$H3/.gradle" ] && [ -d "$DST/Gradle/.gradle/caches" ] || fail '--move chưa tạo liên kết / chưa chép'
+  [ ! -e "$H3/.gradle.tck-old" ] || fail '--move còn để lại .tck-old'
+  [ "$(cat "$H3/.gradle/caches/lnk")" = hi ] && [ -x "$H3/.gradle/wrapper/b.txt" ] || fail '--move làm hỏng liên kết / quyền tệp'
+  $R "$CLI" --move-back gradle --yes > /dev/null || fail '--move-back lỗi'
+  [ -d "$H3/.gradle" ] && [ ! -L "$H3/.gradle" ] && [ ! -e "$DST/Gradle" ] || fail '--move-back chưa trả về chỗ cũ'
+  SUM1=$(cd "$H3/.gradle" && find . -type f -exec sha256sum {} + | sort | sha256sum)
+  [ "$SUM0" = "$SUM1" ] && [ -L "$H3/.gradle/caches/lnk" ] || fail 'dữ liệu sau khi đưa về không khớp'
+  grep -q 'back$' "$TCK_DATA/moves.tsv" || fail 'thiếu nhật ký moves.tsv'
+else
+  echo '  (bỏ qua – không có /dev/shm khác phân vùng)'
+fi
 
 echo "OK – mọi bước chạy đúng"

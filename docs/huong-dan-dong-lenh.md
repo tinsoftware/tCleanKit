@@ -21,6 +21,13 @@ Cài đặt (cách dọn, số ngày cách ly, danh sách loại trừ, mục đ
 | `--undo <mã lần dọn>` | Trả các tệp đang cách ly về chỗ cũ |
 | `--quarantine` | Các lần dọn còn tệp trong cách ly |
 | `--purge <mã lần dọn>` · `--purge expired` | Xả cách ly (xoá hẳn) một lần dọn · mọi lần đã quá hạn |
+| `--relocate` | Dữ liệu ứng dụng chuyển sang ổ khác được (kho model AI, sao lưu iPhone, SDK, bộ đệm gói…): mã, dung lượng, nơi đang ở, cách chính thức |
+| `--move <mã> --to <thư mục ổ khác> --yes` | Chuyển sang ổ khác, để liên kết thư mục ở chỗ cũ (Windows: junction · Linux / macOS: symlink). Thiếu `--yes` chỉ in kế hoạch |
+| `--move-back <mã> --yes` | Đưa về chỗ cũ, bỏ liên kết |
+| `--compact-info <thư mục>` | Kích thước, kích thước trên ổ đĩa, số tệp đã nén (Windows) |
+| `--compact <thư mục> [--algo xpress4k\|xpress8k\|xpress16k\|lzx] --yes` | Nén thư mục bằng nén trong suốt của Windows (NTFS, như `compact /exe`) |
+| `--uncompact <thư mục> --yes` | Giải nén thư mục |
+| `--compact-os [status\|on\|off] [--yes]` | Nén hệ điều hành – Compact OS (Windows, quyền quản trị) |
 | `--zalo` | Dữ liệu Zalo PC: thư mục, tài khoản, dung lượng |
 | `--move-zalo <thư mục> --to <thư mục ổ khác>` | Chuyển dữ liệu Zalo sang ổ khác (junction, Windows) |
 | `--unmove-zalo <thư mục>` | Đưa dữ liệu Zalo về chỗ cũ |
@@ -38,7 +45,8 @@ Cài đặt (cách dọn, số ngày cách ly, danh sách loại trừ, mục đ
 
 ## 2. Tùy chọn khi dọn
 
-- `--rules` nhận **mã quy tắc** (`win.temp`, `br.chrome`) hoặc **mã nhóm** (`system`, `browser`, `apps`, `ai`, `dev`, `server`),
+- `--rules` nhận **mã quy tắc** (`win.temp`, `br.chrome`) hoặc **mã nhóm** (`system`, `browser`, `chat`, `media`, `games`, `apps`,
+  `ai`, `dev`, `server`),
   cách nhau dấu phẩy.
 - `--mode risk` (mặc định – An toàn xoá hẳn, Cân nhắc / Chuyên gia vào cách ly) · `quarantine` (luôn cách ly) · `recycle` (Thùng
   rác) · `delete` (xoá hẳn).
@@ -56,6 +64,10 @@ tCleanKit-cli --history
 tCleanKit-cli --undo 20261215-093000
 tCleanKit-cli --purge expired
 tCleanKit-cli --explain win.component
+tCleanKit-cli --relocate
+tCleanKit-cli --move ollama --to D:\AppData --yes
+tCleanKit-cli --compact "C:\Program Files (x86)\Steam\steamapps\common" --algo xpress8k --yes
+tCleanKit-cli --compact-os status
 ```
 
 Máy chủ RDS (chạy bằng quyền quản trị, cần PRO):

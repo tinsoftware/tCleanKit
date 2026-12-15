@@ -18,6 +18,12 @@ Sổ tay cho kỹ thuật viên & người dùng muốn **tự dọn bằng tay*
 - Kho thành phần **WinSxS**: chỉ dọn bằng `Dism.exe /Online /Cleanup-Image /StartComponentCleanup` (quyền quản trị). Thêm
   `/ResetBase` thì không gỡ được bản cập nhật đã cài nữa. **Không bao giờ xoá tay** thư mục `C:\Windows\WinSxS`.
 - Xem trước WinSxS dọn được bao nhiêu: `Dism.exe /Online /Cleanup-Image /AnalyzeComponentStore`.
+- **Nén hệ điều hành**: `compact /CompactOS:query` (xem) · `compact /CompactOS:always` (bật, thường lấy lại ~2 GB) ·
+  `compact /CompactOS:never` (tắt). **Nén thư mục** ít ghi (game, chương trình): `compact /c /s /a /i /exe:xpress8k "<thư mục>\*"`,
+  giải nén: `compact /u /s /a /i /exe "<thư mục>\*"`. Explorer › Properties › *Size on disk* cho biết chỗ thật đang dùng.
+- **Chuyển dữ liệu ứng dụng sang ổ khác**: ưu tiên cách của chính ứng dụng (VD biến môi trường `OLLAMA_MODELS`, `HF_HOME`,
+  `GRADLE_USER_HOME`); không có thì thoát ứng dụng, chép thư mục sang ổ khác, đổi tên bản cũ, `mklink /J "<chỗ cũ>" "<chỗ mới>"`,
+  kiểm tra ứng dụng chạy được rồi mới xoá bản cũ.
 
 ### 1.2 Thư mục hay phình to
 

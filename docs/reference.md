@@ -18,6 +18,13 @@ the right way → what not to do**. Commands are the official ones from the OS /
 - **WinSxS** component store: only `Dism.exe /Online /Cleanup-Image /StartComponentCleanup` (admin). `/ResetBase` makes
   installed updates permanent. **Never delete** `C:\Windows\WinSxS` by hand.
 - Preview: `Dism.exe /Online /Cleanup-Image /AnalyzeComponentStore`.
+- **Compact OS**: `compact /CompactOS:query` (status) · `compact /CompactOS:always` (on, usually frees ~2 GB) ·
+  `compact /CompactOS:never` (off). **Compress rarely written folders** (games, programs):
+  `compact /c /s /a /i /exe:xpress8k "<folder>\*"`, undo: `compact /u /s /a /i /exe "<folder>\*"`. Explorer › Properties ›
+  *Size on disk* shows the real space used.
+- **Move app data to another drive**: prefer the app's own way (e.g. the `OLLAMA_MODELS`, `HF_HOME`, `GRADLE_USER_HOME`
+  environment variables); otherwise quit the app, copy the folder to the other drive, rename the old one,
+  `mklink /J "<old place>" "<new place>"`, check the app works, then delete the old copy.
 
 ### 1.2 Folders that grow
 

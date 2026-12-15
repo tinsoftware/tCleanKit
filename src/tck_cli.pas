@@ -14,7 +14,8 @@ implementation
 
 uses
   Classes, SysUtils, StrUtils, Math, fpjson, tck_brand, tck_sys, tck_i18n, tck_rules, tck_scan, tck_model, tck_clean,
-  tck_jobs, tck_zalo, tck_ai, tck_soft, tck_sched, tck_mcp, tck_update, tck_license, tck_pro, tkit_link, tck_kitlink, tck_mcpclients;
+  tck_jobs, tck_zalo, tck_ai, tck_soft, tck_sched, tck_mcp, tck_update, tck_license, tck_pro, tkit_link, tck_kitlink, tck_mcpclients,
+  tck_relocate, tck_compact;
 
 function HasOpt(const Name: string): Boolean;
 var
@@ -37,11 +38,12 @@ begin
 end;
 
 const
-  CLI_OPTS: array[0..36] of string = ('--scan', '--clean', '--auto', '--rules', '--explain', '--history', '--undo',
+  CLI_OPTS: array[0..43] of string = ('--scan', '--clean', '--auto', '--rules', '--explain', '--history', '--undo',
     '--purge', '--quarantine', '--disk', '--zalo', '--move-zalo', '--unmove-zalo', '--ai', '--ai-dups', '--ai-dedup',
     '--outdated', '--upgrade', '--schedule', '--mcp', '--mcp-config', '--capabilities', '--find-app', '--version',
     '--help', '-h', '--check-update', '--license', '--machine-id', '--activate', '--deactivate', '--rules-json',
-    '--update-rules', '--paths', '--mcp-clients', '--mcp-install', '--mcp-uninstall');   {noi18n}
+    '--update-rules', '--paths', '--mcp-clients', '--mcp-install', '--mcp-uninstall', '--relocate', '--move',
+    '--move-back', '--compact', '--uncompact', '--compact-info', '--compact-os');   {noi18n}
 
 function IsCliMode: Boolean;
 var
@@ -68,6 +70,15 @@ begin
   WriteLn('  tCleanKit-cli --paths <mã>                         ' + _('đường dẫn thật của quy tắc trên máy này'));  {noi18n}
   WriteLn('  tCleanKit-cli --history | --undo <mã lần dọn>      ' + _('lịch sử dọn · trả lại tệp đang cách ly'));  {noi18n}
   WriteLn('  tCleanKit-cli --quarantine | --purge [mã|expired]  ' + _('xem / xả cách ly (xoá hẳn)'));  {noi18n}
+  WriteLn;
+  WriteLn(_('Dung lượng:'));
+  WriteLn('  --relocate                                         ' + _('dữ liệu ứng dụng chuyển sang ổ khác được (kho model AI, SDK…) và nơi đang ở'));  {noi18n}
+  WriteLn('  --move <mã> --to <thư mục ổ khác> --yes            ' + _('chuyển sang ổ khác, để liên kết thư mục ở chỗ cũ'));  {noi18n}
+  WriteLn('  --move-back <mã> --yes                             ' + _('đưa về chỗ cũ'));  {noi18n}
+  WriteLn('  --compact-info <thư mục>                           ' + _('kích thước, kích thước trên ổ đĩa, phần đã nén (Windows)'));  {noi18n}
+  WriteLn('  --compact <thư mục> [--algo xpress4k|xpress8k|xpress16k|lzx] --yes  ' + _('nén thư mục (Windows, NTFS)'));  {noi18n}
+  WriteLn('  --uncompact <thư mục> --yes                        ' + _('giải nén thư mục'));  {noi18n}
+  WriteLn('  --compact-os [status|on|off] [--yes]               ' + _('nén hệ điều hành – Compact OS (Windows, quyền quản trị)'));  {noi18n}
   WriteLn;
   WriteLn(_('Ứng dụng, AI, phần mềm:'));
   WriteLn('  --zalo                                             ' + _('dữ liệu Zalo PC: thư mục, tài khoản, dung lượng'));  {noi18n}
@@ -412,6 +423,190 @@ begin
   end;
 end;
 
+function CmdRelocate: Integer;
+var
+  st: TRelocStates;
+  r: TRelocState;
+begin
+  st := RelocScan;
+  if Length(st) = 0 then
+    WriteLn(_('Không thấy dữ liệu ứng dụng nào trong danh mục trên máy này.'));
+  for r in st do
+  begin
+    WriteLn(Format('%-12s %-24s %10s  %s', [r.Item.Id, r.Item.App, HumanBytes(r.Bytes),
+      IfThen(r.Linked, r.Dir + ' → ' + r.Target, r.Dir)]));
+    if r.Item.Official <> '' then
+      WriteLn('             ' + _('Cách chính thức:') + ' ' + r.Item.Official);
+    if r.Running <> '' then
+      WriteLn('             ' + Format(_('đóng %s trước'), [r.Running]));
+  end;
+  Result := 0;
+end;
+
+function CmdRelMove(Back: Boolean): Integer;
+var
+  st: TRelocStates;
+  r: TRelocState;
+  id, dst, err: string;
+  pr: TCliProg;
+  ok, found: Boolean;
+begin
+  id := OptVal(IfThen(Back, '--move-back', '--move'));
+  if (id = '') or (not Back and (OptVal('--to') = '')) then
+  begin
+    WriteLn(_('Cách dùng: --move <mã> --to <thư mục ổ khác> --yes · --move-back <mã> --yes (mã: xem --relocate)'));
+    Exit(2);
+  end;
+  st := RelocScan;
+  found := False;
+  for r in st do
+    if SameText(r.Item.Id, id) then
+    begin
+      found := True;
+      Break;
+    end;
+  if not found then
+  begin
+    WriteLn(Format(_('Không thấy mục "%s" trên máy này – xem --relocate.'), [id]));
+    Exit(2);
+  end;
+  if Back then
+    dst := r.Target
+  else
+    dst := RelocDest(r.Item, r.Dir, OptVal('--to'));
+  if not HasOpt('--yes') then
+  begin
+    if Back then
+      WriteLn(Format(_('Sẽ chép %s về %s rồi bỏ liên kết.'), [r.Target, r.Dir]))
+    else
+      WriteLn(Format(_('Sẽ chuyển %s (%s) sang %s và đặt liên kết thư mục ở chỗ cũ.'), [r.Dir, HumanBytes(r.Bytes), dst]));
+    if (not Back) and (r.Item.Official <> '') then
+      WriteLn(_('Cách chính thức:') + ' ' + r.Item.Official);
+    WriteLn(_('Thêm --yes để thực hiện.'));
+    Exit(3);
+  end;
+  pr := TCliProg.Create;
+  try
+    if Back then
+      ok := RelocBack(r.Dir, r.Item.Procs, r.Item.App, 'moves.tsv', @pr.OnProg, err)   {noi18n}
+    else
+      ok := RelocMove(r.Dir, dst, r.Item.Procs, r.Item.App, 'moves.tsv', @pr.OnProg, err);   {noi18n}
+  finally
+    pr.Free;
+  end;
+  if ok then
+  begin
+    WriteLn(Format(_('Xong. Mở lại %s và kiểm tra dữ liệu.'), [r.Item.App]));
+    Result := 0;
+  end
+  else
+  begin
+    WriteLn(_('Lỗi:') + ' ' + err);
+    Result := 1;
+  end;
+end;
+
+{ Mode: 0 đo · 1 nén · 2 giải nén }
+function CmdCompact(Mode: Integer): Integer;
+var
+  dir, why: string;
+  st: TCompactStats;
+  pr: TCliProg;
+  algo: TCompactAlgo;
+begin
+  case Mode of
+    0: dir := OptVal('--compact-info');
+    1: dir := OptVal('--compact');
+  else
+    dir := OptVal('--uncompact');
+  end;
+  if dir = '' then
+  begin
+    WriteLn(_('Cách dùng: --compact <thư mục> [--algo xpress8k] --yes · --uncompact <thư mục> --yes · --compact-info <thư mục>'));
+    Exit(2);
+  end;
+  why := CompactRefuse(dir);
+  if (why <> '') and (Mode <> 2) then
+  begin
+    WriteLn(why);
+    Exit(1);
+  end;
+  algo := CompactAlgoOf(OptVal('--algo', 'xpress8k'), caXpress8K);   {noi18n}
+  if (Mode > 0) and not HasOpt('--yes') then
+  begin
+    if Mode = 1 then
+      WriteLn(Format(_('Sẽ nén %s bằng %s.'), [dir, CompactAlgoName(algo)]))
+    else
+      WriteLn(Format(_('Sẽ giải nén các tệp đã nén trong %s.'), [dir]));
+    WriteLn(_('Thêm --yes để thực hiện.'));
+    Exit(3);
+  end;
+  pr := TCliProg.Create;
+  try
+    case Mode of
+      0: st := CompactMeasure(dir, nil);
+      1: st := CompactDir(dir, algo, @pr.OnProg, nil);
+    else
+      st := UncompactDir(dir, @pr.OnProg, nil);
+    end;
+  finally
+    pr.Free;
+  end;
+  WriteLn(Format(_('%d tệp · kích thước %s · trên ổ đĩa %s · %d tệp đang nén'), [st.Files, HumanBytes(st.Size),
+    HumanBytes(st.OnDisk), st.Already + IfThen(Mode = 1, st.Done, 0)]));
+  if Mode > 0 then
+    WriteLn(Format(_('Đã xử lý %d tệp, bỏ qua %d.'), [st.Done, st.Skipped]));
+  Result := 0;
+end;
+
+function CmdCompactOs: Integer;
+var
+  a, o: string;
+  k: Integer;
+begin
+  a := LowerCase(OptVal('--compact-os', 'status'));   {noi18n}
+  if (a = '') or (a[1] = '-') then
+    a := 'status';   {noi18n}
+  k := CompactOsState;
+  if a = 'status' then   {noi18n}
+  begin
+    case k of
+      1: WriteLn(_('Nén hệ điều hành (Compact OS): đang bật.'));
+      0: WriteLn(_('Nén hệ điều hành (Compact OS): đang tắt.'));
+    else
+      WriteLn(_('Nén hệ điều hành (Compact OS): không rõ / không hỗ trợ trên máy này.'));
+    end;
+    Exit(0);
+  end;
+  if (a <> 'on') and (a <> 'off') then   {noi18n}
+  begin
+    WriteLn(_('Cách dùng: --compact-os [status|on|off] [--yes]'));
+    Exit(2);
+  end;
+  if k < 0 then
+  begin
+    WriteLn(_('Nén hệ điều hành (Compact OS): không rõ / không hỗ trợ trên máy này.'));
+    Exit(1);
+  end;
+  if not IsElevated then
+  begin
+    WriteLn(_('Cần quyền quản trị (Run as administrator).'));
+    Exit(1);
+  end;
+  if not HasOpt('--yes') then
+  begin
+    WriteLn(IfThen(a = 'on', _('Sẽ bật nén hệ điều hành (compact /CompactOS:always), mất 10–30 phút.'),   {noi18n}
+      _('Sẽ tắt nén hệ điều hành (compact /CompactOS:never), ổ C cần thêm khoảng 2 GB.')));
+    WriteLn(_('Thêm --yes để thực hiện.'));
+    Exit(3);
+  end;
+  if CompactOsSet(a = 'on', o) then   {noi18n}
+    Result := 0
+  else
+    Result := 1;
+  WriteLn(o);
+end;
+
 function CmdAi(Mode: Integer): Integer;
 var
   st: TAiStores;
@@ -735,6 +930,20 @@ begin
     Result := CmdMoveZalo(False)
   else if HasOpt('--unmove-zalo') then
     Result := CmdMoveZalo(True)
+  else if HasOpt('--relocate') then
+    Result := CmdRelocate
+  else if HasOpt('--move') then
+    Result := CmdRelMove(False)
+  else if HasOpt('--move-back') then
+    Result := CmdRelMove(True)
+  else if HasOpt('--compact-info') then
+    Result := CmdCompact(0)
+  else if HasOpt('--compact') then
+    Result := CmdCompact(1)
+  else if HasOpt('--uncompact') then
+    Result := CmdCompact(2)
+  else if HasOpt('--compact-os') then
+    Result := CmdCompactOs
   else if HasOpt('--ai-dedup') then
     Result := CmdAi(2)
   else if HasOpt('--ai-dups') then

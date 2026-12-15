@@ -76,7 +76,7 @@ Gọi sớm lúc khởi động, ở **cả bản giao diện lẫn bản dòng 
 | tVideoAuto | `find-videos` | (dòng lệnh) `--find-videos ["<thư mục>"] [--csv <tệp>]` | liệt kê video trên máy (Thư viện) |
 | tVideoAuto | `process` | (dòng lệnh) `--process <chuỗi \| mẫu> <file…> [--out <thư mục>]` | xử lý video (cắt, đổi khung, tốc độ…) |
 | tVideoAuto | `mcp` | (dòng lệnh) `--mcp` | máy chủ MCP cho trợ lý AI |
-| tCleanKit | `page` | `--page clean\|details\|ai\|apps\|software\|history\|settings\|scan` | mở thẳng thẻ (`scan` = thẻ Dọn dẹp và quét rác ngay – chỉ đọc) |
+| tCleanKit | `page` | `--page clean\|details\|storage\|ai\|apps\|software\|history\|settings\|scan` | mở thẳng thẻ (`scan` = thẻ Dọn dẹp và quét rác ngay – chỉ đọc) |
 | tCleanKit | `scan` | (dòng lệnh) `--scan [--rules <id,…>] [--json]` | quét rác chỉ đọc: dung lượng theo quy tắc, mức an toàn |
 | tCleanKit | `mcp`, `mcp-clients` | (dòng lệnh) `--mcp` · `--mcp-clients` / `--mcp-install <key\|all>` / `--mcp-uninstall <key\|all>` | máy chủ MCP cho trợ lý AI · tự thêm vào trợ lý AI (mục 7a) |
 | tFolderAudit → tCleanKit | `page` | Ổ đĩa & chia sẻ › Thùng rác › **Dọn rác khác…** → `--page clean` · chuột phải thư mục rác / cache trong cây (`CleanKitPageFor`: Temp, Cache, Logs… → `clean`; `.ollama`, `huggingface`, `node_modules`, `.npm`, `pip`, `.gradle`, `.nuget`, `.cache`… → `ai`; `Zalo`, `ZaloPC` → `apps`) › **Dọn bằng tCleanKit…** · không có cap → mở thường | tFA chỉ chỉ chỗ – không tự xoá thay tCleanKit |

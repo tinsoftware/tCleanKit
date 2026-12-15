@@ -25,7 +25,14 @@ của họ; tránh từ hù doạ ("lỗi", "nguy hiểm", "rác độc hại") 
 | blob mồ côi | orphaned blob | không model nào trỏ tới |
 | tải dở | partial / incomplete download | |
 | model trùng · gộp bằng hard link | duplicate models · merge with hard links | |
-| liên kết thư mục (junction) | directory junction | `mklink /J` |
+| liên kết thư mục (junction) | directory junction / directory link | `mklink /J`; Linux / macOS: symlink |
+| Dung lượng (thẻ) | Storage (tab) | i18n `@tab|Dung lượng` – cột "Dung lượng" vẫn là Size |
+| chuyển sang ổ khác · đưa về chỗ cũ | move to another drive · move back | không viết "chuyển nhà", "di dời" |
+| cách chính thức (của ứng dụng) | (app's) official way | biến môi trường / cài đặt của chính ứng dụng |
+| nén hệ điều hành (Compact OS) | Compact OS | `compact /CompactOS:always` – không viết "xoá" |
+| nén thư mục · giải nén | compress folder · uncompress | nén trong suốt của Windows (WOF: XPRESS 4K/8K/16K, LZX) |
+| kích thước trên ổ đĩa | size on disk | như Explorer "Size on disk" |
+| ứng dụng liên lạc · đa phương tiện · trò chơi | communication apps · media · games | nhóm quy tắc `chat`, `media`, `games` |
 | tên gợi nhớ | label | dữ liệu cá nhân – xanh lá |
 | danh sách loại trừ | exclusions | dữ liệu cá nhân – xanh lá |
 | lịch dọn tự động | scheduled cleaning | Task Scheduler / systemd timer / launchd |

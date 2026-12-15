@@ -7,6 +7,8 @@ LI	**Settings › System › Storage › Temporary files** (Windows 10/11) hoặ
 LI	**Disk Cleanup** (`cleanmgr`) – bấm *Clean up system files* để thấy thêm Windows Update, bản Windows cũ.
 LI	Kho thành phần **WinSxS**: chỉ dọn bằng `Dism.exe /Online /Cleanup-Image /StartComponentCleanup` (quyền quản trị). Thêm `/ResetBase` thì không gỡ được bản cập nhật đã cài nữa. **Không bao giờ xoá tay** thư mục `C:\Windows\WinSxS`.
 LI	Xem trước WinSxS dọn được bao nhiêu: `Dism.exe /Online /Cleanup-Image /AnalyzeComponentStore`.
+LI	**Nén hệ điều hành**: `compact /CompactOS:query` (xem) · `compact /CompactOS:always` (bật, thường lấy lại ~2 GB) · `compact /CompactOS:never` (tắt). **Nén thư mục** ít ghi (game, chương trình): `compact /c /s /a /i /exe:xpress8k "<thư mục>\*"`, giải nén: `compact /u /s /a /i /exe "<thư mục>\*"`. Explorer › Properties › *Size on disk* cho biết chỗ thật đang dùng.
+LI	**Chuyển dữ liệu ứng dụng sang ổ khác**: ưu tiên cách của chính ứng dụng (VD biến môi trường `OLLAMA_MODELS`, `HF_HOME`, `GRADLE_USER_HOME`); không có thì thoát ứng dụng, chép thư mục sang ổ khác, đổi tên bản cũ, `mklink /J "<chỗ cũ>" "<chỗ mới>"`, kiểm tra ứng dụng chạy được rồi mới xoá bản cũ.
 H3	12-thư-mục-hay-phình-to	1.2 Thư mục hay phình to
 TR	Thư mục	Là gì	Xoá được?
 TR	`%TEMP%` (`%LOCALAPPDATA%\Temp`)	tệp tạm của người dùng	Được – tệp đang mở sẽ báo lỗi, bỏ qua

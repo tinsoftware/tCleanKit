@@ -15,10 +15,28 @@
    "icon": "globe"
   },
   {
-   "id": "apps",
-   "vi": "Ứng dụng & Zalo",
-   "en": "Apps & Zalo",
+   "id": "chat",
+   "vi": "Ứng dụng liên lạc",
+   "en": "Communication apps",
    "icon": "message-circle"
+  },
+  {
+   "id": "media",
+   "vi": "Đa phương tiện",
+   "en": "Media",
+   "icon": "clapperboard"
+  },
+  {
+   "id": "games",
+   "vi": "Trò chơi",
+   "en": "Games",
+   "icon": "gamepad-2"
+  },
+  {
+   "id": "apps",
+   "vi": "Ứng dụng khác",
+   "en": "Other apps",
+   "icon": "app-window"
   },
   {
    "id": "ai",
@@ -183,7 +201,7 @@
   },
   {
    "id": "win.shader",
-   "group": "system",
+   "group": "games",
    "os": [
     "win"
    ],
@@ -714,7 +732,7 @@
   },
   {
    "id": "app.zalo.cache",
-   "group": "apps",
+   "group": "chat",
    "os": [
     "win"
    ],
@@ -738,7 +756,7 @@
   },
   {
    "id": "app.zalo.media",
-   "group": "apps",
+   "group": "chat",
    "os": [
     "win"
    ],
@@ -763,7 +781,7 @@
   },
   {
    "id": "app.telegram",
-   "group": "apps",
+   "group": "chat",
    "os": [
     "win"
    ],
@@ -785,7 +803,7 @@
   },
   {
    "id": "app.discord",
-   "group": "apps",
+   "group": "chat",
    "os": [
     "win"
    ],
@@ -808,7 +826,7 @@
   },
   {
    "id": "app.teams",
-   "group": "apps",
+   "group": "chat",
    "os": [
     "win"
    ],
@@ -832,7 +850,7 @@
   },
   {
    "id": "app.spotify",
-   "group": "apps",
+   "group": "media",
    "os": [
     "win"
    ],
@@ -854,7 +872,7 @@
   },
   {
    "id": "app.steam",
-   "group": "apps",
+   "group": "games",
    "os": [
     "win"
    ],
@@ -874,8 +892,50 @@
    "on": true
   },
   {
+   "id": "game.steam.shader",
+   "group": "games",
+   "os": [
+    "win"
+   ],
+   "vi": "Steam – bộ nhớ đệm shader của game",
+   "en": "Steam – game shader cache",
+   "dvi": "Shader đã biên dịch sẵn cho từng game trong thư viện Steam mặc định (steamapps\\shadercache). Steam tự tạo lại khi chạy game; lần chạy đầu có thể giật nhẹ. Thư viện ở ổ khác không được quét.",
+   "den": "Pre-compiled shaders for each game in the default Steam library (steamapps\\shadercache). Steam rebuilds them when a game runs; the first run may stutter a little. Libraries on other drives are not scanned.",
+   "paths": [
+    "%PROGRAMFILES(X86)%\\Steam\\steamapps\\shadercache"
+   ],
+   "how_vi": "Thoát Steam, mở thư mục Steam\\steamapps\\shadercache và xoá các thư mục con. Có thể tắt ở Steam › Cài đặt › Tải nội dung shader trước.",
+   "how_en": "Exit Steam, open Steam\\steamapps\\shadercache and delete its subfolders. You can turn it off in Steam › Settings › Shader Pre-Caching.",
+   "close": [
+    "steam.exe"
+   ],
+   "risk": 1,
+   "on": false
+  },
+  {
+   "id": "game.epic.webcache",
+   "group": "games",
+   "os": [
+    "win"
+   ],
+   "vi": "Epic Games Launcher – bộ nhớ đệm trang web",
+   "en": "Epic Games Launcher – web cache",
+   "dvi": "Bộ nhớ đệm trang cửa hàng bên trong Epic Games Launcher (Saved\\webcache*). Trình khởi chạy tự tạo lại; game đã cài không bị đụng tới.",
+   "den": "Store page cache inside the Epic Games Launcher (Saved\\webcache*). The launcher rebuilds it; installed games are not touched.",
+   "paths": [
+    "%LOCALAPPDATA%\\EpicGamesLauncher\\Saved\\webcache*"
+   ],
+   "how_vi": "Thoát Epic Games Launcher (cả ở khay hệ thống), mở %LOCALAPPDATA%\\EpicGamesLauncher\\Saved và xoá các thư mục webcache.",
+   "how_en": "Exit the Epic Games Launcher (also from the system tray), open %LOCALAPPDATA%\\EpicGamesLauncher\\Saved and delete the webcache folders.",
+   "close": [
+    "EpicGamesLauncher.exe"
+   ],
+   "risk": 0,
+   "on": true
+  },
+  {
    "id": "app.vscode",
-   "group": "apps",
+   "group": "dev",
    "os": [
     "win"
    ],
@@ -900,7 +960,7 @@
   },
   {
    "id": "app.adobe",
-   "group": "apps",
+   "group": "media",
    "os": [
     "win"
    ],
@@ -924,7 +984,7 @@
   },
   {
    "id": "app.capcut",
-   "group": "apps",
+   "group": "media",
    "os": [
     "win"
    ],

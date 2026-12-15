@@ -13,9 +13,17 @@ uses
   Classes, SysUtils, Forms, Controls, Graphics, Dialogs, StdCtrls, ExtCtrls, ComCtrls, Menus, LCLType, LCLIntf,
   Clipbrd, Math, StrUtils, tck_field, tck_ui, tck_combo, tck_menu, tck_subnav, tck_promo, tck_brand, tck_i18n, tck_sys,
   tck_rules, tck_scan, tck_clean, tck_model, tck_jobs, tck_zalo, tck_ai, tck_soft, tck_sched, tck_stage, tck_update,
-  tck_guideform, tck_dialogs, tck_mcp, tck_license, tck_pro, tck_proform, tkit_link, tck_kitlink, tck_mcpclients;
+  tck_guideform, tck_dialogs, tck_mcp, tck_license, tck_pro, tck_proform, tkit_link, tck_kitlink, tck_mcpclients,
+  tck_relocate, tck_compact, SyncObjs;
 
 type
+  { Dung lượng › Nén: một dòng thư mục }
+  TCompRow = record
+    Name, Dir: string;
+    Admin, Measured: Boolean;
+    St: TCompactStats;
+  end;
+
   { TUpdTask – kiểm tra / tải bản mới }
   TUpdTask = class(TThread)
   public
@@ -50,7 +58,7 @@ type
     LangMenu, ZoomMenu: TTckPopup;
     Pages: TPageControl;
     TabBar: TTabBar;
-    TsClean, TsRules, TsAi, TsApps, TsSoft, TsHist, TsSettings: TTabSheet;
+    TsClean, TsRules, TsStorage, TsAi, TsApps, TsSoft, TsHist, TsSettings: TTabSheet;
     StatusBar: TPanel;
     LblStatus: TLabel;
     Promo: TPromoSlot;
@@ -72,6 +80,12 @@ type
     BtnInfoOpen: TTckButton;
     FInfoRule: Integer;
     FUpdating: Boolean;
+    // Dung lượng
+    StoNav: TTckSubNav;
+    LvReloc, LvComp: TListView;
+    LblReloc, LblOs, LblComp: TLabel;
+    BtnOsOn, BtnOsOff, BtnCompRun, BtnCompStop: TTckButton;
+    CAlgo: TTckCombo;
     // AI & Lập trình
     AiNav: TTckSubNav;
     LvStores, LvModels, LvDev: TListView;
@@ -124,6 +138,23 @@ type
     FMoveSrc, FMoveDst, FMoveErr: string;
     FMoveOk: Boolean;
     FCancelAi: Boolean;
+    FReloc: TRelocStates;
+    FRelProcs: TStringArray;
+    FRelApp: string;
+    FRelScanned: Boolean;
+    FComp: array of TCompRow;
+    FCompExtra: TStringArray;
+    FCompDir: string;
+    FCompUndo, FCancelComp: Boolean;
+    FCompAlgo: TCompactAlgo;
+    FCompRes: TCompactStats;
+    FOsState: Integer;
+    FOsEnable, FOsOk: Boolean;
+    FOsOut: string;
+    // tiến độ việc nền (luồng nền ghi qua OnBgProg, đồng hồ đọc)
+    FProgLock: SyncObjs.TCriticalSection;
+    FProgCur, FBgMsg: string;
+    FProgDone, FProgTotal: Int64;
     // cập nhật
     FUpd: TUpdTask;
     FUpdInfo: TUpdateInfo;
@@ -138,6 +169,7 @@ type
     procedure BuildRulesTab;
     procedure BuildAiTab;
     procedure BuildAppsTab;
+    procedure BuildStorageTab;
     procedure BuildSoftTab;
     procedure BuildHistTab;
     procedure BuildSettingsTab;
@@ -178,6 +210,33 @@ type
     procedure ShowRuleInfo(Idx: Integer);
     procedure InfoOpenClick(Sender: TObject);
     procedure UpdateSelLabel;
+    // Dung lượng
+    procedure OsBoxResize(Sender: TObject);
+    procedure OnBgProg(const Cur: string; Done, Total: Int64);
+    procedure RelScanClick(Sender: TObject);
+    procedure BgRelScan;
+    procedure ShowReloc;
+    function SelReloc: Integer;
+    procedure RelOpenClick(Sender: TObject);
+    procedure RelMoveClick(Sender: TObject);
+    procedure RelBackClick(Sender: TObject);
+    procedure BgRelMove;
+    procedure BgRelBack;
+    procedure BgCompScan;
+    procedure CompScanClick(Sender: TObject);
+    procedure ShowComp;
+    function SelComp: Integer;
+    procedure CompAddClick(Sender: TObject);
+    procedure CompOpenClick(Sender: TObject);
+    procedure CompRunClick(Sender: TObject);
+    procedure CompUndoClick(Sender: TObject);
+    procedure CompStopClick(Sender: TObject);
+    procedure BgComp;
+    procedure OsOnClick(Sender: TObject);
+    procedure OsOffClick(Sender: TObject);
+    procedure BgOs;
+    procedure DemoStorage;
+    function WinLike: Boolean;
     // AI
     procedure AiScanClick(Sender: TObject);
     procedure AiDupsClick(Sender: TObject);
@@ -281,6 +340,12 @@ const
   BG_BACK = 6;
   BG_SOFT = 7;
   BG_SOFTUP = 8;
+  BG_RELSCAN = 9;
+  BG_RELMOVE = 10;
+  BG_RELBACK = 11;
+  BG_COMPSCAN = 12;
+  BG_COMP = 13;
+  BG_COMPOS = 14;
 
 { ---------- TUpdTask ---------- }
 
@@ -411,6 +476,7 @@ begin
   inherited CreateNew(AOwner, 1);
   FDemo := EnvUtf8('TCK_DEMO') <> '';
   FInfoRule := -1;
+  FProgLock := SyncObjs.TCriticalSection.Create;
   BuildUI;
   LoadSettingsUI;
   RefreshRules;
@@ -530,7 +596,7 @@ begin
   Pages.ShowTabs := False;   // hàng thẻ tự vẽ (TTabBar) ở trên
   Pages.OnChange := @PagesChange;
   TabBar := TTabBar.Create(Self, Pages);
-  TabBar.Icons := ['sparkles', 'list-checks', 'bot', 'message-circle', 'package', 'history', 'settings'];
+  TabBar.Icons := ['sparkles', 'list-checks', 'hard-drive', 'bot', 'message-circle', 'package', 'history', 'settings'];
   TabBar.Parent := Self;
   TabBar.Align := alTop;
   TabBar.Top := 10000;
@@ -539,6 +605,7 @@ begin
 
   BuildCleanTab;
   BuildRulesTab;
+  BuildStorageTab;
   BuildAiTab;
   BuildAppsTab;
   BuildSoftTab;
@@ -817,7 +884,7 @@ begin
   MkBtn(bar, _('Quét'), 'scan-search', bkLight, @ScanClick);
   b := MkBtn(bar, _('Chọn & dọn ở thẻ Chi tiết'), 'list-checks', bkPrimary, @GoDetailsGroup);
   b.Tag := 2;
-  MkNote(pg, _('Bộ nhớ đệm của Telegram, Discord, Microsoft Teams, Spotify, Steam, VS Code, Adobe, CapCut, Office… Dữ liệu tài khoản, tin nhắn và tệp bạn lưu không bị đụng tới.')).Font.Color := ClrText;
+  MkNote(pg, _('Bộ nhớ đệm ứng dụng liên lạc (Telegram, Discord, Teams), đa phương tiện (Spotify, Adobe, CapCut), trò chơi (Steam, Epic, shader) và Office. Tin nhắn, tài khoản, tệp bạn lưu không bị đụng tới.')).Font.Color := ClrText;
   bot := TPanel.Create(Self);
   bot.Parent := pg;
   bot.Align := alClient;
@@ -1547,7 +1614,7 @@ begin
     Store.Save;
   RefreshRules;
   RefreshGroupList(LvDev, ['ai', 'dev']);
-  RefreshGroupList(LvApps, ['apps']);
+  RefreshGroupList(LvApps, ['chat', 'media', 'games', 'apps']);
   PushFound;
   Stage.SetState(ssMessy);
   if cancelled then
@@ -1641,7 +1708,7 @@ begin
     Store.LoadRuns;
   RefreshRules;
   RefreshGroupList(LvDev, ['ai', 'dev']);
-  RefreshGroupList(LvApps, ['apps']);
+  RefreshGroupList(LvApps, ['chat', 'media', 'games', 'apps']);
   RefreshHistory;
   RefreshDisks;
   RefreshIdle;
@@ -2345,6 +2412,535 @@ begin
   RefreshRules;
 end;
 
+{ ---------- Dung lượng ---------- }
+
+procedure TMainForm.BuildStorageTab;
+var
+  pg, bar, bot, osBox: TPanel;
+  b: TTckButton;
+  a: TCompactAlgo;
+  lb: TLabel;
+begin
+  TsStorage := Pages.AddTabSheet;
+  TsStorage.Caption := _('@tab|Dung lượng');
+  StoNav := TTckSubNav.CreateNav(Self, TsStorage, True);
+
+  // Chuyển sang ổ khác
+  pg := StoNav.AddPage(_('Chuyển sang ổ khác'), 'folder-input');
+  bar := MkBar(pg);
+  b := MkBtn(bar, _('Quét'), 'scan-search', bkPrimary, @RelScanClick);
+  b.Upper := True;
+  b.FitWidth;
+  bar.Tag := b.Left + b.Width + S(6);
+  MkBtn(bar, _('Chuyển sang ổ khác…'), 'arrow-right-left', bkLight, @RelMoveClick);
+  MkBtn(bar, _('Đưa về chỗ cũ'), 'undo-2', bkLight, @RelBackClick);
+  b := MkBtn(bar, '', 'folder-open', bkLight, @RelOpenClick);
+  b.IconOnly := True;
+  b.Hint := _('Mở thư mục đang chọn');
+  b.ShowHint := True;
+  LblReloc := MkNote(pg, _('Chuyển dữ liệu lớn của ứng dụng (kho model AI, bản sao lưu iPhone, SDK, bộ đệm gói…) sang ổ khác.') + ' ' +
+    _('Ở chỗ cũ tCleanKit đặt một liên kết thư mục nên ứng dụng vẫn chạy như thường. Không xoá gì – đưa về chỗ cũ được. Zalo: thẻ Ứng dụng › Zalo.'));
+  LblReloc.Font.Color := ClrText;
+  LblReloc.BorderSpacing.Top := S(4);
+  bot := TPanel.Create(Self);
+  bot.Parent := pg;
+  bot.Align := alClient;
+  bot.BevelOuter := bvNone;
+  bot.Color := clWhite;
+  bot.BorderSpacing.Around := S(10);
+  LvReloc := MkList(bot, [_('Ứng dụng'), _('Nội dung'), _('Dung lượng'), _('Đang ở'), _('Cách chính thức của ứng dụng')],
+    [140, 250, 90, 300, 330]);
+
+  // Nén
+  pg := StoNav.AddPage(_('Nén'), 'shrink');
+  osBox := TPanel.Create(Self);
+  osBox.Parent := pg;
+  osBox.Align := alTop;
+  osBox.Top := 0;
+  osBox.BevelOuter := bvNone;
+  osBox.Color := clWhite;
+  osBox.BorderSpacing.Left := S(10);
+  osBox.BorderSpacing.Right := S(10);
+  osBox.BorderSpacing.Top := S(10);
+  osBox.Height := S(96);
+  lb := TLabel.Create(Self);
+  lb.Parent := osBox;
+  lb.Left := S(14);
+  lb.Top := S(10);
+  lb.Font.Name := UIFontHead;
+  lb.Font.Size := FS(11);
+  lb.Font.Style := [fsBold];
+  lb.Font.Color := ClrText;
+  lb.Caption := _('Nén hệ điều hành (Compact OS)');
+  LblOs := TLabel.Create(Self);
+  LblOs.Parent := osBox;
+  LblOs.Left := S(14);
+  LblOs.Top := S(36);
+  LblOs.AutoSize := False;
+  LblOs.WordWrap := True;
+  LblOs.Width := S(760);
+  LblOs.Height := S(50);
+  LblOs.Anchors := [akLeft, akTop, akRight];
+  LblOs.Font.Color := ClrMuted;
+  LblOs.Caption := _('Nén các tệp của Windows bằng tính năng có sẵn (compact /CompactOS) – thường lấy lại khoảng 2 GB. Bấm Quét để xem trạng thái.');
+  BtnOsOn := MkBtn(osBox, _('Bật'), 'shrink', bkLight, @OsOnClick);
+  BtnOsOff := MkBtn(osBox, _('Tắt'), 'expand', bkLight, @OsOffClick);
+  BtnOsOn.Top := S(30);
+  BtnOsOff.Top := S(30);
+  BtnOsOn.Anchors := [akTop, akRight];
+  BtnOsOff.Anchors := [akTop, akRight];
+  BtnOsOff.Left := osBox.Width - BtnOsOff.Width - S(14);
+  BtnOsOn.Left := BtnOsOff.Left - BtnOsOn.Width - S(6);
+  osBox.OnResize := @OsBoxResize;
+
+  bar := MkBar(pg);
+  bar.Top := 10000;
+  b := MkBtn(bar, _('Quét'), 'scan-search', bkLight, @CompScanClick);
+  CAlgo := TTckCombo.Create(Self);
+  CAlgo.Parent := bar;
+  for a := Low(TCompactAlgo) to High(TCompactAlgo) do
+    CAlgo.Items.Add(CompactAlgoName(a));
+  CAlgo.ItemIndex := Ord(caXpress8K);
+  CAlgo.Hint := _('Thuật toán nén');
+  CAlgo.ShowHint := True;
+  CAlgo.Hint := CAlgo.Hint + LineEnding + _('XPRESS 8K hợp đa số thư mục; LZX nén nhiều nhất nhưng chậm, hợp thư mục ít dùng.');
+  CAlgo.SetBounds(bar.Tag, S(8), CAlgo.IdealWidth(S(260)), S(34));
+  bar.Tag := CAlgo.Left + CAlgo.Width + S(6);
+  BtnCompRun := MkBtn(bar, _('Nén thư mục'), 'shrink', bkPrimary, @CompRunClick);
+  BtnCompRun.Upper := True;
+  BtnCompRun.FitWidth;
+  MkBtn(bar, _('Giải nén'), 'expand', bkLight, @CompUndoClick);
+  BtnCompStop := MkBtn(bar, '', 'x', bkLight, @CompStopClick);
+  BtnCompStop.IconOnly := True;
+  BtnCompStop.Hint := _('Dừng');
+  BtnCompStop.ShowHint := True;
+  BtnCompStop.Enabled := False;
+  MkBtn(bar, _('Thêm thư mục…'), 'folder-plus', bkLight, @CompAddClick);
+  b := MkBtn(bar, '', 'folder-open', bkLight, @CompOpenClick);
+  b.IconOnly := True;
+  b.Hint := _('Mở thư mục đang chọn');
+  b.ShowHint := True;
+  LblComp := MkNote(pg, IfThen(WinLike, _('Nén thư mục bằng nén trong suốt của Windows (như lệnh compact /exe): tệp vẫn mở như thường, không mất gì.') + ' ' +
+    _('Hợp với game, chương trình, SDK – thư mục ít ghi. Tệp ảnh, video, zip đã nén sẵn và tệp của chương trình đang chạy thì bỏ qua.'), _('Nén thư mục và Compact OS chỉ có trên Windows (ổ NTFS). Linux: hệ tệp Btrfs / ZFS có nén trong suốt (VD btrfs filesystem defragment -czstd). macOS: APFS tự quản lý.')));
+  LblComp.Font.Color := ClrText;
+  LblComp.BorderSpacing.Top := S(4);
+  LblComp.Top := 20000;   // dưới thanh nút
+  bot := TPanel.Create(Self);
+  bot.Parent := pg;
+  bot.Align := alClient;
+  bot.BevelOuter := bvNone;
+  bot.Color := clWhite;
+  bot.BorderSpacing.Around := S(10);
+  LvComp := MkList(bot, [_('Thư mục'), _('Đường dẫn'), _('Kích thước'), _('Trên ổ đĩa'), _('Đã nén'), _('Ghi chú')],
+    [170, 330, 90, 90, 70, 300]);
+  if not WinLike then
+  begin
+    BtnOsOn.Enabled := False;
+    BtnOsOff.Enabled := False;
+    BtnCompRun.Enabled := False;
+    LblOs.Caption := _('Chỉ có trên Windows 10 trở lên.');
+  end;
+end;
+
+{ Windows, hoặc bản mẫu (ảnh chụp giao diện dựng trên Linux trông như bản Windows) }
+function TMainForm.WinLike: Boolean;
+begin
+  {$IFDEF WINDOWS}
+  Result := True;
+  {$ELSE}
+  Result := FDemo;
+  {$ENDIF}
+end;
+
+procedure TMainForm.OsBoxResize(Sender: TObject);
+begin
+  BtnOsOff.Left := TPanel(Sender).Width - BtnOsOff.Width - S(14);
+  BtnOsOn.Left := BtnOsOff.Left - BtnOsOn.Width - S(6);
+  LblOs.Width := Max(S(200), BtnOsOn.Left - S(30));
+end;
+
+procedure TMainForm.OnBgProg(const Cur: string; Done, Total: Int64);
+begin
+  FProgLock.Enter;
+  try
+    FProgCur := Cur;
+    FProgDone := Done;
+    FProgTotal := Total;
+  finally
+    FProgLock.Leave;
+  end;
+end;
+
+procedure TMainForm.BgRelScan;
+begin
+  FReloc := RelocScan;
+end;
+
+procedure TMainForm.RelScanClick(Sender: TObject);
+begin
+  StartBg(@BgRelScan, BG_RELSCAN, _('Đang đo dữ liệu ứng dụng…'));
+end;
+
+procedure TMainForm.ShowReloc;
+var
+  r: TRelocState;
+  it: TListItem;
+  tot: Int64;
+begin
+  tot := 0;
+  LvReloc.Items.BeginUpdate;
+  try
+    LvReloc.Items.Clear;
+    for r in FReloc do
+    begin
+      it := LvReloc.Items.Add;
+      it.Caption := r.Item.App;
+      it.SubItems.Add(r.Item.Desc);
+      it.SubItems.Add(HumanBytes(r.Bytes));
+      if r.Linked then
+        it.SubItems.Add(_('đã chuyển →') + ' ' + r.Target)
+      else
+        it.SubItems.Add(r.Dir + IfThen(r.Running <> '', '  ·  ' + Format(_('đóng %s trước'), [r.Running]), ''));
+      it.SubItems.Add(IfThen(r.Item.Official <> '', r.Item.Official, '–'));
+      if not r.Linked then
+        Inc(tot, r.Bytes);
+    end;
+  finally
+    LvReloc.Items.EndUpdate;
+  end;
+  if Length(FReloc) = 0 then
+    SetStatus(_('Không thấy dữ liệu ứng dụng nào trong danh mục trên máy này.'))
+  else
+    SetStatus(Format(_('%d mục, %s còn ở ổ gốc. Chọn một dòng rồi bấm Chuyển sang ổ khác.'), [Length(FReloc), HumanBytes(tot)]));
+end;
+
+function TMainForm.SelReloc: Integer;
+begin
+  Result := -1;
+  if (LvReloc.Selected <> nil) and (LvReloc.Selected.Index <= High(FReloc)) then
+    Result := LvReloc.Selected.Index;
+end;
+
+procedure TMainForm.RelOpenClick(Sender: TObject);
+var
+  k: Integer;
+begin
+  k := SelReloc;
+  if k >= 0 then
+    OpenDocument(IfThen(FReloc[k].Linked and (FReloc[k].Target <> ''), FReloc[k].Target, FReloc[k].Dir));
+end;
+
+procedure TMainForm.RelMoveClick(Sender: TObject);
+var
+  d: TSelectDirectoryDialog;
+  k: Integer;
+  r: TRelocState;
+  msg: string;
+begin
+  k := SelReloc;
+  if k < 0 then
+  begin
+    SetStatus(_('Bấm Quét, chọn một dòng ở bảng rồi bấm lại.'));
+    Exit;
+  end;
+  r := FReloc[k];
+  if r.Linked then
+  begin
+    SetStatus(Format(_('Thư mục này đã được chuyển sang %s'), [r.Target]));
+    Exit;
+  end;
+  d := TSelectDirectoryDialog.Create(Self);
+  try
+    d.Title := _('Chọn thư mục ở ổ khác (VD D:\AppData)');
+    if not d.Execute then
+      Exit;
+    FMoveSrc := r.Dir;
+    FMoveDst := RelocDest(r.Item, r.Dir, d.FileName);
+  finally
+    d.Free;
+  end;
+  msg := Format(_('Chuyển %s (%s) sang %s?'), [FMoveSrc, HumanBytes(r.Bytes), FMoveDst]) + LineEnding + LineEnding +
+    _('Cách làm: chép sang ổ mới → so số tệp & dung lượng → tạo liên kết thư mục ở chỗ cũ → xoá bản cũ. Lỗi ở bước nào thì trả lại như cũ.');
+  if r.Item.Official <> '' then
+    msg := msg + LineEnding + LineEnding + Format(_('Ứng dụng này có cách chính thức: %s. Nếu bạn quen dùng thì nên chọn cách đó.'),
+      [r.Item.Official]);
+  if not AskConfirm(Self, _('Chuyển sang ổ khác'), msg, _('Chuyển'), 'arrow-right-left') then
+    Exit;
+  FRelProcs := r.Item.Procs;
+  FRelApp := r.Item.App;
+  StartBg(@BgRelMove, BG_RELMOVE, Format(_('Đang chuyển %s… (đừng mở ứng dụng này)'), [r.Item.App]));
+end;
+
+procedure TMainForm.RelBackClick(Sender: TObject);
+var
+  k: Integer;
+begin
+  k := SelReloc;
+  if (k < 0) or not FReloc[k].Linked then
+  begin
+    SetStatus(_('Chọn dòng đã chuyển sang ổ khác rồi bấm lại.'));
+    Exit;
+  end;
+  FMoveSrc := FReloc[k].Dir;
+  if not AskConfirm(Self, _('Đưa về chỗ cũ'), Format(_('Chép dữ liệu từ %s về %s rồi bỏ liên kết?'),
+    [FReloc[k].Target, FMoveSrc]), _('Đưa về'), 'undo-2') then
+    Exit;
+  FRelProcs := FReloc[k].Item.Procs;
+  FRelApp := FReloc[k].Item.App;
+  StartBg(@BgRelBack, BG_RELBACK, Format(_('Đang đưa %s về chỗ cũ…'), [FRelApp]));
+end;
+
+procedure TMainForm.BgRelMove;
+begin
+  FMoveOk := RelocMove(FMoveSrc, FMoveDst, FRelProcs, FRelApp, 'moves.tsv', @OnBgProg, FMoveErr);   {noi18n}
+  FReloc := RelocScan;
+end;
+
+procedure TMainForm.BgRelBack;
+begin
+  FMoveOk := RelocBack(FMoveSrc, FRelProcs, FRelApp, 'moves.tsv', @OnBgProg, FMoveErr);   {noi18n}
+  FReloc := RelocScan;
+end;
+
+{ Nén }
+
+procedure TMainForm.BgCompScan;
+var
+  pl: TCompactPlaces;
+  i, n: Integer;
+begin
+  FOsState := CompactOsState;
+  pl := CompactPlaces;
+  SetLength(FComp, Length(pl) + Length(FCompExtra));
+  n := 0;
+  for i := 0 to High(pl) do
+  begin
+    FComp[n].Name := pl[i].Name;
+    FComp[n].Dir := pl[i].Dir;
+    FComp[n].Admin := pl[i].Admin;
+    Inc(n);
+  end;
+  for i := 0 to High(FCompExtra) do
+  begin
+    FComp[n].Name := ExtractFileName(FCompExtra[i]);
+    FComp[n].Dir := FCompExtra[i];
+    FComp[n].Admin := False;
+    Inc(n);
+  end;
+  for i := 0 to High(FComp) do
+  begin
+    if FCancelComp then
+      Break;
+    FComp[i].St := CompactMeasure(FComp[i].Dir, @FCancelComp);
+    FComp[i].Measured := not FComp[i].St.Cancelled;
+  end;
+end;
+
+procedure TMainForm.CompScanClick(Sender: TObject);
+begin
+  FCancelComp := False;
+  if StartBg(@BgCompScan, BG_COMPSCAN, _('Đang đo các thư mục (có thể mất vài phút với thư mục game lớn)…')) then
+    BtnCompStop.Enabled := True;
+end;
+
+procedure TMainForm.ShowComp;
+var
+  i: Integer;
+  it: TListItem;
+  note: string;
+begin
+  if WinLike then
+  begin
+  case FOsState of
+    1: LblOs.Caption := _('Đang bật – các tệp của Windows đã được nén. Tắt nếu máy yếu và ổ còn rộng (Windows giải nén lại, cần thêm khoảng 2 GB).');
+    0: LblOs.Caption := _('Đang tắt. Bật để nén các tệp của Windows bằng tính năng có sẵn – thường lấy lại khoảng 2 GB, máy hơi tốn CPU khi đọc tệp. Cần quyền quản trị, mất 10–30 phút.');
+  else
+    LblOs.Caption := _('Không rõ trạng thái (cần Windows 10 trở lên).');
+  end;
+  BtnOsOn.Enabled := FOsState = 0;
+  BtnOsOff.Enabled := FOsState = 1;
+  end;
+  LvComp.Items.BeginUpdate;
+  try
+    LvComp.Items.Clear;
+    for i := 0 to High(FComp) do
+    begin
+      it := LvComp.Items.Add;
+      it.Caption := FComp[i].Name;
+      it.SubItems.Add(FComp[i].Dir);
+      if FComp[i].Measured then
+      begin
+        it.SubItems.Add(HumanBytes(FComp[i].St.Size));
+        it.SubItems.Add(HumanBytes(FComp[i].St.OnDisk));
+        if FComp[i].St.Files > 0 then
+          it.SubItems.Add(IntToStr(Round(FComp[i].St.Already * 100 / FComp[i].St.Files)) + '%')
+        else
+          it.SubItems.Add('–');
+      end
+      else
+      begin
+        it.SubItems.Add('–');
+        it.SubItems.Add('–');
+        it.SubItems.Add('–');
+      end;
+      note := IfThen(FDemo, '', CompactRefuse(FComp[i].Dir));
+      if (note = '') and FComp[i].Admin and (FDemo or not IsElevated) then
+        note := _('cần chạy tCleanKit với quyền quản trị');
+      it.SubItems.Add(note);
+    end;
+  finally
+    LvComp.Items.EndUpdate;
+  end;
+end;
+
+function TMainForm.SelComp: Integer;
+begin
+  Result := -1;
+  if (LvComp.Selected <> nil) and (LvComp.Selected.Index <= High(FComp)) then
+    Result := LvComp.Selected.Index;
+end;
+
+procedure TMainForm.CompAddClick(Sender: TObject);
+var
+  d: TSelectDirectoryDialog;
+  why: string;
+begin
+  d := TSelectDirectoryDialog.Create(Self);
+  try
+    d.Title := _('Chọn thư mục cần nén');
+    if not d.Execute then
+      Exit;
+    why := CompactRefuse(d.FileName);
+    if why <> '' then
+    begin
+      SetStatus(why);
+      Exit;
+    end;
+    SetLength(FCompExtra, Length(FCompExtra) + 1);
+    FCompExtra[High(FCompExtra)] := ExcludeTrailingPathDelimiter(d.FileName);
+  finally
+    d.Free;
+  end;
+  CompScanClick(nil);
+end;
+
+procedure TMainForm.CompOpenClick(Sender: TObject);
+var
+  k: Integer;
+begin
+  k := SelComp;
+  if k >= 0 then
+    OpenDocument(FComp[k].Dir);
+end;
+
+procedure TMainForm.CompRunClick(Sender: TObject);
+var
+  k: Integer;
+  why: string;
+begin
+  k := SelComp;
+  if k < 0 then
+  begin
+    SetStatus(_('Bấm Quét, chọn một thư mục ở bảng (hoặc Thêm thư mục…) rồi bấm lại.'));
+    Exit;
+  end;
+  why := CompactRefuse(FComp[k].Dir);
+  if why <> '' then
+  begin
+    SetStatus(why);
+    Exit;
+  end;
+  FCompAlgo := TCompactAlgo(EnsureRange(CAlgo.ItemIndex, 0, Ord(High(TCompactAlgo))));
+  if not AskConfirm(Self, _('Nén thư mục'), Format(_('Nén %s bằng %s?'), [FComp[k].Dir, CompactAlgoName(FCompAlgo)]) +
+    LineEnding + LineEnding +
+    _('Tệp vẫn mở như thường, không mất gì; đọc tệp tốn thêm chút CPU. Tệp được ghi lại sau này sẽ tự bỏ nén. Muốn trả lại như cũ: chọn thư mục và bấm Giải nén.') +
+    IfThen(FComp[k].Admin and not IsElevated, LineEnding + LineEnding +
+    _('Thư mục này cần quyền quản trị – chạy tCleanKit bằng Run as administrator, nếu không nhiều tệp sẽ bị bỏ qua.'), ''),
+    _('Nén'), 'shrink') then
+    Exit;
+  FCompDir := FComp[k].Dir;
+  FCompUndo := False;
+  FCancelComp := False;
+  if StartBg(@BgComp, BG_COMP, Format(_('Đang nén %s…'), [FCompDir])) then
+    BtnCompStop.Enabled := True;
+end;
+
+procedure TMainForm.CompUndoClick(Sender: TObject);
+var
+  k: Integer;
+begin
+  k := SelComp;
+  if k < 0 then
+  begin
+    SetStatus(_('Chọn một thư mục ở bảng rồi bấm lại.'));
+    Exit;
+  end;
+  if not AskConfirm(Self, _('Giải nén thư mục'), Format(_('Giải nén các tệp đã nén trong %s? Ổ đĩa cần thêm chỗ bằng phần đã tiết kiệm.'),
+    [FComp[k].Dir]), _('Giải nén'), 'expand') then
+    Exit;
+  FCompDir := FComp[k].Dir;
+  FCompUndo := True;
+  FCancelComp := False;
+  if StartBg(@BgComp, BG_COMP, Format(_('Đang giải nén %s…'), [FCompDir])) then
+    BtnCompStop.Enabled := True;
+end;
+
+procedure TMainForm.CompStopClick(Sender: TObject);
+begin
+  FCancelComp := True;
+  SetStatus(_('Đang dừng…'));
+end;
+
+procedure TMainForm.BgComp;
+var
+  i: Integer;
+begin
+  if FCompUndo then
+    FCompRes := UncompactDir(FCompDir, @OnBgProg, @FCancelComp)
+  else
+    FCompRes := CompactDir(FCompDir, FCompAlgo, @OnBgProg, @FCancelComp);
+  for i := 0 to High(FComp) do
+    if FComp[i].Dir = FCompDir then
+    begin
+      FComp[i].St := CompactMeasure(FCompDir, nil);
+      FComp[i].Measured := True;
+    end;
+end;
+
+procedure TMainForm.OsOnClick(Sender: TObject);
+begin
+  if not IsElevated then
+  begin
+    SetStatus(_('Cần quyền quản trị: thoát rồi mở tCleanKit bằng Run as administrator.'));
+    Exit;
+  end;
+  if not AskConfirm(Self, _('Bật nén hệ điều hành'), _('Windows sẽ nén các tệp hệ thống (compact /CompactOS:always). Mất 10–30 phút, đừng tắt máy. Tắt lại được bất cứ lúc nào.'),
+    _('Bật'), 'shrink') then
+    Exit;
+  FOsEnable := True;
+  StartBg(@BgOs, BG_COMPOS, _('Windows đang nén tệp hệ thống… (10–30 phút, đừng tắt máy)'));
+end;
+
+procedure TMainForm.OsOffClick(Sender: TObject);
+begin
+  if not IsElevated then
+  begin
+    SetStatus(_('Cần quyền quản trị: thoát rồi mở tCleanKit bằng Run as administrator.'));
+    Exit;
+  end;
+  if not AskConfirm(Self, _('Tắt nén hệ điều hành'), _('Windows sẽ giải nén các tệp hệ thống (compact /CompactOS:never), ổ C cần thêm khoảng 2 GB trống. Mất 10–30 phút.'),
+    _('Tắt'), 'expand') then
+    Exit;
+  FOsEnable := False;
+  StartBg(@BgOs, BG_COMPOS, _('Windows đang giải nén tệp hệ thống… (10–30 phút, đừng tắt máy)'));
+end;
+
+procedure TMainForm.BgOs;
+begin
+  FOsOk := CompactOsSet(FOsEnable, FOsOut);
+  FOsState := CompactOsState;
+end;
+
 { ---------- Zalo ---------- }
 
 procedure TMainForm.BgZalo;
@@ -2748,6 +3344,12 @@ begin
     Exit;
   end;
   FBgKind := Kind;
+  FBgMsg := Msg;
+  FProgLock.Enter;
+  FProgCur := '';
+  FProgDone := 0;
+  FProgTotal := 0;
+  FProgLock.Leave;
   SetStatus(Msg);
   Screen.Cursor := crAppStart;
   FBg := TBgTask.Create(AProc, Kind);
@@ -2783,6 +3385,44 @@ begin
           SetStatus(_('Lỗi:') + ' ' + FMoveErr);
         FZalo := ZaloScan;
         ShowZalo;
+        RefreshDisks;
+      end;
+    BG_RELSCAN:
+      begin
+        FRelScanned := True;
+        ShowReloc;
+      end;
+    BG_RELMOVE, BG_RELBACK:
+      begin
+        ShowReloc;
+        if FMoveOk then
+          SetStatus(Format(_('Xong. Mở lại %s và kiểm tra dữ liệu.'), [FRelApp]))
+        else
+          SetStatus(_('Lỗi:') + ' ' + FMoveErr);
+        RefreshDisks;
+      end;
+    BG_COMPSCAN:
+      begin
+        BtnCompStop.Enabled := False;
+        ShowComp;
+        SetStatus(IfThen(FCancelComp, _('Đã dừng.'), _('Xong. Chọn một thư mục rồi bấm NÉN THƯ MỤC.')));
+      end;
+    BG_COMP:
+      begin
+        BtnCompStop.Enabled := False;
+        ShowComp;
+        SetStatus(Format(IfThen(FCompUndo, _('Đã giải nén %d tệp, bỏ qua %d.'), _('Đã nén %d tệp, bỏ qua %d (đang mở, không có quyền hoặc nén không lợi).')),
+          [FCompRes.Done, FCompRes.Skipped]) + IfThen(FCompRes.Cancelled, ' ' + _('Đã dừng giữa chừng.'), '') + ' ' +
+          Format(_('Trên ổ đĩa: %s / %s.'), [HumanBytes(FCompRes.OnDisk), HumanBytes(FCompRes.Size)]));
+        RefreshDisks;
+      end;
+    BG_COMPOS:
+      begin
+        ShowComp;
+        if FOsOk then
+          SetStatus(_('Xong.') + ' ' + StringReplace(FOsOut, LineEnding, ' ', [rfReplaceAll]))
+        else
+          SetStatus(_('Lỗi:') + ' ' + StringReplace(FOsOut, LineEnding, ' ', [rfReplaceAll]));
         RefreshDisks;
       end;
     BG_SOFT: ShowSoft;
@@ -3424,6 +4064,9 @@ begin
   end;
   if (Pages.ActivePage = TsRules) and (FInfoRule < 0) then
     ShowRuleInfo(-1);
+  // lần đầu mở thẻ Dung lượng: tự đo (chỉ đọc)
+  if (Pages.ActivePage = TsStorage) and not FRelScanned and not FDemo and (FBg = nil) then
+    RelScanClick(nil);
 end;
 
 procedure TMainForm.TimerTick(Sender: TObject);
@@ -3453,6 +4096,20 @@ begin
     if FCleanTh.Done then
       CleanFinished;
   end;
+  if (FBg <> nil) and not FBg.Done and (FTick mod 3 = 0) then
+  begin
+    FProgLock.Enter;
+    try
+      cur := FProgCur;
+      files := FProgDone;
+      total := FProgTotal;
+    finally
+      FProgLock.Leave;
+    end;
+    if total > 0 then
+      SetStatus(Format('%s %d%% · %s / %s · %s', [FBgMsg, Round(files * 100 / total), HumanBytes(files),   {noi18n}
+        HumanBytes(total), ExtractFileName(cur)]));
+  end;
   if (FBg <> nil) and FBg.Done then
     BgFinished;
   if (FUpd <> nil) and FUpd.Finished then
@@ -3465,7 +4122,7 @@ end;
 { F1: mở Hướng dẫn đúng mục của thẻ đang xem (số mục giống nhau ở bản Việt / Anh) }
 procedure TMainForm.FormKey(Sender: TObject; var Key: Word; Shift: TShiftState);
 const
-  TabSec: array[0..6] of string = ('3', '4', '5', '6', '7', '8', '9');
+  TabSec: array[0..7] of string = ('3', '4', '5', '6', '7', '8', '9', '10');
 begin
   if (Key = VK_OEM_COMMA) and (Shift = [ssCtrl]) then
   begin
@@ -3475,7 +4132,7 @@ begin
   else if (Key = VK_F1) and (Shift = []) then
   begin
     Key := 0;
-    if Pages.ActivePageIndex in [0..6] then
+    if Pages.ActivePageIndex in [0..7] then
       ShowGuide(gkUser, TabSec[Pages.ActivePageIndex])
     else
       ShowGuide(gkUser);
@@ -3524,9 +4181,17 @@ begin
     FScanTh.WaitFor;
     FreeAndNil(FScanTh);
   end;
+  if (FBg <> nil) and not FBg.Done and (FBgKind in [BG_RELMOVE, BG_RELBACK, BG_MOVE, BG_BACK, BG_COMPOS]) then
+  begin
+    MessageDlg(AppName, _('Đang chuyển dữ liệu / nén hệ điều hành – dừng giữa chừng có thể làm hỏng dữ liệu. Hãy chờ xong rồi thoát.'),
+      mtWarning, [mbOK], 0);
+    CanClose := False;
+    Exit;
+  end;
   if FBg <> nil then
   begin
     FCancelAi := True;
+    FCancelComp := True;
     FBg.WaitFor;
     FreeAndNil(FBg);
   end;
@@ -3544,6 +4209,7 @@ begin
     FreeAndNil(FUpd);
   end;
   FreeResults(FResults);
+  FreeAndNil(FProgLock);
   if (FApplyZip = '') and (FUpdZip <> '') and FileExists(FUpdZip) then
     FApplyZip := FUpdZip;
   if FApplyZip <> '' then
@@ -3579,6 +4245,9 @@ begin
   v := EnvUtf8('TCK_APPPAGE');
   if v <> '' then
     AppNav.ActivePage := AppNav.PageAt(EnsureRange(StrToIntDef(v, 0), 0, AppNav.Count - 1));
+  v := EnvUtf8('TCK_STOPAGE');
+  if v <> '' then
+    StoNav.ActivePage := StoNav.PageAt(EnsureRange(StrToIntDef(v, 0), 0, StoNav.Count - 1));
   // TCK_STAGE=idle|scan|messy|clean|done – dựng sẵn trạng thái thẻ Dọn dẹp (bản mẫu TCK_DEMO=1, không đụng ổ đĩa)
   v := LowerCase(EnvUtf8('TCK_STAGE'));
   if FDemo and (v <> '') and (v <> 'idle') then
@@ -3588,7 +4257,7 @@ begin
     FScanned := True;
     RefreshRules;
     RefreshGroupList(LvDev, ['ai', 'dev']);
-    RefreshGroupList(LvApps, ['apps']);
+    RefreshGroupList(LvApps, ['chat', 'media', 'games', 'apps']);
     if v = 'scan' then
     begin
       Stage.SetState(ssScanning);
@@ -3659,6 +4328,7 @@ begin
     FAiDups[0].Items := [0, 2];
     FAiDups[0].Saving := FAiFiles[0].Size;
     ShowAi;
+    DemoStorage;
   end;
   v := LowerCase(EnvUtf8('TCK_DLG'));
   if v = 'about' then
@@ -3685,6 +4355,62 @@ begin
     ShowUpdateDialog(Self, '0.2.0', '- ' + _('Thêm quy tắc dọn mới'), True)   {noi18n}
   else if v = 'restart' then
     ShowRestartCountdown(Self, '0.2.0', 10);   {noi18n}
+end;
+
+{ bản mẫu thẻ Dung lượng: số liệu giả, đường dẫn kiểu Windows, không đọc ổ đĩa }
+procedure TMainForm.DemoStorage;
+const
+  GB = Int64(1024) * 1024 * 1024;
+  IDS: array[0..4] of string = ('ollama', 'huggingface', 'android-sdk', 'gradle', 'npm');   {noi18n}
+  DIRS: array[0..4] of string = ('C:\Users\an\.ollama\models', 'C:\Users\an\.cache\huggingface',   {noi18n}
+    'C:\Users\an\AppData\Local\Android\Sdk', 'C:\Users\an\.gradle', 'C:\Users\an\AppData\Local\npm-cache');   {noi18n}
+  SIZES: array[0..4] of Int64 = (38 * GB, 12 * GB, 17 * GB, 6 * GB, 3 * GB);
+var
+  cat: TRelocItems;
+  i, k, n: Integer;
+begin
+  cat := RelocCatalog;
+  SetLength(FReloc, 0);
+  for i := 0 to High(IDS) do
+    for k := 0 to High(cat) do
+      if cat[k].Id = IDS[i] then
+      begin
+        n := Length(FReloc);
+        SetLength(FReloc, n + 1);
+        FReloc[n] := Default(TRelocState);
+        FReloc[n].Item := cat[k];
+        FReloc[n].Dir := DIRS[i];
+        FReloc[n].Bytes := SIZES[i];
+      end;
+  if Length(FReloc) > 1 then
+  begin
+    FReloc[1].Linked := True;
+    FReloc[1].Target := 'D:\AppData\HuggingFace\huggingface';   {noi18n}
+  end;
+  FRelScanned := True;
+  ShowReloc;
+  SetLength(FComp, 4);
+  FComp[0].Name := _('Game Steam');
+  FComp[0].Dir := 'C:\Program Files (x86)\Steam\steamapps\common';   {noi18n}
+  FComp[1].Name := _('Ứng dụng cài cho riêng bạn');
+  FComp[1].Dir := 'C:\Users\an\AppData\Local\Programs';   {noi18n}
+  FComp[2].Name := _('Android SDK');
+  FComp[2].Dir := 'C:\Users\an\AppData\Local\Android\Sdk';   {noi18n}
+  FComp[3].Name := _('Chương trình (64-bit)');
+  FComp[3].Dir := 'C:\Program Files';   {noi18n}
+  for i := 0 to 3 do
+  begin
+    FComp[i].Measured := True;
+    FComp[i].St.Files := 1000;
+  end;
+  FComp[0].Admin := True;
+  FComp[3].Admin := True;
+  FComp[0].St.Size := 142 * GB; FComp[0].St.OnDisk := 97 * GB; FComp[0].St.Already := 640;
+  FComp[1].St.Size := 9 * GB; FComp[1].St.OnDisk := 9 * GB;
+  FComp[2].St.Size := 17 * GB; FComp[2].St.OnDisk := 17 * GB;
+  FComp[3].St.Size := 31 * GB; FComp[3].St.OnDisk := 31 * GB;
+  FOsState := 0;
+  ShowComp;
 end;
 
 procedure TMainForm.OpenPageArg;

@@ -76,6 +76,13 @@ footer{margin-top:48px;padding-top:14px;border-top:1px solid var(--line);color:v
 <tr><td><code>--undo &lt;mã lần dọn&gt;</code></td><td>Trả các tệp đang cách ly về chỗ cũ</td></tr>
 <tr><td><code>--quarantine</code></td><td>Các lần dọn còn tệp trong cách ly</td></tr>
 <tr><td><code>--purge &lt;mã lần dọn&gt;</code> · <code>--purge expired</code></td><td>Xả cách ly (xoá hẳn) một lần dọn · mọi lần đã quá hạn</td></tr>
+<tr><td><code>--relocate</code></td><td>Dữ liệu ứng dụng chuyển sang ổ khác được (kho model AI, sao lưu iPhone, SDK, bộ đệm gói…): mã, dung lượng, nơi đang ở, cách chính thức</td></tr>
+<tr><td><code>--move &lt;mã&gt; --to &lt;thư mục ổ khác&gt; --yes</code></td><td>Chuyển sang ổ khác, để liên kết thư mục ở chỗ cũ (Windows: junction · Linux / macOS: symlink). Thiếu <code>--yes</code> chỉ in kế hoạch</td></tr>
+<tr><td><code>--move-back &lt;mã&gt; --yes</code></td><td>Đưa về chỗ cũ, bỏ liên kết</td></tr>
+<tr><td><code>--compact-info &lt;thư mục&gt;</code></td><td>Kích thước, kích thước trên ổ đĩa, số tệp đã nén (Windows)</td></tr>
+<tr><td><code>--compact &lt;thư mục&gt; [--algo xpress4k\|xpress8k\|xpress16k\|lzx] --yes</code></td><td>Nén thư mục bằng nén trong suốt của Windows (NTFS, như <code>compact /exe</code>)</td></tr>
+<tr><td><code>--uncompact &lt;thư mục&gt; --yes</code></td><td>Giải nén thư mục</td></tr>
+<tr><td><code>--compact-os [status\|on\|off] [--yes]</code></td><td>Nén hệ điều hành – Compact OS (Windows, quyền quản trị)</td></tr>
 <tr><td><code>--zalo</code></td><td>Dữ liệu Zalo PC: thư mục, tài khoản, dung lượng</td></tr>
 <tr><td><code>--move-zalo &lt;thư mục&gt; --to &lt;thư mục ổ khác&gt;</code></td><td>Chuyển dữ liệu Zalo sang ổ khác (junction, Windows)</td></tr>
 <tr><td><code>--unmove-zalo &lt;thư mục&gt;</code></td><td>Đưa dữ liệu Zalo về chỗ cũ</td></tr>
@@ -93,7 +100,7 @@ footer{margin-top:48px;padding-top:14px;border-top:1px solid var(--line);color:v
 </tbody></table></div>
 <h2 id="2-tùy-chọn-khi-dọn">2. Tùy chọn khi dọn</h2>
 <ul>
-<li><code>--rules</code> nhận <strong>mã quy tắc</strong> (<code>win.temp</code>, <code>br.chrome</code>) hoặc <strong>mã nhóm</strong> (<code>system</code>, <code>browser</code>, <code>apps</code>, <code>ai</code>, <code>dev</code>, <code>server</code>), cách nhau dấu phẩy.</li>
+<li><code>--rules</code> nhận <strong>mã quy tắc</strong> (<code>win.temp</code>, <code>br.chrome</code>) hoặc <strong>mã nhóm</strong> (<code>system</code>, <code>browser</code>, <code>chat</code>, <code>media</code>, <code>games</code>, <code>apps</code>, <code>ai</code>, <code>dev</code>, <code>server</code>), cách nhau dấu phẩy.</li>
 <li><code>--mode risk</code> (mặc định – An toàn xoá hẳn, Cân nhắc / Chuyên gia vào cách ly) · <code>quarantine</code> (luôn cách ly) · <code>recycle</code> (Thùng rác) · <code>delete</code> (xoá hẳn).</li>
 <li><code>--safe-only</code> – chỉ mục An toàn. <code>--dry-run</code> – in từng tệp sẽ dọn, không xoá.</li>
 <li>Mục của ứng dụng đang mở, mục cần quyền quản trị khi không chạy bằng quyền quản trị: tự bỏ qua, in lý do.</li>
@@ -106,7 +113,11 @@ tCleanKit-cli --clean --mode quarantine --yes
 tCleanKit-cli --history
 tCleanKit-cli --undo 20261215-093000
 tCleanKit-cli --purge expired
-tCleanKit-cli --explain win.component</code></pre>
+tCleanKit-cli --explain win.component
+tCleanKit-cli --relocate
+tCleanKit-cli --move ollama --to D:\AppData --yes
+tCleanKit-cli --compact &quot;C:\Program Files (x86)\Steam\steamapps\common&quot; --algo xpress8k --yes
+tCleanKit-cli --compact-os status</code></pre>
 <p>Máy chủ RDS (chạy bằng quyền quản trị, cần PRO):</p>
 <pre><code>tCleanKit-cli --clean --rules server --mode quarantine --yes</code></pre>
 <h2 id="4-mã-thoát">4. Mã thoát</h2>

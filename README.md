@@ -9,6 +9,8 @@ trang sản phẩm: https://tinsoftware.net/app/tcleankit
 - **Rác AI:** blob mồ côi Ollama, tệp tải dở Hugging Face, cache pip / conda / PyTorch; tìm **model trùng** và gộp bằng hard link.
 - **Lập trình:** npm, Yarn, pnpm, Gradle, NuGet, Go, Cargo, JetBrains, Docker, ổ ảo WSL.
 - **Zalo PC:** xem dung lượng từng tài khoản, dọn bộ đệm, **chuyển dữ liệu sang ổ khác** (junction) mà Zalo vẫn chạy bình thường.
+- **Dung lượng (không xoá gì):** chuyển kho model AI, bản sao lưu iPhone, Android SDK, bộ đệm gói… **sang ổ khác** (liên kết
+  thư mục ở chỗ cũ, đưa về được); **nén** thư mục game / chương trình và **Compact OS** bằng nén trong suốt có sẵn của Windows.
 - **Phần mềm cũ:** kiểm tra & cập nhật qua winget / apt / Homebrew.
 - **Máy chủ Windows / RDS** (Pro), **lịch dọn tự động** (Pro), **bản dòng lệnh**, **máy chủ MCP** cho trợ lý AI (dọn qua 2 bước xác nhận).
 - Không dọn registry, không thủ thuật hù doạ, không gửi dữ liệu về tinsoftware.
@@ -23,7 +25,8 @@ Hướng dẫn: [Tiếng Việt](docs/huong-dan-su-dung.md) · [English](docs/us
 
 **Safe, transparent junk cleaner for PCs, AI and apps.** One big button: scan, see the mess, clean, spotless. Every item explains
 what it deletes, where, how risky it is and how to do it by hand; uncertain items go to quarantine so you can undo. AI model stores
-(Ollama, Hugging Face, LM Studio) with duplicate detection, developer caches, Zalo PC, outdated software, Windows Server, command line
+(Ollama, Hugging Face, LM Studio) with duplicate detection, developer caches, Zalo PC, moving large app data to another drive,
+Windows folder compression and Compact OS, outdated software, Windows Server, command line
 and an MCP server for AI assistants. No registry cleaning, no scare tactics, nothing sent home. [User guide](docs/user-guide.md).
 
 ## Build

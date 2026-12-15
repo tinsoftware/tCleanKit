@@ -59,23 +59,24 @@ footer{margin-top:48px;padding-top:14px;border-top:1px solid var(--line);color:v
 <a href="#2-main-window">2. Main window</a>
 <a href="#3-clean-up">3. Clean up</a>
 <a href="#4-details--pick-each-item">4. Details – pick each item</a>
-<a href="#5-ai--developer">5. AI &amp; Developer</a>
-<a href="#6-apps--zalo">6. Apps &amp; Zalo</a>
-<a href="#7-outdated-software">7. Outdated software</a>
-<a href="#8-history--quarantine">8. History &amp; quarantine</a>
-<a href="#9-settings">9. Settings</a>
-<a href="#10-safety-levels--what-is-never-touched">10. Safety levels &amp; what is never touched</a>
-<a href="#11-scheduled-cleaning--servers">11. Scheduled cleaning &amp; servers</a>
-<a href="#12-ai-assistant-mcp">12. AI assistant (MCP)</a>
-<a href="#13-command-line">13. Command line</a>
-<a href="#14-troubleshooting">14. Troubleshooting</a>
-<a href="#15-faq">15. FAQ</a>
-<a href="#16-pro-license">16. Pro license</a></nav>
+<a href="#5-storage">5. Storage</a>
+<a href="#6-ai--developer">6. AI &amp; Developer</a>
+<a href="#7-apps--zalo">7. Apps &amp; Zalo</a>
+<a href="#8-outdated-software">8. Outdated software</a>
+<a href="#9-history--quarantine">9. History &amp; quarantine</a>
+<a href="#10-settings">10. Settings</a>
+<a href="#11-safety-levels--what-is-never-touched">11. Safety levels &amp; what is never touched</a>
+<a href="#12-scheduled-cleaning--servers">12. Scheduled cleaning &amp; servers</a>
+<a href="#13-ai-assistant-mcp">13. AI assistant (MCP)</a>
+<a href="#14-command-line">14. Command line</a>
+<a href="#15-troubleshooting">15. Troubleshooting</a>
+<a href="#16-faq">16. FAQ</a>
+<a href="#17-pro-license">17. Pro license</a></nav>
 <main><h1 id="tcleankit-user-guide">tCleanKit User Guide</h1>
 <p><strong>tCleanKit</strong> cleans junk from your computer <strong>safely and transparently</strong>: temporary files, system and browser caches, Zalo and other app caches, <strong>AI junk</strong> (partial model downloads, orphaned Ollama blobs, pip / conda / PyTorch / Hugging Face caches), developer caches (npm, Gradle, Go, Cargo, Docker…) and Windows Server housekeeping (RDS, IIS, SQL Server, WSUS). Every item tells you <strong>what it deletes, where, how risky it is, and how to clean it by hand</strong>. Anything uncertain goes to <strong>quarantine</strong> so you can <strong>undo</strong>.</p>
 <p>Runs on Windows 10/11, Windows Server 2016 and later, Linux and macOS. Includes a command-line edition (<code>tCleanKit-cli</code>) and an MCP server for AI assistants.</p>
 <p>Product page: <a href="https://tinsoftware.net/app/tcleankit" class="ext" target="_blank">https://tinsoftware.net/app/tcleankit</a> · Support: tinsoftware89@gmail.com</p>
-<blockquote><p>✅ <strong>Safety promise:</strong> no scare tactics ("3,000 problems found"), no registry cleaning, no disabling Windows services, never touches your documents / photos / messages. tCleanKit only cleans <strong>what you select</strong>, lets you preview <strong>every file</strong>, and logs every run. See section 10.</p></blockquote>
+<blockquote><p>✅ <strong>Safety promise:</strong> no scare tactics ("3,000 problems found"), no registry cleaning, no disabling Windows services, never touches your documents / photos / messages. tCleanKit only cleans <strong>what you select</strong>, lets you preview <strong>every file</strong>, and logs every run. See section 11.</p></blockquote>
 <h2 id="1-install--first-run">1. Install &amp; first run</h2>
 <ul>
 <li><strong>Windows:</strong> unzip and run <code>tCleanKit.exe</code>. No installer. Cleaning your own files needs <strong>no admin rights</strong>; some system items (Windows Update, WinSxS, Prefetch, Windows temp) need <strong>Run as administrator</strong> – they are marked "needs admin" and skipped otherwise.</li>
@@ -86,7 +87,7 @@ footer{margin-top:48px;padding-top:14px;border-top:1px solid var(--line);color:v
 <h2 id="2-main-window">2. Main window</h2>
 <ul>
 <li><strong>Header</strong> (top right): Language · Text size · Guide (F1) · About · Settings. When an update is available, an <strong>Update</strong> button appears first.</li>
-<li><strong>Tabs:</strong> Clean up · Details · AI &amp; Developer · Apps · Software · History &amp; quarantine · Settings.</li>
+<li><strong>Tabs:</strong> Clean up · Details · Storage · AI &amp; Developer · Apps · Software · History &amp; quarantine · Settings.</li>
 <li><strong>Status bar:</strong> what is happening, result of the last scan / clean.</li>
 </ul>
 <p>Shortcuts: <strong>F5</strong> scan · <strong>Ctrl+Enter</strong> clean selected · <strong>Esc</strong> stop scan · <strong>Ctrl+F</strong> filter · <strong>F1</strong> guide for the current tab · <strong>Ctrl+,</strong> settings.</p>
@@ -103,7 +104,7 @@ footer{margin-top:48px;padding-top:14px;border-top:1px solid var(--line);color:v
 <h2 id="4-details--pick-each-item">4. Details – pick each item</h2>
 <p>The list of <strong>cleaning rules</strong> in groups: <strong>System · Browsers · Apps &amp; Zalo · AI junk · Developer · Server</strong>. Only rules for the running OS are shown.</p>
 <ul>
-<li><strong>Level</strong>: <strong>Safe</strong> (green) · <strong>Review</strong> (orange) · <strong>Expert</strong> (red) – see section 10.</li>
+<li><strong>Level</strong>: <strong>Safe</strong> (green) · <strong>Review</strong> (orange) · <strong>Expert</strong> (red) – see section 11.</li>
 <li><strong>Size / Files</strong>: after a scan. "unknown" = the item runs a system cleanup command (DISM, journalctl…) that measures itself.</li>
 <li><strong>Note</strong>: "needs admin", "close Chrome first"…</li>
 <li><strong>Checkbox</strong>: select to clean. Ticking a group row selects / clears the whole group. By default only <strong>Safe</strong> items are selected; <strong>Default selection</strong> restores that, <strong>Select none</strong> starts from scratch. Your choice is remembered, also for scheduled cleaning.</li>
@@ -118,7 +119,25 @@ footer{margin-top:48px;padding-top:14px;border-top:1px solid var(--line);color:v
 <tr><td>Windows.old</td><td>Expert</td><td>you can no longer roll back to the previous Windows</td></tr>
 <tr><td>Recycle Bin</td><td>Review</td><td>emptying is permanent</td></tr>
 </tbody></table></div>
-<h2 id="5-ai--developer">5. AI &amp; Developer</h2>
+<h2 id="5-storage">5. Storage</h2>
+<p>This tab <strong>deletes nothing</strong> – it frees drive C by <strong>moving</strong> or <strong>compressing</strong> data.</p>
+<p><strong>Move to another drive</strong> – large app data: <strong>Ollama</strong>, <strong>LM Studio</strong> and <strong>Hugging Face</strong> model stores, <strong>iPhone / iPad backups</strong> (iTunes, Apple Devices), <strong>Telegram Desktop</strong> (<code>tdata</code>), <strong>Android SDK</strong> and Android virtual devices (AVD), <strong>Gradle</strong>, <strong>NuGet</strong>, <strong>npm</strong> / <strong>pip</strong> caches. Press <strong>Scan</strong> to see how much each takes and where.</p>
+<ul>
+<li>Select a row → <strong>Move to another drive…</strong> → choose a folder on another drive (e.g. <code>D:\AppData</code>). tCleanKit puts the data in <code>D:\AppData\&lt;app name&gt;\&lt;folder name&gt;</code>.</li>
+<li>Steps: check the app is closed and the destination is <strong>a different drive</strong>, not removable / network, with enough space → <strong>copy → verify file count &amp; size → leave a directory link in the old place → delete the old copy</strong>. If any step fails, everything is put back. Windows uses a <strong>junction</strong> (<code>mklink /J</code>), Linux / macOS a <strong>symlink</strong>. The app still sees the old path, so it keeps working.</li>
+<li><strong>Move back</strong> reverses it (copy back, verify, remove the link). Every move is logged in <code>moves.tsv</code> in the data folder.</li>
+<li>Column <strong>App's official way</strong>: many apps have their own way to change the storage location (e.g. the <code>OLLAMA_MODELS</code>, <code>HF_HOME</code>, <code>GRADLE_USER_HOME</code> environment variables, the <em>Android SDK Location</em> setting). If you are comfortable with it, prefer that; a directory link is the generic way that works for any app.</li>
+<li>Zalo has its own page: <strong>Apps › Zalo</strong> (section 7).</li>
+</ul>
+<blockquote class="warn"><p>⚠️ Quit the app completely (including the tray icon) before moving. Don't pick a USB or network drive – the app breaks when it is unplugged. Folders that contain links (junctions) are not moved.</p></blockquote>
+<p><strong>Compress</strong> (Windows 10/11, NTFS) – Windows built-in transparent compression: files open as usual, content is unchanged, reading costs a little CPU.</p>
+<ul>
+<li><strong>Compact OS</strong> – Windows' <code>compact /CompactOS:always</code>: compresses system files, usually frees about 2 GB. Needs administrator rights, takes 10–30 minutes. <strong>Off</strong> (<code>/CompactOS:never</code>) undoes it.</li>
+<li><strong>Compress folder</strong> – same mechanism as <code>compact /c /exe:&lt;algorithm&gt;</code>: pick a suggested folder (Steam / Epic games, apps installed for you only, Android SDK, Program Files) or <strong>Add folder…</strong>, choose an algorithm (<strong>XPRESS 8K</strong> recommended · XPRESS 4K fastest · XPRESS 16K · <strong>LZX</strong> strongest, good for rarely used folders) and press <strong>COMPRESS FOLDER</strong>. Column <strong>On disk</strong> shows the real space used after compression.</li>
+<li>Best for folders that are <strong>rarely written</strong> (games, programs, SDKs). Already-compressed files (photos, videos, zips, GGUF models), files under 8 KB and files of running programs are skipped. Files an app rewrites later become uncompressed – compress again when needed.</li>
+<li><strong>Uncompress</strong> puts the folder back as it was. The Windows folder is not compressed by hand – use Compact OS.</li>
+</ul>
+<h2 id="6-ai--developer">6. AI &amp; Developer</h2>
 <p><strong>AI model stores</strong> – tCleanKit finds <strong>Ollama</strong>, <strong>Hugging Face</strong>, <strong>LM Studio</strong> and folders you add (ComfyUI, Stable Diffusion WebUI…). Top list: each store, size, model files. Bottom list: each model file ≥ 50 MB.</p>
 <ul>
 <li><strong>Find duplicate models</strong>: compares sizes, then hashes the first and last 4 MB to find <strong>identical copies in different places</strong> (e.g. the same GGUF in Hugging Face and LM Studio). Files that are already hard links of each other don't count.</li>
@@ -127,7 +146,7 @@ footer{margin-top:48px;padding-top:14px;border-top:1px solid var(--line);color:v
 </ul>
 <p><strong>AI junk</strong> safe to clean (AI junk group in Details): <strong>orphaned</strong> Ollama blobs (no model points to them) and partial downloads, Hugging Face <code>.incomplete</code> files, pip / uv / conda caches. PyTorch Hub checkpoints and downloaded Whisper models are <strong>Review</strong>.</p>
 <p><strong>AI &amp; developer caches</strong> – second page: npm, Yarn, pnpm, Gradle, NuGet, Go, Cargo, JetBrains, Docker (dangling images, build cache), Xcode DerivedData, <strong>grown WSL / Docker Desktop virtual disks</strong> (report only – how to compact them is in the Details panel). <strong>Pick &amp; clean in Details</strong> jumps to the rule list.</p>
-<h2 id="6-apps--zalo">6. Apps &amp; Zalo</h2>
+<h2 id="7-apps--zalo">7. Apps &amp; Zalo</h2>
 <p><strong>Zalo PC</strong> often takes tens of GB because it keeps every photo, video and file received. Press <strong>Scan Zalo</strong>:</p>
 <ul>
 <li>Top: <strong>Zalo data</strong> (<code>%APPDATA%\ZaloPC</code>), cache (<code>%LOCALAPPDATA%\ZaloPC</code>), <strong>Zalo Received Files</strong> – size, files, whether it is on the original drive or <strong>moved</strong>.</li>
@@ -136,10 +155,10 @@ footer{margin-top:48px;padding-top:14px;border-top:1px solid var(--line);color:v
 <li><strong>Move to another drive…</strong> (Windows): pick a row, pick a folder on another drive (e.g. <code>D:\ZaloData</code>). tCleanKit checks Zalo is closed and there is space, then <strong>copies → verifies file count &amp; size → creates a directory junction at the old place → deletes the old copy</strong>. Zalo keeps working, nothing is lost, drive C gets lighter. <strong>Move back</strong> reverses it.</li>
 </ul>
 <blockquote class="warn"><p>⚠️ Quit Zalo completely (including the tray icon) before moving. Zalo paths may change between Zalo versions – if tCleanKit can't find Zalo, please send feedback to tinsoftware.</p></blockquote>
-<p><strong>Other apps</strong> – Telegram Desktop, Discord, Microsoft Teams (classic), Spotify, Steam, VS Code, Adobe Media Cache, CapCut, Microsoft Office. <strong>Caches only</strong> – accounts, messages and projects are untouched. Items of <strong>running</strong> apps are skipped.</p>
-<h2 id="7-outdated-software">7. Outdated software</h2>
+<p><strong>Other apps</strong> – grouped: <strong>Communication apps</strong> (Zalo, Telegram Desktop, Discord, Microsoft Teams classic), <strong>Media</strong> (Spotify, Adobe Media Cache, CapCut), <strong>Games</strong> (Steam web cache, Epic Games Launcher, Steam game shader cache, DirectX / NVIDIA / AMD shader cache) and <strong>Other apps</strong> (Microsoft Office). <strong>Caches only</strong> – accounts, messages, projects and installed games are untouched. Items of <strong>running</strong> apps are skipped. VS Code is in the Developer group.</p>
+<h2 id="8-outdated-software">8. Outdated software</h2>
 <p>Old software often has <strong>security holes</strong>. <strong>Check for updates</strong> asks the official package manager – <strong>winget</strong> (Windows), <strong>apt</strong> (Ubuntu / Debian), <strong>Homebrew</strong> (macOS) – and lists software with newer versions. Tick and <strong>Update ticked</strong>. Installers come from the publisher; the package manager verifies hashes.</p>
-<h2 id="8-history--quarantine">8. History &amp; quarantine</h2>
+<h2 id="9-history--quarantine">9. History &amp; quarantine</h2>
 <p>Every run (manual, scheduled, command line, AI assistant) is recorded: time, source, cleaned, freed right away, in quarantine, files, skipped. The lower pane shows the run's <strong>CSV log</strong> (each file: action, size, rule).</p>
 <ul>
 <li><strong>Quarantine</strong>: files are <strong>moved</strong> to <code>…/quarantine/&lt;run id&gt;/</code> instead of deleted. Kept <strong>7 days</strong> (Settings) then purged.</li>
@@ -147,14 +166,14 @@ footer{margin-top:48px;padding-top:14px;border-top:1px solid var(--line);color:v
 <li><strong>Purge</strong>: deletes the run's quarantined files for good. <strong>Purge expired</strong>: purges every run older than the retention.</li>
 <li><strong>Deleted</strong> files (Safe items) and <strong>system cleanup commands</strong> (DISM, journalctl, docker prune) cannot be undone.</li>
 </ul>
-<h2 id="9-settings">9. Settings</h2>
+<h2 id="10-settings">10. Settings</h2>
 <ul>
 <li><strong>General:</strong> language, text size, clean-up animation, tinsoftware app promo, tCleanKit updates (auto check / auto install, proxy), <strong>cleaning rules</strong> (auto-download new rules – paths for new apps without updating tCleanKit), Pro license.</li>
 <li><strong>Cleaning &amp; safety:</strong> <strong>clean mode</strong> – <em>By safety level</em> (recommended: Safe deleted, Review / Expert quarantined) · <em>Always quarantine</em> · <em>To the Recycle Bin</em> · <em>Delete</em>; quarantine days; <strong>exclusions</strong> (never scanned / cleaned); extra AI model folders; data folder.</li>
-<li><strong>Schedule</strong> (Pro): section 11. <strong>AI assistant (MCP):</strong> section 12.</li>
+<li><strong>Schedule</strong> (Pro): section 12. <strong>AI assistant (MCP):</strong> section 13.</li>
 <li><strong>Linked apps:</strong> find &amp; open other tinsoftware apps (tFolderAudit, tNetKit, tVideoAuto) – identical in every tKit app.</li>
 </ul>
-<h2 id="10-safety-levels--what-is-never-touched">10. Safety levels &amp; what is never touched</h2>
+<h2 id="11-safety-levels--what-is-never-touched">11. Safety levels &amp; what is never touched</h2>
 <div class="tbl"><table><thead><tr><th>Level</th><th>Meaning</th><th>Default action</th></tr></thead><tbody>
 <tr><td><strong>Safe</strong></td><td>Caches, temp files – apps recreate them.</td><td>Delete</td></tr>
 <tr><td><strong>Review</strong></td><td>Small loss of convenience: re-downloads (Windows Update cache, downloaded models), thumbnails, Recycle Bin.</td><td>Quarantine 7 days</td></tr>
@@ -168,22 +187,22 @@ footer{margin-top:48px;padding-top:14px;border-top:1px solid var(--line);color:v
 <li>deletes open files, files newer than the rule's minimum age, <strong>excluded</strong> paths, or follows <strong>links</strong> (symlinks / junctions) out of a rule's folder;</li>
 <li>sends scan results to tinsoftware – everything runs and stays <strong>on this PC</strong>.</li>
 </ul>
-<h2 id="11-scheduled-cleaning--servers">11. Scheduled cleaning &amp; servers</h2>
+<h2 id="12-scheduled-cleaning--servers">12. Scheduled cleaning &amp; servers</h2>
 <p><strong>Scheduled cleaning</strong> (Pro) – Settings › Schedule: daily / weekly / monthly, hour, only when idle, only on AC power, only when the system drive has less than N% free → <strong>Schedule</strong>. The OS runs <code>tCleanKit-cli --auto</code> (Windows <strong>Task Scheduler</strong> – folder <code>tinsoftware</code>, Linux <strong>systemd</strong> user timer, macOS <strong>launchd</strong>) – no need to open the app. Scheduled runs <strong>only clean selected Safe items</strong> and are logged like manual runs.</p>
 <p><strong>Server pack</strong> (Pro, Server group) for Windows Server / RDS: temp files &amp; browser caches of <strong>all users</strong> (Remote Desktop hosts), IIS logs older than 30 days, old SQL Server ERRORLOGs, WSUS cleanup (<code>Invoke-WsusServerCleanup</code>), Exchange transaction log report (report only – truncate them properly with a full backup). Run as administrator.</p>
-<h2 id="12-ai-assistant-mcp">12. AI assistant (MCP)</h2>
+<h2 id="13-ai-assistant-mcp">13. AI assistant (MCP)</h2>
 <p>tCleanKit has an <strong>MCP server</strong> (Model Context Protocol) so Claude Desktop, VS Code, Cursor… can check disks, scan junk, explain rules, list AI models, outdated software and history in the chat. The assistant runs <code>tCleanKit-cli --mcp</code> itself – no need to open the app.</p>
 <p><strong>Quick way:</strong> Settings › AI assistant (MCP) › click <strong>ADD TO EVERY AI ASSISTANT ON THIS COMPUTER</strong>. tCleanKit writes the right config file for Claude Desktop (including the Microsoft Store version), Claude Code, Cursor, Windsurf, Antigravity, Gemini CLI, VS Code (Copilot), Cline, Codex and LM Studio – only the ones installed. The old file is backed up as <code>&lt;file&gt;.bak-tck-&lt;time&gt;</code> first; other entries are kept; a file broken by a pasted second <code>{ }</code> block or an entry pasted into <code>&quot;preferences&quot;</code> is repaired. Each assistant has a status line (<em>not found on this computer</em> · <em>installed, not added</em> · <strong>added</strong> · <em>config error</em>) with <strong>Add / fix</strong> and <strong>Remove</strong>. Then <strong>quit</strong> the assistant completely (Claude Desktop: right-click the tray icon › Quit) and open it again.</p>
 <p><strong>By hand:</strong> the same page shows the config snippet (with this computer's path) + <strong>Copy config</strong> for <code>claude_desktop_config.json</code> (Claude Desktop › Settings › Developer › Edit Config), the command <code>claude mcp add --scope user tcleankit -- &quot;&lt;tCleanKit-cli&gt;&quot; --mcp</code> for Claude Code and <code>.vscode/mcp.json</code> for VS Code. Command line: <code>--mcp-clients</code>, <code>--mcp-install &lt;name|all&gt;</code>, <code>--mcp-uninstall &lt;name|all&gt;</code>.</p>
 <p>Try asking: <em>"How much junk is on my PC? Which items are safe to clean?"</em> · <em>"How much space do my Ollama models use – any duplicates?"</em></p>
 <p>Cleaning through an assistant is always <strong>two steps</strong>: the assistant calls <code>plan_clean</code> → gets a plan with a <strong>6-digit confirmation code</strong> (valid 10 minutes) → only after you agree does it call <code>clean_confirm</code> with that code. Turn off <strong>Allow the assistant to clean &amp; undo</strong> and it can only look. Data only goes to the assistant you use, never to tinsoftware.</p>
-<h2 id="13-command-line">13. Command line</h2>
+<h2 id="14-command-line">14. Command line</h2>
 <p><code>tCleanKit-cli</code> (Windows <code>tCleanKit-cli.exe</code>) does everything the app does: scan, clean, undo, Zalo, AI models, outdated software, schedule, MCP. See the <strong>Command-line guide</strong> (button at the top of the Guide window).</p>
 <pre><code>tCleanKit-cli --scan
 tCleanKit-cli --clean --yes
 tCleanKit-cli --history
 tCleanKit-cli --undo 20261215-093000</code></pre>
-<h2 id="14-troubleshooting">14. Troubleshooting</h2>
+<h2 id="15-troubleshooting">15. Troubleshooting</h2>
 <ul>
 <li><strong>"needs admin"</strong>: Windows – right-click <code>tCleanKit.exe</code> › Run as administrator. Linux – <code>sudo tCleanKit-cli --clean …</code>.</li>
 <li><strong>"close … first"</strong>: the open app holds its files – close it (including the tray icon) and <strong>Scan again</strong>.</li>
@@ -191,15 +210,15 @@ tCleanKit-cli --undo 20261215-093000</code></pre>
 <li><strong>Many files skipped</strong>: files in use, or locked by antivirus – normal, they go next time.</li>
 <li><strong>Antivirus warning</strong>: the app deletes many files quickly – allow it. Official builds come from tinsoftware's GitHub Releases with SHA-256 checksums.</li>
 </ul>
-<h2 id="15-faq">15. FAQ</h2>
+<h2 id="16-faq">16. FAQ</h2>
 <ul>
 <li><strong>Will clearing browser cache sign me out?</strong> No – only <em>Cache / Code Cache / GPUCache</em> folders; cookies, passwords, history stay.</li>
 <li><strong>How often should I clean?</strong> Office PCs: once a month is plenty. Caches grow back; cleaning too often makes apps slower at first.</li>
 <li><strong>Will it make my PC faster?</strong> Mostly it <strong>reclaims space</strong>. A PC gets noticeably faster only when the system drive is <strong>nearly full</strong> (under 10–15% free).</li>
-<li><strong>Does it clean the registry?</strong> No, and you shouldn't use any tool that does – section 10.</li>
+<li><strong>Does it clean the registry?</strong> No, and you shouldn't use any tool that does – section 11.</li>
 <li><strong>Does tCleanKit run in the background?</strong> No. Scheduled cleaning is the OS starting the command-line edition, which then exits.</li>
 </ul>
-<h2 id="16-pro-license">16. Pro license</h2>
+<h2 id="17-pro-license">17. Pro license</h2>
 <p>Free forever: scan &amp; clean every junk group manually (except Server), quarantine &amp; undo, Zalo, outdated software, read-only MCP, command line. <strong>Pro</strong> (30-day trial): scheduled cleaning, server pack (RDS, IIS, SQL Server, WSUS, Exchange), merging duplicate AI models, letting the AI assistant clean &amp; undo, cleaning reports. The tKit license is shared between tinsoftware apps. Activate in Settings › General › <strong>Activate Pro</strong> or <code>tCleanKit-cli --activate &lt;key&gt;</code>.</p>
 <footer>Developed by <b><span class="tin">tin</span><span class="sw">software</span></b> ·
 <a href="https://tinsoftware.net" class="ext" target="_blank">tinsoftware.net</a> · tinsoftware89@gmail.com</footer>

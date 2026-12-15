@@ -14,6 +14,13 @@ TR	`--history`	Lịch sử dọn
 TR	`--undo <mã lần dọn>`	Trả các tệp đang cách ly về chỗ cũ
 TR	`--quarantine`	Các lần dọn còn tệp trong cách ly
 TR	`--purge <mã lần dọn>` · `--purge expired`	Xả cách ly (xoá hẳn) một lần dọn · mọi lần đã quá hạn
+TR	`--relocate`	Dữ liệu ứng dụng chuyển sang ổ khác được (kho model AI, sao lưu iPhone, SDK, bộ đệm gói…): mã, dung lượng, nơi đang ở, cách chính thức
+TR	`--move <mã> --to <thư mục ổ khác> --yes`	Chuyển sang ổ khác, để liên kết thư mục ở chỗ cũ (Windows: junction · Linux / macOS: symlink). Thiếu `--yes` chỉ in kế hoạch
+TR	`--move-back <mã> --yes`	Đưa về chỗ cũ, bỏ liên kết
+TR	`--compact-info <thư mục>`	Kích thước, kích thước trên ổ đĩa, số tệp đã nén (Windows)
+TR	`--compact <thư mục> [--algo xpress4k|xpress8k|xpress16k|lzx] --yes`	Nén thư mục bằng nén trong suốt của Windows (NTFS, như `compact /exe`)
+TR	`--uncompact <thư mục> --yes`	Giải nén thư mục
+TR	`--compact-os [status|on|off] [--yes]`	Nén hệ điều hành – Compact OS (Windows, quyền quản trị)
 TR	`--zalo`	Dữ liệu Zalo PC: thư mục, tài khoản, dung lượng
 TR	`--move-zalo <thư mục> --to <thư mục ổ khác>`	Chuyển dữ liệu Zalo sang ổ khác (junction, Windows)
 TR	`--unmove-zalo <thư mục>`	Đưa dữ liệu Zalo về chỗ cũ
@@ -30,7 +37,7 @@ TR	`--license` · `--machine-id` · `--activate <mã>` · `--deactivate`	Bản q
 TR	`--version` · `--check-update`	Phiên bản · kiểm tra bản mới
 /T
 H2	2-tùy-chọn-khi-dọn	2. Tùy chọn khi dọn
-LI	`--rules` nhận **mã quy tắc** (`win.temp`, `br.chrome`) hoặc **mã nhóm** (`system`, `browser`, `apps`, `ai`, `dev`, `server`), cách nhau dấu phẩy.
+LI	`--rules` nhận **mã quy tắc** (`win.temp`, `br.chrome`) hoặc **mã nhóm** (`system`, `browser`, `chat`, `media`, `games`, `apps`, `ai`, `dev`, `server`), cách nhau dấu phẩy.
 LI	`--mode risk` (mặc định – An toàn xoá hẳn, Cân nhắc / Chuyên gia vào cách ly) · `quarantine` (luôn cách ly) · `recycle` (Thùng rác) · `delete` (xoá hẳn).
 LI	`--safe-only` – chỉ mục An toàn. `--dry-run` – in từng tệp sẽ dọn, không xoá.
 LI	Mục của ứng dụng đang mở, mục cần quyền quản trị khi không chạy bằng quyền quản trị: tự bỏ qua, in lý do.
@@ -43,6 +50,10 @@ C	tCleanKit-cli --history
 C	tCleanKit-cli --undo 20261215-093000
 C	tCleanKit-cli --purge expired
 C	tCleanKit-cli --explain win.component
+C	tCleanKit-cli --relocate
+C	tCleanKit-cli --move ollama --to D:\AppData --yes
+C	tCleanKit-cli --compact "C:\Program Files (x86)\Steam\steamapps\common" --algo xpress8k --yes
+C	tCleanKit-cli --compact-os status
 /C
 P	Máy chủ RDS (chạy bằng quyền quản trị, cần PRO):
 C	tCleanKit-cli --clean --rules server --mode quarantine --yes

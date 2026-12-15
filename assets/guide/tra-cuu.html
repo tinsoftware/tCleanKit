@@ -73,6 +73,8 @@ footer{margin-top:48px;padding-top:14px;border-top:1px solid var(--line);color:v
 <li><strong>Disk Cleanup</strong> (<code>cleanmgr</code>) – bấm <em>Clean up system files</em> để thấy thêm Windows Update, bản Windows cũ.</li>
 <li>Kho thành phần <strong>WinSxS</strong>: chỉ dọn bằng <code>Dism.exe /Online /Cleanup-Image /StartComponentCleanup</code> (quyền quản trị). Thêm <code>/ResetBase</code> thì không gỡ được bản cập nhật đã cài nữa. <strong>Không bao giờ xoá tay</strong> thư mục <code>C:\Windows\WinSxS</code>.</li>
 <li>Xem trước WinSxS dọn được bao nhiêu: <code>Dism.exe /Online /Cleanup-Image /AnalyzeComponentStore</code>.</li>
+<li><strong>Nén hệ điều hành</strong>: <code>compact /CompactOS:query</code> (xem) · <code>compact /CompactOS:always</code> (bật, thường lấy lại ~2 GB) · <code>compact /CompactOS:never</code> (tắt). <strong>Nén thư mục</strong> ít ghi (game, chương trình): <code>compact /c /s /a /i /exe:xpress8k &quot;&lt;thư mục&gt;\*&quot;</code>, giải nén: <code>compact /u /s /a /i /exe &quot;&lt;thư mục&gt;\*&quot;</code>. Explorer › Properties › <em>Size on disk</em> cho biết chỗ thật đang dùng.</li>
+<li><strong>Chuyển dữ liệu ứng dụng sang ổ khác</strong>: ưu tiên cách của chính ứng dụng (VD biến môi trường <code>OLLAMA_MODELS</code>, <code>HF_HOME</code>, <code>GRADLE_USER_HOME</code>); không có thì thoát ứng dụng, chép thư mục sang ổ khác, đổi tên bản cũ, <code>mklink /J &quot;&lt;chỗ cũ&gt;&quot; &quot;&lt;chỗ mới&gt;&quot;</code>, kiểm tra ứng dụng chạy được rồi mới xoá bản cũ.</li>
 </ul>
 <h3 id="12-thư-mục-hay-phình-to">1.2 Thư mục hay phình to</h3>
 <div class="tbl"><table><thead><tr><th>Thư mục</th><th>Là gì</th><th>Xoá được?</th></tr></thead><tbody>
