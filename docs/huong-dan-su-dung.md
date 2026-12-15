@@ -25,7 +25,7 @@ Trang sản phẩm: https://tinsoftware.net/app/tcleankit · Hỗ trợ: tinsoft
 5. [Dung lượng](#5-dung-lượng)
 6. [AI & Lập trình](#6-ai--lập-trình)
 7. [Ứng dụng & Zalo](#7-ứng-dụng--zalo)
-8. [Phần mềm cũ](#8-phần-mềm-cũ)
+8. [Phần mềm](#8-phần-mềm)
 9. [Lịch sử & cách ly](#9-lịch-sử--cách-ly)
 10. [Cài đặt](#10-cài-đặt)
 11. [Mức an toàn & những gì không đụng tới](#11-mức-an-toàn--những-gì-không-đụng-tới)
@@ -202,9 +202,31 @@ game Steam, bộ nhớ đệm đồ hoạ DirectX / NVIDIA / AMD) và **Ứng d�
 tài khoản, tin nhắn, dự án, game đã cài **không bị đụng tới**. Mục của ứng dụng **đang mở** sẽ tự bỏ qua. VS Code nằm ở nhóm
 Lập trình.
 
-## 8. Phần mềm cũ
+## 8. Phần mềm
 
-Phần mềm lâu không cập nhật thường có **lỗ hổng bảo mật**. Bấm **Kiểm tra bản mới**: tCleanKit hỏi trình quản lý gói chính thức
+Thẻ có 2 trang: **Đã cài đặt** · **Cập nhật**.
+
+**Đã cài đặt** – danh sách phần mềm trên máy (tự đọc lần đầu mở thẻ, chỉ đọc) kèm **dung lượng cài đặt** từng phần mềm và
+**Tổng dung lượng cài đặt**. Dung lượng cài đặt là phần mềm chiếm trên ổ đĩa theo **trình cài đặt khai báo** (Windows:
+*EstimatedSize* – cùng số Windows hiện ở Cài đặt › Ứng dụng; Linux: *Installed-Size* của gói), không khai báo thì tCleanKit
+**đo thư mục cài đặt**; chưa tính dữ liệu người dùng (xem Ứng dụng › Dung lượng ứng dụng). Mặc định xếp theo dung lượng – bấm
+tiêu đề cột **Phần mềm** / **Ngày cài** để xếp theo tên / mới cài. Linux: chỉ hiện **ứng dụng** (gói có biểu tượng trong menu),
+tích **Cả gói hệ thống** để xem cả thư viện.
+
+**Gỡ cài đặt…** (Windows): chọn phần mềm → tCleanKit hỏi lại → chạy **đúng trình gỡ chính thức** của nhà phát triển (như bấm Gỡ
+cài đặt trong Cài đặt Windows; phần mềm cài bằng MSI dùng `msiexec /X`). Làm theo hướng dẫn trên màn hình – Windows có thể hỏi quyền
+quản trị. tCleanKit chờ đến khi phần mềm thật sự biến khỏi danh sách (nút ✕ để thôi chờ), rồi tự tìm **tệp còn sót**:
+
+- **thư mục cài đặt** còn lại; thư mục **trùng tên phần mềm** hoặc **nhà phát hành › tên phần mềm** trong Program Files, AppData
+  (Roaming, Local, LocalLow), ProgramData; **lối tắt** còn lại trong menu Start;
+- bỏ qua thư mục trùng tên **phần mềm khác còn cài** và không đi theo liên kết thư mục;
+- **khoá registry** còn sót chỉ **báo** cho biết – tCleanKit không xoá registry (mục 11).
+
+Kiểm tra bảng **Tệp còn sót** (bỏ tích mục còn cần) → **Dọn tệp còn sót**: tệp vào **cách ly**, hoàn tác được ở Lịch sử & cách ly.
+Linux / macOS: **Gỡ cài đặt…** hiện lệnh của hệ điều hành (VD `sudo apt remove …`, `flatpak uninstall …`) để bạn tự chạy; gỡ xong
+bấm **Quét** – tCleanKit tự tìm tệp còn sót trong `~/.config`, `~/.local/share`, `~/.cache` (macOS: `~/Library`).
+
+**Cập nhật** – phần mềm lâu không cập nhật thường có **lỗ hổng bảo mật**. Bấm **Kiểm tra bản mới**: tCleanKit hỏi trình quản lý gói chính thức
 của hệ điều hành – **winget** (Windows), **apt** (Ubuntu / Debian), **Homebrew** (macOS) – và liệt kê phần mềm có bản mới. Tích
 mục cần cập nhật → **Cập nhật mục đã tích**. Bộ cài tải từ nguồn của nhà phát triển, trình quản lý gói kiểm tra mã băm.
 
@@ -242,7 +264,8 @@ cách ly, số tệp, số mục bỏ qua. Khung dưới hiện **nhật ký CSV
 tCleanKit **không bao giờ**:
 
 - dọn **registry** ("sửa lỗi registry" không làm máy nhanh hơn và có thể làm hỏng Windows – Microsoft không hỗ trợ việc này);
-- tắt dịch vụ, gỡ ứng dụng, xoá điểm khôi phục, chỉnh driver;
+- tắt dịch vụ, xoá điểm khôi phục, chỉnh driver; **tự gỡ** phần mềm – chỉ gỡ khi **bạn bấm Gỡ cài đặt**, và luôn bằng **trình gỡ
+  chính thức** của phần mềm / Windows (mục 8); tệp còn sót dọn vào cách ly, registry còn sót chỉ báo;
 - đụng **tài liệu, ảnh, tin nhắn, mật khẩu, cookie, lịch sử, dấu trang** trình duyệt;
 - xoá tệp đang mở, tệp mới hơn tuổi tối thiểu của quy tắc, tệp trong **danh sách loại trừ**, đi theo **liên kết thư mục**
   (symlink / junction) ra ngoài thư mục của quy tắc;

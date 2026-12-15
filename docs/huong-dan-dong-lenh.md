@@ -21,6 +21,8 @@ Cài đặt (cách dọn, số ngày cách ly, danh sách loại trừ, mục đ
 | `--undo <mã lần dọn>` | Trả các tệp đang cách ly về chỗ cũ |
 | `--quarantine` | Các lần dọn còn tệp trong cách ly |
 | `--purge <mã lần dọn>` · `--purge expired` | Xả cách ly (xoá hẳn) một lần dọn · mọi lần đã quá hạn |
+| `--installed [--all]` | Phần mềm đã cài, dung lượng cài đặt, tổng (Linux: chỉ ứng dụng; `--all` cả thư viện / gói hệ thống) |
+| `--leftovers "<tên>" [--publisher <nhà phát hành>] [--yes]` | Tìm tệp còn sót của phần mềm **đã gỡ**; `--yes` dọn vào cách ly (hoàn tác bằng `--undo`), mã thoát 3 khi thiếu `--yes`. Registry còn sót chỉ báo |
 | `--apps [--min <MB>]` | Ứng dụng chiếm nhiều chỗ: ứng dụng phổ biến (liên lạc, trò chơi, trình duyệt, diệt virus…) + thư mục dữ liệu lớn tự phát hiện (mặc định từ 300 MB), cách giảm dung lượng |
 | `--relocate` | Dữ liệu ứng dụng chuyển sang ổ khác được (kho model AI, sao lưu iPhone, SDK, bộ đệm gói…): mã, dung lượng, nơi đang ở, cách chính thức |
 | `--move <mã> --to <thư mục ổ khác> --yes` | Chuyển sang ổ khác, để liên kết thư mục ở chỗ cũ (Windows: junction · Linux / macOS: symlink). Thiếu `--yes` chỉ in kế hoạch |
@@ -65,6 +67,8 @@ tCleanKit-cli --history
 tCleanKit-cli --undo 20261215-093000
 tCleanKit-cli --purge expired
 tCleanKit-cli --explain win.component
+tCleanKit-cli --installed
+tCleanKit-cli --leftovers "FooBar Studio" --publisher "Acme"
 tCleanKit-cli --apps
 tCleanKit-cli --relocate
 tCleanKit-cli --move ollama --to D:\AppData --yes

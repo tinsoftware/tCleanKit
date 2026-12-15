@@ -18,8 +18,9 @@
   (tiêu đề, nút, số) + Exo 2 (nội dung); biểu tượng Lucide; nút chính viết HOA (`VnUpper` – đúng dấu tiếng Việt); dữ liệu cá nhân
   (danh sách loại trừ, tên gợi nhớ tài khoản Zalo, thư mục model tự thêm) xanh lá `#3E8C66`; nhà phát triển "tinsoftware"
   (https://tinsoftware.net · tinsoftware89@gmail.com). Trang giới thiệu `https://tinsoftware.net/app/tcleankit` (`AppUrl`).
-- **Cam kết an toàn (không đổi khi chưa bàn lại):** không thủ thuật hù doạ, **không dọn registry**, không tắt dịch vụ / gỡ ứng dụng /
-  xoá điểm khôi phục, không đụng tài liệu / ảnh / tin nhắn / mật khẩu / cookie / lịch sử trình duyệt. Chỉ dọn mục người dùng chọn;
+- **Cam kết an toàn (không đổi khi chưa bàn lại):** không thủ thuật hù doạ, **không dọn registry**, không tắt dịch vụ /
+  xoá điểm khôi phục, **không tự gỡ phần mềm** (chỉ gỡ khi người dùng bấm, luôn qua trình gỡ chính thức – UninstallString / msiexec /X,
+  `Remove-AppxPackage` cho người dùng hiện tại; tệp còn sót dọn qua `tck_clean` vào cách ly; registry còn sót chỉ báo), không đụng tài liệu / ảnh / tin nhắn / mật khẩu / cookie / lịch sử trình duyệt. Chỉ dọn mục người dùng chọn;
   quét chỉ đọc; không đi theo symlink / junction; tôn trọng `MinAge`, danh sách loại trừ; mục của ứng dụng đang mở thì bỏ qua.
   Lời cam kết: `ScopeNote` / `PrivacyNote` (`tck_brand`), Hướng dẫn mục 11. Chuyển sang ổ khác / nén **không xoá dữ liệu**
   (chép → so → liên kết; nén trong suốt) nên không đi qua `tck_clean`, nhưng luôn có đường lui (Đưa về chỗ cũ / Giải nén).
@@ -31,7 +32,7 @@ Thẻ: **Dọn dẹp** (màn hình máy tính lớn: QUÉT RÁC → màn hình b
 mức an toàn, đường dẫn thật, cách tự dọn bằng tay) · **Dung lượng** (không xoá gì: **Chuyển sang ổ khác** – dữ liệu lớn của
 ứng dụng + liên kết thư mục ở chỗ cũ, kèm *cách chính thức* của ứng dụng; **Nén** – Compact OS, nén thư mục WOF) · **AI & Lập trình** (kho model Ollama / Hugging Face / LM Studio, model trùng →
 hard link, cache pip / npm / Docker…) · **Ứng dụng** (Dung lượng ứng dụng – tự tìm ứng dụng chiếm chỗ + cách giảm; Zalo: dung lượng, tài khoản, chuyển sang ổ khác bằng junction; Rác ứng dụng) ·
-**Phần mềm** (winget / apt / Homebrew) · **Lịch sử & cách ly** (hoàn tác, xả) · **Cài đặt**. Bản dòng lệnh `tCleanKit-cli` + máy chủ MCP.
+**Phần mềm** (Đã cài đặt: dung lượng cài đặt, Gỡ cài đặt bằng trình gỡ chính thức, tệp còn sót → cách ly; Cập nhật: winget / apt / Homebrew) · **Lịch sử & cách ly** (hoàn tác, xả) · **Cài đặt**. Bản dòng lệnh `tCleanKit-cli` + máy chủ MCP.
 Free / Pro như tKit: Pro = lịch tự động, gói máy chủ, gộp model trùng, cho trợ lý AI dọn, báo cáo sạch (`tck_pro`).
 
 ## Kiến trúc (src/)
@@ -50,6 +51,7 @@ Free / Pro như tKit: Pro = lịch tự động, gói máy chủ, gộp model tr
 | `tck_compact` | Dung lượng › Nén (Windows 10+, NTFS): `wofutil.dll` nạp động – `CompactDir` / `UncompactDir` (XPRESS 4K/8K/16K, LZX; bỏ tệp < 8 KB, đuôi đã nén, tệp đang mở), `CompactMeasure` (`GetCompressedFileSizeW`), `CompactRefuse` (gốc ổ, thư mục Windows, không NTFS), `CompactOsState` (đoán qua tệp hệ thống đã nén WOF) / `CompactOsSet` (`compact /CompactOS:always\|never`, quyền quản trị) | không |
 | `tck_appsize` | Ứng dụng › Dung lượng ứng dụng: `AppCatalog` (ứng dụng phổ biến theo loại chat / media / games / browser / security / cloud / dev, mỗi mục có `Tip` = cách giảm đúng của ứng dụng, `Filter` lọc thẻ Chi tiết, `Reloc` mã Chuyển sang ổ khác) + tự phát hiện thư mục ≥ 300 MB trong AppData / ProgramData / `~/.config`… (gộp theo tên, trừ phần thuộc danh mục, `PrettyPackageName`); `AppSizeScan` chỉ đọc, dừng được; CLI `--apps` | không |
 | `tck_ai` | `AiStores`, `AiModelFiles` (≥ 50 MB, tên Ollama / HF), `AiFindDuplicates` (băm 4 MB đầu + cuối), `AiDedupGroup` (SHA-256 toàn tệp, cùng ổ, hard link, tự hoàn lại khi lỗi) | không |
+| `tck_installed` | Phần mềm › Đã cài đặt: `ListInstalled` (Windows: registry Uninstall HKLM 64/32 + HKCU, chỉ đọc, bỏ SystemComponent / bản cập nhật; Linux: dpkg / rpm + Flatpak + Snap, `IsApp` = gói có `.desktop`; macOS: /Applications), `EstimatedSize` hoặc đo thư mục cài đặt; `RunUninstaller` (`ShellExecuteExW` UninstallString, MSI `/X`, chờ khoá Uninstall biến mất ≤ 30 phút); `FindLeftovers` (thư mục cài đặt, trùng tên / nhà phát hành › tên, lối tắt; bỏ tên phần mềm khác còn cài; registry chỉ báo); `LeftoversToResult` → quy tắc nội bộ `tck.leftovers` (`LEFTOVER_RULE`, mức 1, `KillBase`) qua `tck_clean` cách ly; CLI `--installed`, `--leftovers` | không |
 | `tck_soft` | `ListOutdated` / `UpgradeOne` (winget / apt / brew; `ParseWinget` theo vị trí cột) | không |
 | `tck_sched` | lịch dọn tự động: Task Scheduler (`tinsoftware\tCleanKit-auto`, XML) / systemd user timer / launchd → `tCleanKit-cli --auto` | không |
 | `tck_mcp` | máy chủ MCP stdio: 8 công cụ chỉ đọc + `clean_confirm` / `undo_run` (cần `McpWrite` + Pro); dọn luôn qua `plan_clean` (mã xác nhận) | không |
@@ -99,7 +101,7 @@ Free / Pro như tKit: Pro = lịch tự động, gói máy chủ, gộp model tr
   `TCK_TAB=0..7` (Dọn dẹp · Chi tiết · Dung lượng · AI & Lập trình · Ứng dụng · Phần mềm · Lịch sử & cách ly · Cài đặt),
   `TCK_STOPAGE=0..1` (Chuyển sang ổ khác · Nén), `TCK_AIPAGE=0..1`,
   `TCK_APPPAGE=0..2` (Dung lượng ứng dụng · Zalo · Rác ứng dụng), `TCK_SETPAGE=0..4` (Chung · Dọn dẹp & an toàn · Lịch tự động · Trợ lý AI (MCP) · Ứng dụng liên kết),
-  `TCK_SOFT=1` (danh sách phần mềm mẫu), `TCK_DLG=about|pro|confirm|text|update|restart`. `TCK_DATA` cũng tắt tự kiểm tra cập nhật.
+  `TCK_SOFTPAGE=0..1` (Đã cài đặt · Cập nhật), `TCK_LEFT=1` (bảng tệp còn sót mẫu), `TCK_SOFT=1` (danh sách cập nhật mẫu), `TCK_DLG=about|pro|confirm|text|update|restart`. `TCK_DATA` cũng tắt tự kiểm tra cập nhật.
 - Tự cập nhật: `UpdateRepo` (`tinsoftware/tCleanKit-releases`) → `UpdateRepo2` (`tinsoftware/tCleanKit`) → `UpdateJsonUrl`; cách làm như tNetKit.
 - Phát hành: Actions › Run workflow › tích *Phát hành bản mới* – số tự tăng `VERSION` + `.n`; ghi chú tự sinh từ lịch sử git
   (`scripts/release-notes.sh`). Cần secret `RELEASES_TOKEN` để đăng lên `tCleanKit-releases`. CI đóng gói Windows (zip, tạo Release) · Linux `tCleanKit-linux-x86_64.tar.gz` (GTK2, build trên Ubuntu 24.04) · macOS `tCleanKit-macos.zip` (.app chưa ký, `continue-on-error`) – Linux / macOS chờ Release của Windows rồi thêm file + `.sha256` bằng `scripts/release-add.sh`. **Không** tự đổi `VERSION`.

@@ -74,8 +74,15 @@ LI	**Dọn bộ đệm Zalo**: mở thẻ Chi tiết lọc sẵn Zalo – bộ �
 LI	**Chuyển sang ổ khác…** (Windows): chọn dòng (VD Dữ liệu Zalo), chọn thư mục ở ổ khác (VD `D:\ZaloData`). tCleanKit kiểm tra Zalo đã tắt, ổ đích đủ chỗ, rồi **chép → so số tệp & dung lượng → tạo liên kết thư mục (junction) ở chỗ cũ → xoá bản cũ**. Zalo vẫn chạy bình thường, tin nhắn & ảnh cũ không mất, ổ C nhẹ đi. **Đưa về chỗ cũ** làm ngược lại.
 Q	w	Thoát hẳn Zalo (cả biểu tượng ở khay hệ thống) trước khi chuyển. Đường dẫn Zalo có thể thay đổi theo phiên bản Zalo – nếu tCleanKit không thấy Zalo, gửi phản hồi cho tinsoftware.
 P	**Rác ứng dụng** – chia nhóm: **Ứng dụng liên lạc** (Zalo, Telegram Desktop, Discord, Microsoft Teams bản cổ điển), **Đa phương tiện** (Spotify, Adobe Media Cache, CapCut), **Trò chơi** (bộ đệm trang web Steam, Epic Games Launcher, shader của game Steam, bộ nhớ đệm đồ hoạ DirectX / NVIDIA / AMD) và **Ứng dụng khác** (Microsoft Office). Chỉ dọn **bộ nhớ đệm** – dữ liệu tài khoản, tin nhắn, dự án, game đã cài **không bị đụng tới**. Mục của ứng dụng **đang mở** sẽ tự bỏ qua. VS Code nằm ở nhóm Lập trình.
-H2	8-phần-mềm-cũ	8. Phần mềm cũ
-P	Phần mềm lâu không cập nhật thường có **lỗ hổng bảo mật**. Bấm **Kiểm tra bản mới**: tCleanKit hỏi trình quản lý gói chính thức của hệ điều hành – **winget** (Windows), **apt** (Ubuntu / Debian), **Homebrew** (macOS) – và liệt kê phần mềm có bản mới. Tích mục cần cập nhật → **Cập nhật mục đã tích**. Bộ cài tải từ nguồn của nhà phát triển, trình quản lý gói kiểm tra mã băm.
+H2	8-phần-mềm	8. Phần mềm
+P	Thẻ có 2 trang: **Đã cài đặt** · **Cập nhật**.
+P	**Đã cài đặt** – danh sách phần mềm trên máy (tự đọc lần đầu mở thẻ, chỉ đọc) kèm **dung lượng cài đặt** từng phần mềm và **Tổng dung lượng cài đặt**. Dung lượng cài đặt là phần mềm chiếm trên ổ đĩa theo **trình cài đặt khai báo** (Windows: *EstimatedSize* – cùng số Windows hiện ở Cài đặt › Ứng dụng; Linux: *Installed-Size* của gói), không khai báo thì tCleanKit **đo thư mục cài đặt**; chưa tính dữ liệu người dùng (xem Ứng dụng › Dung lượng ứng dụng). Mặc định xếp theo dung lượng – bấm tiêu đề cột **Phần mềm** / **Ngày cài** để xếp theo tên / mới cài. Linux: chỉ hiện **ứng dụng** (gói có biểu tượng trong menu), tích **Cả gói hệ thống** để xem cả thư viện.
+P	**Gỡ cài đặt…** (Windows): chọn phần mềm → tCleanKit hỏi lại → chạy **đúng trình gỡ chính thức** của nhà phát triển (như bấm Gỡ cài đặt trong Cài đặt Windows; phần mềm cài bằng MSI dùng `msiexec /X`). Làm theo hướng dẫn trên màn hình – Windows có thể hỏi quyền quản trị. tCleanKit chờ đến khi phần mềm thật sự biến khỏi danh sách (nút ✕ để thôi chờ), rồi tự tìm **tệp còn sót**:
+LI	**thư mục cài đặt** còn lại; thư mục **trùng tên phần mềm** hoặc **nhà phát hành › tên phần mềm** trong Program Files, AppData (Roaming, Local, LocalLow), ProgramData; **lối tắt** còn lại trong menu Start;
+LI	bỏ qua thư mục trùng tên **phần mềm khác còn cài** và không đi theo liên kết thư mục;
+LI	**khoá registry** còn sót chỉ **báo** cho biết – tCleanKit không xoá registry (mục 11).
+P	Kiểm tra bảng **Tệp còn sót** (bỏ tích mục còn cần) → **Dọn tệp còn sót**: tệp vào **cách ly**, hoàn tác được ở Lịch sử & cách ly. Linux / macOS: **Gỡ cài đặt…** hiện lệnh của hệ điều hành (VD `sudo apt remove …`, `flatpak uninstall …`) để bạn tự chạy; gỡ xong bấm **Quét** – tCleanKit tự tìm tệp còn sót trong `~/.config`, `~/.local/share`, `~/.cache` (macOS: `~/Library`).
+P	**Cập nhật** – phần mềm lâu không cập nhật thường có **lỗ hổng bảo mật**. Bấm **Kiểm tra bản mới**: tCleanKit hỏi trình quản lý gói chính thức của hệ điều hành – **winget** (Windows), **apt** (Ubuntu / Debian), **Homebrew** (macOS) – và liệt kê phần mềm có bản mới. Tích mục cần cập nhật → **Cập nhật mục đã tích**. Bộ cài tải từ nguồn của nhà phát triển, trình quản lý gói kiểm tra mã băm.
 H2	9-lịch-sử--cách-ly	9. Lịch sử & cách ly
 P	Mỗi lần dọn (bằng tay, tự động, dòng lệnh, trợ lý AI) được ghi lại: thời gian, nguồn, dung lượng đã dọn, giải phóng ngay, đang cách ly, số tệp, số mục bỏ qua. Khung dưới hiện **nhật ký CSV** của lần dọn đang chọn (từng tệp: thao tác, kích thước, quy tắc).
 LI	**Cách ly** (quarantine): tệp được **chuyển** vào `…/quarantine/<mã lần dọn>/` thay vì xoá. Giữ **7 ngày** (đổi ở Cài đặt) rồi tự xả.
@@ -96,7 +103,7 @@ TR	**Chuyên gia**	Chỉ dọn khi hiểu rõ: Windows.old, Prefetch, model LM S
 /T
 P	tCleanKit **không bao giờ**:
 LI	dọn **registry** ("sửa lỗi registry" không làm máy nhanh hơn và có thể làm hỏng Windows – Microsoft không hỗ trợ việc này);
-LI	tắt dịch vụ, gỡ ứng dụng, xoá điểm khôi phục, chỉnh driver;
+LI	tắt dịch vụ, xoá điểm khôi phục, chỉnh driver; **tự gỡ** phần mềm – chỉ gỡ khi **bạn bấm Gỡ cài đặt**, và luôn bằng **trình gỡ chính thức** của phần mềm / Windows (mục 8); tệp còn sót dọn vào cách ly, registry còn sót chỉ báo;
 LI	đụng **tài liệu, ảnh, tin nhắn, mật khẩu, cookie, lịch sử, dấu trang** trình duyệt;
 LI	xoá tệp đang mở, tệp mới hơn tuổi tối thiểu của quy tắc, tệp trong **danh sách loại trừ**, đi theo **liên kết thư mục** (symlink / junction) ra ngoài thư mục của quy tắc;
 LI	gửi kết quả quét về tinsoftware – mọi thứ chạy và lưu **trên máy này**.

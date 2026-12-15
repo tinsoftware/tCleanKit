@@ -15,7 +15,7 @@ implementation
 uses
   Classes, SysUtils, StrUtils, Math, fpjson, tck_brand, tck_sys, tck_i18n, tck_rules, tck_scan, tck_model, tck_clean,
   tck_jobs, tck_zalo, tck_ai, tck_soft, tck_sched, tck_mcp, tck_update, tck_license, tck_pro, tkit_link, tck_kitlink, tck_mcpclients,
-  tck_relocate, tck_compact, tck_appsize;
+  tck_relocate, tck_compact, tck_appsize, tck_installed;
 
 function HasOpt(const Name: string): Boolean;
 var
@@ -38,12 +38,12 @@ begin
 end;
 
 const
-  CLI_OPTS: array[0..44] of string = ('--scan', '--clean', '--auto', '--rules', '--explain', '--history', '--undo',
+  CLI_OPTS: array[0..46] of string = ('--scan', '--clean', '--auto', '--rules', '--explain', '--history', '--undo',
     '--purge', '--quarantine', '--disk', '--zalo', '--move-zalo', '--unmove-zalo', '--ai', '--ai-dups', '--ai-dedup',
     '--outdated', '--upgrade', '--schedule', '--mcp', '--mcp-config', '--capabilities', '--find-app', '--version',
     '--help', '-h', '--check-update', '--license', '--machine-id', '--activate', '--deactivate', '--rules-json',
     '--update-rules', '--paths', '--mcp-clients', '--mcp-install', '--mcp-uninstall', '--relocate', '--move',
-    '--move-back', '--compact', '--uncompact', '--compact-info', '--compact-os', '--apps');   {noi18n}
+    '--move-back', '--compact', '--uncompact', '--compact-info', '--compact-os', '--apps', '--installed', '--leftovers');   {noi18n}
 
 function IsCliMode: Boolean;
 var
@@ -71,6 +71,9 @@ begin
   WriteLn('  tCleanKit-cli --history | --undo <mã lần dọn>      ' + _('lịch sử dọn · trả lại tệp đang cách ly'));  {noi18n}
   WriteLn('  tCleanKit-cli --quarantine | --purge [mã|expired]  ' + _('xem / xả cách ly (xoá hẳn)'));  {noi18n}
   WriteLn;
+  WriteLn(_('Phần mềm:'));
+  WriteLn('  --installed [--all]                                ' + _('phần mềm đã cài, dung lượng, tổng dung lượng (--all: cả thư viện / gói hệ thống trên Linux)'));  {noi18n}
+  WriteLn('  --leftovers "<tên phần mềm đã gỡ>" [--publisher <nhà phát hành>] [--yes]  ' + _('tìm tệp còn sót sau khi gỡ; --yes: dọn vào cách ly'));  {noi18n}
   WriteLn(_('Dung lượng:'));
   WriteLn('  --apps [--min <MB>]                                ' + _('ứng dụng chiếm nhiều chỗ (danh mục + tự phát hiện), cách giảm dung lượng'));  {noi18n}
   WriteLn('  --relocate                                         ' + _('dữ liệu ứng dụng chuyển sang ổ khác được (kho model AI, SDK…) và nơi đang ở'));  {noi18n}
@@ -438,6 +441,92 @@ begin
       WriteLn('    ' + u.Tip);
   end;
   Result := 0;
+end;
+
+function CmdInstalled: Integer;
+var
+  l: TInstalledApps;
+  a: TInstalledApp;
+  tot: Int64;
+  n: Integer;
+begin
+  l := ListInstalled(False, nil);
+  tot := 0;
+  n := 0;
+  for a in l do
+  begin
+    if not a.IsApp and not HasOpt('--all') then
+      Continue;
+    WriteLn(Format('%-44s %-16s %10s  %s', [Copy(a.Name, 1, 44), Copy(a.Version, 1, 16),
+      IfThen(a.Bytes > 0, HumanBytes(a.Bytes), '–'), a.Publisher]));   {noi18n}
+    if a.Bytes > 0 then
+    begin
+      Inc(tot, a.Bytes);
+      Inc(n);
+    end;
+  end;
+  WriteLn(Format(_('Tổng dung lượng cài đặt: %s (%d phần mềm có khai báo dung lượng)'), [HumanBytes(tot), n]));
+  Result := 0;
+end;
+
+function CmdLeftovers: Integer;
+var
+  app: TInstalledApp;
+  inst: TInstalledApps;
+  i: Integer;
+  lo: TLeftovers;
+  sel: array of Boolean;
+  res: TRuleResult;
+  job: TCleanJob;
+  any: Boolean;
+begin
+  app := Default(TInstalledApp);
+  app.Name := OptVal('--leftovers');
+  app.Publisher := OptVal('--publisher');
+  if NormAppName(app.Name) = '' then
+  begin
+    WriteLn(_('Cách dùng: --leftovers "<tên phần mềm đã gỡ>" [--publisher <nhà phát hành>] [--yes]'));
+    Exit(2);
+  end;
+  inst := ListInstalled(False, nil);
+  for i := 0 to High(inst) do
+    if NormAppName(inst[i].Name) = NormAppName(app.Name) then
+    begin
+      WriteLn(Format(_('%s vẫn đang cài – gỡ trước rồi mới tìm tệp còn sót.'), [inst[i].Name]));
+      Exit(1);
+    end;
+  lo := FindLeftovers(app, inst);
+  if Length(lo) = 0 then
+  begin
+    WriteLn(_('Không thấy tệp còn sót.'));
+    Exit(0);
+  end;
+  SetLength(sel, Length(lo));
+  any := False;
+  for i := 0 to High(lo) do
+  begin
+    sel[i] := lo[i].Kind <> lkRegistry;
+    any := any or sel[i];
+    WriteLn(Format('%10s  %s', [IfThen(lo[i].Kind = lkRegistry, '–', HumanBytes(lo[i].Bytes)), lo[i].Path]));   {noi18n}
+    WriteLn('            ' + lo[i].Why);
+  end;
+  if not any then
+    Exit(0);
+  if not HasOpt('--yes') then
+  begin
+    WriteLn(_('Thêm --yes để dọn (vào cách ly, hoàn tác được bằng --undo).'));
+    Exit(3);
+  end;
+  res := LeftoversToResult(lo, sel);
+  job := TCleanJob.Create('cli');
+  try
+    job.Execute([res], CM_QUARANTINE);
+    WriteLn(Format(_('Đã cách ly %d tệp, %s · mã lần dọn %s'), [job.Run.Files, HumanBytes(job.Run.Quarantined), job.Run.Id]));
+    Result := IfThen(job.Run.Failed > 0, 1, 0);
+  finally
+    job.Free;
+    res.Free;
+  end;
 end;
 
 function CmdRelocate: Integer;
@@ -951,6 +1040,10 @@ begin
     Result := CmdRelocate
   else if HasOpt('--apps') then
     Result := CmdApps
+  else if HasOpt('--installed') then
+    Result := CmdInstalled
+  else if HasOpt('--leftovers') then
+    Result := CmdLeftovers
   else if HasOpt('--move') then
     Result := CmdRelMove(False)
   else if HasOpt('--move-back') then

@@ -357,7 +357,7 @@ begin
   // dọn thư mục con rỗng còn lại (chỉ quy tắc tệp thường, không đụng thư mục gốc)
   if (R.Rule.Kind = rkFiles) and R.Rule.Recurse then
     for b in R.Bases do
-      RemoveEmptyDirs(b, True);
+      RemoveEmptyDirs(b, not R.Rule.KillBase);
 end;
 
 procedure TCleanJob.CleanCommand(R: TRuleResult);

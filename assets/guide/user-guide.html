@@ -62,7 +62,7 @@ footer{margin-top:48px;padding-top:14px;border-top:1px solid var(--line);color:v
 <a href="#5-storage">5. Storage</a>
 <a href="#6-ai--developer">6. AI &amp; Developer</a>
 <a href="#7-apps--zalo">7. Apps &amp; Zalo</a>
-<a href="#8-outdated-software">8. Outdated software</a>
+<a href="#8-software">8. Software</a>
 <a href="#9-history--quarantine">9. History &amp; quarantine</a>
 <a href="#10-settings">10. Settings</a>
 <a href="#11-safety-levels--what-is-never-touched">11. Safety levels &amp; what is never touched</a>
@@ -165,8 +165,17 @@ footer{margin-top:48px;padding-top:14px;border-top:1px solid var(--line);color:v
 </ul>
 <blockquote class="warn"><p>⚠️ Quit Zalo completely (including the tray icon) before moving. Zalo paths may change between Zalo versions – if tCleanKit can't find Zalo, please send feedback to tinsoftware.</p></blockquote>
 <p><strong>App junk</strong> – grouped: <strong>Communication apps</strong> (Zalo, Telegram Desktop, Discord, Microsoft Teams classic), <strong>Media</strong> (Spotify, Adobe Media Cache, CapCut), <strong>Games</strong> (Steam web cache, Epic Games Launcher, Steam game shader cache, DirectX / NVIDIA / AMD shader cache) and <strong>Other apps</strong> (Microsoft Office). <strong>Caches only</strong> – accounts, messages, projects and installed games are untouched. Items of <strong>running</strong> apps are skipped. VS Code is in the Developer group.</p>
-<h2 id="8-outdated-software">8. Outdated software</h2>
-<p>Old software often has <strong>security holes</strong>. <strong>Check for updates</strong> asks the official package manager – <strong>winget</strong> (Windows), <strong>apt</strong> (Ubuntu / Debian), <strong>Homebrew</strong> (macOS) – and lists software with newer versions. Tick and <strong>Update ticked</strong>. Installers come from the publisher; the package manager verifies hashes.</p>
+<h2 id="8-software">8. Software</h2>
+<p>The tab has 2 pages: <strong>Installed</strong> · <strong>Updates</strong>.</p>
+<p><strong>Installed</strong> – the software on this PC (read on first visit, read-only) with the <strong>installed size</strong> of each program and the <strong>Total installed size</strong>. Installed size is what the program takes on disk as <strong>declared by its installer</strong> (Windows: <em>EstimatedSize</em> – the same number Windows shows in Settings › Apps; Linux: the package's <em>Installed-Size</em>); if nothing is declared tCleanKit <strong>measures the install folder</strong>. User data is not included (see Apps › App storage). Sorted by size by default – click the <strong>Software</strong> / <strong>Install date</strong> column header to sort by name / newest. Linux: only <strong>apps</strong> (packages with a menu icon) are shown; tick <strong>System packages too</strong> to include libraries.</p>
+<p><strong>Uninstall…</strong> (Windows): pick a program → confirm → tCleanKit runs <strong>its official uninstaller</strong> (exactly like Uninstall in Windows Settings; MSI installs use <code>msiexec /X</code>). Follow the on-screen steps – Windows may ask for admin rights. tCleanKit waits until the program has really disappeared from the list (✕ to stop waiting), then looks for <strong>leftovers</strong>:</p>
+<ul>
+<li>the remaining <strong>install folder</strong>; folders <strong>named after the program</strong> or <strong>publisher › program</strong> in Program Files, AppData (Roaming, Local, LocalLow), ProgramData; leftover <strong>Start menu shortcuts</strong>;</li>
+<li>folders named after <strong>another installed program</strong> are skipped and folder links are never followed;</li>
+<li>leftover <strong>registry keys</strong> are only <strong>reported</strong> – tCleanKit does not clean the registry (section 11).</li>
+</ul>
+<p>Check the <strong>Leftovers</strong> list (untick anything you still need) → <strong>Clean leftovers</strong>: files go to <strong>quarantine</strong>, undo from History &amp; quarantine. Linux / macOS: <strong>Uninstall…</strong> shows the OS command (e.g. <code>sudo apt remove …</code>, <code>flatpak uninstall …</code>) for you to run; afterwards press <strong>Scan</strong> – tCleanKit looks for leftovers in <code>~/.config</code>, <code>~/.local/share</code>, <code>~/.cache</code> (macOS: <code>~/Library</code>).</p>
+<p><strong>Updates</strong> – old software often has <strong>security holes</strong>. <strong>Check for updates</strong> asks the official package manager – <strong>winget</strong> (Windows), <strong>apt</strong> (Ubuntu / Debian), <strong>Homebrew</strong> (macOS) – and lists software with newer versions. Tick and <strong>Update ticked</strong>. Installers come from the publisher; the package manager verifies hashes.</p>
 <h2 id="9-history--quarantine">9. History &amp; quarantine</h2>
 <p>Every run (manual, scheduled, command line, AI assistant) is recorded: time, source, cleaned, freed right away, in quarantine, files, skipped. The lower pane shows the run's <strong>CSV log</strong> (each file: action, size, rule).</p>
 <ul>
@@ -191,7 +200,7 @@ footer{margin-top:48px;padding-top:14px;border-top:1px solid var(--line);color:v
 <p>tCleanKit <strong>never</strong>:</p>
 <ul>
 <li>cleans the <strong>registry</strong> ("registry fixing" doesn't make PCs faster and can break Windows – Microsoft does not support it);</li>
-<li>disables services, uninstalls apps, deletes restore points, touches drivers;</li>
+<li>disables services, deletes restore points, touches drivers; uninstalls software <strong>on its own</strong> – only when <strong>you press Uninstall</strong>, and always with the program's / Windows' <strong>official uninstaller</strong> (section 8); leftovers go to quarantine, leftover registry keys are only reported;</li>
 <li>touches <strong>documents, photos, messages, passwords, cookies, history, bookmarks</strong>;</li>
 <li>deletes open files, files newer than the rule's minimum age, <strong>excluded</strong> paths, or follows <strong>links</strong> (symlinks / junctions) out of a rule's folder;</li>
 <li>sends scan results to tinsoftware – everything runs and stays <strong>on this PC</strong>.</li>

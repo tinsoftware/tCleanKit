@@ -11,7 +11,7 @@ trang sản phẩm: https://tinsoftware.net/app/tcleankit
 - **Zalo PC:** xem dung lượng từng tài khoản, dọn bộ đệm, **chuyển dữ liệu sang ổ khác** (junction) mà Zalo vẫn chạy bình thường.
 - **Dung lượng (không xoá gì):** chuyển kho model AI, bản sao lưu iPhone, Android SDK, bộ đệm gói… **sang ổ khác** (liên kết
   thư mục ở chỗ cũ, đưa về được); **nén** thư mục game / chương trình và **Compact OS** bằng nén trong suốt có sẵn của Windows.
-- **Phần mềm cũ:** kiểm tra & cập nhật qua winget / apt / Homebrew.
+- **Phần mềm:** dung lượng cài đặt từng phần mềm + tổng; gỡ cài đặt bằng trình gỡ chính thức rồi tìm tệp còn sót (vào cách ly, registry chỉ báo); kiểm tra & cập nhật qua winget / apt / Homebrew.
 - **Máy chủ Windows / RDS** (Pro), **lịch dọn tự động** (Pro), **bản dòng lệnh**, **máy chủ MCP** cho trợ lý AI (dọn qua 2 bước xác nhận).
 - Không dọn registry, không thủ thuật hù doạ, không gửi dữ liệu về tinsoftware.
 

@@ -14,7 +14,7 @@ uses
   Clipbrd, Math, StrUtils, tck_field, tck_ui, tck_combo, tck_menu, tck_subnav, tck_promo, tck_brand, tck_i18n, tck_sys,
   tck_rules, tck_scan, tck_clean, tck_model, tck_jobs, tck_zalo, tck_ai, tck_soft, tck_sched, tck_stage, tck_update,
   tck_guideform, tck_dialogs, tck_mcp, tck_license, tck_pro, tck_proform, tkit_link, tck_kitlink, tck_mcpclients,
-  tck_relocate, tck_compact, tck_drive, tck_appsize, SyncObjs;
+  tck_relocate, tck_compact, tck_drive, tck_appsize, tck_installed, SyncObjs;
 
 type
   { Dung lượng › Nén: một dòng thư mục }
@@ -100,6 +100,22 @@ type
     // Phần mềm
     LvSoft: TListView;
     LblSoft: TLabel;
+    // Phần mềm › Đã cài đặt
+    SoftNav: TTckSubNav;
+    LvInst, LvLeft: TListView;
+    LblInst, LblLeft: TLabel;
+    EInstFilter: TEdit;
+    XAllPkgs: TCheckBox;
+    LeftBox: TPanel;
+    BtnInstStop, BtnLeftClean: TTckButton;
+    FInst, FInstNew: TInstalledApps;
+    FInstView: array of Integer;
+    FInstSort: Integer;             // 0 dung lượng · 1 tên · 2 ngày cài
+    FInstScanned, FInstCancel, FUninstOk: Boolean;
+    FUninstApp, FPendingApp: TInstalledApp;
+    FUninstErr, FLeftMsg: string;
+    FLeft: TLeftovers;
+    FLeftSel: array of Boolean;
     BtnSoftCheck, BtnSoftUp: TTckButton;
     // Lịch sử
     LvRuns: TListView;
@@ -235,6 +251,21 @@ type
     procedure RelScanClick(Sender: TObject);
     procedure BgRelScan;
     procedure BgAppSize;
+    procedure BgInstList;
+    procedure BgUninst;
+    procedure BgLeftClean;
+    procedure InstScanClick(Sender: TObject);
+    procedure InstStopClick(Sender: TObject);
+    procedure InstUninstClick(Sender: TObject);
+    procedure InstOpenClick(Sender: TObject);
+    procedure InstFilterChange(Sender: TObject);
+    procedure InstColumnClick(Sender: TObject; Column: TListColumn);
+    procedure LeftCleanClick(Sender: TObject);
+    procedure LeftChecked(Sender: TObject; Item: TListItem);
+    procedure ShowInst;
+    procedure ShowLeft(const AppName: string);
+    function SelInst: Integer;
+    procedure DemoInst;
     procedure AppScanCur(const Cur: string);
     procedure AppSizeScanClick(Sender: TObject);
     procedure AppSizeStopClick(Sender: TObject);
@@ -377,6 +408,9 @@ const
   BG_COMP = 13;
   BG_COMPOS = 14;
   BG_APPSIZE = 15;
+  BG_INSTLIST = 16;
+  BG_UNINST = 17;
+  BG_LEFTCLEAN = 18;
 
 { ---------- TUpdTask ---------- }
 
@@ -985,21 +1019,103 @@ end;
 
 procedure TMainForm.BuildSoftTab;
 var
-  bar, bot: TPanel;
+  pg, bar, bot: TPanel;
+  b: TTckButton;
+  sp: TSplitter;
 begin
   TsSoft := Pages.AddTabSheet;
   TsSoft.Caption := _('Phần mềm');
-  bar := MkBar(TsSoft);
+  SoftNav := TTckSubNav.CreateNav(Self, TsSoft, True);
+  // Đã cài đặt: dung lượng, gỡ bằng trình gỡ chính thức, tệp còn sót
+  pg := SoftNav.AddPage(_('Đã cài đặt'), 'package');
+  bar := MkBar(pg);
+  b := MkBtn(bar, _('Quét'), 'scan-search', bkPrimary, @InstScanClick);
+  b.Upper := True;
+  b.FitWidth;
+  bar.Tag := b.Left + b.Width + S(6);
+  BtnInstStop := MkBtn(bar, '', 'x', bkLight, @InstStopClick);
+  BtnInstStop.IconOnly := True;
+  BtnInstStop.Hint := _('Thôi chờ');
+  BtnInstStop.ShowHint := True;
+  BtnInstStop.Enabled := False;
+  b := MkBtn(bar, _('Gỡ cài đặt…'), 'trash-2', bkLight, @InstUninstClick);
+  b.Hint := _('Chạy trình gỡ chính thức của phần mềm; gỡ xong tCleanKit tìm tệp còn sót');
+  b.ShowHint := True;
+  BtnLeftClean := MkBtn(bar, _('Dọn tệp còn sót'), 'brush-cleaning', bkLight, @LeftCleanClick);
+  BtnLeftClean.Enabled := False;
+  b := MkBtn(bar, '', 'folder-open', bkLight, @InstOpenClick);
+  b.IconOnly := True;
+  b.Hint := _('Mở thư mục cài đặt');
+  b.ShowHint := True;
+  EInstFilter := TEdit.Create(Self);
+  EInstFilter.Parent := bar;
+  EInstFilter.TextHint := _('Lọc');
+  EInstFilter.SetBounds(bar.Tag + S(10), S(10), S(170), S(30));
+  EInstFilter.OnChange := @InstFilterChange;
+  {$IFDEF LINUX}
+  XAllPkgs := TCheckBox.Create(Self);
+  XAllPkgs.Parent := bar;
+  XAllPkgs.Caption := _('Cả gói hệ thống');
+  XAllPkgs.Hint := _('Hiện cả thư viện, gói hệ thống (không có biểu tượng trong menu ứng dụng)');
+  XAllPkgs.ShowHint := True;
+  XAllPkgs.SetBounds(EInstFilter.Left + EInstFilter.Width + S(14), S(13), S(200), S(24));
+  XAllPkgs.OnChange := @InstFilterChange;
+  {$ENDIF}
+  LblInst := MkNote(pg, _('Bấm Quét để xem phần mềm đã cài và dung lượng cài đặt.'));
+  LblInst.Font.Color := ClrText;
+  LblInst.BorderSpacing.Top := S(4);
+  // tệp còn sót (dưới) – hiện sau khi gỡ
+  LeftBox := TPanel.Create(Self);
+  LeftBox.Parent := pg;
+  LeftBox.Align := alBottom;
+  LeftBox.Height := S(230);
+  LeftBox.BevelOuter := bvNone;
+  LeftBox.Color := clWhite;
+  LeftBox.BorderSpacing.Left := S(10);
+  LeftBox.BorderSpacing.Right := S(10);
+  LeftBox.BorderSpacing.Bottom := S(10);
+  LeftBox.Visible := False;
+  LblLeft := TLabel.Create(Self);
+  LblLeft.Parent := LeftBox;
+  LblLeft.Align := alTop;
+  LblLeft.ShowAccelChar := False;
+  LblLeft.WordWrap := True;
+  LblLeft.Font.Name := UIFontHead;
+  LblLeft.Font.Style := [fsBold];
+  LblLeft.Font.Color := ClrInk;
+  LblLeft.BorderSpacing.Bottom := S(6);
+  LvLeft := MkList(LeftBox, [_('Còn sót'), _('Dung lượng'), _('Tệp'), _('Vì sao')], [560, 100, 80, 360]);
+  LvLeft.Checkboxes := True;
+  LvLeft.OnItemChecked := @LeftChecked;
+  sp := TSplitter.Create(Self);
+  sp.Parent := pg;
+  sp.Align := alBottom;
+  sp.Height := S(6);
+  bot := TPanel.Create(Self);
+  bot.Parent := pg;
+  bot.Align := alClient;
+  bot.BevelOuter := bvNone;
+  bot.Color := clWhite;
+  bot.BorderSpacing.Left := S(10);
+  bot.BorderSpacing.Right := S(10);
+  bot.BorderSpacing.Bottom := S(10);
+  LvInst := MkList(bot, [_('Phần mềm'), _('Nhà phát hành'), _('Phiên bản'), _('Dung lượng'), _('Ngày cài'), _('Nguồn')],
+    [330, 200, 130, 110, 110, 100]);
+  LvInst.OnColumnClick := @InstColumnClick;
+
+  // Cập nhật (winget / apt / brew)
+  pg := SoftNav.AddPage(_('Cập nhật'), 'download');
+  bar := MkBar(pg);
   BtnSoftCheck := MkBtn(bar, _('Kiểm tra bản mới'), 'refresh-cw', bkPrimary, @SoftCheckClick);
   BtnSoftCheck.Upper := True;
   BtnSoftCheck.FitWidth;
   bar.Tag := BtnSoftCheck.Left + BtnSoftCheck.Width + S(6);
   BtnSoftUp := MkBtn(bar, _('Cập nhật mục đã tích'), 'download', bkLight, @SoftUpClick);
-  LblSoft := MkNote(TsSoft, {$IFDEF WINDOWS}_('Dùng winget (Trình quản lý gói Windows chính thức của Microsoft): tải bộ cài từ nguồn của nhà phát triển, kiểm tra mã băm. Phần mềm cũ hay có lỗ hổng bảo mật – nên cập nhật.'){$ELSE}_('Dùng trình quản lý gói chính thức của hệ điều hành (apt / Homebrew). Phần mềm cũ hay có lỗ hổng bảo mật – nên cập nhật.'){$ENDIF});
+  LblSoft := MkNote(pg, {$IFDEF WINDOWS}_('Dùng winget (Trình quản lý gói Windows chính thức của Microsoft): tải bộ cài từ nguồn của nhà phát triển, kiểm tra mã băm. Phần mềm cũ hay có lỗ hổng bảo mật – nên cập nhật.'){$ELSE}_('Dùng trình quản lý gói chính thức của hệ điều hành (apt / Homebrew). Phần mềm cũ hay có lỗ hổng bảo mật – nên cập nhật.'){$ENDIF});
   LblSoft.Font.Color := ClrText;
   LblSoft.BorderSpacing.Top := S(4);
   bot := TPanel.Create(Self);
-  bot.Parent := TsSoft;
+  bot.Parent := pg;
   bot.Align := alClient;
   bot.BevelOuter := bvNone;
   bot.Color := clWhite;
@@ -2660,6 +2776,380 @@ begin
   RefreshRules;
 end;
 
+{ ---------- Phần mềm › Đã cài đặt ---------- }
+
+procedure TMainForm.BgInstList;
+var
+  i: Integer;
+begin
+  FInstNew := ListInstalled(True, @FInstCancel);
+  // phần mềm vừa gỡ bằng lệnh ngoài (Linux / macOS) không còn trong danh sách → tìm tệp còn sót
+  FLeft := nil;
+  if FPendingApp.Key <> '' then
+  begin
+    for i := 0 to High(FInstNew) do
+      if FInstNew[i].Key = FPendingApp.Key then
+        Exit;
+    FUninstApp := FPendingApp;
+    FLeft := FindLeftovers(FPendingApp, FInstNew);
+  end;
+end;
+
+procedure TMainForm.InstScanClick(Sender: TObject);
+begin
+  if FDemo then
+  begin
+    DemoInst;
+    Exit;
+  end;
+  FInstCancel := False;
+  if StartBg(@BgInstList, BG_INSTLIST, _('Đang đọc danh sách phần mềm đã cài…')) then
+    BtnInstStop.Enabled := True;
+end;
+
+procedure TMainForm.InstStopClick(Sender: TObject);
+begin
+  FInstCancel := True;
+end;
+
+function TMainForm.SelInst: Integer;
+begin
+  Result := -1;
+  if (LvInst.Selected <> nil) and (LvInst.Selected.Index <= High(FInstView)) then
+    Result := FInstView[LvInst.Selected.Index];
+end;
+
+procedure TMainForm.InstFilterChange(Sender: TObject);
+begin
+  ShowInst;
+end;
+
+procedure TMainForm.InstColumnClick(Sender: TObject; Column: TListColumn);
+begin
+  case Column.Index of
+    0: FInstSort := 1;
+    4: FInstSort := 2;
+  else
+    FInstSort := 0;
+  end;
+  ShowInst;
+end;
+
+function InstDate(const D: string): string;
+begin
+  // registry: yyyymmdd
+  if (Length(D) = 8) and (StrToIntDef(D, -1) > 0) then
+    Result := Copy(D, 7, 2) + '/' + Copy(D, 5, 2) + '/' + Copy(D, 1, 4)
+  else
+    Result := D;
+end;
+
+procedure TMainForm.ShowInst;
+var
+  i, j, k, nKnown, nShown: Integer;
+  f: string;
+  tot: Int64;
+  it: TListItem;
+  a: TInstalledApp;
+  better: Boolean;
+begin
+  f := LowerCase(Trim(EInstFilter.Text));
+  FInstView := nil;
+  for i := 0 to High(FInst) do
+  begin
+    if (XAllPkgs <> nil) and not XAllPkgs.Checked and not FInst[i].IsApp then
+      Continue;
+    if (f <> '') and (Pos(f, LowerCase(FInst[i].Name + ' ' + FInst[i].Publisher)) = 0) then
+      Continue;
+    SetLength(FInstView, Length(FInstView) + 1);
+    FInstView[High(FInstView)] := i;
+  end;
+  // xếp: dung lượng giảm dần (mặc định) · tên · ngày cài mới nhất
+  for i := 1 to High(FInstView) do
+  begin
+    k := FInstView[i];
+    j := i - 1;
+    while j >= 0 do
+    begin
+      case FInstSort of
+        1: better := CompareText(FInst[k].Name, FInst[FInstView[j]].Name) < 0;
+        2: better := FInst[k].InstallDate > FInst[FInstView[j]].InstallDate;
+      else
+        better := FInst[k].Bytes > FInst[FInstView[j]].Bytes;
+      end;
+      if not better then
+        Break;
+      FInstView[j + 1] := FInstView[j];
+      Dec(j);
+    end;
+    FInstView[j + 1] := k;
+  end;
+  tot := 0;
+  nKnown := 0;
+  nShown := Length(FInstView);
+  LvInst.Items.BeginUpdate;
+  try
+    LvInst.Items.Clear;
+    for k in FInstView do
+    begin
+      a := FInst[k];
+      it := LvInst.Items.Add;
+      it.Caption := a.Name;
+      it.SubItems.Add(a.Publisher);
+      it.SubItems.Add(a.Version);
+      it.SubItems.Add(IfThen(a.Bytes > 0, HumanBytes(a.Bytes), '–'));
+      it.SubItems.Add(InstDate(a.InstallDate));
+      it.SubItems.Add(a.Source);
+      if a.Bytes > 0 then
+      begin
+        Inc(tot, a.Bytes);
+        Inc(nKnown);
+      end;
+    end;
+  finally
+    LvInst.Items.EndUpdate;
+  end;
+  if not FInstScanned then
+    Exit;
+  LblInst.Caption := Format(_('%d phần mềm · Tổng dung lượng cài đặt: %s'), [nShown, HumanBytes(tot)]) +
+    IfThen(nKnown < nShown, ' ' + Format(_('(%d phần mềm không khai báo dung lượng, không tính)'), [nShown - nKnown]), '') +
+    ' · ' + _('bấm tiêu đề cột để xếp');
+  LblInst.Hint := _('Dung lượng cài đặt = phần mềm chiếm trên ổ đĩa (theo trình cài đặt khai báo hoặc đo thư mục cài đặt), chưa tính dữ liệu người dùng – xem Ứng dụng › Dung lượng ứng dụng.');
+  LblInst.ShowHint := True;
+end;
+
+procedure TMainForm.InstOpenClick(Sender: TObject);
+var
+  k: Integer;
+begin
+  k := SelInst;
+  if (k >= 0) and (FInst[k].Location <> '') and DirectoryExists(FInst[k].Location) then
+    OpenDocument(FInst[k].Location)
+  else if k >= 0 then
+    SetStatus(_('Phần mềm này không khai báo thư mục cài đặt.'));
+end;
+
+procedure TMainForm.BgUninst;
+begin
+  FUninstErr := '';
+  FUninstOk := RunUninstaller(FUninstApp, @FInstCancel, FUninstErr);
+  if not FUninstOk then
+    Exit;
+  if StillInstalled(FUninstApp) then
+  begin
+    FUninstErr := Format(_('%s vẫn còn trên máy – trình gỡ bị huỷ hoặc chưa xong. Gỡ xong thì bấm Quét.'), [FUninstApp.Name]);
+    FPendingApp := FUninstApp;
+    Exit;
+  end;
+  FInstNew := ListInstalled(False, nil);
+  FLeft := FindLeftovers(FUninstApp, FInstNew);
+end;
+
+procedure TMainForm.InstUninstClick(Sender: TObject);
+var
+  k: Integer;
+  a: TInstalledApp;
+  cmdHint: string;
+begin
+  k := SelInst;
+  if k < 0 then
+  begin
+    SetStatus(_('Chọn một phần mềm trong danh sách trước.'));
+    Exit;
+  end;
+  a := FInst[k];
+  if not CanUninstall(a) then
+  begin
+    cmdHint := UninstallHint(a);
+    if cmdHint = '' then
+    begin
+      SetStatus(_('Phần mềm này không khai báo trình gỡ.'));
+      Exit;
+    end;
+    // Linux / macOS: người dùng tự chạy lệnh của hệ điều hành; lần Quét sau tự tìm tệp còn sót
+    if AskConfirm(Self, _('Gỡ cài đặt'), Format(_('Gỡ %s bằng lệnh của hệ điều hành:'), [a.Name]) + LineEnding + LineEnding +
+      cmdHint + LineEnding + LineEnding + _('Gỡ xong, quay lại bấm Quét – tCleanKit tự tìm tệp còn sót để bạn chọn dọn.'),
+      IfThen(Pos(' ', cmdHint) > 0, _('Chép lệnh'), ''), 'copy') then
+      Clipboard.AsText := cmdHint;
+    FPendingApp := a;
+    Exit;
+  end;
+  if FDemo then
+  begin
+    FUninstApp := a;
+    ShowLeft(a.Name);
+    Exit;
+  end;
+  if not AskConfirm(Self, _('Gỡ cài đặt'), Format(_('Gỡ %s?'), [a.Name]) + LineEnding + LineEnding +
+    Format(_('tCleanKit chạy trình gỡ chính thức của %s – làm theo hướng dẫn trên màn hình (Windows có thể hỏi quyền quản trị).'),
+    [IfThen(a.Publisher <> '', a.Publisher, a.Name)]) + LineEnding +
+    _('Gỡ xong, tCleanKit tìm tệp còn sót để bạn chọn dọn (vào cách ly, hoàn tác được). Registry còn sót chỉ báo, không xoá.'),
+    VnUpper(_('Gỡ cài đặt')), 'trash-2', True) then
+    Exit;
+  FUninstApp := a;
+  FInstCancel := False;
+  if StartBg(@BgUninst, BG_UNINST, Format(_('Đang chờ trình gỡ của %s – làm theo hướng dẫn trên màn hình…'), [a.Name])) then
+    BtnInstStop.Enabled := True;
+end;
+
+procedure TMainForm.ShowLeft(const AppName: string);
+var
+  l: TLeftover;
+  it: TListItem;
+  tot: Int64;
+begin
+  tot := 0;
+  FUpdating := True;
+  LvLeft.Items.BeginUpdate;
+  try
+    LvLeft.Items.Clear;
+    for l in FLeft do
+    begin
+      it := LvLeft.Items.Add;
+      it.Caption := l.Path;
+      it.SubItems.Add(IfThen(l.Kind = lkRegistry, '–', HumanBytes(l.Bytes)));
+      it.SubItems.Add(IfThen(l.Kind = lkRegistry, '', IntToStr(l.Files)));
+      it.SubItems.Add(l.Why);
+      it.Checked := l.Kind <> lkRegistry;
+      if l.Kind <> lkRegistry then
+        Inc(tot, l.Bytes);
+    end;
+  finally
+    LvLeft.Items.EndUpdate;
+    FUpdating := False;
+  end;
+  LeftBox.Height := Max(S(150), Min(S(230), LeftBox.Parent.ClientHeight * 2 div 5));
+  LeftBox.Visible := Length(FLeft) > 0;
+  BtnLeftClean.Enabled := tot > 0;
+  LblLeft.Caption := Format(_('Tệp còn sót sau khi gỡ %s: %d mục, %s'), [AppName, Length(FLeft), HumanBytes(tot)]) +
+    ' · ' + _('kiểm tra trước khi dọn – mục nào còn cần thì bỏ tích');
+end;
+
+procedure TMainForm.LeftChecked(Sender: TObject; Item: TListItem);
+begin
+  if FUpdating or (Item = nil) or (Item.Index > High(FLeft)) then
+    Exit;
+  // registry: chỉ báo – không cho tích
+  if (FLeft[Item.Index].Kind = lkRegistry) and Item.Checked then
+  begin
+    FUpdating := True;
+    Item.Checked := False;
+    FUpdating := False;
+    SetStatus(_('tCleanKit không xoá registry – khoá còn sót vô hại, chỉ báo để bạn biết.'));
+  end;
+end;
+
+procedure TMainForm.BgLeftClean;
+var
+  sel: array of Boolean;
+  i: Integer;
+  res: TRuleResult;
+  job: TCleanJob;
+begin
+  SetLength(sel, Length(FLeft));
+  for i := 0 to High(FLeft) do
+    sel[i] := FLeftSel[i];
+  res := LeftoversToResult(FLeft, sel);
+  job := TCleanJob.Create('gui');   {noi18n}
+  try
+    job.Execute([res], CM_QUARANTINE);
+    FLeftMsg := Format(_('Đã dọn %d tệp còn sót (%s) vào cách ly – hoàn tác ở Lịch sử & cách ly.'),
+      [job.Run.Files, HumanBytes(job.Run.Quarantined)]) +
+      IfThen(job.Run.Failed > 0, ' ' + Format(_('%d tệp đang dùng nên bỏ qua.'), [job.Run.Failed]), '');
+  finally
+    job.Free;
+    res.Free;
+  end;
+  // đo lại phần còn lại
+  FLeft := FindLeftovers(FUninstApp, ListInstalled(False, nil));
+end;
+
+procedure TMainForm.LeftCleanClick(Sender: TObject);
+var
+  i, n: Integer;
+  tot: Int64;
+begin
+  n := 0;
+  tot := 0;
+  SetLength(FLeftSel, Length(FLeft));
+  for i := 0 to High(FLeft) do
+  begin
+    FLeftSel[i] := (i < LvLeft.Items.Count) and LvLeft.Items[i].Checked and (FLeft[i].Kind <> lkRegistry);
+    if FLeftSel[i] then
+    begin
+      Inc(n);
+      Inc(tot, FLeft[i].Bytes);
+    end;
+  end;
+  if n = 0 then
+  begin
+    SetStatus(_('Tích mục còn sót cần dọn trước.'));
+    Exit;
+  end;
+  if FDemo then
+    Exit;
+  if not AskConfirm(Self, _('Dọn tệp còn sót'), Format(_('Dọn %d mục còn sót của %s (%s)?'), [n, FUninstApp.Name, HumanBytes(tot)]) +
+    LineEnding + _('Tệp vào cách ly – hoàn tác được ở Lịch sử & cách ly. Tệp đang dùng tự bỏ qua; không đi theo liên kết thư mục.'),
+    VnUpper(_('Dọn')), 'brush-cleaning') then
+    Exit;
+  StartBg(@BgLeftClean, BG_LEFTCLEAN, _('Đang dọn tệp còn sót…'));
+end;
+
+procedure TMainForm.DemoInst;
+const
+  MB = Int64(1024) * 1024;
+  procedure A(const N, P, V: string; B: Int64; const D: string);
+  var
+    k: Integer;
+  begin
+    k := Length(FInst);
+    SetLength(FInst, k + 1);
+    FInst[k] := Default(TInstalledApp);
+    FInst[k].Key := 'HKLM64|' + N;   {noi18n}
+    FInst[k].Name := N;
+    FInst[k].Publisher := P;
+    FInst[k].Version := V;
+    FInst[k].Bytes := B;
+    FInst[k].InstallDate := D;
+    FInst[k].IsApp := True;
+    FInst[k].Uninstall := 'uninst.exe';   {noi18n}
+    FInst[k].Source := 'registry';   {noi18n}
+  end;
+  procedure L(K: TLeftKind; const P, W: string; B: Int64; F: Integer);
+  var
+    n: Integer;
+  begin
+    n := Length(FLeft);
+    SetLength(FLeft, n + 1);
+    FLeft[n].Kind := K;
+    FLeft[n].Path := P;
+    FLeft[n].Why := W;
+    FLeft[n].Bytes := B;
+    FLeft[n].Files := F;
+  end;
+begin
+  FInst := nil;
+  A('Microsoft Visual Studio Community 2022', 'Microsoft Corporation', '17.12.3', 9800 * MB, '20260310');   {noi18n}
+  A('Adobe Premiere Pro 2025', 'Adobe Inc.', '25.1', 6200 * MB, '20260502');   {noi18n}
+  A('Google Chrome', 'Google LLC', '131.0.6778.205', 610 * MB, '20261201');   {noi18n}
+  A('Zalo', 'VNG Corp.', '24.12.1', 540 * MB, '20261110');   {noi18n}
+  A('Microsoft Office Home and Student 2021', 'Microsoft Corporation', '16.0.18227', 3100 * MB, '20250915');   {noi18n}
+  A('7-Zip 24.09 (x64)', 'Igor Pavlov', '24.09', 5 * MB, '20260120');   {noi18n}
+  A('Unikey 4.6', 'Pham Kim Long', '4.6', -1, '');   {noi18n}
+  A('VLC media player', 'VideoLAN', '3.0.21', 180 * MB, '20260705');   {noi18n}
+  FInst[6].Bytes := -1;
+  FInstScanned := True;
+  ShowInst;
+  FLeft := nil;
+  L(lkDir, 'C:\Program Files\Adobe\Adobe Premiere Pro 2025', _('Thư mục cài đặt còn lại'), 820 * MB, 1240);   {noi18n}
+  L(lkDir, 'C:\Users\an\AppData\Roaming\Adobe\Premiere Pro', _('Nhà phát hành › tên phần mềm'), 1400 * MB, 3900);   {noi18n}
+  L(lkDir, 'C:\Users\an\AppData\Local\Adobe\Premiere Pro', _('Nhà phát hành › tên phần mềm'), 230 * MB, 410);   {noi18n}
+  L(lkRegistry, 'HKCU\Software\Adobe\Premiere Pro', _('Khoá registry – chỉ báo, tCleanKit không xoá registry'), 0, 0);   {noi18n}
+  FUninstApp := FInst[1];
+  if EnvUtf8('TCK_LEFT') <> '' then
+    ShowLeft('Adobe Premiere Pro 2025');   {noi18n}
+end;
+
 { ---------- Ứng dụng › Dung lượng ứng dụng ---------- }
 
 procedure TMainForm.AppScanCur(const Cur: string);
@@ -3895,6 +4385,45 @@ begin
         FRelScanned := True;
         ShowReloc;
       end;
+    BG_INSTLIST:
+      begin
+        FInst := FInstNew;
+        FInstScanned := True;
+        BtnInstStop.Enabled := False;
+        ShowInst;
+        // đã gỡ bằng lệnh ngoài (Linux / macOS) → tìm tệp còn sót
+        if (FPendingApp.Key <> '') and (Length(FLeft) > 0) then
+          ShowLeft(FPendingApp.Name);
+        if FPendingApp.Key <> '' then
+          FPendingApp := Default(TInstalledApp);
+      end;
+    BG_UNINST:
+      begin
+        BtnInstStop.Enabled := False;
+        if not FUninstOk then
+          SetStatus(_('Lỗi:') + ' ' + FUninstErr)
+        else if FUninstErr <> '' then
+          SetStatus(FUninstErr)
+        else
+        begin
+          FInst := FInstNew;
+          ShowInst;
+          ShowLeft(FUninstApp.Name);
+          if Length(FLeft) = 0 then
+            SetStatus(Format(_('Đã gỡ %s. Không thấy tệp còn sót.'), [FUninstApp.Name]))
+          else
+            SetStatus(Format(_('Đã gỡ %s. Tìm thấy %d mục còn sót – xem bảng dưới, chọn rồi bấm Dọn tệp còn sót.'),
+              [FUninstApp.Name, Length(FLeft)]));
+          RefreshDisks;
+        end;
+      end;
+    BG_LEFTCLEAN:
+      begin
+        SetStatus(FLeftMsg);
+        ShowLeft(FUninstApp.Name);
+        RefreshDisks;
+        RefreshIdle;
+      end;
     BG_APPSIZE:
       begin
         FAppScanned := True;
@@ -3968,7 +4497,7 @@ begin
   XAutoInst.Checked := st.AutoInstall;
   EProxy.Text := st.Proxy;
   XRulesUpd.Checked := st.RulesAutoUpdate;
-  LblRules.Caption := Format(_('Bộ quy tắc v%d (%s) – %d quy tắc'), [RulesVersion, RulesDate, Length(Rules)]);
+  LblRules.Caption := Format(_('Bộ quy tắc v%d (%s) – %d quy tắc'), [RulesVersion, RulesDate, Length(Rules) - 1]);
   CMode.ItemIndex := EnsureRange(st.CleanMode, 0, 3);
   SQuarDays.Value := st.QuarantineDays;
   MExcl.Lines.Assign(st.Excludes);
@@ -4128,7 +4657,7 @@ begin
   DeleteFile(DataDir + 'rules.json');
   RenameFile(fn, DataDir + 'rules.json');
   LoadRules;
-  LblRules.Caption := Format(_('Bộ quy tắc v%d (%s) – %d quy tắc'), [RulesVersion, RulesDate, Length(Rules)]);
+  LblRules.Caption := Format(_('Bộ quy tắc v%d (%s) – %d quy tắc'), [RulesVersion, RulesDate, Length(Rules) - 1]);
   FreeResults(FResults);
   FScanned := False;
   RefreshRules;
@@ -4578,6 +5107,8 @@ begin
     RelScanClick(nil);
   if (Pages.ActivePage = TsApps) and not FAppScanned and not FDemo and (FBg = nil) then
     AppSizeScanClick(nil);
+  if (Pages.ActivePage = TsSoft) and not FInstScanned and not FDemo and (FBg = nil) then
+    InstScanClick(nil);
 end;
 
 procedure TMainForm.TimerTick(Sender: TObject);
@@ -4758,6 +5289,9 @@ begin
   v := EnvUtf8('TCK_APPPAGE');
   if v <> '' then
     AppNav.ActivePage := AppNav.PageAt(EnsureRange(StrToIntDef(v, 0), 0, AppNav.Count - 1));
+  v := EnvUtf8('TCK_SOFTPAGE');
+  if v <> '' then
+    SoftNav.ActivePage := SoftNav.PageAt(EnsureRange(StrToIntDef(v, 0), 0, SoftNav.Count - 1));
   v := EnvUtf8('TCK_STOPAGE');
   if v <> '' then
     StoNav.ActivePage := StoNav.PageAt(EnsureRange(StrToIntDef(v, 0), 0, StoNav.Count - 1));
@@ -4846,6 +5380,7 @@ begin
     ShowAi;
     DemoStorage;
     DemoAppSize;
+    DemoInst;
   end;
   v := LowerCase(EnvUtf8('TCK_DLG'));
   if v = 'about' then

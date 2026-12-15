@@ -62,7 +62,7 @@ footer{margin-top:48px;padding-top:14px;border-top:1px solid var(--line);color:v
 <a href="#5-dung-lượng">5. Dung lượng</a>
 <a href="#6-ai--lập-trình">6. AI &amp; Lập trình</a>
 <a href="#7-ứng-dụng--zalo">7. Ứng dụng &amp; Zalo</a>
-<a href="#8-phần-mềm-cũ">8. Phần mềm cũ</a>
+<a href="#8-phần-mềm">8. Phần mềm</a>
 <a href="#9-lịch-sử--cách-ly">9. Lịch sử &amp; cách ly</a>
 <a href="#10-cài-đặt">10. Cài đặt</a>
 <a href="#11-mức-an-toàn--những-gì-không-đụng-tới">11. Mức an toàn &amp; những gì không đụng tới</a>
@@ -166,8 +166,17 @@ footer{margin-top:48px;padding-top:14px;border-top:1px solid var(--line);color:v
 </ul>
 <blockquote class="warn"><p>⚠️ Thoát hẳn Zalo (cả biểu tượng ở khay hệ thống) trước khi chuyển. Đường dẫn Zalo có thể thay đổi theo phiên bản Zalo – nếu tCleanKit không thấy Zalo, gửi phản hồi cho tinsoftware.</p></blockquote>
 <p><strong>Rác ứng dụng</strong> – chia nhóm: <strong>Ứng dụng liên lạc</strong> (Zalo, Telegram Desktop, Discord, Microsoft Teams bản cổ điển), <strong>Đa phương tiện</strong> (Spotify, Adobe Media Cache, CapCut), <strong>Trò chơi</strong> (bộ đệm trang web Steam, Epic Games Launcher, shader của game Steam, bộ nhớ đệm đồ hoạ DirectX / NVIDIA / AMD) và <strong>Ứng dụng khác</strong> (Microsoft Office). Chỉ dọn <strong>bộ nhớ đệm</strong> – dữ liệu tài khoản, tin nhắn, dự án, game đã cài <strong>không bị đụng tới</strong>. Mục của ứng dụng <strong>đang mở</strong> sẽ tự bỏ qua. VS Code nằm ở nhóm Lập trình.</p>
-<h2 id="8-phần-mềm-cũ">8. Phần mềm cũ</h2>
-<p>Phần mềm lâu không cập nhật thường có <strong>lỗ hổng bảo mật</strong>. Bấm <strong>Kiểm tra bản mới</strong>: tCleanKit hỏi trình quản lý gói chính thức của hệ điều hành – <strong>winget</strong> (Windows), <strong>apt</strong> (Ubuntu / Debian), <strong>Homebrew</strong> (macOS) – và liệt kê phần mềm có bản mới. Tích mục cần cập nhật → <strong>Cập nhật mục đã tích</strong>. Bộ cài tải từ nguồn của nhà phát triển, trình quản lý gói kiểm tra mã băm.</p>
+<h2 id="8-phần-mềm">8. Phần mềm</h2>
+<p>Thẻ có 2 trang: <strong>Đã cài đặt</strong> · <strong>Cập nhật</strong>.</p>
+<p><strong>Đã cài đặt</strong> – danh sách phần mềm trên máy (tự đọc lần đầu mở thẻ, chỉ đọc) kèm <strong>dung lượng cài đặt</strong> từng phần mềm và <strong>Tổng dung lượng cài đặt</strong>. Dung lượng cài đặt là phần mềm chiếm trên ổ đĩa theo <strong>trình cài đặt khai báo</strong> (Windows: <em>EstimatedSize</em> – cùng số Windows hiện ở Cài đặt › Ứng dụng; Linux: <em>Installed-Size</em> của gói), không khai báo thì tCleanKit <strong>đo thư mục cài đặt</strong>; chưa tính dữ liệu người dùng (xem Ứng dụng › Dung lượng ứng dụng). Mặc định xếp theo dung lượng – bấm tiêu đề cột <strong>Phần mềm</strong> / <strong>Ngày cài</strong> để xếp theo tên / mới cài. Linux: chỉ hiện <strong>ứng dụng</strong> (gói có biểu tượng trong menu), tích <strong>Cả gói hệ thống</strong> để xem cả thư viện.</p>
+<p><strong>Gỡ cài đặt…</strong> (Windows): chọn phần mềm → tCleanKit hỏi lại → chạy <strong>đúng trình gỡ chính thức</strong> của nhà phát triển (như bấm Gỡ cài đặt trong Cài đặt Windows; phần mềm cài bằng MSI dùng <code>msiexec /X</code>). Làm theo hướng dẫn trên màn hình – Windows có thể hỏi quyền quản trị. tCleanKit chờ đến khi phần mềm thật sự biến khỏi danh sách (nút ✕ để thôi chờ), rồi tự tìm <strong>tệp còn sót</strong>:</p>
+<ul>
+<li><strong>thư mục cài đặt</strong> còn lại; thư mục <strong>trùng tên phần mềm</strong> hoặc <strong>nhà phát hành › tên phần mềm</strong> trong Program Files, AppData (Roaming, Local, LocalLow), ProgramData; <strong>lối tắt</strong> còn lại trong menu Start;</li>
+<li>bỏ qua thư mục trùng tên <strong>phần mềm khác còn cài</strong> và không đi theo liên kết thư mục;</li>
+<li><strong>khoá registry</strong> còn sót chỉ <strong>báo</strong> cho biết – tCleanKit không xoá registry (mục 11).</li>
+</ul>
+<p>Kiểm tra bảng <strong>Tệp còn sót</strong> (bỏ tích mục còn cần) → <strong>Dọn tệp còn sót</strong>: tệp vào <strong>cách ly</strong>, hoàn tác được ở Lịch sử &amp; cách ly. Linux / macOS: <strong>Gỡ cài đặt…</strong> hiện lệnh của hệ điều hành (VD <code>sudo apt remove …</code>, <code>flatpak uninstall …</code>) để bạn tự chạy; gỡ xong bấm <strong>Quét</strong> – tCleanKit tự tìm tệp còn sót trong <code>~/.config</code>, <code>~/.local/share</code>, <code>~/.cache</code> (macOS: <code>~/Library</code>).</p>
+<p><strong>Cập nhật</strong> – phần mềm lâu không cập nhật thường có <strong>lỗ hổng bảo mật</strong>. Bấm <strong>Kiểm tra bản mới</strong>: tCleanKit hỏi trình quản lý gói chính thức của hệ điều hành – <strong>winget</strong> (Windows), <strong>apt</strong> (Ubuntu / Debian), <strong>Homebrew</strong> (macOS) – và liệt kê phần mềm có bản mới. Tích mục cần cập nhật → <strong>Cập nhật mục đã tích</strong>. Bộ cài tải từ nguồn của nhà phát triển, trình quản lý gói kiểm tra mã băm.</p>
 <h2 id="9-lịch-sử--cách-ly">9. Lịch sử &amp; cách ly</h2>
 <p>Mỗi lần dọn (bằng tay, tự động, dòng lệnh, trợ lý AI) được ghi lại: thời gian, nguồn, dung lượng đã dọn, giải phóng ngay, đang cách ly, số tệp, số mục bỏ qua. Khung dưới hiện <strong>nhật ký CSV</strong> của lần dọn đang chọn (từng tệp: thao tác, kích thước, quy tắc).</p>
 <ul>
@@ -193,7 +202,7 @@ footer{margin-top:48px;padding-top:14px;border-top:1px solid var(--line);color:v
 <p>tCleanKit <strong>không bao giờ</strong>:</p>
 <ul>
 <li>dọn <strong>registry</strong> ("sửa lỗi registry" không làm máy nhanh hơn và có thể làm hỏng Windows – Microsoft không hỗ trợ việc này);</li>
-<li>tắt dịch vụ, gỡ ứng dụng, xoá điểm khôi phục, chỉnh driver;</li>
+<li>tắt dịch vụ, xoá điểm khôi phục, chỉnh driver; <strong>tự gỡ</strong> phần mềm – chỉ gỡ khi <strong>bạn bấm Gỡ cài đặt</strong>, và luôn bằng <strong>trình gỡ chính thức</strong> của phần mềm / Windows (mục 8); tệp còn sót dọn vào cách ly, registry còn sót chỉ báo;</li>
 <li>đụng <strong>tài liệu, ảnh, tin nhắn, mật khẩu, cookie, lịch sử, dấu trang</strong> trình duyệt;</li>
 <li>xoá tệp đang mở, tệp mới hơn tuổi tối thiểu của quy tắc, tệp trong <strong>danh sách loại trừ</strong>, đi theo <strong>liên kết thư mục</strong> (symlink / junction) ra ngoài thư mục của quy tắc;</li>
 <li>gửi kết quả quét về tinsoftware – mọi thứ chạy và lưu <strong>trên máy này</strong>.</li>

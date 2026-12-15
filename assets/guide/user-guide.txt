@@ -73,8 +73,15 @@ LI	**Clean Zalo cache**: opens Details filtered to Zalo – cache (Safe) and **p
 LI	**Move to another drive…** (Windows): pick a row, pick a folder on another drive (e.g. `D:\ZaloData`). tCleanKit checks Zalo is closed and there is space, then **copies → verifies file count & size → creates a directory junction at the old place → deletes the old copy**. Zalo keeps working, nothing is lost, drive C gets lighter. **Move back** reverses it.
 Q	w	Quit Zalo completely (including the tray icon) before moving. Zalo paths may change between Zalo versions – if tCleanKit can't find Zalo, please send feedback to tinsoftware.
 P	**App junk** – grouped: **Communication apps** (Zalo, Telegram Desktop, Discord, Microsoft Teams classic), **Media** (Spotify, Adobe Media Cache, CapCut), **Games** (Steam web cache, Epic Games Launcher, Steam game shader cache, DirectX / NVIDIA / AMD shader cache) and **Other apps** (Microsoft Office). **Caches only** – accounts, messages, projects and installed games are untouched. Items of **running** apps are skipped. VS Code is in the Developer group.
-H2	8-outdated-software	8. Outdated software
-P	Old software often has **security holes**. **Check for updates** asks the official package manager – **winget** (Windows), **apt** (Ubuntu / Debian), **Homebrew** (macOS) – and lists software with newer versions. Tick and **Update ticked**. Installers come from the publisher; the package manager verifies hashes.
+H2	8-software	8. Software
+P	The tab has 2 pages: **Installed** · **Updates**.
+P	**Installed** – the software on this PC (read on first visit, read-only) with the **installed size** of each program and the **Total installed size**. Installed size is what the program takes on disk as **declared by its installer** (Windows: *EstimatedSize* – the same number Windows shows in Settings › Apps; Linux: the package's *Installed-Size*); if nothing is declared tCleanKit **measures the install folder**. User data is not included (see Apps › App storage). Sorted by size by default – click the **Software** / **Install date** column header to sort by name / newest. Linux: only **apps** (packages with a menu icon) are shown; tick **System packages too** to include libraries.
+P	**Uninstall…** (Windows): pick a program → confirm → tCleanKit runs **its official uninstaller** (exactly like Uninstall in Windows Settings; MSI installs use `msiexec /X`). Follow the on-screen steps – Windows may ask for admin rights. tCleanKit waits until the program has really disappeared from the list (✕ to stop waiting), then looks for **leftovers**:
+LI	the remaining **install folder**; folders **named after the program** or **publisher › program** in Program Files, AppData (Roaming, Local, LocalLow), ProgramData; leftover **Start menu shortcuts**;
+LI	folders named after **another installed program** are skipped and folder links are never followed;
+LI	leftover **registry keys** are only **reported** – tCleanKit does not clean the registry (section 11).
+P	Check the **Leftovers** list (untick anything you still need) → **Clean leftovers**: files go to **quarantine**, undo from History & quarantine. Linux / macOS: **Uninstall…** shows the OS command (e.g. `sudo apt remove …`, `flatpak uninstall …`) for you to run; afterwards press **Scan** – tCleanKit looks for leftovers in `~/.config`, `~/.local/share`, `~/.cache` (macOS: `~/Library`).
+P	**Updates** – old software often has **security holes**. **Check for updates** asks the official package manager – **winget** (Windows), **apt** (Ubuntu / Debian), **Homebrew** (macOS) – and lists software with newer versions. Tick and **Update ticked**. Installers come from the publisher; the package manager verifies hashes.
 H2	9-history--quarantine	9. History & quarantine
 P	Every run (manual, scheduled, command line, AI assistant) is recorded: time, source, cleaned, freed right away, in quarantine, files, skipped. The lower pane shows the run's **CSV log** (each file: action, size, rule).
 LI	**Quarantine**: files are **moved** to `…/quarantine/<run id>/` instead of deleted. Kept **7 days** (Settings) then purged.
@@ -94,7 +101,7 @@ TR	**Expert**	Only if you understand it: Windows.old, Prefetch, LM Studio models
 /T
 P	tCleanKit **never**:
 LI	cleans the **registry** ("registry fixing" doesn't make PCs faster and can break Windows – Microsoft does not support it);
-LI	disables services, uninstalls apps, deletes restore points, touches drivers;
+LI	disables services, deletes restore points, touches drivers; uninstalls software **on its own** – only when **you press Uninstall**, and always with the program's / Windows' **official uninstaller** (section 8); leftovers go to quarantine, leftover registry keys are only reported;
 LI	touches **documents, photos, messages, passwords, cookies, history, bookmarks**;
 LI	deletes open files, files newer than the rule's minimum age, **excluded** paths, or follows **links** (symlinks / junctions) out of a rule's folder;
 LI	sends scan results to tinsoftware – everything runs and stays **on this PC**.

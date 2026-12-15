@@ -111,6 +111,21 @@ env HOME=$H4 "$CLI" --lang vi --apps --min 2 > "$T/apps.txt"
 grep -q '^Discord .*Liên lạc' "$T/apps.txt" && grep -q '^BigThing .*Tự phát hiện' "$T/apps.txt" || fail '--apps thiếu ứng dụng'
 ! grep -q -e '^tiny' -e 'LinkToBig' "$T/apps.txt" || fail '--apps hiện mục nhỏ / đi theo symlink'
 
+echo '== Phần mềm › tệp còn sót sau khi gỡ (--leftovers → cách ly → hoàn tác)'
+H5=$T/lefthome; mkdir -p "$H5/.config/foobar-studio/sub" "$H5/.cache/FooBar Studio" "$H5/.local/share/Acme Soft/FooBar Studio" "$H5/.config/foobar-studio-x"
+echo a > "$H5/.config/foobar-studio/sub/a.txt"; echo b > "$H5/.cache/FooBar Studio/b.bin"; echo c > "$H5/.local/share/Acme Soft/FooBar Studio/c"
+echo keep > "$H5/.local/share/Acme Soft/other.txt"; ln -s "$H5/.local/share/Acme Soft" "$H5/.config/foobar-studio/lnk"
+L="env HOME=$H5"
+set +e; $L "$CLI" --lang vi --leftovers "FooBar Studio 2.1 (x64)" --publisher "Acme Soft" > "$T/left.txt"; rc=$?; set -e
+[ $rc = 3 ] || fail "--leftovers thiếu --yes phải trả mã 3 (được $rc)"
+[ "$(grep -c "^ .*$H5" "$T/left.txt")" = 3 ] && ! grep -q 'foobar-studio-x' "$T/left.txt" || fail '--leftovers tìm sai'
+$L "$CLI" --leftovers "FooBar Studio 2.1 (x64)" --publisher "Acme Soft" --yes > "$T/left2.txt" || fail '--leftovers --yes lỗi'
+[ ! -e "$H5/.config/foobar-studio/sub" ] && [ ! -e "$H5/.cache/FooBar Studio" ] && [ ! -e "$H5/.local/share/Acme Soft/FooBar Studio" ] || fail 'tệp còn sót chưa dọn hết'
+[ -f "$H5/.local/share/Acme Soft/other.txt" ] && [ -d "$H5/.config/foobar-studio-x" ] || fail '--leftovers dọn nhầm thư mục khác / đi theo symlink'
+run=$(grep -oE '[0-9]{8}-[0-9]{6}(-[0-9]+)?' "$T/left2.txt" | head -1)
+$L "$CLI" --undo "$run" > /dev/null
+[ "$(cat "$H5/.config/foobar-studio/sub/a.txt")" = a ] && [ -f "$H5/.local/share/Acme Soft/FooBar Studio/c" ] || fail 'hoàn tác tệp còn sót không trả lại'
+
 echo '== Dung lượng › Chuyển sang ổ khác (--move / --move-back, /dev/shm làm "ổ khác")'
 if [ -d /dev/shm ] && [ "$(stat -c %d /dev/shm)" != "$(stat -c %d "$T")" ]; then
   H3=$T/relhome; mkdir -p "$H3/.gradle/caches/x" "$H3/.gradle/wrapper"

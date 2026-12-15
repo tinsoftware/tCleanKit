@@ -32,12 +32,17 @@ type
     Kind: TRuleKind;
     Cmd: string;            // rkCommand: exe|tham số|…
     Needs: string;          // chỉ hiện khi đường dẫn này tồn tại (VD WSUS)
+    KillBase: Boolean;      // dọn xong xoá luôn thư mục gốc nếu rỗng (tệp còn sót sau khi gỡ) – quy tắc nội bộ
   end;
   TRuleArray = array of TRule;
 
   TRuleGroup = record
     Id, NameVi, NameEn, Icon: string;
   end;
+
+const
+  { quy tắc nội bộ (không nằm trong rules.json, không hiện ở Chi tiết): tệp còn sót sau khi gỡ phần mềm – mức Cân nhắc }
+  LEFTOVER_RULE = 'tck.leftovers';   {noi18n}
 
 var
   Rules: TRuleArray;
@@ -182,6 +187,20 @@ begin
           r.Kind := TRuleKind(k);
       nr[i] := r;
     end;
+    // quy tắc nội bộ: không thuộc hệ điều hành nào → ApplicableIdx bỏ qua; tck_clean dùng theo chỉ số
+    SetLength(nr, Length(nr) + 1);
+    r := Default(TRule);
+    r.Id := LEFTOVER_RULE;
+    r.Group := 'internal';   {noi18n}
+    r.NameVi := 'Tệp còn sót sau khi gỡ phần mềm';   {noi18n}
+    r.NameEn := 'Leftovers after uninstall';   {noi18n}
+    r.DescVi := 'Thư mục / tệp của phần mềm đã gỡ, do người dùng chọn ở Phần mềm › Đã cài đặt.';   {noi18n}
+    r.DescEn := 'Folders / files of an uninstalled program, picked by the user in Software › Installed.';   {noi18n}
+    r.Recurse := True;
+    r.Risk := 1;
+    r.Kind := rkFiles;
+    r.KillBase := True;
+    nr[High(nr)] := r;
     Rules := nr;
     Groups := nil;
     if o.Find('groups') is TJSONArray then

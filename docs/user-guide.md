@@ -26,7 +26,7 @@ Product page: https://tinsoftware.net/app/tcleankit · Support: tinsoftware89@gm
 5. [Storage](#5-storage)
 6. [AI & Developer](#6-ai--developer)
 7. [Apps & Zalo](#7-apps--zalo)
-8. [Outdated software](#8-outdated-software)
+8. [Software](#8-software)
 9. [History & quarantine](#9-history--quarantine)
 10. [Settings](#10-settings)
 11. [Safety levels & what is never touched](#11-safety-levels--what-is-never-touched)
@@ -201,9 +201,31 @@ The tab has 3 pages: **App storage** · **Zalo** · **App junk**.
 AMD shader cache) and **Other apps** (Microsoft Office). **Caches only** – accounts, messages, projects and installed games are
 untouched. Items of **running** apps are skipped. VS Code is in the Developer group.
 
-## 8. Outdated software
+## 8. Software
 
-Old software often has **security holes**. **Check for updates** asks the official package manager – **winget** (Windows),
+The tab has 2 pages: **Installed** · **Updates**.
+
+**Installed** – the software on this PC (read on first visit, read-only) with the **installed size** of each program and the
+**Total installed size**. Installed size is what the program takes on disk as **declared by its installer** (Windows:
+*EstimatedSize* – the same number Windows shows in Settings › Apps; Linux: the package's *Installed-Size*); if nothing is
+declared tCleanKit **measures the install folder**. User data is not included (see Apps › App storage). Sorted by size by
+default – click the **Software** / **Install date** column header to sort by name / newest. Linux: only **apps** (packages with a menu
+icon) are shown; tick **System packages too** to include libraries.
+
+**Uninstall…** (Windows): pick a program → confirm → tCleanKit runs **its official uninstaller** (exactly like Uninstall in Windows
+Settings; MSI installs use `msiexec /X`). Follow the on-screen steps – Windows may ask for admin rights. tCleanKit waits until the
+program has really disappeared from the list (✕ to stop waiting), then looks for **leftovers**:
+
+- the remaining **install folder**; folders **named after the program** or **publisher › program** in Program Files, AppData
+  (Roaming, Local, LocalLow), ProgramData; leftover **Start menu shortcuts**;
+- folders named after **another installed program** are skipped and folder links are never followed;
+- leftover **registry keys** are only **reported** – tCleanKit does not clean the registry (section 11).
+
+Check the **Leftovers** list (untick anything you still need) → **Clean leftovers**: files go to **quarantine**, undo from History &
+quarantine. Linux / macOS: **Uninstall…** shows the OS command (e.g. `sudo apt remove …`, `flatpak uninstall …`) for you to run;
+afterwards press **Scan** – tCleanKit looks for leftovers in `~/.config`, `~/.local/share`, `~/.cache` (macOS: `~/Library`).
+
+**Updates** – old software often has **security holes**. **Check for updates** asks the official package manager – **winget** (Windows),
 **apt** (Ubuntu / Debian), **Homebrew** (macOS) – and lists software with newer versions. Tick and **Update ticked**. Installers come
 from the publisher; the package manager verifies hashes.
 
@@ -238,7 +260,9 @@ files, skipped. The lower pane shows the run's **CSV log** (each file: action, s
 tCleanKit **never**:
 
 - cleans the **registry** ("registry fixing" doesn't make PCs faster and can break Windows – Microsoft does not support it);
-- disables services, uninstalls apps, deletes restore points, touches drivers;
+- disables services, deletes restore points, touches drivers; uninstalls software **on its own** – only when **you press
+  Uninstall**, and always with the program's / Windows' **official uninstaller** (section 8); leftovers go to quarantine,
+  leftover registry keys are only reported;
 - touches **documents, photos, messages, passwords, cookies, history, bookmarks**;
 - deletes open files, files newer than the rule's minimum age, **excluded** paths, or follows **links** (symlinks / junctions) out
   of a rule's folder;
