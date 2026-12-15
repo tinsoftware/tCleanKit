@@ -65,14 +65,16 @@ Thẻ đầu tiên là một **màn hình máy tính lớn** – mọi việc ch
    có tên mục đang quét. Bấm lại (hoặc **Esc**) để dừng.
 2. Quét xong, **màn hình bừa bộn**: giấy vụn, tệp TMP, hộp cache, khối model AI, bụi… nằm rải rác – càng nhiều rác càng bừa.
    Bảng bên cạnh ghi **tổng dung lượng dọn được** và các nhóm lớn nhất (Hệ thống, Trình duyệt, Rác AI…). Nút đổi thành
-   **DỌN NGAY** (xanh lá). Bấm **Xem chi tiết** để chọn từng mục trước (mục 4).
+   **DỌN NGAY** (xanh lá). Bấm **Xem chi tiết** để chọn từng mục trước (mục 4), **Quét lại** để quét lần nữa.
 3. **DỌN NGAY** → hộp thoại hỏi lại: bao nhiêu **xoá hẳn**, bao nhiêu vào **cách ly**, bao nhiêu chạy **lệnh dọn** của hệ thống,
    ứng dụng nào đang mở (mục của ứng dụng đó sẽ bỏ qua). Đồng ý thì **robot hút bụi** chạy dọc màn hình, hút từng món rác vào
    thùng, chỗ đã đi qua sáng sạch lại.
 4. **Màn hình sạch bong** – pháo giấy, lấp lánh, ghi **đã giải phóng bao nhiêu**, số tệp, phần đang cách ly. Có nút
    **Hoàn tác** (trả các tệp đang cách ly về chỗ cũ) và **Quét lại**.
 
-Dải trên cùng thẻ cho biết **dung lượng còn trống từng ổ** (thanh đỏ khi ổ đầy trên 90%) và **cách dọn** đang dùng.
+Dải trên cùng thẻ có **hình từng ổ đĩa**: phần trăm đã dùng, thanh dung lượng, còn trống bao nhiêu (đèn trên ổ xanh lá ·
+cam khi sắp đầy · đỏ khi đầy trên 90%). Rê chuột vào ổ để xem số phần trăm lớn và chi tiết đã dùng / trống / tổng. Bên phải
+là **cách dọn** đang dùng.
 
 > 💡 Hiệu ứng chỉ là cách thể hiện – số liệu là thật, đo từ ổ đĩa. Máy yếu hoặc muốn giao diện tĩnh thì tắt ở
 > Cài đặt › Chung › **Hiệu ứng thẻ Dọn dẹp**.
@@ -85,7 +87,9 @@ quy tắc hợp với hệ điều hành đang chạy.
 - Cột **Mức**: **An toàn** (xanh) · **Cân nhắc** (cam) · **Chuyên gia** (đỏ) – xem mục 11.
 - Cột **Dung lượng / Tệp**: sau khi quét. "chưa rõ" = mục chạy lệnh dọn của hệ thống (DISM, journalctl…) – hệ thống tự tính.
 - Cột **Ghi chú**: "cần quyền quản trị", "đóng Chrome trước"…
-- **Ô tích**: chọn mục để dọn. Tích dòng tên nhóm = chọn / bỏ cả nhóm. Mặc định chỉ chọn mục **An toàn**; **Chọn mặc định**
+- **Dạng cây**: mỗi nhóm một dòng (kèm số mục), bấm mũi tên / bấm đúp / phím ← → để **mở hoặc thu gọn**; hai nút mũi tên
+  trên thanh công cụ **mở hết / thu gọn hết**.
+- **Ô tích**: chọn mục để dọn. Tích dòng tên nhóm = chọn / bỏ cả nhóm (kể cả khi nhóm đang thu gọn). Mặc định chỉ chọn mục **An toàn**; **Chọn mặc định**
   đưa về như cũ, **Bỏ chọn hết** để tự chọn từ đầu. Lựa chọn được nhớ cho lần sau và cho lịch dọn tự động.
 - **Khung bên phải**: mục đang chọn **xoá gì**, **đường dẫn thật** trên máy này (nút **Mở thư mục**), **mẫu tên tệp**, tuổi tệp
   tối thiểu, ứng dụng nên đóng trước, và **Cách tự dọn bằng tay** – muốn tự làm không cần tCleanKit cũng được.

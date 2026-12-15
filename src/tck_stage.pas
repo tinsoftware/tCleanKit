@@ -189,6 +189,16 @@ begin
   Result := 1 + C3 * Power(T - 1, 3) + C1 * Power(T - 1, 2);
 end;
 
+{ LCL vẽ GradientFill bằng từng đường Pen: Pen.Style = psClear (để lại từ lần vẽ trước) làm Windows không vẽ gì
+  → khung cũ còn nguyên trong bộ đệm (bóng ma khi mở / phóng to). Luôn đặt lại bút trước khi tô. }
+procedure Grad(Cv: TCanvas; const R: TRect; A, B: TColor; Dir: TGradientDirection);
+begin
+  Cv.Pen.Style := psSolid;
+  Cv.Pen.Width := 1;
+  Cv.Pen.Mode := pmCopy;
+  Cv.GradientFill(R, A, B, Dir);
+end;
+
 { ---------- TStage ---------- }
 
 constructor TStage.Create(AOwner: TComponent);
@@ -647,7 +657,7 @@ begin
     cBot := MixColor(HexToColor('#0B1E4A'), HexToColor('#292524'), FDust);
   end;
   r := FScr;
-  Cv.GradientFill(r, cTop, cBot, gdVertical);
+  Grad(Cv, r, cTop, cBot, gdVertical);
   // vệt sạch sau robot: các hàng đã đi qua sáng hơn
   if FState = ssCleaning then
   begin
@@ -658,16 +668,16 @@ begin
     begin
       y := FScr.Top + Round(FScr.Height * (0.16 + i * 0.66 / (ROBOT_ROWS - 1)));
       if FRobot * ROBOT_ROWS >= i + 0.85 then
-        Cv.GradientFill(Rect(FScr.Left, Max(FScr.Top, y - sy div 2), FScr.Right, Min(FScr.Bottom, y + sy div 2 + 1)),
+        Grad(Cv, Rect(FScr.Left, Max(FScr.Top, y - sy div 2), FScr.Right, Min(FScr.Bottom, y + sy div 2 + 1)),
           t1, MixColor(t1, t2, 0.4), gdVertical)
       else if FRobot * ROBOT_ROWS > i then
       begin
         // hàng đang đi: phần đã qua
         if Odd(i) then
-          Cv.GradientFill(Rect(FScr.Left + Round(FRobotPt.X * FScr.Width), Max(FScr.Top, y - sy div 2), FScr.Right,
+          Grad(Cv, Rect(FScr.Left + Round(FRobotPt.X * FScr.Width), Max(FScr.Top, y - sy div 2), FScr.Right,
             Min(FScr.Bottom, y + sy div 2 + 1)), t1, MixColor(t1, t2, 0.4), gdVertical)
         else
-          Cv.GradientFill(Rect(FScr.Left, Max(FScr.Top, y - sy div 2), FScr.Left + Round(FRobotPt.X * FScr.Width),
+          Grad(Cv, Rect(FScr.Left, Max(FScr.Top, y - sy div 2), FScr.Left + Round(FRobotPt.X * FScr.Width),
             Min(FScr.Bottom, y + sy div 2 + 1)), t1, MixColor(t1, t2, 0.4), gdVertical);
       end;
     end;
@@ -1023,6 +1033,9 @@ begin
           x := Cv.TextWidth(_('Xem chi tiết')) + S(18) + S(40);
           DrawPill(Cv, FDetRect, FMainC.X + FMainR + S(30) + x div 2, FMainC.Y, _('Xem chi tiết'), 'list-checks',
             FHot = shDetails, False);
+          x := Cv.TextWidth(_('Quét lại')) + S(18) + S(40);
+          DrawPill(Cv, FRescanRect, FMainC.X - FMainR - S(30) - x div 2, FMainC.Y, _('Quét lại'), 'refresh-cw',
+            FHot = shRescan, False);
         end
         else
           DrawPill(Cv, FRescanRect, cx, FMainC.Y, _('Quét lại'), 'refresh-cw', FHot = shRescan, False);
@@ -1095,8 +1108,11 @@ begin
   if (FBuf.Width <> ClientWidth) or (FBuf.Height <> ClientHeight) then
     FBuf.SetSize(ClientWidth, ClientHeight);
   cv := FBuf.Canvas;
+  cv.Brush.Style := bsSolid;
+  cv.Brush.Color := HexToColor('#E2E8F0');
+  cv.FillRect(Rect(0, 0, ClientWidth, ClientHeight));
   // bàn làm việc: nền sáng nhẹ
-  cv.GradientFill(Rect(0, 0, ClientWidth, ClientHeight), HexToColor('#F8FAFC'), HexToColor('#E2E8F0'), gdVertical);
+  Grad(cv, Rect(0, 0, ClientWidth, ClientHeight), HexToColor('#F8FAFC'), HexToColor('#E2E8F0'), gdVertical);
   DrawWallpaper(cv);
   DrawDesktop(cv);
   DrawSparkles(cv);

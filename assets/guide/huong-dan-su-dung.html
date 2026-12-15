@@ -95,11 +95,11 @@ footer{margin-top:48px;padding-top:14px;border-top:1px solid var(--line);color:v
 <p>Thẻ đầu tiên là một <strong>màn hình máy tính lớn</strong> – mọi việc chính làm ở đây bằng <strong>một nút</strong>:</p>
 <ol>
 <li><strong>QUÉT RÁC</strong> (nút cam, viền sọc vàng đen như biển công trường). Màn hình mờ bụi dần, tiến độ chạy vòng quanh nút, dưới có tên mục đang quét. Bấm lại (hoặc <strong>Esc</strong>) để dừng.</li>
-<li>Quét xong, <strong>màn hình bừa bộn</strong>: giấy vụn, tệp TMP, hộp cache, khối model AI, bụi… nằm rải rác – càng nhiều rác càng bừa. Bảng bên cạnh ghi <strong>tổng dung lượng dọn được</strong> và các nhóm lớn nhất (Hệ thống, Trình duyệt, Rác AI…). Nút đổi thành <strong>DỌN NGAY</strong> (xanh lá). Bấm <strong>Xem chi tiết</strong> để chọn từng mục trước (mục 4).</li>
+<li>Quét xong, <strong>màn hình bừa bộn</strong>: giấy vụn, tệp TMP, hộp cache, khối model AI, bụi… nằm rải rác – càng nhiều rác càng bừa. Bảng bên cạnh ghi <strong>tổng dung lượng dọn được</strong> và các nhóm lớn nhất (Hệ thống, Trình duyệt, Rác AI…). Nút đổi thành <strong>DỌN NGAY</strong> (xanh lá). Bấm <strong>Xem chi tiết</strong> để chọn từng mục trước (mục 4), <strong>Quét lại</strong> để quét lần nữa.</li>
 <li><strong>DỌN NGAY</strong> → hộp thoại hỏi lại: bao nhiêu <strong>xoá hẳn</strong>, bao nhiêu vào <strong>cách ly</strong>, bao nhiêu chạy <strong>lệnh dọn</strong> của hệ thống, ứng dụng nào đang mở (mục của ứng dụng đó sẽ bỏ qua). Đồng ý thì <strong>robot hút bụi</strong> chạy dọc màn hình, hút từng món rác vào thùng, chỗ đã đi qua sáng sạch lại.</li>
 <li><strong>Màn hình sạch bong</strong> – pháo giấy, lấp lánh, ghi <strong>đã giải phóng bao nhiêu</strong>, số tệp, phần đang cách ly. Có nút <strong>Hoàn tác</strong> (trả các tệp đang cách ly về chỗ cũ) và <strong>Quét lại</strong>.</li>
 </ol>
-<p>Dải trên cùng thẻ cho biết <strong>dung lượng còn trống từng ổ</strong> (thanh đỏ khi ổ đầy trên 90%) và <strong>cách dọn</strong> đang dùng.</p>
+<p>Dải trên cùng thẻ có <strong>hình từng ổ đĩa</strong>: phần trăm đã dùng, thanh dung lượng, còn trống bao nhiêu (đèn trên ổ xanh lá · cam khi sắp đầy · đỏ khi đầy trên 90%). Rê chuột vào ổ để xem số phần trăm lớn và chi tiết đã dùng / trống / tổng. Bên phải là <strong>cách dọn</strong> đang dùng.</p>
 <blockquote><p>💡 Hiệu ứng chỉ là cách thể hiện – số liệu là thật, đo từ ổ đĩa. Máy yếu hoặc muốn giao diện tĩnh thì tắt ở Cài đặt › Chung › <strong>Hiệu ứng thẻ Dọn dẹp</strong>.</p></blockquote>
 <h2 id="4-chi-tiết--chọn-từng-mục">4. Chi tiết – chọn từng mục</h2>
 <p>Bảng các <strong>quy tắc dọn</strong> chia theo nhóm: <strong>Hệ thống · Trình duyệt · Ứng dụng &amp; Zalo · Rác AI · Lập trình · Máy chủ</strong>. Chỉ hiện quy tắc hợp với hệ điều hành đang chạy.</p>
@@ -107,7 +107,8 @@ footer{margin-top:48px;padding-top:14px;border-top:1px solid var(--line);color:v
 <li>Cột <strong>Mức</strong>: <strong>An toàn</strong> (xanh) · <strong>Cân nhắc</strong> (cam) · <strong>Chuyên gia</strong> (đỏ) – xem mục 11.</li>
 <li>Cột <strong>Dung lượng / Tệp</strong>: sau khi quét. "chưa rõ" = mục chạy lệnh dọn của hệ thống (DISM, journalctl…) – hệ thống tự tính.</li>
 <li>Cột <strong>Ghi chú</strong>: "cần quyền quản trị", "đóng Chrome trước"…</li>
-<li><strong>Ô tích</strong>: chọn mục để dọn. Tích dòng tên nhóm = chọn / bỏ cả nhóm. Mặc định chỉ chọn mục <strong>An toàn</strong>; <strong>Chọn mặc định</strong> đưa về như cũ, <strong>Bỏ chọn hết</strong> để tự chọn từ đầu. Lựa chọn được nhớ cho lần sau và cho lịch dọn tự động.</li>
+<li><strong>Dạng cây</strong>: mỗi nhóm một dòng (kèm số mục), bấm mũi tên / bấm đúp / phím ← → để <strong>mở hoặc thu gọn</strong>; hai nút mũi tên trên thanh công cụ <strong>mở hết / thu gọn hết</strong>.</li>
+<li><strong>Ô tích</strong>: chọn mục để dọn. Tích dòng tên nhóm = chọn / bỏ cả nhóm (kể cả khi nhóm đang thu gọn). Mặc định chỉ chọn mục <strong>An toàn</strong>; <strong>Chọn mặc định</strong> đưa về như cũ, <strong>Bỏ chọn hết</strong> để tự chọn từ đầu. Lựa chọn được nhớ cho lần sau và cho lịch dọn tự động.</li>
 <li><strong>Khung bên phải</strong>: mục đang chọn <strong>xoá gì</strong>, <strong>đường dẫn thật</strong> trên máy này (nút <strong>Mở thư mục</strong>), <strong>mẫu tên tệp</strong>, tuổi tệp tối thiểu, ứng dụng nên đóng trước, và <strong>Cách tự dọn bằng tay</strong> – muốn tự làm không cần tCleanKit cũng được.</li>
 <li>Ô <strong>Lọc</strong> (Ctrl+F): gõ tên ứng dụng (VD <code>zalo</code>, <code>chrome</code>, <code>docker</code>).</li>
 </ul>
