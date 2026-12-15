@@ -1450,7 +1450,7 @@ msgstr ""
 msgid "Dọn rác"
 msgstr ""
 
-#: src/tck_main.pas:1612 src/tck_stage.pas:1015
+#: src/tck_main.pas:1612 src/tck_stage.pas:1018
 msgid "Dọn ngay"
 msgstr ""
 
@@ -2174,67 +2174,67 @@ msgstr ""
 msgid "Không thấy trình quản lý gói hỗ trợ (apt / Homebrew)."
 msgstr ""
 
-#: src/tck_stage.pas:924
+#: src/tck_stage.pas:927
 msgid "Máy của bạn đang chứa bao nhiêu rác?"
 msgstr ""
 
-#: src/tck_stage.pas:926
+#: src/tck_stage.pas:929
 msgid "Quét rác"
 msgstr ""
 
-#: src/tck_stage.pas:943
+#: src/tck_stage.pas:946
 msgid "rác tìm thấy · %d tệp"
 msgstr ""
 
-#: src/tck_stage.pas:945 src/tck_ui.pas:155
+#: src/tck_stage.pas:948 src/tck_ui.pas:155
 msgid "Dừng"
 msgstr ""
 
-#: src/tck_stage.pas:949
+#: src/tck_stage.pas:952
 msgid "Đang quét:"
 msgstr ""
 
-#: src/tck_stage.pas:969
+#: src/tck_stage.pas:972
 msgid "Tìm thấy"
 msgstr ""
 
-#: src/tck_stage.pas:978
+#: src/tck_stage.pas:981
 msgid "rác có thể dọn trong %d tệp – bạn chọn, tCleanKit dọn"
 msgstr ""
 
-#: src/tck_stage.pas:984
+#: src/tck_stage.pas:987
 msgid "Máy đã sạch!"
 msgstr ""
 
-#: src/tck_stage.pas:1020 src/tck_stage.pas:1021
+#: src/tck_stage.pas:1023 src/tck_stage.pas:1024
 msgid "Xem chi tiết"
 msgstr ""
 
-#: src/tck_stage.pas:1025 src/tck_stage.pas:1073 src/tck_stage.pas:1076
+#: src/tck_stage.pas:1028 src/tck_stage.pas:1076 src/tck_stage.pas:1079
 msgid "Quét lại"
 msgstr ""
 
-#: src/tck_stage.pas:1037
+#: src/tck_stage.pas:1040
 msgid "đã giải phóng / %s · đang dọn…"
 msgstr ""
 
-#: src/tck_stage.pas:1055
+#: src/tck_stage.pas:1058
 msgid "Sạch bong!"
 msgstr ""
 
-#: src/tck_stage.pas:1058
+#: src/tck_stage.pas:1061
 msgid "Đã giải phóng %s"
 msgstr ""
 
-#: src/tck_stage.pas:1063
+#: src/tck_stage.pas:1066
 msgid "%d tệp đã dọn"
 msgstr ""
 
-#: src/tck_stage.pas:1063
+#: src/tck_stage.pas:1066
 msgid "%d mục đang dùng nên bỏ qua"
 msgstr ""
 
-#: src/tck_stage.pas:1067
+#: src/tck_stage.pas:1070
 msgid "%s đang cách ly – hoàn tác được trong vài ngày"
 msgstr ""
 
