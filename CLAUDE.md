@@ -93,7 +93,7 @@ Free / Pro như tKit: Pro = lịch tự động, gói máy chủ, gộp model tr
   `TCK_SOFT=1` (danh sách phần mềm mẫu), `TCK_DLG=about|pro|confirm|text|update|restart`. `TCK_DATA` cũng tắt tự kiểm tra cập nhật.
 - Tự cập nhật: `UpdateRepo` (`tinsoftware/tCleanKit-releases`) → `UpdateRepo2` (`tinsoftware/tCleanKit`) → `UpdateJsonUrl`; cách làm như tNetKit.
 - Phát hành: Actions › Run workflow › tích *Phát hành bản mới* – số tự tăng `VERSION` + `.n`; ghi chú tự sinh từ lịch sử git
-  (`scripts/release-notes.sh`). Cần secret `RELEASES_TOKEN` để đăng lên `tCleanKit-releases`. **Không** tự đổi `VERSION`.
+  (`scripts/release-notes.sh`). Cần secret `RELEASES_TOKEN` để đăng lên `tCleanKit-releases`. CI đóng gói Windows (zip, tạo Release) · Linux `tCleanKit-linux-x86_64.tar.gz` (GTK2, build trên Ubuntu 24.04) · macOS `tCleanKit-macos.zip` (.app chưa ký, `continue-on-error`) – Linux / macOS chờ Release của Windows rồi thêm file + `.sha256` bằng `scripts/release-add.sh`. **Không** tự đổi `VERSION`.
 - **Hướng dẫn sử dụng** `docs/huong-dan-su-dung.md` (vi) + `docs/user-guide.md` (en) + `docs/huong-dan-dong-lenh.md` + Cẩm nang tự dọn
   `docs/tra-cuu.md` / `docs/reference.md`: đổi tính năng → **sửa cả 2 bản** rồi `scripts/build-guide.sh` (CI `gen_guide.py --check`).
   Giữ số mục giống nhau – F1 mở mục theo thẻ (`TabSec`: Dọn dẹp 3 · Chi tiết 4 · AI & Lập trình 5 · Ứng dụng 6 · Phần mềm 7 · Lịch sử 8 · Cài đặt 9).

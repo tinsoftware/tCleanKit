@@ -59,9 +59,12 @@ jobs:
           { echo 'notes<<TCK_NOTES_EOF'; cat notes.txt; echo 'TCK_NOTES_EOF'; } >> "$GITHUB_OUTPUT"
 
   linux-test:
+    needs: version
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
+      - name: Ghi số phiên bản ${{ needs.version.outputs.ver }}
+        run: sed -i "s/AppVersion *= *'[^']*'/AppVersion   = '${{ needs.version.outputs.ver }}'/" src/tck_brand.pas && grep AppVersion src/tck_brand.pas | head -1
       - name: Cài Lazarus
         run: |
           sudo apt-get update -q
@@ -92,6 +95,32 @@ jobs:
           for d in about confirm text; do
             TCK_DLG=$d timeout 15 xvfb-run -a -s "-screen 0 1400x1000x24" bash -c "./bin/tCleanKit & sleep 6; import -window root shots/dlg-$d.png; kill %1" || true
           done
+      - name: Đóng gói Linux (x86_64, GTK2)
+        run: |
+          D=tCleanKit-linux-x86_64
+          mkdir -p $D
+          strip -s bin/tCleanKit -o $D/tCleanKit
+          strip -s bin/tckcli -o $D/tckcli
+          cp README.md docs/huong-dan-su-dung.md docs/user-guide.md docs/huong-dan-dong-lenh.md $D/
+          cp assets/fonts/OFL-*.txt $D/ 2>/dev/null || true
+          cp assets/brand/tck-logo.svg $D/tCleanKit.svg
+          printf '%s\n' 'tCleanKit cho Linux (x86_64, giao diện GTK2) – bản thử nghiệm.' '' \
+            'Cần: libgtk2.0-0 (Ubuntu / Debian: sudo apt install libgtk2.0-0t64 hoặc libgtk2.0-0), glibc 2.39+ (Ubuntu 24.04, Debian 13 trở lên).' \
+            'Chạy: ./tCleanKit  (dòng lệnh: ./tckcli --help). Mục dọn hệ thống (journal, apt cache…) cần sudo.' \
+            > $D/DOC-TRUOC.txt
+          tar czf $D.tar.gz $D
+          sha256sum $D.tar.gz
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tCleanKit-linux-x86_64
+          path: tCleanKit-linux-x86_64.tar.gz
+      - name: GitHub Release (Linux)
+        if: needs.version.outputs.release == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASES_TOKEN: ${{ secrets.RELEASES_TOKEN }}
+        run: |
+          bash scripts/release-add.sh 'v${{ needs.version.outputs.ver }}' tCleanKit-linux-x86_64.tar.gz 'Bản Linux x86_64 (GTK2)'
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -246,3 +275,70 @@ jobs:
           name: tCleanKit-win-anh-chup
           path: shots/
           if-no-files-found: ignore
+
+  macos:
+    needs: version
+    runs-on: macos-latest
+    continue-on-error: true   # chưa kiểm chứng trên máy Mac thật – không chặn bản Windows
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      # FPC từ Homebrew + tự build lazbuild từ mã nguồn Lazarus (~3 phút, có cache) – giống tFolderAudit / tVideoAuto
+      - uses: actions/cache@v4
+        with:
+          path: ~/lazarus
+          key: lazarus-4.4-macos-${{ runner.arch }}
+      - name: Ghi số phiên bản ${{ needs.version.outputs.ver }}
+        run: sed -i '' "s/AppVersion *= *'[^']*'/AppVersion   = '${{ needs.version.outputs.ver }}'/" src/tck_brand.pas
+      - name: Cài Free Pascal (Homebrew) + build lazbuild
+        run: |
+          brew install fpc
+          # trình liên kết mới của Xcode 15+ không đọc được mã Objective-C của FPC 3.2.2 → dùng ld cổ điển
+          echo "-k-ld_classic" >> "$(brew --prefix)/etc/fpc.cfg"
+          if [ ! -x ~/lazarus/lazbuild ]; then
+            curl -sSL https://gitlab.com/freepascal.org/lazarus/lazarus/-/archive/lazarus_4_4/lazarus-lazarus_4_4.tar.gz | tar xz -C ~
+            mv ~/lazarus-lazarus_4_4 ~/lazarus
+            make -C ~/lazarus lazbuild LCL_PLATFORM=cocoa
+          fi
+          echo "$HOME/lazarus" >> $GITHUB_PATH
+      - name: Build (Cocoa + dòng lệnh)
+        run: |
+          lazbuild --ws=cocoa --lazarusdir=$HOME/lazarus tck.lpi
+          mkdir -p lib/cli && fpc -O2 -dTCK_CONSOLE -Fusrc -FUlib/cli -FEbin tckcli.lpr
+          ./bin/tckcli --version
+      - name: Đóng gói .app
+        run: |
+          set -e
+          V=$(sed -n "s/.*AppVersion *= *'\([^']*\)'.*/\1/p" src/tck_brand.pas | head -1)
+          APP=pkg/tCleanKit.app/Contents
+          mkdir -p $APP/MacOS $APP/Resources
+          cp bin/tCleanKit bin/tckcli $APP/MacOS/
+          cp assets/brand/tck.icns $APP/Resources/
+          cat > $APP/Info.plist <<EOF
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>CFBundleName</key><string>tCleanKit</string>
+            <key>CFBundleIdentifier</key><string>net.tinsoftware.tcleankit</string>
+            <key>CFBundleExecutable</key><string>tCleanKit</string>
+            <key>CFBundleIconFile</key><string>tck</string>
+            <key>CFBundlePackageType</key><string>APPL</string>
+            <key>CFBundleShortVersionString</key><string>$V</string>
+            <key>LSMinimumSystemVersion</key><string>11.0</string>
+            <key>NSHighResolutionCapable</key><true/>
+          </dict></plist>
+          EOF
+          sed -i '' 's/^          //' $APP/Info.plist
+          cd pkg && ditto -c -k --keepParent tCleanKit.app ../tCleanKit-macos.zip && cd ..
+          shasum -a 256 tCleanKit-macos.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tCleanKit-macos
+          path: tCleanKit-macos.zip
+      - name: GitHub Release (macOS)
+        if: needs.version.outputs.release == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASES_TOKEN: ${{ secrets.RELEASES_TOKEN }}
+        run: |
+          bash scripts/release-add.sh 'v${{ needs.version.outputs.ver }}' tCleanKit-macos.zip 'Bản macOS 11+ (chưa ký – mở lần đầu: chuột phải › Open)'
