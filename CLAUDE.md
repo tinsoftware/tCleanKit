@@ -1,0 +1,98 @@
+# tCleanKit – quy ước khi phát triển
+
+> Gọi tắt khi trao đổi với AI: **tCK**. Giao diện, tài liệu, commit luôn ghi tên thật **tCleanKit**.
+> Thương hiệu & quy tắc chung hệ sinh thái tinsoftware: skill **TS-SKILL** (`.claude/skills/ts-skill/SKILL.md`, bản gốc ở repo
+> `tinsoftware/tVietCalendar` – sửa bên đó trước rồi chép sang), tóm tắt `docs/BRAND.md`.
+> **Giao diện app PC theo tGKIT** – `docs/tGKIT.md` (bản gốc ở tFolderAudit, sửa ở đó rồi chép y nguyên sang): hộp thoại theo mẫu
+> thanh đầu · nội dung cuộn · chân cố định, không ký hiệu ô vuông, thử ở 1400×1000 & 1280×620.
+> Liên kết giữa các app tKit: skill **tkit-link** (`.claude/skills/tkit-link/SKILL.md`, bản gốc ở tFolderAudit).
+
+## Ghi nhớ – vai trò của Claude
+
+- Ý tưởng là của người dùng; Claude **tư vấn** để làm đúng chuẩn, đúng thuật ngữ, đề xuất cách tốt hơn khi thấy chưa ổn.
+  Tham chiếu công cụ chính thức (Storage Sense, Disk Cleanup, `DISM /StartComponentCleanup`, `journalctl --vacuum`, `ollama rm`,
+  `huggingface-cli delete-cache`) và tool cùng loại (BleachBit, CCleaner, CleanMyMac) về quy trình – **không chép** giao diện / tên /
+  dữ liệu / bộ quy tắc của họ (bộ quy tắc của BleachBit là GPL – không lấy).
+- Mục tiêu **ra thị trường quốc tế**: mọi chữ hiển thị dịch được (Tiếng Việt + English trước), thuật ngữ theo `docs/thuat-ngu.md`.
+- Thương hiệu: chữ **t** đỏ `#F87171` (nền sáng) / vàng `#FDE047` (nền tối) + phần còn lại xanh `#3d9bff`; phông Chakra Petch
+  (tiêu đề, nút, số) + Exo 2 (nội dung); biểu tượng Lucide; nút chính viết HOA (`VnUpper` – đúng dấu tiếng Việt); dữ liệu cá nhân
+  (danh sách loại trừ, tên gợi nhớ tài khoản Zalo, thư mục model tự thêm) xanh lá `#3E8C66`; nhà phát triển "tinsoftware"
+  (https://tinsoftware.net · tinsoftware89@gmail.com). Trang giới thiệu `https://tinsoftware.net/app/tcleankit` (`AppUrl`).
+- **Cam kết an toàn (không đổi khi chưa bàn lại):** không thủ thuật hù doạ, **không dọn registry**, không tắt dịch vụ / gỡ ứng dụng /
+  xoá điểm khôi phục, không đụng tài liệu / ảnh / tin nhắn / mật khẩu / cookie / lịch sử trình duyệt. Chỉ dọn mục người dùng chọn;
+  quét chỉ đọc; không đi theo symlink / junction; tôn trọng `MinAge`, danh sách loại trừ; mục của ứng dụng đang mở thì bỏ qua.
+  Lời cam kết: `ScopeNote` / `PrivacyNote` (`tck_brand`), Hướng dẫn mục 10.
+- Không đưa dữ liệu thật của người dùng (đường dẫn, tên tài khoản Zalo) vào repo / ảnh chụp – dùng bản mẫu `TCK_DEMO=1`.
+
+## Sản phẩm (bản 0.1 – GĐ1)
+
+Thẻ: **Dọn dẹp** (màn hình máy tính lớn: QUÉT RÁC → màn hình bừa bộn → robot hút bụi dọn → SẠCH BONG!) · **Chi tiết** (quy tắc,
+mức an toàn, đường dẫn thật, cách tự dọn bằng tay) · **AI & Lập trình** (kho model Ollama / Hugging Face / LM Studio, model trùng →
+hard link, cache pip / npm / Docker…) · **Ứng dụng** (Zalo: dung lượng, tài khoản, chuyển sang ổ khác bằng junction; ứng dụng khác) ·
+**Phần mềm** (winget / apt / Homebrew) · **Lịch sử & cách ly** (hoàn tác, xả) · **Cài đặt**. Bản dòng lệnh `tCleanKit-cli` + máy chủ MCP.
+Free / Pro như tKit: Pro = lịch tự động, gói máy chủ, gộp model trùng, cho trợ lý AI dọn, báo cáo sạch (`tck_pro`).
+
+## Kiến trúc (src/)
+
+| Unit | Vai trò | LCL? |
+|---|---|---|
+| `tck_brand` | tên, phiên bản, màu, `PrivacyNote`, `ScopeNote`, `RulesUrl` | không |
+| `tck_sys` | `DataDir` (`TCK_DATA`), `RunCapture`, `FindTool`, khoá 1 phiên, `HumanBytes`, `DiskFreeOf` | không |
+| `tck_rules` | **bộ quy tắc là dữ liệu**: `data/rules.json` (nhúng `RULES_JSON` trong `assets/tck_data.res`; bản tải mới `DataDir/rules.json` ưu tiên – `LoadRules`), `TRule` (id, nhóm, HĐH, tên / mô tả / cách tự dọn vi+en, đường dẫn có biến môi trường + `*`, mẫu tên tệp, `MinAge`, mức 0/1/2, `Close`, `Admin`, `Pro`, loại `files / recyclebin / command / docker / report / ollama-orphans / zalo-cache / zalo-media`), `WildMatch`, `RulePaths` | không |
+| `tck_scan` | `TScanJob` / `TScanThread`: quét **chỉ đọc**, không vào symlink / junction, ghi từng tệp + cỡ; tiến trình đang chạy (`RunningOf`), `IsElevated`, `RuleCmdExe` | không |
+| `tck_clean` | `TCleanJob` / `TCleanThread`: `ActionFor` (theo `CM_BY_RISK`: mức 0 xoá hẳn, 1–2 cách ly · `CM_QUARANTINE` · `CM_RECYCLE` · `CM_DELETE`), cách ly `DataDir/quarantine/<run>/manifest.tsv`, nhật ký `clean-log/<run>.csv`, Thùng rác (Windows `SHFileOperationW` / freedesktop / macOS), lệnh dọn (DISM, journalctl, docker prune – giới hạn 30 phút), `UndoRun`, `PurgeRun`, `PurgeExpired` | không |
+| `tck_model` | `TSettings`, `TRunInfo`, `TStore` (`settings.json`, `runs.json` giữ 200 lần), `NewRunId` (duy nhất kể cả cùng giây), `AuditLog` | không |
+| `tck_jobs` | `PickRules`, `ScanSync`, `ApplySelection`, xuất văn bản / Markdown / JSON, ổ đĩa, kế hoạch MCP (`SavePlan` / `CheckPlan` – mã 6 số, 10 phút, dùng 1 lần) | không |
+| `tck_zalo` | `ZaloScan` (thư mục, tài khoản = thư mục số), `LinkTarget`, `ZaloMove` (Windows: kiểm tra Zalo tắt, khác ổ, đủ chỗ → chép → so → đổi tên → `mklink /J` → xoá; `zalo-moves.tsv`), `ZaloUnmove` | không |
+| `tck_ai` | `AiStores`, `AiModelFiles` (≥ 50 MB, tên Ollama / HF), `AiFindDuplicates` (băm 4 MB đầu + cuối), `AiDedupGroup` (SHA-256 toàn tệp, cùng ổ, hard link, tự hoàn lại khi lỗi) | không |
+| `tck_soft` | `ListOutdated` / `UpgradeOne` (winget / apt / brew; `ParseWinget` theo vị trí cột) | không |
+| `tck_sched` | lịch dọn tự động: Task Scheduler (`tinsoftware\tCleanKit-auto`, XML) / systemd user timer / launchd → `tCleanKit-cli --auto` | không |
+| `tck_mcp` | máy chủ MCP stdio: 8 công cụ chỉ đọc + `clean_confirm` / `undo_run` (cần `McpWrite` + Pro); dọn luôn qua `plan_clean` (mã xác nhận) | không |
+| `tck_cli` | bản dòng lệnh (xem `docs/huong-dan-dong-lenh.md`); mã thoát 0 / 1 / 2 / 3 cần `--yes` / 4 Pro | không |
+| `tck_stage` | `TStage` – **màn hình máy tính lớn** thẻ Dọn dẹp: trạng thái `ssIdle / ssScanning / ssMessy / ssCleaning / ssSpotless`, ảnh SVG gốc tự vẽ `assets/stage/*.svg` → PNG `ST_*` (`gen_assets.py`), co giãn bằng `TLazCanvas` + Mitchell (ảnh 32 bit có alpha: `Init_BPP32_B8G8R8A8_BIO_TTB` gán qua biến – gán thẳng vào thuộc tính `DataDescription` bị mất), rác rải tránh cột giữa, robot đi zigzag hút rác, pháo giấy; `Anim` tắt hiệu ứng | có |
+| `tck_main` | cửa sổ chính, 7 thẻ, việc nền `TBgTask`, cập nhật, bản mẫu `TCK_DEMO` | có |
+| `tck_dialogs` | Giới thiệu, `AskConfirm`, `AskText` (dữ liệu cá nhân xanh lá), Có bản mới, đếm ngược | có |
+| `tck_update`, `tck_license`, `tck_ed25519`, `tck_sha256`, `tck_pro`, `tck_proform` | tự cập nhật; mã kích hoạt tKit (`TCK-…` / `TCK1-…`), dùng thử 30 ngày | — |
+| `tkit_link`, `tck_kitlink` | tKit Link – `tkit_link` chép **y nguyên** từ tFolderAudit; `TCK_PAGES`, `TCK_CAPS`, nhận `--page <clean\|details\|ai\|apps\|software\|history\|settings\|scan>` | — |
+| `tck_ui`, `tck_field`, `tck_combo`, `tck_menu`, `tck_subnav`, `tck_assets`, `tck_promo`, `tck_guide`, `tck_guideform`, `tck_i18n` | bộ giao diện tGKIT, Hướng dẫn, i18n | — |
+
+- Luồng nền (`TScanThread`, `TCleanThread`, `TBgTask`, `TUpdTask`) **không gọi ngược** vào giao diện: đồng hồ 300 ms hỏi tiến độ.
+- Lõi không phụ thuộc LCL để `tckcli` build bằng `fpc` thường (không dùng unit `Masks` – dùng `WildMatch`).
+- Unit có `Windows` trong `uses`: gọi rõ `SysUtils.DeleteFile / RenameFile / RemoveDir / FindClose`, `SyncObjs.TCriticalSection` (trùng tên).
+  Hàm WinAPI FPC chưa khai báo (`GetFinalPathNameByHandleW`, `CreateHardLinkW`) tự khai `external 'kernel32.dll'`.
+
+## Thêm / sửa quy tắc dọn
+
+- Sửa `data/rules.json` (id duy nhất `<hđh|nhóm>.<tên>`; có đủ `vi` / `en` / `dvi` / `den` / `how_vi` / `how_en`; đường dẫn dùng biến
+  `%LOCALAPPDATA%`, `~`, `*` cho hồ sơ). Mức: 0 An toàn (cache tự tạo lại) · 1 Cân nhắc (mất tiện lợi / tải lại) · 2 Chuyên gia.
+  **Không** thêm quy tắc xoá dữ liệu người dùng, registry, `WinSxS` / `Installer` xoá tay. Rồi `bash scripts/build-assets.sh` (kiểm tra
+  JSON, dựng `tck_data.res`) – commit cả `.res`. Bản phát hành bộ quy tắc: `RulesUrl` (app tự tải khi bật `RulesAutoUpdate`).
+- Đường dẫn ứng dụng chưa thử trên máy thật (VD Zalo các bản mới) ghi rõ trong mô tả / hướng dẫn, chờ phản hồi người dùng.
+
+## Quy ước mã
+
+- Giao diện dựng bằng code (không .lfm); DPI: `S()`; cỡ chữ `FS(pt)`; màu / phông / biểu tượng: `src/tck_ui.pas`.
+- Biểu tượng Lucide trong `assets/tck_assets.res` – **biểu tượng mới phải thêm tên vào `ICONS` trong `scripts/gen_assets.py`**
+  (đúng bộ màu: W trắng · D tối · B xanh · M xám · O xanh lá) rồi `scripts/build-assets.sh`. Ảnh sân khấu: `assets/stage/*.svg` (tự vẽ).
+- Biến cục bộ không đặt tên `s` / `Top` / `Left` / `Name` / `Text` / `Hint` trong form (trùng `S()` / thuộc tính).
+- **i18n:** chuỗi hiển thị viết tiếng Việt trong `_('…')`, **không quá 255 byte**; sửa xong chạy `python3 scripts/i18n.py` rồi **dịch mục mới
+  trong `lang/en.po`** theo `docs/thuat-ngu.md` (commit `.pot`, `.po`, `src/tck_lang_data.inc`). Chuỗi kỹ thuật: `{noi18n}` cuối dòng.
+- Ô chọn `TTckCombo`, ô số `TTckSpin`, menu `TTckPopup`, bảng: `WrapBox` sau khi đặt Parent + Align. Nút lề phải trong chân hộp thoại `Tag := 1`.
+- Mọi thao tác xoá đi qua `tck_clean` (ghi nhật ký, cách ly theo mức) – không xoá trực tiếp ở giao diện / MCP / CLI.
+
+## Kiểm tra
+
+- Linux: `lazbuild --ws=gtk2 tck.lpi`; dòng lệnh `fpc -O2 -dTCK_CONSOLE -Fusrc -FUlib/cli -FEbin tckcli.lpr`.
+- Chạy thử dòng lệnh trên thư mục giả (quét → dọn → cách ly → hoàn tác → xả, MCP 2 bước): `bash tests/e2e.sh`.
+- Mã chỉ-Windows: `bash scripts/cross-win64.sh` (biên dịch chéo `bin/tCleanKit.exe`, lần đầu ~5 phút);
+  CLI: `ppcx64 -Twin64 -Fu$HOME/.cache/tck-cross/win64u -dTCK_CONSOLE -Fusrc -FUlib/cliw -FEbin tckcli.lpr`.
+- Ảnh giao diện: `TCK_DATA=<thư mục tạm> TCK_DEMO=1 TCK_STATIC=1 xvfb-run ./bin/tCleanKit` với `TCK_STAGE=idle|scan|messy|clean|done`,
+  `TCK_TAB=0..6` (Dọn dẹp · Chi tiết · AI & Lập trình · Ứng dụng · Phần mềm · Lịch sử & cách ly · Cài đặt), `TCK_AIPAGE=0..1`,
+  `TCK_APPPAGE=0..1`, `TCK_SETPAGE=0..4` (Chung · Dọn dẹp & an toàn · Lịch tự động · Trợ lý AI (MCP) · Ứng dụng liên kết),
+  `TCK_SOFT=1` (danh sách phần mềm mẫu), `TCK_DLG=about|pro|confirm|text|update|restart`. `TCK_DATA` cũng tắt tự kiểm tra cập nhật.
+- Tự cập nhật: `UpdateRepo` (`tinsoftware/tCleanKit-releases`) → `UpdateRepo2` (`tinsoftware/tCleanKit`) → `UpdateJsonUrl`; cách làm như tNetKit.
+- Phát hành: Actions › Run workflow › tích *Phát hành bản mới* – số tự tăng `VERSION` + `.n`; ghi chú tự sinh từ lịch sử git
+  (`scripts/release-notes.sh`). Cần secret `RELEASES_TOKEN` để đăng lên `tCleanKit-releases`. **Không** tự đổi `VERSION`.
+- **Hướng dẫn sử dụng** `docs/huong-dan-su-dung.md` (vi) + `docs/user-guide.md` (en) + `docs/huong-dan-dong-lenh.md` + Cẩm nang tự dọn
+  `docs/tra-cuu.md` / `docs/reference.md`: đổi tính năng → **sửa cả 2 bản** rồi `scripts/build-guide.sh` (CI `gen_guide.py --check`).
+  Giữ số mục giống nhau – F1 mở mục theo thẻ (`TabSec`: Dọn dẹp 3 · Chi tiết 4 · AI & Lập trình 5 · Ứng dụng 6 · Phần mềm 7 · Lịch sử 8 · Cài đặt 9).

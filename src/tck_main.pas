@@ -1,0 +1,3569 @@
+{ tCleanKit – cửa sổ chính (giao diện dựng bằng code theo tGKIT – docs/tGKIT.md).
+  Thanh đầu (logo · Ngôn ngữ · Cỡ chữ · Hướng dẫn · Giới thiệu · Cài đặt) → hàng thẻ: Dọn dẹp (màn hình lớn – tck_stage) ·
+  Chi tiết (quy tắc, chọn mục, cách tự dọn) · AI & Lập trình · Ứng dụng (Zalo) · Phần mềm · Lịch sử & cách ly · Cài đặt →
+  thanh trạng thái (trạng thái · ô giới thiệu app tinsoftware).
+  Luồng nền (TScanThread, TCleanThread, TBgTask, TUpdTask) không gọi ngược vào giao diện: đồng hồ 300 ms hỏi tiến độ. }
+unit tck_main;
+
+{$mode objfpc}{$H+}
+
+interface
+
+uses
+  Classes, SysUtils, Forms, Controls, Graphics, Dialogs, StdCtrls, ExtCtrls, ComCtrls, Menus, LCLType, LCLIntf,
+  Clipbrd, Math, StrUtils, tck_field, tck_ui, tck_combo, tck_menu, tck_subnav, tck_promo, tck_brand, tck_i18n, tck_sys,
+  tck_rules, tck_scan, tck_clean, tck_model, tck_jobs, tck_zalo, tck_ai, tck_soft, tck_sched, tck_stage, tck_update,
+  tck_guideform, tck_dialogs, tck_mcp, tck_license, tck_pro, tck_proform, tkit_link, tck_kitlink;
+
+type
+  { TUpdTask – kiểm tra / tải bản mới }
+  TUpdTask = class(TThread)
+  public
+    Download, Manual, Ok: Boolean;
+    Info: TUpdateInfo;
+    Zip, Err: string;
+    constructor Create(ADownload, AManual: Boolean; const AInfo: TUpdateInfo);
+  protected
+    procedure Execute; override;
+  end;
+
+  { TBgTask – chạy một thủ tục của cửa sổ ở luồng nền (thủ tục chỉ ghi vào trường riêng, không đụng điều khiển) }
+  TBgProc = procedure of object;
+  TBgTask = class(TThread)
+  private
+    FProc: TBgProc;
+  public
+    Done: Boolean;
+    Err: string;
+    Tag: Integer;
+    constructor Create(AProc: TBgProc; ATag: Integer);
+  protected
+    procedure Execute; override;
+  end;
+
+  { TMainForm }
+  TMainForm = class(TForm)
+  private
+    Header: TTckHeader;
+    HdrBar: TPanel;
+    BtnUpd, BtnLang, BtnZoom, BtnHelp, BtnAbout, BtnSettings: TTckButton;
+    LangMenu, ZoomMenu: TTckPopup;
+    Pages: TPageControl;
+    TabBar: TTabBar;
+    TsClean, TsRules, TsAi, TsApps, TsSoft, TsHist, TsSettings: TTabSheet;
+    StatusBar: TPanel;
+    LblStatus: TLabel;
+    Promo: TPromoSlot;
+    Timer: TTimer;
+    // Dọn dẹp
+    Stage: TStage;
+    DiskBox: TPanel;
+    DiskBars: array[0..3] of TTckUsageBar;
+    LblMode: TLabel;
+    // Chi tiết
+    LvRules: TListView;
+    FRowRule: array of Integer;     // mỗi dòng: chỉ số quy tắc · -1 - chỉ số nhóm (dòng tiêu đề nhóm)
+    EFilter: TEdit;
+    BtnRScan, BtnRClean: TTckButton;
+    LblSel: TLabel;
+    InfoBox: TScrollBox;
+    LblInfoTitle, LblInfoRisk, LblInfoDesc, LblInfoHow, LblInfoState: TLabel;
+    MInfoPaths: TMemo;
+    BtnInfoOpen: TTckButton;
+    FInfoRule: Integer;
+    FUpdating: Boolean;
+    // AI & Lập trình
+    AiNav: TTckSubNav;
+    LvStores, LvModels, LvDev: TListView;
+    LblAi: TLabel;
+    BtnAiScan, BtnAiDups, BtnAiDedup: TTckButton;
+    // Ứng dụng
+    AppNav: TTckSubNav;
+    LvZPlaces, LvZAcc, LvApps: TListView;
+    LblZalo: TLabel;
+    // Phần mềm
+    LvSoft: TListView;
+    LblSoft: TLabel;
+    BtnSoftCheck, BtnSoftUp: TTckButton;
+    // Lịch sử
+    LvRuns: TListView;
+    MLog: TMemo;
+    LblHist: TLabel;
+    // Cài đặt
+    SetNav: TTckSubNav;
+    CLang, CZoom, CMode, CSchedKind: TTckCombo;
+    XPromo, XAnim, XAutoUpd, XAutoInst, XRulesUpd, XSchedOn, XSchedIdle, XSchedAc, XMcpWrite: TCheckBox;
+    EProxy: TEdit;
+    SQuarDays, SSchedDay, SSchedHour, SSchedFree: TTckSpin;
+    MExcl, MAiDirs, MMcpCfg: TMemo;
+    LblUpd, LblClean, LblPro, LblRules, LblSched: TLabel;
+    FKitLbl: array[0..High(KIT_APPS)] of TLabel;
+    // trạng thái
+    FTick: Integer;
+    FScanTh: TScanThread;
+    FCleanTh: TCleanThread;
+    FResults: TRuleResults;
+    FScanned: Boolean;
+    FLastRun: TRunInfo;
+    FDemo: Boolean;
+    FDemoT: Integer;          // demo: số nhịp đã chạy của lần quét / dọn giả
+    FDemoMode: Integer;       // 0 không · 1 quét giả · 2 dọn giả
+    FBg: TBgTask;
+    FBgKind: Integer;
+    // dữ liệu việc nền (chỉ đọc sau khi FBg.Done)
+    FAiStores: TAiStores;
+    FAiFiles: TAiFiles;
+    FAiDups: TDupGroups;
+    FAiSaved: Int64;
+    FAiErr: string;
+    FZalo: TZaloInfo;
+    FSoft: TOutdatedArray;
+    FSoftErr, FSoftIds, FSoftOut: string;
+    FMoveSrc, FMoveDst, FMoveErr: string;
+    FMoveOk: Boolean;
+    FCancelAi: Boolean;
+    // cập nhật
+    FUpd: TUpdTask;
+    FUpdInfo: TUpdateInfo;
+    FUpdZip, FApplyZip: string;
+    FUpdReady, FRelaunch, FQuit: Boolean;
+    function MkBtn(AParent: TWinControl; const Cap, AIcon: string; K: TBtnKind; Ev: TNotifyEvent): TTckButton;
+    function MkBar(AParent: TWinControl): TPanel;
+    function MkList(AParent: TWinControl; const Cols: array of string; const Widths: array of Integer): TListView;
+    function MkNote(AParent: TWinControl; const Txt: string): TLabel;
+    procedure BuildUI;
+    procedure BuildCleanTab;
+    procedure BuildRulesTab;
+    procedure BuildAiTab;
+    procedure BuildAppsTab;
+    procedure BuildSoftTab;
+    procedure BuildHistTab;
+    procedure BuildSettingsTab;
+    procedure LayoutHeader;
+    procedure StatusResize(Sender: TObject);
+    procedure DiskResize(Sender: TObject);
+    procedure SetStatus(const Msg: string);
+    procedure RefreshDisks;
+    procedure RefreshIdle;
+    // quét & dọn
+    function ResultOf(RuleIdx: Integer): TRuleResult;
+    function SelBytes: Int64;
+    function SelFiles: Int64;
+    procedure StartScan;
+    procedure StopScan;
+    procedure ScanFinished;
+    procedure StartClean;
+    procedure CleanFinished;
+    procedure PushFound;
+    procedure StageMain(Sender: TObject);
+    procedure StageDetails(Sender: TObject);
+    procedure StageUndo(Sender: TObject);
+    procedure StageRescan(Sender: TObject);
+    procedure ScanClick(Sender: TObject);
+    procedure CleanClick(Sender: TObject);
+    procedure DemoTick;
+    function DemoResults: TRuleResults;
+    // Chi tiết
+    procedure RefreshRules;
+    procedure RulesChecked(Sender: TObject; Item: TListItem);
+    procedure RulesSelect(Sender: TObject; Item: TListItem; Selected: Boolean);
+    procedure RulesDraw(Sender: TCustomListView; Item: TListItem; SubItem: Integer; State: TCustomDrawState;
+      var DefaultDraw: Boolean);
+    procedure RulesDrawItem(Sender: TCustomListView; Item: TListItem; State: TCustomDrawState; var DefaultDraw: Boolean);
+    procedure FilterChange(Sender: TObject);
+    procedure SelDefaultClick(Sender: TObject);
+    procedure SelNoneClick(Sender: TObject);
+    procedure ShowRuleInfo(Idx: Integer);
+    procedure InfoOpenClick(Sender: TObject);
+    procedure UpdateSelLabel;
+    // AI
+    procedure AiScanClick(Sender: TObject);
+    procedure AiDupsClick(Sender: TObject);
+    procedure AiDedupClick(Sender: TObject);
+    procedure AiAddDirClick(Sender: TObject);
+    procedure AiOpenClick(Sender: TObject);
+    procedure BgAiScan;
+    procedure BgAiDups;
+    procedure BgAiDedup;
+    procedure ShowAi;
+    procedure RefreshGroupList(Lv: TListView; const GroupIds: array of string);
+    procedure GoDetailsGroup(Sender: TObject);
+    // Zalo
+    procedure ZaloScanClick(Sender: TObject);
+    procedure BgZalo;
+    procedure ShowZalo;
+    procedure ZaloOpenClick(Sender: TObject);
+    procedure ZaloMoveClick(Sender: TObject);
+    procedure ZaloBackClick(Sender: TObject);
+    procedure ZaloNameClick(Sender: TObject);
+    procedure ZaloCleanClick(Sender: TObject);
+    procedure BgZaloMove;
+    procedure BgZaloBack;
+    // Phần mềm
+    procedure SoftCheckClick(Sender: TObject);
+    procedure SoftUpClick(Sender: TObject);
+    procedure BgSoft;
+    procedure BgSoftUp;
+    procedure ShowSoft;
+    // Lịch sử
+    procedure RefreshHistory;
+    procedure RunSelect(Sender: TObject; Item: TListItem; Selected: Boolean);
+    procedure UndoClick(Sender: TObject);
+    procedure PurgeClick(Sender: TObject);
+    procedure PurgeOldClick(Sender: TObject);
+    procedure OpenLogClick(Sender: TObject);
+    procedure OpenQuarClick(Sender: TObject);
+    function SelRun: Integer;
+    // nền chung
+    function StartBg(AProc: TBgProc; Kind: Integer; const Msg: string): Boolean;
+    procedure BgFinished;
+    // cài đặt
+    procedure LoadSettingsUI;
+    procedure SaveSettingsClick(Sender: TObject);
+    procedure SchedApplyClick(Sender: TObject);
+    procedure SchedRemoveClick(Sender: TObject);
+    procedure RulesUpdateClick(Sender: TObject);
+    procedure CopyMcpClick(Sender: TObject);
+    procedure DataDirClick(Sender: TObject);
+    procedure RefreshKitApps;
+    procedure KitActClick(Sender: TObject);
+    procedure SProActivate(Sender: TObject);
+    procedure SCheckUpdate(Sender: TObject);
+    procedure SCleanUpdates(Sender: TObject);
+    procedure ShowLeftovers;
+    // thanh đầu
+    procedure LangClick(Sender: TObject);
+    procedure LangPick(Sender: TObject);
+    procedure ZoomClick(Sender: TObject);
+    procedure ZoomPick(Sender: TObject);
+    procedure AskRelaunch;
+    procedure HelpClick(Sender: TObject);
+    procedure AboutClick(Sender: TObject);
+    procedure SettingsClick(Sender: TObject);
+    procedure ManualUpdCheck(Sender: TObject);
+    procedure StartUpdCheck(Manual: Boolean);
+    function AutoUpdDue: Boolean;
+    procedure SetUpdButton(const Cap: string);
+    procedure StartUpdDownload(Manual: Boolean);
+    procedure UpdFinished;
+    procedure UpdTick;
+    procedure RestartToUpdate;
+    procedure UpdClick(Sender: TObject);
+    procedure PromoHide(Sender: TObject);
+    procedure PromoShowClick(Sender: TObject);
+    procedure PagesChange(Sender: TObject);
+    procedure TimerTick(Sender: TObject);
+    procedure FormKey(Sender: TObject; var Key: Word; Shift: TShiftState);
+    procedure FormCloseQuery(Sender: TObject; var CanClose: Boolean);
+    procedure FormDestroy(Sender: TObject);
+    procedure TestSetup;
+    procedure OpenPageArg;
+    procedure GoPage(const Pg: string);
+  public
+    constructor Create(AOwner: TComponent); override;
+  end;
+
+var
+  MainForm: TMainForm;
+
+implementation
+
+const
+  BG_AI = 1;
+  BG_DUPS = 2;
+  BG_DEDUP = 3;
+  BG_ZALO = 4;
+  BG_MOVE = 5;
+  BG_BACK = 6;
+  BG_SOFT = 7;
+  BG_SOFTUP = 8;
+
+{ ---------- TUpdTask ---------- }
+
+constructor TUpdTask.Create(ADownload, AManual: Boolean; const AInfo: TUpdateInfo);
+begin
+  Download := ADownload;
+  Manual := AManual;
+  Info := AInfo;
+  FreeOnTerminate := False;
+  inherited Create(False);
+end;
+
+procedure TUpdTask.Execute;
+begin
+  try
+    if Download then
+      Ok := DownloadUpdate(Info, Zip, Err)
+    else
+    begin
+      Info := CheckForUpdate;
+      Ok := Info.Ok;
+      Err := Info.Err;
+    end;
+  except
+    on E: Exception do
+    begin
+      Ok := False;
+      Err := E.Message;
+    end;
+  end;
+end;
+
+{ ---------- TBgTask ---------- }
+
+constructor TBgTask.Create(AProc: TBgProc; ATag: Integer);
+begin
+  FProc := AProc;
+  Tag := ATag;
+  FreeOnTerminate := False;
+  inherited Create(False);
+end;
+
+procedure TBgTask.Execute;
+begin
+  try
+    FProc();
+  except
+    on E: Exception do
+      Err := E.Message;
+  end;
+  Done := True;
+end;
+
+{ ---------- dựng giao diện ---------- }
+
+function TMainForm.MkBtn(AParent: TWinControl; const Cap, AIcon: string; K: TBtnKind; Ev: TNotifyEvent): TTckButton;
+begin
+  Result := TTckButton.Create(Self);
+  Result.Parent := AParent;
+  Result.Kind := K;
+  Result.Icon := AIcon;
+  Result.Caption := Cap;
+  Result.Height := S(34);
+  Result.FitWidth;
+  Result.OnClick := Ev;
+  if (AParent is TPanel) and (AParent.Tag > 0) then
+  begin
+    Result.SetBounds(AParent.Tag, S(8), Result.Width, S(34));
+    AParent.Tag := Result.Left + Result.Width + S(6);
+  end;
+end;
+
+function TMainForm.MkBar(AParent: TWinControl): TPanel;
+begin
+  Result := TPanel.Create(Self);
+  Result.Parent := AParent;
+  Result.Align := alTop;
+  Result.Height := S(50);
+  Result.BevelOuter := bvNone;
+  Result.Color := clWhite;
+  Result.Tag := S(10);     // vị trí x của nút kế tiếp (xếp nút từ trái sang)
+end;
+
+function TMainForm.MkList(AParent: TWinControl; const Cols: array of string; const Widths: array of Integer): TListView;
+var
+  i: Integer;
+  c: TListColumn;
+begin
+  Result := TListView.Create(Self);
+  Result.Parent := AParent;
+  Result.Align := alClient;
+  Result.ViewStyle := vsReport;
+  Result.ReadOnly := True;
+  Result.RowSelect := True;
+  Result.HideSelection := False;
+  Result.MultiSelect := False;
+  Result.BorderStyle := bsNone;
+  Result.GridLines := False;
+  Result.DoubleBuffered := True;
+  for i := 0 to High(Cols) do
+  begin
+    c := Result.Columns.Add;
+    c.Caption := Cols[i];
+    c.Width := S(Widths[i]);
+  end;
+  WrapBox(Result);   // khung bo tròn + tiêu đề cột tự vẽ
+end;
+
+function TMainForm.MkNote(AParent: TWinControl; const Txt: string): TLabel;
+begin
+  Result := TLabel.Create(Self);
+  Result.Parent := AParent;
+  Result.Align := alTop;
+  Result.AutoSize := False;
+  Result.WordWrap := True;
+  Result.ShowAccelChar := False;
+  Result.Font.Color := ClrMuted;
+  Result.BorderSpacing.Left := S(14);
+  Result.BorderSpacing.Right := S(14);
+  Result.BorderSpacing.Bottom := S(6);
+  Result.Caption := Txt;
+  Result.Height := S(40);
+  Result.Top := 10000;   // dưới thanh nút (alTop xếp theo Top)
+end;
+
+constructor TMainForm.Create(AOwner: TComponent);
+begin
+  inherited CreateNew(AOwner, 1);
+  FDemo := EnvUtf8('TCK_DEMO') <> '';
+  FInfoRule := -1;
+  BuildUI;
+  LoadSettingsUI;
+  RefreshRules;
+  RefreshHistory;
+  RefreshDisks;
+  RefreshIdle;
+  Timer := TTimer.Create(Self);
+  Timer.Interval := 300;
+  Timer.OnTimer := @TimerTick;
+  Timer.Enabled := True;
+  if not FDemo then
+    PurgeExpired;
+  TestSetup;
+  OpenPageArg;
+end;
+
+procedure TMainForm.BuildUI;
+var
+  i: Integer;
+  mi: TMenuItem;
+begin
+  Caption := AppName + ' – ' + _(AppTagline);
+  Position := poScreenCenter;
+  Width := Min(S(1280), Screen.WorkAreaWidth - S(40));
+  Height := Min(S(860), Screen.WorkAreaHeight - S(40));
+  Constraints.MinWidth := S(900);
+  Constraints.MinHeight := S(560);
+  Font.Name := UIFontBody;
+  Font.Size := FS(9);
+  Color := ClrBg;
+  KeyPreview := True;
+  OnKeyDown := @FormKey;
+  OnCloseQuery := @FormCloseQuery;
+  OnDestroy := @FormDestroy;
+
+  Header := TTckHeader.Create(Self);
+  Header.Parent := Self;
+  Header.Align := alTop;
+  HdrBar := TPanel.Create(Self);
+  HdrBar.Parent := Header;
+  HdrBar.Align := alRight;
+  HdrBar.BevelOuter := bvNone;
+  HdrBar.Color := ClrNavy;
+  // thanh đầu đồng bộ tGKIT: nút nền tối chỉ có biểu tượng – Ngôn ngữ · Cỡ chữ · Hướng dẫn · Giới thiệu · Cài đặt
+  BtnUpd := MkBtn(HdrBar, '', 'cloud-download', bkWarn, @UpdClick);
+  BtnUpd.Visible := False;
+  BtnLang := MkBtn(HdrBar, IfThen(IsVi, 'VI', 'EN'), 'languages', bkGhost, @LangClick);  {noi18n}
+  BtnLang.Hint := 'Ngôn ngữ / Language';  {noi18n}
+  BtnLang.ShowHint := True;
+  BtnZoom := MkBtn(HdrBar, '', 'a-large-small', bkGhost, @ZoomClick);
+  BtnZoom.IconOnly := True;
+  BtnZoom.Hint := _('Cỡ chữ & giao diện') + ' (' + IntToStr(UiZoom) + '%)';
+  BtnZoom.ShowHint := True;
+  BtnHelp := MkBtn(HdrBar, '', 'book-open', bkGhost, @HelpClick);
+  BtnHelp.IconOnly := True;
+  BtnHelp.Hint := _('Hướng dẫn sử dụng tCleanKit (F1 – mở đúng mục của thẻ đang xem)');
+  BtnHelp.ShowHint := True;
+  BtnAbout := MkBtn(HdrBar, '', 'info', bkGhost, @AboutClick);
+  BtnAbout.IconOnly := True;
+  BtnAbout.Hint := _('Giới thiệu, kiểm tra bản mới, phím tắt');
+  BtnAbout.ShowHint := True;
+  BtnSettings := MkBtn(HdrBar, '', 'settings-2', bkGhost, @SettingsClick);
+  BtnSettings.IconOnly := True;
+  BtnSettings.Hint := _('Cài đặt (Ctrl+,)');
+  BtnSettings.ShowHint := True;
+  LangMenu := TTckPopup.Create(Self);
+  for i := 0 to 2 do
+  begin
+    mi := TMenuItem.Create(LangMenu);
+    case i of
+      0: mi.Caption := 'Tiếng Việt';  {noi18n}
+      1: mi.Caption := 'English';  {noi18n}
+      2: mi.Caption := _('Theo hệ thống');
+    end;
+    mi.Tag := i;
+    mi.RadioItem := True;
+    mi.OnClick := @LangPick;
+    LangMenu.Items.Add(mi);
+  end;
+  ZoomMenu := TTckPopup.Create(Self);
+  for i := 0 to High(UI_ZOOMS) do
+  begin
+    mi := TMenuItem.Create(ZoomMenu);
+    mi.Caption := IntToStr(UI_ZOOMS[i]) + '%' + IfThen(UI_ZOOMS[i] = UI_ZOOM_DEFAULT, ' · ' + _('mặc định'), '');
+    mi.Tag := UI_ZOOMS[i];
+    mi.RadioItem := True;
+    mi.Checked := UI_ZOOMS[i] = UiZoom;
+    mi.OnClick := @ZoomPick;
+    ZoomMenu.Items.Add(mi);
+  end;
+  LayoutHeader;
+
+  // thanh trạng thái (1 dòng): trạng thái | ô giới thiệu app tinsoftware (góc phải)
+  StatusBar := TPanel.Create(Self);
+  StatusBar.Parent := Self;
+  StatusBar.Align := alBottom;
+  StatusBar.Height := S(30);
+  StatusBar.BevelOuter := bvNone;
+  StatusBar.Color := HexToColor('#E2E8F0');
+  LblStatus := TLabel.Create(Self);
+  LblStatus.Parent := StatusBar;
+  LblStatus.ShowAccelChar := False;
+  LblStatus.Font.Color := ClrText;
+  Promo := TPromoSlot.Create(Self);
+  Promo.Parent := StatusBar;
+  Promo.Lines := 1;
+  Promo.OnHideRequest := @PromoHide;
+  Promo.Visible := Store.Settings.ShowPromo and Promo.HasApps;
+  StatusBar.PopupMenu := TPopupMenu.Create(Self);
+  StatusBar.PopupMenu.Items.Add(NewItem(_('Hiện ô giới thiệu app tinsoftware'), 0, False, True, @PromoShowClick, 0, ''));
+  StatusBar.OnResize := @StatusResize;
+
+  Pages := TPageControl.Create(Self);
+  Pages.Parent := Self;
+  Pages.Align := alClient;
+  Pages.Font.Size := FS(9);
+  Pages.ShowTabs := False;   // hàng thẻ tự vẽ (TTabBar) ở trên
+  Pages.OnChange := @PagesChange;
+  TabBar := TTabBar.Create(Self, Pages);
+  TabBar.Icons := ['sparkles', 'list-checks', 'bot', 'message-circle', 'package', 'history', 'settings'];
+  TabBar.Parent := Self;
+  TabBar.Align := alTop;
+  TabBar.Top := 10000;
+  TabBar.Font.Name := UIFontBody;
+  TabBar.Font.Size := FS(10);
+
+  BuildCleanTab;
+  BuildRulesTab;
+  BuildAiTab;
+  BuildAppsTab;
+  BuildSoftTab;
+  BuildHistTab;
+  BuildSettingsTab;
+  Pages.ActivePageIndex := 0;
+  SetStatus(_('Sẵn sàng. Bấm QUÉT RÁC (F5) – quét chỉ xem, chưa xoá gì.'));
+end;
+
+procedure TMainForm.BuildCleanTab;
+var
+  i: Integer;
+begin
+  TsClean := Pages.AddTabSheet;
+  TsClean.Caption := _('Dọn dẹp');
+  // dải ổ đĩa trên cùng: dung lượng còn trống từng ổ + cách dọn đang dùng
+  DiskBox := TPanel.Create(Self);
+  DiskBox.Parent := TsClean;
+  DiskBox.Align := alTop;
+  DiskBox.Height := S(46);
+  DiskBox.BevelOuter := bvNone;
+  DiskBox.Color := clWhite;
+  DiskBox.OnResize := @DiskResize;
+  for i := 0 to High(DiskBars) do
+  begin
+    DiskBars[i] := TTckUsageBar.Create(Self);
+    DiskBars[i].Parent := DiskBox;
+    DiskBars[i].Color := clWhite;
+    DiskBars[i].Visible := False;
+  end;
+  LblMode := TLabel.Create(Self);
+  LblMode.Parent := DiskBox;
+  LblMode.ShowAccelChar := False;
+  LblMode.Font.Color := ClrMuted;
+  Stage := TStage.Create(Self);
+  Stage.Parent := TsClean;
+  Stage.Align := alClient;
+  Stage.OnMain := @StageMain;
+  Stage.OnDetails := @StageDetails;
+  Stage.OnUndo := @StageUndo;
+  Stage.OnRescan := @StageRescan;
+end;
+
+procedure TMainForm.BuildRulesTab;
+var
+  bar, right, body: TPanel;
+  b: TTckButton;
+  sp: TSplitter;
+begin
+  TsRules := Pages.AddTabSheet;
+  TsRules.Caption := _('Chi tiết');
+  bar := MkBar(TsRules);
+  BtnRScan := MkBtn(bar, _('Quét'), 'scan-search', bkLight, @ScanClick);
+  BtnRClean := MkBtn(bar, _('Dọn mục đã chọn'), 'brush-cleaning', bkPrimary, @CleanClick);
+  BtnRClean.Upper := True;
+  BtnRClean.FitWidth;
+  BtnRClean.Hint := _('Dọn các mục đang đánh dấu (Ctrl+Enter) – hỏi lại trước khi dọn');
+  BtnRClean.ShowHint := True;
+  bar.Tag := BtnRClean.Left + BtnRClean.Width + S(16);
+  b := MkBtn(bar, _('Chọn mặc định'), 'list-checks', bkLight, @SelDefaultClick);
+  b.Hint := _('Chọn lại các mục An toàn theo bộ quy tắc');
+  b.ShowHint := True;
+  MkBtn(bar, _('Bỏ chọn hết'), 'square', bkLight, @SelNoneClick);
+  EFilter := TEdit.Create(Self);
+  EFilter.Parent := bar;
+  EFilter.TextHint := _('Lọc (Ctrl+F)');
+  EFilter.SetBounds(bar.Tag + S(10), S(10), S(200), S(30));
+  EFilter.OnChange := @FilterChange;
+  LblSel := TLabel.Create(Self);
+  LblSel.Parent := bar;
+  LblSel.ShowAccelChar := False;
+  LblSel.Font.Name := UIFontHead;
+  LblSel.Font.Color := ClrInk;
+  LblSel.SetBounds(EFilter.Left + EFilter.Width + S(16), S(16), S(400), S(22));
+
+  body := TPanel.Create(Self);
+  body.Parent := TsRules;
+  body.Align := alClient;
+  body.BevelOuter := bvNone;
+  body.Color := clWhite;
+  body.BorderSpacing.Around := S(10);
+  // khung thông tin quy tắc bên phải
+  right := TPanel.Create(Self);
+  right.Parent := body;
+  right.Align := alRight;
+  right.Width := S(380);
+  right.BevelOuter := bvNone;
+  right.Color := clWhite;
+  sp := TSplitter.Create(Self);
+  sp.Parent := body;
+  sp.Align := alRight;
+  sp.Width := S(6);
+  InfoBox := TScrollBox.Create(Self);
+  InfoBox.Parent := right;
+  InfoBox.Align := alClient;
+  InfoBox.BorderStyle := bsNone;
+  InfoBox.Color := ClrSoft;
+  InfoBox.HorzScrollBar.Visible := False;
+  InfoBox.VertScrollBar.Tracking := True;
+  LblInfoTitle := TLabel.Create(Self);
+  LblInfoTitle.Parent := InfoBox;
+  LblInfoTitle.ShowAccelChar := False;
+  LblInfoTitle.WordWrap := True;
+  LblInfoTitle.AutoSize := False;
+  LblInfoTitle.Font.Name := UIFontHead;
+  LblInfoTitle.Font.Style := [fsBold];
+  LblInfoTitle.Font.Size := FS(11);
+  LblInfoTitle.Font.Color := ClrInk;
+  LblInfoRisk := TLabel.Create(Self);
+  LblInfoRisk.Parent := InfoBox;
+  LblInfoRisk.ShowAccelChar := False;
+  LblInfoRisk.Font.Name := UIFontHead;
+  LblInfoRisk.Font.Style := [fsBold];
+  LblInfoDesc := TLabel.Create(Self);
+  LblInfoDesc.Parent := InfoBox;
+  LblInfoDesc.ShowAccelChar := False;
+  LblInfoDesc.WordWrap := True;
+  LblInfoDesc.AutoSize := False;
+  LblInfoDesc.Font.Color := ClrText;
+  LblInfoState := TLabel.Create(Self);
+  LblInfoState.Parent := InfoBox;
+  LblInfoState.ShowAccelChar := False;
+  LblInfoState.WordWrap := True;
+  LblInfoState.AutoSize := False;
+  LblInfoState.Font.Color := ClrWarn;
+  MInfoPaths := TMemo.Create(Self);
+  MInfoPaths.Parent := InfoBox;
+  MInfoPaths.ReadOnly := True;
+  MInfoPaths.ScrollBars := ssAutoBoth;
+  MInfoPaths.WordWrap := False;
+  MInfoPaths.Font.Size := FS(8);
+  BtnInfoOpen := TTckButton.Create(Self);
+  BtnInfoOpen.Parent := InfoBox;
+  BtnInfoOpen.Kind := bkLight;
+  BtnInfoOpen.Icon := 'folder-open';
+  BtnInfoOpen.Caption := _('Mở thư mục');
+  BtnInfoOpen.OnClick := @InfoOpenClick;
+  LblInfoHow := TLabel.Create(Self);
+  LblInfoHow.Parent := InfoBox;
+  LblInfoHow.ShowAccelChar := False;
+  LblInfoHow.WordWrap := True;
+  LblInfoHow.AutoSize := False;
+  LblInfoHow.Font.Color := ClrText;
+  LvRules := MkList(body, [_('Mục'), _('Mức'), _('Dung lượng'), _('Tệp'), _('Ghi chú')], [330, 100, 150, 70, 260]);
+  LvRules.Checkboxes := True;
+  LvRules.OnItemChecked := @RulesChecked;
+  LvRules.OnSelectItem := @RulesSelect;
+  LvRules.OnCustomDrawSubItem := @RulesDraw;
+  LvRules.OnCustomDrawItem := @RulesDrawItem;
+  ShowRuleInfo(-1);
+end;
+
+procedure TMainForm.BuildAiTab;
+var
+  pg, bar, tp, bot: TPanel;
+  sp: TSplitter;
+  b: TTckButton;
+begin
+  TsAi := Pages.AddTabSheet;
+  TsAi.Caption := _('AI & Lập trình');
+  AiNav := TTckSubNav.CreateNav(Self, TsAi, True);
+  pg := AiNav.AddPage(_('Kho model AI'), 'bot');
+  bar := MkBar(pg);
+  BtnAiScan := MkBtn(bar, _('Quét kho model'), 'scan-search', bkPrimary, @AiScanClick);
+  BtnAiScan.Upper := True;
+  BtnAiScan.FitWidth;
+  bar.Tag := BtnAiScan.Left + BtnAiScan.Width + S(6);
+  BtnAiDups := MkBtn(bar, _('Tìm model trùng'), 'layers', bkLight, @AiDupsClick);
+  BtnAiDedup := MkBtn(bar, _('Gộp bản trùng') + ProSuffix, 'link', bkLight, @AiDedupClick);
+  BtnAiDedup.Hint := _('Gộp các bản model giống hệt nhau bằng hard link: ổ đĩa chỉ giữ một bản, mọi ứng dụng vẫn thấy tệp ở chỗ cũ.');
+  BtnAiDedup.ShowHint := True;
+  MkBtn(bar, _('Thêm thư mục model…'), 'folder-plus', bkLight, @AiAddDirClick);
+  b := MkBtn(bar, '', 'folder-open', bkLight, @AiOpenClick);
+  b.IconOnly := True;
+  b.Hint := _('Mở thư mục đang chọn');
+  b.ShowHint := True;
+  LblAi := MkNote(pg, _('Ollama, Hugging Face, LM Studio được tự tìm; thêm thư mục ComfyUI / Stable Diffusion… ở nút Thêm thư mục model. tCleanKit không tự xoá model – model nào không dùng nữa, bạn tự xoá trong ứng dụng AI đó.'));
+  LblAi.Font.Color := ClrText;
+  LblAi.BorderSpacing.Top := S(4);
+  tp := TPanel.Create(Self);
+  tp.Parent := pg;
+  tp.Align := alTop;
+  tp.Top := 10000;
+  tp.Height := S(150);
+  tp.BevelOuter := bvNone;
+  tp.Color := clWhite;
+  tp.BorderSpacing.Left := S(10);
+  tp.BorderSpacing.Right := S(10);
+  LvStores := MkList(tp, [_('Kho'), _('Thư mục'), _('Dung lượng'), _('Tệp model')], [140, 520, 110, 90]);
+  sp := TSplitter.Create(Self);
+  sp.Parent := pg;
+  sp.Align := alTop;
+  sp.Top := 10001;
+  sp.Height := S(6);
+  bot := TPanel.Create(Self);
+  bot.Parent := pg;
+  bot.Align := alClient;
+  bot.BevelOuter := bvNone;
+  bot.Color := clWhite;
+  bot.BorderSpacing.Left := S(10);
+  bot.BorderSpacing.Right := S(10);
+  bot.BorderSpacing.Bottom := S(10);
+  LvModels := MkList(bot, [_('Model'), _('Dung lượng'), _('Kho'), _('Trùng'), _('Đường dẫn')], [280, 100, 120, 120, 520]);
+
+  pg := AiNav.AddPage(_('Bộ nhớ đệm AI & lập trình'), 'terminal');
+  bar := MkBar(pg);
+  b := MkBtn(bar, _('Quét'), 'scan-search', bkLight, @ScanClick);
+  b := MkBtn(bar, _('Chọn & dọn ở thẻ Chi tiết'), 'list-checks', bkPrimary, @GoDetailsGroup);
+  b.Tag := 1;
+  MkNote(pg, _('Bộ nhớ đệm của pip / conda / PyTorch / Hugging Face, npm / yarn / pnpm, Gradle, NuGet, Go, Cargo, Docker… Tải lại được khi cần, nhưng lần build / cài đặt kế tiếp sẽ chậm hơn một chút.')).Font.Color := ClrText;
+  bot := TPanel.Create(Self);
+  bot.Parent := pg;
+  bot.Align := alClient;
+  bot.BevelOuter := bvNone;
+  bot.Color := clWhite;
+  bot.BorderSpacing.Around := S(10);
+  LvDev := MkList(bot, [_('Mục'), _('Mức'), _('Dung lượng'), _('Tệp'), _('Ghi chú')], [330, 100, 110, 80, 300]);
+end;
+
+procedure TMainForm.BuildAppsTab;
+var
+  pg, bar, tp, bot: TPanel;
+  b: TTckButton;
+  sp: TSplitter;
+begin
+  TsApps := Pages.AddTabSheet;
+  TsApps.Caption := _('Ứng dụng');
+  AppNav := TTckSubNav.CreateNav(Self, TsApps, True);
+  pg := AppNav.AddPage('Zalo', 'message-circle');  {noi18n}
+  bar := MkBar(pg);
+  b := MkBtn(bar, _('Quét Zalo'), 'scan-search', bkPrimary, @ZaloScanClick);
+  b.Upper := True;
+  b.FitWidth;
+  bar.Tag := b.Left + b.Width + S(6);
+  MkBtn(bar, _('Dọn bộ đệm Zalo'), 'brush-cleaning', bkLight, @ZaloCleanClick);
+  MkBtn(bar, _('Chuyển sang ổ khác…'), 'arrow-right-left', bkLight, @ZaloMoveClick);
+  MkBtn(bar, _('Đưa về chỗ cũ'), 'undo-2', bkLight, @ZaloBackClick);
+  MkBtn(bar, _('Đặt tên gợi nhớ…'), 'tag', bkLight, @ZaloNameClick);
+  b := MkBtn(bar, '', 'folder-open', bkLight, @ZaloOpenClick);
+  b.IconOnly := True;
+  b.Hint := _('Mở thư mục đang chọn');
+  b.ShowHint := True;
+  LblZalo := MkNote(pg, _('Bấm Quét Zalo để xem Zalo PC chiếm bao nhiêu chỗ.'));
+  LblZalo.Font.Color := ClrText;
+  LblZalo.BorderSpacing.Top := S(4);
+  tp := TPanel.Create(Self);
+  tp.Parent := pg;
+  tp.Align := alTop;
+  tp.Top := 10000;
+  tp.Height := S(170);
+  tp.BevelOuter := bvNone;
+  tp.Color := clWhite;
+  tp.BorderSpacing.Left := S(10);
+  tp.BorderSpacing.Right := S(10);
+  LvZPlaces := MkList(tp, [_('Phần'), _('Dung lượng'), _('Tệp'), _('Thư mục'), _('Đang ở')], [260, 100, 80, 360, 320]);
+  sp := TSplitter.Create(Self);
+  sp.Parent := pg;
+  sp.Align := alTop;
+  sp.Top := 10001;
+  sp.Height := S(6);
+  bot := TPanel.Create(Self);
+  bot.Parent := pg;
+  bot.Align := alClient;
+  bot.BevelOuter := bvNone;
+  bot.Color := clWhite;
+  bot.BorderSpacing.Left := S(10);
+  bot.BorderSpacing.Right := S(10);
+  bot.BorderSpacing.Bottom := S(10);
+  LvZAcc := MkList(bot, [_('Tài khoản trên máy này'), _('Mã thư mục'), _('Dung lượng'), _('Tệp'), _('Dùng gần nhất')],
+    [260, 160, 110, 90, 140]);
+  LvZAcc.OnCustomDrawSubItem := @RulesDraw;
+  LvZAcc.OnCustomDrawItem := @RulesDrawItem;
+
+  pg := AppNav.AddPage(_('Ứng dụng khác'), 'app-window');
+  bar := MkBar(pg);
+  MkBtn(bar, _('Quét'), 'scan-search', bkLight, @ScanClick);
+  b := MkBtn(bar, _('Chọn & dọn ở thẻ Chi tiết'), 'list-checks', bkPrimary, @GoDetailsGroup);
+  b.Tag := 2;
+  MkNote(pg, _('Bộ nhớ đệm của Telegram, Discord, Microsoft Teams, Spotify, Steam, VS Code, Adobe, CapCut, Office… Dữ liệu tài khoản, tin nhắn và tệp bạn lưu không bị đụng tới.')).Font.Color := ClrText;
+  bot := TPanel.Create(Self);
+  bot.Parent := pg;
+  bot.Align := alClient;
+  bot.BevelOuter := bvNone;
+  bot.Color := clWhite;
+  bot.BorderSpacing.Around := S(10);
+  LvApps := MkList(bot, [_('Mục'), _('Mức'), _('Dung lượng'), _('Tệp'), _('Ghi chú')], [330, 100, 110, 80, 300]);
+end;
+
+procedure TMainForm.BuildSoftTab;
+var
+  bar, bot: TPanel;
+begin
+  TsSoft := Pages.AddTabSheet;
+  TsSoft.Caption := _('Phần mềm');
+  bar := MkBar(TsSoft);
+  BtnSoftCheck := MkBtn(bar, _('Kiểm tra bản mới'), 'refresh-cw', bkPrimary, @SoftCheckClick);
+  BtnSoftCheck.Upper := True;
+  BtnSoftCheck.FitWidth;
+  bar.Tag := BtnSoftCheck.Left + BtnSoftCheck.Width + S(6);
+  BtnSoftUp := MkBtn(bar, _('Cập nhật mục đã tích'), 'download', bkLight, @SoftUpClick);
+  LblSoft := MkNote(TsSoft, {$IFDEF WINDOWS}_('Dùng winget (Trình quản lý gói Windows chính thức của Microsoft): tải bộ cài từ nguồn của nhà phát triển, kiểm tra mã băm. Phần mềm cũ hay có lỗ hổng bảo mật – nên cập nhật.'){$ELSE}_('Dùng trình quản lý gói chính thức của hệ điều hành (apt / Homebrew). Phần mềm cũ hay có lỗ hổng bảo mật – nên cập nhật.'){$ENDIF});
+  LblSoft.Font.Color := ClrText;
+  LblSoft.BorderSpacing.Top := S(4);
+  bot := TPanel.Create(Self);
+  bot.Parent := TsSoft;
+  bot.Align := alClient;
+  bot.BevelOuter := bvNone;
+  bot.Color := clWhite;
+  bot.BorderSpacing.Around := S(10);
+  LvSoft := MkList(bot, [_('Phần mềm'), _('Mã gói'), _('Đang dùng'), _('Bản mới'), _('Nguồn')], [300, 300, 140, 140, 100]);
+  LvSoft.Checkboxes := True;
+end;
+
+procedure TMainForm.BuildHistTab;
+var
+  bar, bot: TPanel;
+  sp: TSplitter;
+  tp: TPanel;
+begin
+  TsHist := Pages.AddTabSheet;
+  TsHist.Caption := _('Lịch sử & cách ly');
+  bar := MkBar(TsHist);
+  MkBtn(bar, _('Hoàn tác'), 'undo-2', bkPrimary, @UndoClick).Hint :=
+    _('Trả các tệp đang cách ly của lần dọn đã chọn về chỗ cũ');
+  MkBtn(bar, _('Xả cách ly'), 'trash-2', bkLight, @PurgeClick).Hint :=
+    _('Xoá hẳn các tệp đang cách ly của lần dọn đã chọn (không hoàn tác được nữa)');
+  MkBtn(bar, _('Xả mục quá hạn'), 'eraser', bkLight, @PurgeOldClick);
+  MkBtn(bar, _('Mở nhật ký'), 'file-text', bkLight, @OpenLogClick);
+  MkBtn(bar, _('Thư mục cách ly'), 'folder-open', bkLight, @OpenQuarClick);
+  LblHist := MkNote(TsHist, '');
+  LblHist.Font.Color := ClrText;
+  LblHist.BorderSpacing.Top := S(4);
+  tp := TPanel.Create(Self);
+  tp.Parent := TsHist;
+  tp.Align := alTop;
+  tp.Top := 10000;
+  tp.Height := S(260);
+  tp.BevelOuter := bvNone;
+  tp.Color := clWhite;
+  tp.BorderSpacing.Left := S(10);
+  tp.BorderSpacing.Right := S(10);
+  LvRuns := MkList(tp, [_('Thời gian'), _('Nguồn'), _('Đã dọn'), _('Giải phóng ngay'), _('Đang cách ly'), _('Tệp'),
+    _('Bỏ qua'), _('Tình trạng'), _('Mã lần dọn')], [140, 80, 100, 120, 110, 70, 70, 140, 140]);
+  LvRuns.OnSelectItem := @RunSelect;
+  sp := TSplitter.Create(Self);
+  sp.Parent := TsHist;
+  sp.Align := alTop;
+  sp.Top := 10001;
+  sp.Height := S(6);
+  bot := TPanel.Create(Self);
+  bot.Parent := TsHist;
+  bot.Align := alClient;
+  bot.BevelOuter := bvNone;
+  bot.Color := clWhite;
+  bot.BorderSpacing.Left := S(10);
+  bot.BorderSpacing.Right := S(10);
+  bot.BorderSpacing.Bottom := S(10);
+  MLog := TMemo.Create(Self);
+  MLog.Parent := bot;
+  MLog.Align := alClient;
+  MLog.ReadOnly := True;
+  MLog.ScrollBars := ssAutoBoth;
+  MLog.WordWrap := False;
+  {$IFDEF WINDOWS}
+  MLog.Font.Name := 'Consolas';   {noi18n}
+  {$ELSE}
+  MLog.Font.Name := 'DejaVu Sans Mono';   {noi18n}
+  {$ENDIF}
+  MLog.Font.Size := FS(8);
+end;
+
+function MkBtnAt(P: TWinControl; const Cap, Ico: string; K: TBtnKind; Ev: TNotifyEvent; X, Y: Integer): TTckButton;
+begin
+  Result := TTckButton.Create(P.Owner);
+  Result.Parent := P;
+  Result.Kind := K;
+  Result.Icon := Ico;
+  Result.Caption := Cap;
+  Result.Height := S(32);
+  Result.FitWidth;
+  Result.SetBounds(X, Y, Result.Width, S(32));
+  Result.OnClick := Ev;
+end;
+
+procedure TMainForm.BuildSettingsTab;
+var
+  box: TScrollBox;
+  bar: TPanel;
+  b: TTckButton;
+  y, lx, fx, fw, i: Integer;
+  ka: TKitAction;
+
+  function KitNote(const T: string; H: Integer): TLabel;
+  begin
+    Result := TLabel.Create(Self);
+    Result.Parent := box;
+    Result.AutoSize := False;
+    Result.WordWrap := True;
+    Result.ShowAccelChar := False;
+    Result.Font.Color := ClrMuted;
+    Result.Caption := T;
+    Result.SetBounds(lx, y - S(4), S(760), S(H));
+    Inc(y, S(H) + S(4));
+  end;
+
+  procedure Page(const ACap, AIcon: string);
+  var
+    pg: TPanel;
+  begin
+    if box <> nil then
+      with TLabel.Create(Self) do
+      begin
+        Parent := box;
+        Caption := ' ';
+        SetBounds(lx, y + S(16), S(10), S(10));
+      end;
+    if ACap = '' then
+      Exit;
+    pg := SetNav.AddPage(ACap, AIcon);
+    box := TScrollBox.Create(Self);
+    box.Parent := pg;
+    box.Align := alClient;
+    box.BorderStyle := bsNone;
+    box.Color := clWhite;
+    box.HorzScrollBar.Visible := False;
+    box.VertScrollBar.Tracking := True;
+    y := S(6);
+  end;
+
+  procedure Sec(const T: string);
+  var
+    l: TLabel;
+  begin
+    Inc(y, S(10));
+    l := TLabel.Create(Self);
+    l.Parent := box;
+    l.ShowAccelChar := False;
+    l.Caption := T;
+    l.Font.Name := UIFontHead;
+    l.Font.Style := [fsBold];
+    l.Font.Size := FS(10);
+    l.Font.Color := ClrInk;
+    l.SetBounds(lx, y, S(600), S(22));
+    Inc(y, S(30));
+  end;
+
+  procedure Lb(const T: string);
+  var
+    l: TLabel;
+  begin
+    l := TLabel.Create(Self);
+    l.Parent := box;
+    l.Caption := T;
+    l.ShowAccelChar := False;
+    l.Font.Color := ClrText;
+    l.AutoSize := False;
+    l.WordWrap := True;
+    l.SetBounds(lx, y + S(4), fx - lx - S(12), S(40));
+  end;
+
+  procedure Note(const T: string);
+  var
+    l: TLabel;
+  begin
+    l := TLabel.Create(Self);
+    l.Parent := box;
+    l.AutoSize := False;
+    l.WordWrap := True;
+    l.ShowAccelChar := False;
+    l.Caption := T;
+    l.Font.Size := FS(8);
+    l.Font.Color := ClrMuted;
+    l.SetBounds(fx, y - S(4), fw, S(18) * (1 + Length(T) div 90));
+    Inc(y, l.Height + S(4));
+  end;
+
+  function Ed(const T: string; const N: string = ''): TEdit;
+  begin
+    Lb(T);
+    Result := TEdit.Create(Self);
+    Result.Parent := box;
+    Result.SetBounds(fx, y, fw, S(28));
+    Inc(y, S(36));
+    if N <> '' then
+      Note(N);
+  end;
+
+  function Me(const T: string; H: Integer; const N: string = ''): TMemo;
+  begin
+    Lb(T);
+    Result := TMemo.Create(Self);
+    Result.Parent := box;
+    Result.ScrollBars := ssAutoVertical;
+    Result.SetBounds(fx, y, fw, S(H));
+    Inc(y, S(H) + S(8));
+    if N <> '' then
+      Note(N);
+  end;
+
+  function Co(const T: string; const Items: array of string; const N: string = ''): TTckCombo;
+  var
+    it: string;
+  begin
+    Lb(T);
+    Result := TTckCombo.Create(Self);
+    Result.Parent := box;
+    Result.Style := csDropDownList;
+    for it in Items do
+      Result.Items.Add(it);
+    Result.SetBounds(fx, y, S(360), S(28));
+    Inc(y, S(36));
+    if N <> '' then
+      Note(N);
+  end;
+
+  function Sp(const T: string; AMin, AMax: Integer; const N: string = ''): TTckSpin;
+  begin
+    Lb(T);
+    Result := TTckSpin.Create(Self);
+    Result.Parent := box;
+    Result.MinValue := AMin;
+    Result.MaxValue := AMax;
+    Result.SetBounds(fx, y, S(140), S(28));
+    Inc(y, S(36));
+    if N <> '' then
+      Note(N);
+  end;
+
+  function Cb(const T: string; const N: string = ''): TCheckBox;
+  begin
+    Result := TCheckBox.Create(Self);
+    Result.Parent := box;
+    Result.Caption := T;
+    Result.SetBounds(fx, y, fw, S(24));
+    Inc(y, S(30));
+    if N <> '' then
+      Note(N);
+  end;
+
+  { nút + nhãn trạng thái bên phải }
+  procedure UpdRow(const Cap, Ico: string; Ev: TNotifyEvent; out L: TLabel);
+  var
+    bt: TTckButton;
+  begin
+    bt := TTckButton.Create(Self);
+    bt.Parent := box;
+    bt.Kind := bkLight;
+    bt.Icon := Ico;
+    bt.Caption := Cap;
+    bt.Height := S(32);
+    bt.FitWidth;
+    bt.SetBounds(fx, y, Max(bt.Width, S(190)), S(32));
+    bt.OnClick := Ev;
+    L := TLabel.Create(Self);
+    L.Parent := box;
+    L.ShowAccelChar := False;
+    L.AutoSize := False;
+    L.WordWrap := True;
+    L.Font.Size := FS(8);
+    L.Font.Color := ClrMuted;
+    L.SetBounds(fx + bt.Width + S(12), y, fw - bt.Width - S(12) + S(200), S(34));
+    Inc(y, S(40));
+  end;
+
+  procedure Wide(const T: string; Clr: TColor; H: Integer);
+  begin
+    Lb('');
+    with TLabel.Create(Self) do
+    begin
+      Parent := box;
+      AutoSize := False;
+      WordWrap := True;
+      ShowAccelChar := False;
+      Caption := T;
+      Font.Color := Clr;
+      SetBounds(lx, y, fx + fw - lx, S(H));
+    end;
+    Inc(y, S(H) + S(8));
+  end;
+
+begin
+  TsSettings := Pages.AddTabSheet;
+  TsSettings.Caption := _('Cài đặt');
+  bar := MkBar(TsSettings);
+  b := MkBtn(bar, _('Lưu cài đặt'), 'check', bkPrimary, @SaveSettingsClick);
+  b.Upper := True;
+  SetNav := TTckSubNav.CreateNav(Self, TsSettings, True);
+  box := nil;
+  lx := S(24);
+  fx := S(300);
+  fw := S(480);
+  y := S(6);
+
+  Page(_('Chung'), 'settings-2');
+  Sec(_('Giao diện'));
+  CLang := Co(_('Ngôn ngữ'), [_('Theo hệ thống'), 'Tiếng Việt', 'English'],  {noi18n}
+    _('Đổi nhanh bằng nút trên thanh đầu. App tự mở lại để áp dụng.'));
+  CZoom := Co(_('Cỡ chữ & giao diện'), []);
+  for i := 0 to High(UI_ZOOMS) do
+    CZoom.Items.Add(IntToStr(UI_ZOOMS[i]) + '%');
+  XAnim := Cb(_('Hiệu ứng thẻ Dọn dẹp (màn hình bừa bộn, robot dọn rác)'),
+    _('Tắt nếu máy yếu hoặc bạn muốn giao diện tĩnh – số liệu vẫn y nguyên.'));
+  XPromo := Cb(_('Hiện ô giới thiệu app tinsoftware ở thanh trạng thái'));
+  Sec(_('Cập nhật tCleanKit'));
+  XAutoUpd := Cb(_('Tự kiểm tra bản mới khi mở app'), _('Cách lần kiểm tra trước ít nhất 6 giờ.'));
+  XAutoInst := Cb(_('Tự tải & cài bản mới'),
+    _('Tải ở nền; khi không quét / dọn sẽ đếm ngược 10 giây rồi tCleanKit tự mở lại bản mới (bấm Để sau thì cài khi thoát app).'));
+  Note(Format(_('Đang dùng bản %s. Bản mới lấy từ trang phát hành chính thức (GitHub Releases), kiểm tra mã SHA-256 trước khi cài.'), [AppVersion]));
+  UpdRow(_('Kiểm tra cập nhật'), 'cloud-download', @SCheckUpdate, LblUpd);
+  UpdRow(_('Dọn dẹp bản cũ'), 'trash-2', @SCleanUpdates, LblClean);
+  ShowLeftovers;
+  EProxy := Ed(_('Proxy (khi kiểm tra bản mới)'), _('VD http://proxy.congty.vn:3128 – để trống nếu không dùng.'));
+  Sec(_('Bộ quy tắc dọn'));
+  XRulesUpd := Cb(_('Tự tải bộ quy tắc mới (đường dẫn rác của ứng dụng mới / bản mới)'),
+    _('Bộ quy tắc là dữ liệu (JSON), không phải chương trình – tải từ tinsoftware.net, kiểm tra hợp lệ trước khi dùng.'));
+  UpdRow(_('Tải bộ quy tắc mới'), 'cloud-download', @RulesUpdateClick, LblRules);
+  Sec(_('Bản quyền Pro'));
+  Note(_('Quét & dọn tay mọi nhóm rác, cách ly & hoàn tác, Zalo, phần mềm cũ, MCP chỉ đọc, dòng lệnh luôn miễn phí. Pro: lịch dọn tự động, gói máy chủ, gộp model AI trùng, cho trợ lý AI dọn, báo cáo sạch.'));
+  UpdRow(_('Kích hoạt Pro'), 'key', @SProActivate, LblPro);
+  LblPro.Caption := ProStatusText;
+  LblPro.Font.Color := ProStateColor;
+
+  Page(_('Dọn dẹp & an toàn'), 'shield-check');
+  Sec(_('Cách dọn'));
+  CMode := Co(_('Tệp đã chọn sẽ'), [_('Theo mức an toàn (khuyên dùng)'), _('Luôn cách ly trước'), _('Vào Thùng rác của hệ điều hành'),
+    _('Xoá hẳn')], _('Theo mức an toàn: mục An toàn (bộ nhớ đệm, tệp tạm) xoá hẳn; mục Cân nhắc / Chuyên gia vào cách ly để hoàn tác được.'));
+  SQuarDays := Sp(_('Giữ cách ly (ngày)'), 1, 90, _('Quá hạn thì tự xả (xoá hẳn) để lấy lại chỗ. Trước đó bấm Hoàn tác ở thẻ Lịch sử & cách ly.'));
+  Sec(_('Loại trừ'));
+  MExcl := Me(_('Không bao giờ quét / dọn'), 110, _('Mỗi dòng một thư mục hoặc tệp (VD dự án đang làm, thư mục bộ đệm bạn muốn giữ). Dữ liệu cá nhân – chỉ lưu trên máy này.'));
+  MExcl.Font.Color := HexToColor(HexMy);
+  MAiDirs := Me(_('Thư mục model AI tự thêm'), 80, _('ComfyUI, Stable Diffusion WebUI, thư mục model riêng… mỗi dòng một thư mục.'));
+  MAiDirs.Font.Color := HexToColor(HexMy);
+  Sec(_('Cam kết an toàn'));
+  Wide(_(ScopeNote), ClrOk, 60);
+  Wide(_(PrivacyNote), ClrText, 44);
+  Lb(_('Thư mục dữ liệu'));
+  b := TTckButton.Create(Self);
+  b.Parent := box;
+  b.Kind := bkLight;
+  b.Icon := 'folder-open';
+  b.Caption := DataDir;
+  b.Height := S(32);
+  b.FitWidth;
+  b.SetBounds(fx, y, Min(b.Width, fw), S(32));
+  b.OnClick := @DataDirClick;
+  Inc(y, S(44));
+
+  Page(_('Lịch tự động'), 'calendar-clock');
+  Sec(_('Dọn tự động') + ProSuffix);
+  Note(_('Hệ điều hành tự chạy tCleanKit-cli --auto theo lịch (Task Scheduler / systemd / launchd) – không cần mở app. Chỉ dọn mục An toàn đang chọn, ghi lịch sử như lần dọn tay.'));
+  XSchedOn := Cb(_('Bật lịch dọn tự động'));
+  CSchedKind := Co(_('Lặp lại'), [_('Hằng ngày'), _('Hằng tuần'), _('Hằng tháng')]);
+  SSchedDay := Sp(_('Ngày'), 0, 28, _('Hằng tuần: 0 = Chủ nhật, 1 = Thứ Hai … 6 = Thứ Bảy. Hằng tháng: ngày 1–28.'));
+  SSchedHour := Sp(_('Giờ'), 0, 23);
+  XSchedIdle := Cb(_('Chỉ chạy khi máy rảnh (không dùng 10 phút)'));
+  XSchedAc := Cb(_('Chỉ chạy khi đang cắm sạc (máy xách tay)'));
+  SSchedFree := Sp(_('Chỉ dọn khi ổ hệ thống trống dưới (%)'), 0, 90, _('0 = lần nào cũng dọn.'));
+  b := MkBtnAt(box, _('Đặt lịch'), 'calendar-clock', bkPrimary, @SchedApplyClick, fx, y);
+  MkBtnAt(box, _('Gỡ lịch'), 'x', bkLight, @SchedRemoveClick, b.Left + b.Width + S(10), y);
+  Inc(y, S(44));
+  LblSched := KitNote('', 22);
+  LblSched.Left := fx;
+  LblSched.Width := fw;
+
+  Page(_('Trợ lý AI (MCP)'), 'bot');
+  Sec(_('Trợ lý AI qua MCP'));
+  Wide(_('tCleanKit có máy chủ MCP (Model Context Protocol): Claude Desktop, VS Code, Cursor… xem ổ đĩa, quét rác, giải thích quy tắc, kho model AI, lịch sử dọn ngay trong cuộc trò chuyện.') +
+    ' ' + _('Dữ liệu chỉ đi tới trợ lý AI bạn dùng, không qua tinsoftware.'), ClrText, 60);
+  Lb(_('Cấu hình mẫu (claude_desktop_config.json)'));
+  MMcpCfg := TMemo.Create(Self);
+  MMcpCfg.Parent := box;
+  MMcpCfg.ReadOnly := True;
+  MMcpCfg.ScrollBars := ssAutoBoth;
+  MMcpCfg.Text := McpConfigSnippet;
+  MMcpCfg.SetBounds(fx, y, fw, S(150));
+  Inc(y, S(158));
+  MkBtnAt(box, _('Sao chép cấu hình'), 'clipboard-copy', bkLight, @CopyMcpClick, fx, y);
+  Inc(y, S(44));
+  XMcpWrite := Cb(_('Cho trợ lý AI dọn & hoàn tác') + ProSuffix,
+    _('Luôn 2 bước: trợ lý lập kế hoạch kèm mã xác nhận, bạn đồng ý thì mới dọn. Tắt = trợ lý chỉ xem.'));
+
+  { tKit Link – bố cục & chữ giống hệt tFolderAudit / tNetKit / tVideoAuto: skill tkit-link mục 6a }
+  Page(KitLinkTitle, KIT_LINK_ICON);
+  Sec(KitLinkTitle);
+  KitNote(KitLinkIntro, 62);
+  for i := 0 to High(KIT_APPS) do
+  begin
+    if KIT_APPS[i].Key = 'tck' then   {noi18n}
+      Continue;
+    Sec(KIT_APPS[i].Name);
+    KitNote(KitAppDesc(KIT_APPS[i].Key), 40);
+    FKitLbl[i] := KitNote('', 22);
+    b := nil;
+    for ka := Low(TKitAction) to High(TKitAction) do
+    begin
+      if b = nil then
+        b := MkBtnAt(box, KitActionCaption(ka), KIT_ACTION_ICON[ka], bkPrimary, @KitActClick, lx, y)
+      else
+        b := MkBtnAt(box, KitActionCaption(ka), KIT_ACTION_ICON[ka], bkLight, @KitActClick, b.Left + b.Width + S(10), y);
+      b.Tag := i * 10 + Ord(ka);
+    end;
+    Inc(y, S(44));
+  end;
+  RefreshKitApps;
+  Page('', '');
+end;
+
+{ ---------- bố cục ---------- }
+
+procedure TMainForm.LayoutHeader;
+var
+  x: Integer;
+
+  procedure Put(B: TTckButton);
+  begin
+    if not B.Visible then
+      Exit;
+    B.Height := S(34);
+    B.FitWidth;
+    B.SetBounds(x, S(13), B.Width, S(34));
+    Inc(x, B.Width + IfThen(B = BtnUpd, S(10), S(4)));
+  end;
+
+begin
+  x := S(10);
+  Put(BtnUpd);
+  Put(BtnLang);
+  Put(BtnZoom);
+  Put(BtnHelp);
+  Put(BtnAbout);
+  Put(BtnSettings);
+  HdrBar.Width := x + S(2);
+end;
+
+procedure TMainForm.StatusResize(Sender: TObject);
+var
+  r, h, th: Integer;
+begin
+  r := StatusBar.ClientWidth;
+  h := StatusBar.ClientHeight;
+  if Promo.Visible then
+  begin
+    Promo.Width := Promo.PreferredWidth(Max(S(200), StatusBar.ClientWidth div 3));
+    Promo.SetBounds(r - Promo.Width, 0, Promo.Width, h);
+    r := Promo.Left - S(10);
+  end
+  else
+    Dec(r, S(12));
+  th := LblStatus.Canvas.TextHeight('Ag');
+  LblStatus.SetBounds(S(12), (h - th) div 2, Max(S(100), r - S(12)), th + S(2));
+end;
+
+procedure TMainForm.DiskResize(Sender: TObject);
+var
+  i, n, x, w, tw: Integer;
+begin
+  n := 0;
+  for i := 0 to High(DiskBars) do
+    if DiskBars[i].Visible then
+      Inc(n);
+  tw := LblMode.Canvas.TextWidth(LblMode.Caption) + S(8);
+  LblMode.SetBounds(DiskBox.ClientWidth - tw - S(16), (DiskBox.ClientHeight - LblMode.Canvas.TextHeight('Ag')) div 2,
+    tw, LblMode.Canvas.TextHeight('Ag') + S(2));
+  if n = 0 then
+    Exit;
+  w := Min(S(360), (LblMode.Left - S(30)) div n - S(12));
+  x := S(16);
+  for i := 0 to High(DiskBars) do
+    if DiskBars[i].Visible then
+    begin
+      DiskBars[i].SetBounds(x, S(8), w, DiskBox.ClientHeight - S(16));
+      Inc(x, w + S(12));
+    end;
+end;
+
+procedure TMainForm.SetStatus(const Msg: string);
+begin
+  LblStatus.Caption := Msg;
+end;
+
+procedure TMainForm.RefreshDisks;
+var
+  d: TDiskInfos;
+  i: Integer;
+  used: Double;
+begin
+  if FDemo then
+  begin
+    SetLength(d, 2);
+    d[0].Path := {$IFDEF WINDOWS}'C:\'{$ELSE}'/'{$ENDIF};
+    d[0].Total := Int64(256) * 1024 * 1024 * 1024;
+    d[0].Free := Int64(19) * 1024 * 1024 * 1024 + 300 * 1024 * 1024;
+    d[1].Path := {$IFDEF WINDOWS}'D:\'{$ELSE}'/home'{$ENDIF};
+    d[1].Total := Int64(931) * 1024 * 1024 * 1024;
+    d[1].Free := Int64(412) * 1024 * 1024 * 1024;
+  end
+  else
+    d := Disks;
+  for i := 0 to High(DiskBars) do
+  begin
+    DiskBars[i].Visible := i <= High(d);
+    if i > High(d) then
+      Continue;
+    used := 100 - d[i].Free * 100 / Max(1, d[i].Total);
+    DiskBars[i].SetData(used, Format(_('Ổ %s · trống %s / %s'), [IfThen(d[i].Path = '/', '/', ExcludeTrailingPathDelimiter(d[i].Path)), HumanBytes(d[i].Free), HumanBytes(d[i].Total)]),
+      90);
+  end;
+  case Store.Settings.CleanMode of
+    CM_QUARANTINE: LblMode.Caption := _('Cách dọn: luôn cách ly trước');
+    CM_RECYCLE: LblMode.Caption := _('Cách dọn: vào Thùng rác');
+    CM_DELETE: LblMode.Caption := _('Cách dọn: xoá hẳn');
+  else
+    LblMode.Caption := Format(_('Cách dọn: theo mức an toàn · cách ly %d ngày'), [Store.Settings.QuarantineDays]);
+  end;
+  DiskResize(nil);
+end;
+
+procedure TMainForm.RefreshIdle;
+var
+  l1, l2: string;
+  k: Integer;
+begin
+  k := High(Store.Runs);
+  if k >= 0 then
+    l1 := Format(_('Lần dọn trước: %s · %s'), [FormatDateTime('dd/mm/yyyy hh:nn', Store.Runs[k].At),
+      HumanBytes(Store.Runs[k].Bytes)])
+  else
+    l1 := _('Chưa dọn lần nào – quét chỉ xem, chưa xoá gì.');
+  l2 := Format(_('Tổng đã giải phóng: %s · bấm nút hoặc F5'), [HumanBytes(TotalFreed)]);
+  Stage.SetIdleInfo(l1, l2);
+end;
+
+{ ---------- quét & dọn ---------- }
+
+function TMainForm.ResultOf(RuleIdx: Integer): TRuleResult;
+var
+  r: TRuleResult;
+begin
+  for r in FResults do
+    if r.RuleIdx = RuleIdx then
+      Exit(r);
+  Result := nil;
+end;
+
+function TMainForm.SelBytes: Int64;
+begin
+  Result := TotalBytes(FResults, True);
+end;
+
+function TMainForm.SelFiles: Int64;
+begin
+  Result := TotalFiles(FResults, True);
+end;
+
+procedure TMainForm.StartScan;
+var
+  idx: TIntegerArray;
+  i: Integer;
+begin
+  if (FScanTh <> nil) or (FCleanTh <> nil) or (FDemoMode <> 0) then
+    Exit;
+  FreeResults(FResults);
+  FScanned := False;
+  Pages.ActivePage := TsClean;
+  Stage.SetState(ssScanning);
+  SetStatus(_('Đang quét… (Esc để dừng)'));
+  if FDemo then
+  begin
+    FDemoMode := 1;
+    FDemoT := 0;
+    Exit;
+  end;
+  idx := nil;
+  for i in ApplicableIdx do
+    if not (Rules[i].Pro and not ProAllowed(pfServer)) then
+    begin
+      SetLength(idx, Length(idx) + 1);
+      idx[High(idx)] := i;
+    end;
+  FScanTh := TScanThread.Create(idx, Store.Settings.Excludes);
+end;
+
+procedure TMainForm.StopScan;
+begin
+  if FScanTh <> nil then
+  begin
+    FScanTh.Job.Cancel;
+    SetStatus(_('Đang dừng…'));
+  end
+  else if FDemoMode = 1 then
+    FDemoT := 1000;
+end;
+
+procedure TMainForm.PushFound;
+var
+  g: array of TStageGroup;
+  t: TStageGroup;
+  r: TRuleResult;
+  i, k: Integer;
+begin
+  g := nil;
+  for r in FResults do
+  begin
+    if not r.Selected or (r.Bytes <= 0) or (r.Rule.Kind = rkReport) then
+      Continue;
+    k := -1;
+    for i := 0 to High(g) do
+      if g[i].Icon = GroupIcon(r.Rule.Group) then
+        k := i;
+    if k < 0 then
+    begin
+      SetLength(g, Length(g) + 1);
+      k := High(g);
+      g[k].Name := GroupName(r.Rule.Group);
+      g[k].Icon := GroupIcon(r.Rule.Group);
+      g[k].Bytes := 0;
+    end;
+    Inc(g[k].Bytes, r.Bytes);
+  end;
+  // nhóm lớn trước
+  for i := 0 to High(g) - 1 do
+    for k := i + 1 to High(g) do
+      if g[k].Bytes > g[i].Bytes then
+      begin
+        t := g[i];
+        g[i] := g[k];
+        g[k] := t;
+      end;
+  Stage.SetFound(SelBytes, SelFiles, g);
+end;
+
+procedure TMainForm.ScanFinished;
+var
+  cancelled: Boolean;
+begin
+  if FScanTh <> nil then
+  begin
+    FScanTh.WaitFor;
+    cancelled := FScanTh.Job.Cancelled;
+    FResults := FScanTh.Job.Results;
+    FScanTh.Job.Results := nil;
+    FreeAndNil(FScanTh);
+  end
+  else
+    cancelled := False;
+  ApplySelection(FResults, nil);
+  FScanned := True;
+  Store.Settings.LastScanBytes := SelBytes;
+  Store.Settings.LastScanAt := Now;
+  if not FDemo then
+    Store.Save;
+  RefreshRules;
+  RefreshGroupList(LvDev, ['ai', 'dev']);
+  RefreshGroupList(LvApps, ['apps']);
+  PushFound;
+  Stage.SetState(ssMessy);
+  if cancelled then
+    SetStatus(Format(_('Đã dừng quét. Tìm thấy %s có thể dọn.'), [HumanBytes(SelBytes)]))
+  else
+    SetStatus(Format(_('Quét xong: %s có thể dọn (%d tệp). Xem từng mục ở thẻ Chi tiết.'), [HumanBytes(SelBytes),
+      SelFiles]));
+end;
+
+procedure TMainForm.StartClean;
+var
+  r: TRuleResult;
+  txt, run: string;
+  nq, nd, nr, nc: Int64;
+  act: string;
+begin
+  if (FScanTh <> nil) or (FCleanTh <> nil) or (FDemoMode <> 0) then
+    Exit;
+  if not FScanned then
+  begin
+    StartScan;
+    Exit;
+  end;
+  if SelBytes <= 0 then
+  begin
+    SetStatus(_('Chưa chọn mục nào có rác để dọn.'));
+    Exit;
+  end;
+  nq := 0;
+  nd := 0;
+  nr := 0;
+  nc := 0;
+  run := '';
+  for r in FResults do
+    if r.Selected and r.Available and (r.Rule.Kind <> rkReport) and not r.NeedAdmin then
+    begin
+      if r.Running <> '' then
+        run := run + IfThen(run <> '', ', ', '') + r.Running;
+      act := ActionFor(r.Rule, Store.Settings.CleanMode);
+      if act = 'quarantine' then
+        Inc(nq, Max(r.Bytes, 0))
+      else if act = 'recycle' then
+        Inc(nr, Max(r.Bytes, 0))
+      else if act = 'command' then
+        Inc(nc)
+      else
+        Inc(nd, Max(r.Bytes, 0));
+    end;
+  txt := Format(_('Dọn %s (%d tệp) trong các mục đã chọn?'), [HumanBytes(SelBytes), SelFiles]) + LineEnding + LineEnding;
+  if nd > 0 then
+    txt := txt + '• ' + Format(_('Xoá hẳn %s (bộ nhớ đệm, tệp tạm – ứng dụng tự tạo lại khi cần)'), [HumanBytes(nd)]) + LineEnding;
+  if nq > 0 then
+    txt := txt + '• ' + Format(_('Cách ly %s trong %d ngày – hoàn tác được ở thẻ Lịch sử & cách ly'), [HumanBytes(nq),
+      Store.Settings.QuarantineDays]) + LineEnding;
+  if nr > 0 then
+    txt := txt + '• ' + Format(_('Chuyển %s vào Thùng rác'), [HumanBytes(nr)]) + LineEnding;
+  if nc > 0 then
+    txt := txt + '• ' + Format(_('Chạy %d lệnh dọn của hệ thống / công cụ (DISM, journalctl, docker…)'), [nc]) + LineEnding;
+  if run <> '' then
+    txt := txt + LineEnding + Format(_('Đang mở: %s – các mục của ứng dụng này sẽ được bỏ qua. Đóng ứng dụng rồi quét lại nếu muốn dọn cả phần đó.'), [run]);
+  txt := txt + LineEnding + _('Tệp đang được dùng sẽ tự bỏ qua. Không đụng tới tài liệu, ảnh, tin nhắn của bạn.');
+  if not AskConfirm(Self, _('Dọn rác'), txt, _('Dọn ngay'), 'brush-cleaning') then
+    Exit;
+  Pages.ActivePage := TsClean;
+  PushFound;
+  Stage.SetState(ssCleaning);
+  SetStatus(_('Đang dọn…'));
+  if FDemo then
+  begin
+    FDemoMode := 2;
+    FDemoT := 0;
+    Exit;
+  end;
+  FCleanTh := TCleanThread.Create(FResults, 'gui');
+end;
+
+procedure TMainForm.CleanFinished;
+var
+  i: Integer;
+begin
+  if FCleanTh <> nil then
+  begin
+    FCleanTh.WaitFor;
+    FLastRun := FCleanTh.Job.Run;
+    FreeAndNil(FCleanTh);
+  end;
+  Stage.SetCleanDone(FLastRun.Bytes, FLastRun.Files, FLastRun.Quarantined, FLastRun.Failed);
+  FreeResults(FResults);
+  FScanned := False;
+  if not FDemo then
+    Store.LoadRuns;
+  RefreshRules;
+  RefreshGroupList(LvDev, ['ai', 'dev']);
+  RefreshGroupList(LvApps, ['apps']);
+  RefreshHistory;
+  RefreshDisks;
+  RefreshIdle;
+  SetStatus(Format(_('Đã dọn %s (%d tệp). Đang cách ly %s.'), [HumanBytes(FLastRun.Bytes), FLastRun.Files,
+    HumanBytes(FLastRun.Quarantined)]) + IfThen(FLastRun.Failed > 0, ' ' + Format(_('%d mục đang dùng nên bỏ qua.'),
+    [FLastRun.Failed]), ''));
+  i := 0;
+  if i > 0 then;
+end;
+
+procedure TMainForm.StageMain(Sender: TObject);
+begin
+  case Stage.State of
+    ssIdle: StartScan;
+    ssScanning: StopScan;
+    ssMessy: StartClean;
+  end;
+end;
+
+procedure TMainForm.StageDetails(Sender: TObject);
+begin
+  Pages.ActivePage := TsRules;
+end;
+
+procedure TMainForm.StageUndo(Sender: TObject);
+var
+  ok, fail: Integer;
+begin
+  if FDemo or (FLastRun.Id = '') then
+    Exit;
+  if not AskConfirm(Self, _('Hoàn tác'), Format(_('Trả %s đang cách ly của lần dọn vừa rồi về chỗ cũ?'),
+    [HumanBytes(FLastRun.Quarantined)]), _('Hoàn tác'), 'undo-2') then
+    Exit;
+  UndoRun(FLastRun.Id, ok, fail);
+  Store.LoadRuns;
+  RefreshHistory;
+  RefreshDisks;
+  RefreshIdle;
+  Stage.SetState(ssIdle);
+  SetStatus(Format(_('Đã trả lại %d tệp, %d tệp không trả được (đã có tệp mới cùng tên).'), [ok, fail]));
+end;
+
+procedure TMainForm.StageRescan(Sender: TObject);
+begin
+  Stage.SetState(ssIdle);
+  StartScan;
+end;
+
+procedure TMainForm.ScanClick(Sender: TObject);
+begin
+  if FScanTh <> nil then
+    StopScan
+  else
+    StartScan;
+end;
+
+procedure TMainForm.CleanClick(Sender: TObject);
+begin
+  StartClean;
+end;
+
+function TMainForm.DemoResults: TRuleResults;
+const
+  // dung lượng mẫu (MB) theo nhóm – ảnh chụp lặp lại được, không đọc ổ đĩa thật
+  MB: array[0..5] of Integer = (900, 380, 260, 2100, 1400, 0);
+var
+  i, g: Integer;
+  r: TRuleResult;
+  seed: Cardinal;
+begin
+  Result := nil;
+  seed := 7;
+  for i in ApplicableIdx do
+  begin
+    if Rules[i].Pro then
+      Continue;
+    r := TRuleResult.Create(i);
+    seed := seed * 1103515245 + 12345;
+    g := Max(0, GroupIndex(Rules[i].Group));
+    r.Available := (seed shr 16) mod 5 <> 0;
+    if r.Available then
+    begin
+      r.Bytes := Int64(MB[Min(g, 5)]) * 1024 * 1024 * Int64((seed shr 8) mod 100 + 5) div 100;
+      r.Count := (seed shr 4) mod 900 + 12;
+    end;
+    if Rules[i].Kind = rkCommand then
+      r.Bytes := -1;
+    if (Rules[i].Kind = rkZaloCache) or (Rules[i].Id = 'br.chrome') then   {noi18n}
+      r.Running := '';
+    SetLength(Result, Length(Result) + 1);
+    Result[High(Result)] := r;
+  end;
+end;
+
+{ demo: quét / dọn giả theo nhịp đồng hồ – không đụng ổ đĩa }
+procedure TMainForm.DemoTick;
+var
+  tot, b: Int64;
+  r: TRuleResult;
+begin
+  Inc(FDemoT);
+  if FDemoMode = 1 then
+  begin
+    if FResults = nil then
+      FResults := DemoResults;
+    tot := 0;
+    for r in FResults do
+      if r.Bytes > 0 then
+        Inc(tot, r.Bytes);
+    b := Round(tot * Min(1, FDemoT / 14));
+    Stage.SetScanProgress(Min(1, FDemoT / 14), b, Round(1800 * Min(1, FDemoT / 14)),
+      RuleName(FResults[Min(High(FResults), FDemoT * Length(FResults) div 14)].Rule));
+    if FDemoT >= 14 then
+    begin
+      FDemoMode := 0;
+      ScanFinished;
+    end;
+  end
+  else if FDemoMode = 2 then
+  begin
+    tot := SelBytes;
+    Stage.SetCleanProgress(Min(1, FDemoT / 12), Round(tot * Min(1, FDemoT / 12)), '');
+    if FDemoT >= 12 then
+    begin
+      FDemoMode := 0;
+      FLastRun := Default(TRunInfo);
+      FLastRun.Id := NewRunId;
+      FLastRun.Bytes := tot;
+      FLastRun.Files := SelFiles;
+      FLastRun.Quarantined := tot div 9;
+      FLastRun.Freed := tot - FLastRun.Quarantined;
+      CleanFinished;
+    end;
+  end;
+end;
+
+{ ---------- Chi tiết ---------- }
+
+procedure TMainForm.RefreshRules;
+var
+  gi, i, k: Integer;
+  it: TListItem;
+  r: TRule;
+  res: TRuleResult;
+  f, gname: string;
+  gb: Int64;
+  any: Boolean;
+begin
+  FUpdating := True;
+  LvRules.Items.BeginUpdate;
+  try
+    LvRules.Items.Clear;
+    FRowRule := nil;
+    f := LowerCase(Trim(EFilter.Text));
+    for gi := 0 to High(Groups) do
+    begin
+      any := False;
+      gb := 0;
+      for i in ApplicableIdx do
+        if Rules[i].Group = Groups[gi].Id then
+        begin
+          res := ResultOf(i);
+          if (res <> nil) and (res.Bytes > 0) and (Rules[i].Kind <> rkReport) then
+            Inc(gb, res.Bytes);
+        end;
+      for i in ApplicableIdx do
+      begin
+        r := Rules[i];
+        if r.Group <> Groups[gi].Id then
+          Continue;
+        if (f <> '') and (Pos(f, LowerCase(RuleName(r) + ' ' + r.Id + ' ' + RuleDesc(r))) = 0) then
+          Continue;
+        if not any then
+        begin
+          gname := GroupName(Groups[gi].Id);
+          it := LvRules.Items.Add;
+          it.Caption := gname;
+          it.SubItems.Add('');
+          it.SubItems.Add(IfThen(FScanned, HumanBytes(gb), ''));
+          it.SubItems.Add('');
+          it.SubItems.Add('');
+          SetLength(FRowRule, Length(FRowRule) + 1);
+          FRowRule[High(FRowRule)] := -1 - gi;
+          any := True;
+        end;
+        res := ResultOf(i);
+        it := LvRules.Items.Add;
+        it.Caption := '   ' + RuleName(r) + IfThen(r.Pro, ' · PRO', '');   {noi18n}
+        it.SubItems.Add(RiskName(r.Risk));
+        if res = nil then
+          it.SubItems.Add(IfThen(FScanned, '–', ''))
+        else if r.Kind = rkReport then
+          it.SubItems.Add(HumanBytes(res.Bytes) + ' · ' + _('chỉ báo'))
+        else if res.Bytes < 0 then
+          it.SubItems.Add(_('chưa rõ'))
+        else if not res.Available then
+          it.SubItems.Add('–')
+        else
+          it.SubItems.Add(HumanBytes(res.Bytes));
+        if (res <> nil) and (res.Count > 0) then
+          it.SubItems.Add(IntToStr(res.Count))
+        else
+          it.SubItems.Add('');
+        if res = nil then
+          it.SubItems.Add('')
+        else if res.NeedAdmin then
+          it.SubItems.Add(_('cần quyền quản trị'))
+        else if res.Running <> '' then
+          it.SubItems.Add(Format(_('đóng %s trước'), [res.Running]))
+        else
+          it.SubItems.Add(res.Note);
+        it.Checked := Store.RuleSelected(r.Id, r.DefaultOn);
+        SetLength(FRowRule, Length(FRowRule) + 1);
+        FRowRule[High(FRowRule)] := i;
+      end;
+    end;
+    // dòng tiêu đề nhóm: tích khi mọi mục trong nhóm đang chọn
+    for k := 0 to LvRules.Items.Count - 1 do
+      if FRowRule[k] < 0 then
+      begin
+        any := True;
+        i := k + 1;
+        while (i < LvRules.Items.Count) and (FRowRule[i] >= 0) do
+        begin
+          if not LvRules.Items[i].Checked then
+            any := False;
+          Inc(i);
+        end;
+        LvRules.Items[k].Checked := any;
+      end;
+  finally
+    LvRules.Items.EndUpdate;
+    FUpdating := False;
+  end;
+  UpdateSelLabel;
+end;
+
+procedure TMainForm.UpdateSelLabel;
+begin
+  if FScanned then
+    LblSel.Caption := Format(_('Đã chọn: %s · %d tệp'), [HumanBytes(SelBytes), SelFiles])
+  else
+    LblSel.Caption := _('Chưa quét – bấm Quét để xem dung lượng từng mục');
+end;
+
+procedure TMainForm.RulesChecked(Sender: TObject; Item: TListItem);
+var
+  k, i: Integer;
+  res: TRuleResult;
+  on: Boolean;
+begin
+  if FUpdating or (Item = nil) then
+    Exit;
+  k := Item.Index;
+  if (k < 0) or (k > High(FRowRule)) then
+    Exit;
+  on := Item.Checked;
+  FUpdating := True;
+  try
+    if FRowRule[k] < 0 then
+    begin
+      // tích dòng nhóm = tích / bỏ cả nhóm
+      i := k + 1;
+      while (i < LvRules.Items.Count) and (FRowRule[i] >= 0) do
+      begin
+        LvRules.Items[i].Checked := on;
+        Store.SetRuleSelected(Rules[FRowRule[i]].Id, on, Rules[FRowRule[i]].DefaultOn);
+        res := ResultOf(FRowRule[i]);
+        if res <> nil then
+          res.Selected := on;
+        Inc(i);
+      end;
+    end
+    else
+    begin
+      Store.SetRuleSelected(Rules[FRowRule[k]].Id, on, Rules[FRowRule[k]].DefaultOn);
+      res := ResultOf(FRowRule[k]);
+      if res <> nil then
+        res.Selected := on;
+    end;
+  finally
+    FUpdating := False;
+  end;
+  if not FDemo then
+    Store.Save;
+  UpdateSelLabel;
+  if FScanned and (Stage.State = ssMessy) then
+    PushFound;
+end;
+
+procedure TMainForm.RulesSelect(Sender: TObject; Item: TListItem; Selected: Boolean);
+begin
+  if Selected and (Item <> nil) and (Item.Index <= High(FRowRule)) then
+    ShowRuleInfo(FRowRule[Item.Index]);
+end;
+
+procedure TMainForm.RulesDrawItem(Sender: TCustomListView; Item: TListItem; State: TCustomDrawState;
+  var DefaultDraw: Boolean);
+begin
+  DefaultDraw := True;
+  if (Sender = LvRules) and (Item.Index <= High(FRowRule)) and (FRowRule[Item.Index] < 0) then
+  begin
+    Sender.Canvas.Font.Style := [fsBold];
+    Sender.Canvas.Font.Color := ClrInk;
+  end
+  else if Sender = LvZAcc then
+  begin
+    // tên gợi nhớ người dùng đặt = dữ liệu cá nhân (xanh lá)
+    Sender.Canvas.Font.Style := [];
+    if Item.Data <> nil then
+      Sender.Canvas.Font.Color := HexToColor(HexMy)
+    else
+      Sender.Canvas.Font.Color := ClrText;
+  end
+  else
+  begin
+    Sender.Canvas.Font.Style := [];
+    Sender.Canvas.Font.Color := ClrText;
+  end;
+end;
+
+procedure TMainForm.RulesDraw(Sender: TCustomListView; Item: TListItem; SubItem: Integer; State: TCustomDrawState;
+  var DefaultDraw: Boolean);
+var
+  k: Integer;
+begin
+  DefaultDraw := True;
+  Sender.Canvas.Font.Style := [];
+  Sender.Canvas.Font.Color := ClrText;
+  if Sender <> LvRules then
+    Exit;
+  k := Item.Index;
+  if (k > High(FRowRule)) then
+    Exit;
+  if FRowRule[k] < 0 then
+  begin
+    Sender.Canvas.Font.Style := [fsBold];
+    Sender.Canvas.Font.Color := ClrInk;
+  end
+  else if SubItem = 1 then
+  begin
+    Sender.Canvas.Font.Style := [fsBold];
+    Sender.Canvas.Font.Color := HexToColor(RiskHex(Rules[FRowRule[k]].Risk));
+  end
+  else if SubItem = 4 then
+    Sender.Canvas.Font.Color := ClrWarn;
+end;
+
+procedure TMainForm.FilterChange(Sender: TObject);
+begin
+  RefreshRules;
+end;
+
+procedure TMainForm.SelDefaultClick(Sender: TObject);
+var
+  res: TRuleResult;
+begin
+  Store.Settings.Selected.Clear;
+  Store.Settings.Unselected.Clear;
+  for res in FResults do
+    res.Selected := res.Rule.DefaultOn;
+  if not FDemo then
+    Store.Save;
+  RefreshRules;
+  if FScanned and (Stage.State = ssMessy) then
+    PushFound;
+end;
+
+procedure TMainForm.SelNoneClick(Sender: TObject);
+var
+  i: Integer;
+  res: TRuleResult;
+begin
+  for i in ApplicableIdx do
+    Store.SetRuleSelected(Rules[i].Id, False, Rules[i].DefaultOn);
+  for res in FResults do
+    res.Selected := False;
+  if not FDemo then
+    Store.Save;
+  RefreshRules;
+  if FScanned and (Stage.State = ssMessy) then
+    PushFound;
+end;
+
+function NlCount(const T: string): Integer;
+var
+  c: Char;
+begin
+  Result := 0;
+  for c in T do
+    if c = #10 then
+      Inc(Result);
+end;
+
+procedure TMainForm.ShowRuleInfo(Idx: Integer);
+var
+  w, y, h: Integer;
+  r: TRule;
+  res: TRuleResult;
+  p, st: string;
+  paths: TStringArray;
+begin
+  FInfoRule := Idx;
+  w := Max(S(200), InfoBox.ClientWidth - S(32));
+  y := S(14);
+  if Idx < 0 then
+  begin
+    if (-1 - Idx) <= High(Groups) then
+      LblInfoTitle.Caption := GroupName(Groups[-1 - Idx].Id)
+    else
+      LblInfoTitle.Caption := _('Chi tiết');
+    LblInfoRisk.Caption := '';
+    LblInfoDesc.Caption := _('Chọn một mục để xem nó xoá gì, ở đâu, mức an toàn và cách tự dọn bằng tay.') + LineEnding +
+      LineEnding + _('An toàn: bộ nhớ đệm, tệp tạm – ứng dụng tự tạo lại.') + LineEnding +
+      _('Cân nhắc: có thể cần tải lại / mất lịch sử nhỏ – vào cách ly trước.') + LineEnding +
+      _('Chuyên gia: chỉ dọn khi hiểu rõ – vào cách ly, có thể làm máy chậm lần đầu.');
+    LblInfoState.Caption := '';
+    MInfoPaths.Visible := False;
+    BtnInfoOpen.Visible := False;
+    LblInfoHow.Caption := '';
+  end
+  else
+  begin
+    r := Rules[Idx];
+    res := ResultOf(Idx);
+    LblInfoTitle.Caption := RuleName(r);
+    LblInfoRisk.Caption := RiskName(r.Risk) + IfThen(r.Admin, ' · ' + _('cần quyền quản trị'), '') +
+      IfThen(r.Pro, ' · PRO', '') + ' · ' + r.Id;   {noi18n}
+    LblInfoRisk.Font.Color := HexToColor(RiskHex(r.Risk));
+    LblInfoDesc.Caption := RuleDesc(r);
+    st := '';
+    if Length(r.Close) > 0 then
+      st := Format(_('Nên đóng trước khi dọn: %s'), [string.Join(', ', r.Close)]);
+    if (res <> nil) and (res.Note <> '') then
+      st := st + IfThen(st <> '', LineEnding, '') + res.Note;
+    if r.MinAge > 0 then
+      st := st + IfThen(st <> '', LineEnding, '') + Format(_('Chỉ tệp cũ hơn %d ngày.'), [r.MinAge]);
+    LblInfoState.Caption := st;
+    MInfoPaths.Lines.Clear;
+    paths := RulePaths(r);
+    if Length(paths) = 0 then
+      for p in r.Paths do
+        MInfoPaths.Lines.Add(p)
+    else
+      for p in paths do
+        MInfoPaths.Lines.Add(p);
+    if r.Kind = rkCommand then
+      MInfoPaths.Lines.Add(r.Cmd.Replace('|', ' '));
+    if r.Masks <> '' then
+      MInfoPaths.Lines.Add(_('Mẫu tên tệp:') + ' ' + r.Masks);
+    MInfoPaths.Visible := MInfoPaths.Lines.Count > 0;
+    BtnInfoOpen.Visible := Length(paths) > 0;
+    LblInfoHow.Caption := _('Cách tự dọn bằng tay:') + LineEnding + RuleHow(r);
+  end;
+  // xếp dọc theo chiều cao chữ thật
+  h := WrapH(LblInfoTitle.Caption, LblInfoTitle.Font, w);
+  LblInfoTitle.SetBounds(S(16), y, w, h);
+  Inc(y, h + S(4));
+  LblInfoRisk.SetBounds(S(16), y, w, S(22));
+  if LblInfoRisk.Caption <> '' then
+    Inc(y, S(28));
+  h := WrapH(LblInfoDesc.Caption, LblInfoDesc.Font, w) + S(16) * NlCount(LblInfoDesc.Caption);
+  LblInfoDesc.SetBounds(S(16), y, w, h);
+  Inc(y, h + S(8));
+  if LblInfoState.Caption <> '' then
+  begin
+    h := WrapH(LblInfoState.Caption, LblInfoState.Font, w) + S(16) * NlCount(LblInfoState.Caption);
+    LblInfoState.SetBounds(S(16), y, w, h);
+    Inc(y, h + S(8));
+  end
+  else
+    LblInfoState.SetBounds(S(16), y, w, 0);
+  if MInfoPaths.Visible then
+  begin
+    MInfoPaths.SetBounds(S(16), y, w, S(22) * Min(6, MInfoPaths.Lines.Count) + S(18));
+    Inc(y, Max(MInfoPaths.Height, S(22) * Min(6, MInfoPaths.Lines.Count) + S(18)) + S(10));
+  end;
+  if BtnInfoOpen.Visible then
+  begin
+    BtnInfoOpen.Height := S(32);
+    BtnInfoOpen.FitWidth;
+    BtnInfoOpen.SetBounds(S(16), y, BtnInfoOpen.Width, S(32));
+    Inc(y, S(42));
+  end;
+  h := WrapH(LblInfoHow.Caption, LblInfoHow.Font, w) + S(16);
+  LblInfoHow.SetBounds(S(16), y, w, h);
+end;
+
+procedure TMainForm.InfoOpenClick(Sender: TObject);
+var
+  paths: TStringArray;
+begin
+  if FInfoRule < 0 then
+    Exit;
+  paths := RulePaths(Rules[FInfoRule]);
+  if Length(paths) > 0 then
+    OpenDocument(paths[0]);
+end;
+
+{ ---------- AI ---------- }
+
+procedure TMainForm.BgAiScan;
+begin
+  FAiStores := AiStores;
+  FAiFiles := AiModelFiles(FAiStores);
+  FAiDups := nil;
+end;
+
+procedure TMainForm.BgAiDups;
+begin
+  FCancelAi := False;
+  FAiDups := AiFindDuplicates(FAiFiles, nil, FCancelAi);
+end;
+
+procedure TMainForm.BgAiDedup;
+var
+  g: TDupGroup;
+  err: string;
+begin
+  FAiSaved := 0;
+  FAiErr := '';
+  for g in FAiDups do
+  begin
+    Inc(FAiSaved, AiDedupGroup(FAiFiles, g, err));
+    if err <> '' then
+      FAiErr := err;
+  end;
+end;
+
+procedure TMainForm.ShowAi;
+var
+  st: TAiStore;
+  f: TAiFile;
+  it: TListItem;
+  i, k: Integer;
+  dupOf: array of string;
+  saving: Int64;
+begin
+  LvStores.Items.BeginUpdate;
+  LvStores.Items.Clear;
+  for st in FAiStores do
+  begin
+    it := LvStores.Items.Add;
+    it.Caption := AiStoreName(st.Kind);
+    it.SubItems.Add(st.Dir);
+    it.SubItems.Add(HumanBytes(st.Bytes));
+    it.SubItems.Add(IntToStr(st.Models));
+  end;
+  LvStores.Items.EndUpdate;
+  SetLength(dupOf, Length(FAiFiles));
+  saving := 0;
+  for i := 0 to High(FAiDups) do
+  begin
+    Inc(saving, FAiDups[i].Saving);
+    for k in FAiDups[i].Items do
+      dupOf[k] := Format(_('nhóm %d · %d bản'), [i + 1, Length(FAiDups[i].Items)]);
+  end;
+  LvModels.Items.BeginUpdate;
+  LvModels.Items.Clear;
+  for i := 0 to High(FAiFiles) do
+  begin
+    f := FAiFiles[i];
+    it := LvModels.Items.Add;
+    it.Caption := f.Name;
+    it.SubItems.Add(HumanBytes(f.Size));
+    it.SubItems.Add(AiStoreName(f.Store));
+    it.SubItems.Add(dupOf[i]);
+    it.SubItems.Add(f.Path);
+  end;
+  LvModels.Items.EndUpdate;
+  if Length(FAiStores) = 0 then
+    LblAi.Caption := _('Không thấy kho model AI nào (Ollama, Hugging Face, LM Studio, thư mục tự thêm).')
+  else if Length(FAiDups) > 0 then
+    LblAi.Caption := Format(_('%d kho · %d tệp model · %d nhóm model trùng – gộp lại lấy được %s.'), [Length(FAiStores),
+      Length(FAiFiles), Length(FAiDups), HumanBytes(saving)])
+  else
+    LblAi.Caption := Format(_('%d kho · %d tệp model. Bấm Tìm model trùng để xem bản giống hệt nhau ở nhiều nơi.'),
+      [Length(FAiStores), Length(FAiFiles)]);
+end;
+
+procedure TMainForm.AiScanClick(Sender: TObject);
+begin
+  StartBg(@BgAiScan, BG_AI, _('Đang đọc kho model AI…'));
+end;
+
+procedure TMainForm.AiDupsClick(Sender: TObject);
+begin
+  if Length(FAiFiles) = 0 then
+  begin
+    StartBg(@BgAiScan, BG_AI, _('Đang đọc kho model AI…'));
+    Exit;
+  end;
+  StartBg(@BgAiDups, BG_DUPS, _('Đang so model (băm đầu / cuối tệp)…'));
+end;
+
+procedure TMainForm.AiDedupClick(Sender: TObject);
+var
+  saving: Int64;
+  g: TDupGroup;
+begin
+  if not ProAllowed(pfAiDedup) then
+  begin
+    ProLockedDlg(pfAiDedup);
+    Exit;
+  end;
+  if Length(FAiDups) = 0 then
+  begin
+    SetStatus(_('Chưa có nhóm model trùng – bấm Tìm model trùng trước.'));
+    Exit;
+  end;
+  saving := 0;
+  for g in FAiDups do
+    Inc(saving, g.Saving);
+  if not AskConfirm(Self, _('Gộp model trùng'), Format(_('Gộp %d nhóm model giống hệt nhau bằng hard link, lấy lại %s?'),
+    [Length(FAiDups), HumanBytes(saving)]) + LineEnding + LineEnding +
+    _('Mỗi tệp được so lại bằng SHA-256 toàn tệp trước khi gộp. Ứng dụng AI vẫn thấy tệp ở chỗ cũ. Nên tắt ứng dụng AI trong lúc gộp.'),
+    _('Gộp'), 'link') then
+    Exit;
+  StartBg(@BgAiDedup, BG_DEDUP, _('Đang gộp model trùng…'));
+end;
+
+procedure TMainForm.AiAddDirClick(Sender: TObject);
+var
+  d: TSelectDirectoryDialog;
+begin
+  d := TSelectDirectoryDialog.Create(Self);
+  try
+    d.Title := _('Chọn thư mục chứa model AI');
+    if d.Execute then
+    begin
+      Store.Settings.AiDirs.Add(d.FileName);
+      Store.Save;
+      LoadSettingsUI;
+      AiScanClick(nil);
+    end;
+  finally
+    d.Free;
+  end;
+end;
+
+procedure TMainForm.AiOpenClick(Sender: TObject);
+begin
+  if (LvModels.Selected <> nil) and LvModels.Focused then
+    OpenDocument(ExtractFileDir(LvModels.Selected.SubItems[3]))
+  else if LvStores.Selected <> nil then
+    OpenDocument(LvStores.Selected.SubItems[0])
+  else if LvModels.Selected <> nil then
+    OpenDocument(ExtractFileDir(LvModels.Selected.SubItems[3]));
+end;
+
+procedure TMainForm.RefreshGroupList(Lv: TListView; const GroupIds: array of string);
+var
+  i: Integer;
+  g: string;
+  it: TListItem;
+  res: TRuleResult;
+  ok: Boolean;
+begin
+  Lv.Items.BeginUpdate;
+  try
+    Lv.Items.Clear;
+    for i in ApplicableIdx do
+    begin
+      ok := False;
+      for g in GroupIds do
+        if Rules[i].Group = g then
+          ok := True;
+      if not ok then
+        Continue;
+      res := ResultOf(i);
+      it := Lv.Items.Add;
+      it.Caption := RuleName(Rules[i]);
+      it.SubItems.Add(RiskName(Rules[i].Risk));
+      if res = nil then
+        it.SubItems.Add(IfThen(FScanned, '–', _('chưa quét')))
+      else if res.Bytes < 0 then
+        it.SubItems.Add(_('chưa rõ'))
+      else
+        it.SubItems.Add(HumanBytes(res.Bytes));
+      if (res <> nil) and (res.Count > 0) then
+        it.SubItems.Add(IntToStr(res.Count))
+      else
+        it.SubItems.Add('');
+      if res <> nil then
+        it.SubItems.Add(IfThen(res.Running <> '', Format(_('đóng %s trước'), [res.Running]), res.Note))
+      else
+        it.SubItems.Add('');
+    end;
+  finally
+    Lv.Items.EndUpdate;
+  end;
+end;
+
+procedure TMainForm.GoDetailsGroup(Sender: TObject);
+begin
+  Pages.ActivePage := TsRules;
+  case TComponent(Sender).Tag of
+    1: EFilter.Text := '';
+    2: EFilter.Text := '';
+  end;
+  RefreshRules;
+end;
+
+{ ---------- Zalo ---------- }
+
+procedure TMainForm.BgZalo;
+begin
+  FZalo := ZaloScan;
+end;
+
+procedure TMainForm.ShowZalo;
+var
+  p: TZaloPlace;
+  a: TZaloAccount;
+  it: TListItem;
+begin
+  LvZPlaces.Items.BeginUpdate;
+  LvZPlaces.Items.Clear;
+  for p in FZalo.Places do
+  begin
+    it := LvZPlaces.Items.Add;
+    it.Caption := ZaloPlaceName(p.Kind);
+    it.SubItems.Add(HumanBytes(p.Bytes));
+    it.SubItems.Add(IntToStr(p.Files));
+    it.SubItems.Add(p.Dir);
+    it.SubItems.Add(IfThen(p.IsJunction, _('đã chuyển →') + ' ' + p.Target, _('ổ gốc')));
+  end;
+  LvZPlaces.Items.EndUpdate;
+  LvZAcc.Items.BeginUpdate;
+  LvZAcc.Items.Clear;
+  for a in FZalo.Accounts do
+  begin
+    it := LvZAcc.Items.Add;
+    it.Caption := ZaloAccountLabel(a.Id);
+    if Store.ZaloName(a.Id) <> '' then
+      it.Data := Pointer(1);
+    it.SubItems.Add(a.Id);
+    it.SubItems.Add(HumanBytes(a.Bytes));
+    it.SubItems.Add(IntToStr(a.Files));
+    it.SubItems.Add(FormatDateTime('dd/mm/yyyy', a.Changed));
+  end;
+  LvZAcc.Items.EndUpdate;
+  if not FZalo.Installed then
+    LblZalo.Caption := _('Không thấy Zalo PC trên máy này.')
+  else
+    LblZalo.Caption := Format(_('Zalo PC dùng %s · %d tài khoản đã đăng nhập trên máy%s. Tên tài khoản do bạn tự đặt (Đặt tên gợi nhớ) – chỉ lưu trên máy này.'),
+      [HumanBytes(FZalo.Total), Length(FZalo.Accounts), IfThen(FZalo.Running, ' · ' + _('Zalo đang mở'), '')]);
+end;
+
+procedure TMainForm.ZaloScanClick(Sender: TObject);
+begin
+  StartBg(@BgZalo, BG_ZALO, _('Đang đọc dữ liệu Zalo…'));
+end;
+
+procedure TMainForm.ZaloOpenClick(Sender: TObject);
+begin
+  if LvZAcc.Selected <> nil then
+  begin
+    if LvZAcc.Selected.Index <= High(FZalo.Accounts) then
+      OpenDocument(FZalo.Accounts[LvZAcc.Selected.Index].Dir);
+  end
+  else if LvZPlaces.Selected <> nil then
+    OpenDocument(LvZPlaces.Selected.SubItems[2]);
+end;
+
+procedure TMainForm.BgZaloMove;
+begin
+  FMoveOk := ZaloMove(FMoveSrc, FMoveDst, nil, FMoveErr);
+end;
+
+procedure TMainForm.BgZaloBack;
+begin
+  FMoveOk := ZaloUnmove(FMoveSrc, nil, FMoveErr);
+end;
+
+procedure TMainForm.ZaloMoveClick(Sender: TObject);
+var
+  d: TSelectDirectoryDialog;
+  k: Integer;
+begin
+  {$IFNDEF WINDOWS}
+  SetStatus(_('Chuyển dữ liệu Zalo hiện chỉ hỗ trợ Windows.'));
+  Exit;
+  {$ENDIF}
+  k := -1;
+  if LvZPlaces.Selected <> nil then
+    k := LvZPlaces.Selected.Index;
+  if (k < 0) or (k > High(FZalo.Places)) then
+  begin
+    SetStatus(_('Chọn một dòng ở bảng trên (VD Dữ liệu Zalo) rồi bấm lại.'));
+    Exit;
+  end;
+  d := TSelectDirectoryDialog.Create(Self);
+  try
+    d.Title := _('Chọn thư mục ở ổ khác (VD D:\ZaloData)');
+    if not d.Execute then
+      Exit;
+    FMoveSrc := FZalo.Places[k].Dir;
+    FMoveDst := d.FileName;
+  finally
+    d.Free;
+  end;
+  if not AskConfirm(Self, _('Chuyển dữ liệu Zalo'), Format(_('Chuyển %s (%s) sang %s?'), [FMoveSrc,
+    HumanBytes(FZalo.Places[k].Bytes), FMoveDst]) + LineEnding + LineEnding +
+    _('Cách làm: chép sang ổ mới → so số tệp & dung lượng → tạo liên kết thư mục (junction) ở chỗ cũ → xoá bản cũ.') + ' ' +
+    _('Zalo vẫn chạy như thường, tin nhắn & ảnh không mất. Hãy thoát hẳn Zalo trước khi chuyển.'),
+    _('Chuyển'), 'arrow-right-left') then
+    Exit;
+  StartBg(@BgZaloMove, BG_MOVE, _('Đang chuyển dữ liệu Zalo… (đừng mở Zalo)'));
+end;
+
+procedure TMainForm.ZaloBackClick(Sender: TObject);
+var
+  k: Integer;
+begin
+  k := -1;
+  if LvZPlaces.Selected <> nil then
+    k := LvZPlaces.Selected.Index;
+  if (k < 0) or (k > High(FZalo.Places)) or not FZalo.Places[k].IsJunction then
+  begin
+    SetStatus(_('Chọn dòng đã chuyển sang ổ khác rồi bấm lại.'));
+    Exit;
+  end;
+  FMoveSrc := FZalo.Places[k].Dir;
+  if not AskConfirm(Self, _('Đưa dữ liệu Zalo về chỗ cũ'), Format(_('Chép dữ liệu từ %s về %s rồi bỏ liên kết?'),
+    [FZalo.Places[k].Target, FMoveSrc]), _('Đưa về'), 'undo-2') then
+    Exit;
+  StartBg(@BgZaloBack, BG_BACK, _('Đang đưa dữ liệu Zalo về chỗ cũ…'));
+end;
+
+procedure TMainForm.ZaloNameClick(Sender: TObject);
+var
+  k: Integer;
+  v: string;
+begin
+  if (LvZAcc.Selected = nil) or (LvZAcc.Selected.Index > High(FZalo.Accounts)) then
+  begin
+    SetStatus(_('Chọn một tài khoản ở bảng dưới rồi bấm lại.'));
+    Exit;
+  end;
+  k := LvZAcc.Selected.Index;
+  v := Store.ZaloName(FZalo.Accounts[k].Id);
+  if not AskText(Self, _('Đặt tên gợi nhớ'), _('Tên dễ nhớ cho tài khoản Zalo này (VD Zalo công ty, Zalo cá nhân). Chỉ lưu trên máy này.'),
+    v, True) then
+    Exit;
+  Store.Settings.ZaloNames.Values[FZalo.Accounts[k].Id] := v;
+  if not FDemo then
+    Store.Save;
+  ShowZalo;
+end;
+
+procedure TMainForm.ZaloCleanClick(Sender: TObject);
+begin
+  Pages.ActivePage := TsRules;
+  EFilter.Text := 'Zalo';   {noi18n}
+  RefreshRules;
+  if not FScanned then
+    SetStatus(_('Bấm Quét để xem bộ đệm Zalo, rồi tích mục cần dọn.'));
+end;
+
+{ ---------- Phần mềm ---------- }
+
+procedure TMainForm.BgSoft;
+begin
+  FSoftErr := '';
+  if not ListOutdated(FSoft, FSoftErr) then
+    FSoft := nil;
+end;
+
+procedure TMainForm.BgSoftUp;
+var
+  id, o: string;
+begin
+  FSoftOut := '';
+  for id in FSoftIds.Split([#10]) do
+    if id <> '' then
+    begin
+      if UpgradeOne(id, o) then
+        FSoftOut := FSoftOut + id + ': OK' + LineEnding   {noi18n}
+      else
+        FSoftOut := FSoftOut + id + ': ' + Copy(Trim(o), 1, 200) + LineEnding;
+    end;
+end;
+
+procedure TMainForm.ShowSoft;
+var
+  it: TListItem;
+  o: TOutdated;
+begin
+  LvSoft.Items.BeginUpdate;
+  LvSoft.Items.Clear;
+  for o in FSoft do
+  begin
+    it := LvSoft.Items.Add;
+    it.Caption := o.Name;
+    it.SubItems.Add(o.Id);
+    it.SubItems.Add(o.Current);
+    it.SubItems.Add(o.Available);
+    it.SubItems.Add(o.Source);
+    it.Checked := True;
+  end;
+  LvSoft.Items.EndUpdate;
+  if FSoftErr <> '' then
+    LblSoft.Caption := FSoftErr
+  else if Length(FSoft) = 0 then
+    LblSoft.Caption := _('Mọi phần mềm đã là bản mới nhất.')
+  else
+    LblSoft.Caption := Format(_('%d phần mềm có bản mới. Tích mục cần cập nhật rồi bấm Cập nhật mục đã tích.'),
+      [Length(FSoft)]);
+end;
+
+procedure TMainForm.SoftCheckClick(Sender: TObject);
+begin
+  if FDemo then
+  begin
+    SetLength(FSoft, 3);
+    FSoft[0].Name := 'Mozilla Firefox';  FSoft[0].Id := 'Mozilla.Firefox';  {noi18n}
+    FSoft[0].Current := '133.0'; FSoft[0].Available := '134.0.1'; FSoft[0].Source := 'winget';  {noi18n}
+    FSoft[1].Name := '7-Zip'; FSoft[1].Id := '7zip.7zip'; FSoft[1].Current := '23.01';  {noi18n}
+    FSoft[1].Available := '24.09'; FSoft[1].Source := 'winget';  {noi18n}
+    FSoft[2].Name := 'Notepad++'; FSoft[2].Id := 'Notepad++.Notepad++'; FSoft[2].Current := '8.6.9';  {noi18n}
+    FSoft[2].Available := '8.7.4'; FSoft[2].Source := 'winget';  {noi18n}
+    FSoftErr := '';
+    ShowSoft;
+    Exit;
+  end;
+  StartBg(@BgSoft, BG_SOFT, _('Đang hỏi trình quản lý gói…'));
+end;
+
+procedure TMainForm.SoftUpClick(Sender: TObject);
+var
+  i: Integer;
+begin
+  FSoftIds := '';
+  for i := 0 to LvSoft.Items.Count - 1 do
+    if LvSoft.Items[i].Checked then
+      FSoftIds := FSoftIds + LvSoft.Items[i].SubItems[0] + #10;
+  if FSoftIds = '' then
+  begin
+    SetStatus(_('Chưa tích phần mềm nào.'));
+    Exit;
+  end;
+  if FDemo then
+    Exit;
+  StartBg(@BgSoftUp, BG_SOFTUP, _('Đang cập nhật phần mềm… (có thể mất vài phút)'));
+end;
+
+{ ---------- Lịch sử ---------- }
+
+procedure TMainForm.RefreshHistory;
+var
+  i: Integer;
+  r: TRunInfo;
+  it: TListItem;
+begin
+  LvRuns.Items.BeginUpdate;
+  try
+    LvRuns.Items.Clear;
+    for i := High(Store.Runs) downto 0 do
+    begin
+      r := Store.Runs[i];
+      it := LvRuns.Items.Add;
+      it.Caption := FormatDateTime('dd/mm/yyyy hh:nn', r.At);
+      if r.Source = 'auto' then   {noi18n}
+        it.SubItems.Add(_('tự động'))
+      else if r.Source = 'cli' then   {noi18n}
+        it.SubItems.Add(_('dòng lệnh'))
+      else if r.Source = 'mcp' then   {noi18n}
+        it.SubItems.Add(_('trợ lý AI'))
+      else
+        it.SubItems.Add(_('tay'));
+      it.SubItems.Add(HumanBytes(r.Bytes));
+      it.SubItems.Add(HumanBytes(r.Freed));
+      it.SubItems.Add(IfThen(r.Undone or r.Purged, '–', HumanBytes(r.Quarantined)));
+      it.SubItems.Add(IntToStr(r.Files));
+      it.SubItems.Add(IntToStr(r.Failed));
+      if r.Undone then
+        it.SubItems.Add(_('đã hoàn tác'))
+      else if r.Purged then
+        it.SubItems.Add(_('đã xả cách ly'))
+      else if r.Quarantined > 0 then
+        it.SubItems.Add(_('hoàn tác được'))
+      else
+        it.SubItems.Add(_('xong'));
+      it.SubItems.Add(r.Id);
+    end;
+  finally
+    LvRuns.Items.EndUpdate;
+  end;
+  LblHist.Caption := Format(_('Tổng đã giải phóng: %s · đang cách ly %s (tự xả sau %d ngày). Hoàn tác trả tệp đang cách ly về đúng chỗ cũ.'),
+    [HumanBytes(TotalFreed), HumanBytes(QuarantineBytes), Store.Settings.QuarantineDays]);
+end;
+
+function TMainForm.SelRun: Integer;
+begin
+  Result := -1;
+  if LvRuns.Selected <> nil then
+    Result := Store.RunIndex(LvRuns.Selected.SubItems[7]);
+end;
+
+procedure TMainForm.RunSelect(Sender: TObject; Item: TListItem; Selected: Boolean);
+var
+  k: Integer;
+  sl: TStringList;
+begin
+  if not Selected then
+    Exit;
+  k := SelRun;
+  MLog.Lines.Clear;
+  if (k < 0) or not FileExists(Store.Runs[k].Log) then
+    Exit;
+  sl := TStringList.Create;
+  try
+    sl.LoadFromFile(Store.Runs[k].Log);
+    while sl.Count > 500 do
+      sl.Delete(sl.Count - 1);
+    MLog.Lines.Assign(sl);
+  finally
+    sl.Free;
+  end;
+end;
+
+procedure TMainForm.UndoClick(Sender: TObject);
+var
+  k, ok, fail: Integer;
+begin
+  k := SelRun;
+  if k < 0 then
+  begin
+    SetStatus(_('Chọn một lần dọn trong danh sách.'));
+    Exit;
+  end;
+  if Store.Runs[k].Undone or Store.Runs[k].Purged or (Store.Runs[k].Quarantined <= 0) then
+  begin
+    SetStatus(_('Lần dọn này không có tệp nào đang cách ly (tệp xoá hẳn / lệnh dọn không hoàn tác được).'));
+    Exit;
+  end;
+  if not AskConfirm(Self, _('Hoàn tác'), Format(_('Trả %s đang cách ly của lần dọn %s về chỗ cũ?'),
+    [HumanBytes(Store.Runs[k].Quarantined), FormatDateTime('dd/mm/yyyy hh:nn', Store.Runs[k].At)]), _('Hoàn tác'),
+    'undo-2') then
+    Exit;
+  UndoRun(Store.Runs[k].Id, ok, fail);
+  Store.LoadRuns;
+  RefreshHistory;
+  RefreshDisks;
+  RefreshIdle;
+  SetStatus(Format(_('Đã trả lại %d tệp, %d tệp không trả được (đã có tệp mới cùng tên).'), [ok, fail]));
+end;
+
+procedure TMainForm.PurgeClick(Sender: TObject);
+var
+  k: Integer;
+  b: Int64;
+begin
+  k := SelRun;
+  if k < 0 then
+    Exit;
+  if not AskConfirm(Self, _('Xả cách ly'), Format(_('Xoá hẳn các tệp đang cách ly của lần dọn %s? Sau đó không hoàn tác được nữa.'),
+    [FormatDateTime('dd/mm/yyyy hh:nn', Store.Runs[k].At)]), _('Xả cách ly'), 'trash-2', True) then
+    Exit;
+  b := PurgeRun(Store.Runs[k].Id);
+  Store.LoadRuns;
+  RefreshHistory;
+  RefreshDisks;
+  SetStatus(Format(_('Đã xả cách ly, giải phóng %s.'), [HumanBytes(b)]));
+end;
+
+procedure TMainForm.PurgeOldClick(Sender: TObject);
+var
+  b: Int64;
+begin
+  b := PurgeExpired;
+  Store.LoadRuns;
+  RefreshHistory;
+  RefreshDisks;
+  SetStatus(Format(_('Đã xả cách ly, giải phóng %s.'), [HumanBytes(b)]));
+end;
+
+procedure TMainForm.OpenLogClick(Sender: TObject);
+var
+  k: Integer;
+begin
+  k := SelRun;
+  if (k >= 0) and FileExists(Store.Runs[k].Log) then
+    OpenDocument(Store.Runs[k].Log)
+  else
+    OpenDocument(DataDir + 'clean-log');
+end;
+
+procedure TMainForm.OpenQuarClick(Sender: TObject);
+begin
+  ForceDirectories(QuarantineRoot);
+  OpenDocument(QuarantineRoot);
+end;
+
+{ ---------- việc nền ---------- }
+
+function TMainForm.StartBg(AProc: TBgProc; Kind: Integer; const Msg: string): Boolean;
+begin
+  Result := FBg = nil;
+  if not Result then
+  begin
+    SetStatus(_('Đang bận một việc khác – chờ xong rồi thử lại.'));
+    Exit;
+  end;
+  FBgKind := Kind;
+  SetStatus(Msg);
+  Screen.Cursor := crAppStart;
+  FBg := TBgTask.Create(AProc, Kind);
+end;
+
+procedure TMainForm.BgFinished;
+var
+  t: TBgTask;
+begin
+  t := FBg;
+  FBg := nil;
+  t.WaitFor;
+  Screen.Cursor := crDefault;
+  if t.Err <> '' then
+    SetStatus(_('Lỗi:') + ' ' + t.Err)
+  else
+    SetStatus(_('Xong.'));
+  case t.Tag of
+    BG_AI, BG_DUPS: ShowAi;
+    BG_DEDUP:
+      begin
+        SetStatus(Format(_('Đã gộp, lấy lại %s.'), [HumanBytes(FAiSaved)]) + IfThen(FAiErr <> '', ' ' + FAiErr, ''));
+        FAiDups := nil;
+        ShowAi;
+        RefreshDisks;
+      end;
+    BG_ZALO: ShowZalo;
+    BG_MOVE, BG_BACK:
+      begin
+        if FMoveOk then
+          SetStatus(_('Xong. Mở lại Zalo và kiểm tra tin nhắn, ảnh cũ.'))
+        else
+          SetStatus(_('Lỗi:') + ' ' + FMoveErr);
+        FZalo := ZaloScan;
+        ShowZalo;
+        RefreshDisks;
+      end;
+    BG_SOFT: ShowSoft;
+    BG_SOFTUP:
+      begin
+        SetStatus(Trim(StringReplace(FSoftOut, LineEnding, ' · ', [rfReplaceAll])));
+        StartBg(@BgSoft, BG_SOFT, _('Đang hỏi trình quản lý gói…'));
+      end;
+  end;
+  t.Free;
+end;
+
+{ ---------- cài đặt ---------- }
+
+procedure TMainForm.LoadSettingsUI;
+var
+  st: TSettings;
+  i: Integer;
+begin
+  st := Store.Settings;
+  case st.Lang of
+    'vi': CLang.ItemIndex := 1;
+    'en': CLang.ItemIndex := 2;
+  else
+    CLang.ItemIndex := 0;
+  end;
+  CZoom.ItemIndex := 2;
+  for i := 0 to High(UI_ZOOMS) do
+    if UI_ZOOMS[i] = st.Zoom then
+      CZoom.ItemIndex := i;
+  XAnim.Checked := st.Anim;
+  XPromo.Checked := st.ShowPromo;
+  XAutoUpd.Checked := st.AutoUpdate;
+  XAutoInst.Checked := st.AutoInstall;
+  EProxy.Text := st.Proxy;
+  XRulesUpd.Checked := st.RulesAutoUpdate;
+  LblRules.Caption := Format(_('Bộ quy tắc v%d (%s) – %d quy tắc'), [RulesVersion, RulesDate, Length(Rules)]);
+  CMode.ItemIndex := EnsureRange(st.CleanMode, 0, 3);
+  SQuarDays.Value := st.QuarantineDays;
+  MExcl.Lines.Assign(st.Excludes);
+  MAiDirs.Lines.Assign(st.AiDirs);
+  XSchedOn.Checked := st.SchedOn;
+  CSchedKind.ItemIndex := EnsureRange(st.SchedKind, 0, 2);
+  SSchedDay.Value := st.SchedDay;
+  SSchedHour.Value := st.SchedHour;
+  XSchedIdle.Checked := st.SchedIdle;
+  XSchedAc.Checked := st.SchedAc;
+  SSchedFree.Value := st.SchedFreePct;
+  XMcpWrite.Checked := st.McpWrite;
+  if st.SchedOn then
+    LblSched.Caption := _('Đang bật:') + ' ' + SchedDescribe
+  else
+    LblSched.Caption := _('Chưa đặt lịch dọn tự động.');
+  Stage.Anim := st.Anim and (EnvUtf8('TCK_STATIC') = '');
+end;
+
+procedure TMainForm.SaveSettingsClick(Sender: TObject);
+var
+  st: TSettings;
+  lang: string;
+  zoom: Integer;
+  i: Integer;
+begin
+  st := Store.Settings;
+  case CLang.ItemIndex of
+    1: lang := 'vi';
+    2: lang := 'en';
+  else
+    lang := 'auto';
+  end;
+  zoom := UI_ZOOMS[EnsureRange(CZoom.ItemIndex, 0, High(UI_ZOOMS))];
+  Store.Lock;
+  try
+    st.Anim := XAnim.Checked;
+    st.ShowPromo := XPromo.Checked;
+    st.AutoUpdate := XAutoUpd.Checked;
+    st.AutoInstall := XAutoInst.Checked;
+    st.Proxy := Trim(EProxy.Text);
+    st.RulesAutoUpdate := XRulesUpd.Checked;
+    st.CleanMode := CMode.ItemIndex;
+    st.QuarantineDays := SQuarDays.Value;
+    st.Excludes.Clear;
+    for i := 0 to MExcl.Lines.Count - 1 do
+      if Trim(MExcl.Lines[i]) <> '' then
+        st.Excludes.Add(Trim(MExcl.Lines[i]));
+    st.AiDirs.Clear;
+    for i := 0 to MAiDirs.Lines.Count - 1 do
+      if Trim(MAiDirs.Lines[i]) <> '' then
+        st.AiDirs.Add(Trim(MAiDirs.Lines[i]));
+    st.SchedKind := CSchedKind.ItemIndex;
+    st.SchedDay := SSchedDay.Value;
+    st.SchedHour := SSchedHour.Value;
+    st.SchedIdle := XSchedIdle.Checked;
+    st.SchedAc := XSchedAc.Checked;
+    st.SchedFreePct := SSchedFree.Value;
+    if XMcpWrite.Checked and not st.McpWrite and not ProAllowed(pfMcpWrite) then
+    begin
+      ProLockedDlg(pfMcpWrite);
+      XMcpWrite.Checked := False;
+    end;
+    st.McpWrite := XMcpWrite.Checked;
+  finally
+    Store.Unlock;
+  end;
+  if not FDemo then
+    Store.Save;
+  Promo.Visible := st.ShowPromo and Promo.HasApps;
+  StatusResize(nil);
+  Stage.Anim := st.Anim;
+  RefreshDisks;
+  if XSchedOn.Checked <> st.SchedOn then
+  begin
+    if XSchedOn.Checked then
+      SchedApplyClick(nil)
+    else
+      SchedRemoveClick(nil);
+  end;
+  SetStatus(_('Đã lưu cài đặt.'));
+  if (lang <> st.Lang) or (zoom <> st.Zoom) then
+  begin
+    st.Lang := lang;
+    st.Zoom := zoom;
+    Store.Save;
+    AskRelaunch;
+  end;
+end;
+
+procedure TMainForm.SchedApplyClick(Sender: TObject);
+var
+  err: string;
+begin
+  if not ProAllowed(pfSchedule) then
+  begin
+    ProLockedDlg(pfSchedule);
+    XSchedOn.Checked := False;
+    Exit;
+  end;
+  if Sender <> nil then
+    SaveSettingsClick(nil);
+  if FDemo then
+    Exit;
+  if SchedInstall(err) then
+  begin
+    Store.Settings.SchedOn := True;
+    XSchedOn.Checked := True;
+    LblSched.Caption := _('Đang bật:') + ' ' + SchedDescribe;
+  end
+  else
+  begin
+    Store.Settings.SchedOn := False;
+    XSchedOn.Checked := False;
+    LblSched.Caption := _('Lỗi:') + ' ' + err;
+  end;
+  Store.Save;
+end;
+
+procedure TMainForm.SchedRemoveClick(Sender: TObject);
+var
+  err: string;
+begin
+  if not FDemo then
+    SchedRemove(err);
+  Store.Settings.SchedOn := False;
+  XSchedOn.Checked := False;
+  LblSched.Caption := _('Chưa đặt lịch dọn tự động.');
+  if not FDemo then
+    Store.Save;
+end;
+
+procedure TMainForm.RulesUpdateClick(Sender: TObject);
+var
+  o, fn, err: string;
+  sl: TStringList;
+begin
+  fn := DataDir + 'rules.json.new';
+  if RunCapture(CurlExe, ['-fsSL', '--max-time', '30', '-o', fn, RulesUrl], o, 60000) <> 0 then
+  begin
+    LblRules.Caption := _('Không tải được bộ quy tắc mới.');
+    Exit;
+  end;
+  sl := TStringList.Create;
+  try
+    sl.LoadFromFile(fn);
+    if not LoadRulesJson(sl.Text, err) then
+    begin
+      LblRules.Caption := _('Bộ quy tắc tải về không hợp lệ:') + ' ' + err;
+      DeleteFile(fn);
+      LoadRules;
+      Exit;
+    end;
+  finally
+    sl.Free;
+  end;
+  DeleteFile(DataDir + 'rules.json');
+  RenameFile(fn, DataDir + 'rules.json');
+  LoadRules;
+  LblRules.Caption := Format(_('Bộ quy tắc v%d (%s) – %d quy tắc'), [RulesVersion, RulesDate, Length(Rules)]);
+  FreeResults(FResults);
+  FScanned := False;
+  RefreshRules;
+end;
+
+procedure TMainForm.CopyMcpClick(Sender: TObject);
+begin
+  Clipboard.AsText := MMcpCfg.Text;
+  SetStatus(_('Đã chép cấu hình MCP.'));
+end;
+
+procedure TMainForm.DataDirClick(Sender: TObject);
+begin
+  OpenDocument(DataDir);
+end;
+
+procedure TMainForm.RefreshKitApps;
+var
+  i: Integer;
+begin
+  for i := 0 to High(FKitLbl) do
+    if FKitLbl[i] <> nil then
+      FKitLbl[i].Caption := KitStatusText(KIT_APPS[i].Key);
+end;
+
+procedure TMainForm.KitActClick(Sender: TObject);
+var
+  k, a: Integer;
+  f: TKitFound;
+begin
+  // Tag = chỉ số app × 10 + thao tác (skill tkit-link mục 6a: Mở · Cài / cài lại… · Chọn đường dẫn… · Giới thiệu)
+  k := TComponent(Sender).Tag div 10;
+  a := TComponent(Sender).Tag mod 10;
+  if (k < 0) or (k > High(KIT_APPS)) then
+    Exit;
+  case TKitAction(a) of
+    kaOpen: KitOpenApp(KIT_APPS[k].Key, [], '');
+    kaInstall: KitInstallDialog(KIT_APPS[k].Key, '', f);
+    kaChoose: KitChooseExe(KIT_APPS[k].Key, f);
+    kaAbout: OpenURL(KIT_APPS[k].Page);
+  end;
+  RefreshKitApps;
+end;
+
+procedure TMainForm.SProActivate(Sender: TObject);
+begin
+  ShowProActivate(Self);
+  LblPro.Caption := ProStatusText;
+  LblPro.Font.Color := ProStateColor;
+end;
+
+procedure TMainForm.SCheckUpdate(Sender: TObject);
+begin
+  StartUpdCheck(True);
+end;
+
+procedure TMainForm.ShowLeftovers;
+var
+  L: TStringList;
+  n: Int64;
+begin
+  if LblClean = nil then
+    Exit;
+  L := TStringList.Create;
+  try
+    n := UpdateLeftovers(L);
+    if L.Count = 0 then
+      LblClean.Caption := _('Không có bản cũ / file tạm của lần cập nhật trước.')
+    else
+      LblClean.Caption := Format(_('Bản cũ & file tạm của lần cập nhật trước: %d mục · %s (tự dọn khi mở app).'),
+        [L.Count, HumanBytes(n)]);
+  finally
+    L.Free;
+  end;
+end;
+
+procedure TMainForm.SCleanUpdates(Sender: TObject);
+var
+  n: Int64;
+begin
+  n := CleanUpdateLeftovers;
+  ShowLeftovers;
+  if n > 0 then
+    LblClean.Caption := Format(_('Đã dọn %s.'), [HumanBytes(n)]) + ' ' + LblClean.Caption;
+end;
+
+{ ---------- thanh đầu ---------- }
+
+procedure TMainForm.LangClick(Sender: TObject);
+var
+  p: TPoint;
+begin
+  case Store.Settings.Lang of
+    'vi': LangMenu.Items[0].Checked := True;
+    'en': LangMenu.Items[1].Checked := True;
+  else
+    LangMenu.Items[2].Checked := True;
+  end;
+  p := BtnLang.ClientToScreen(Point(0, BtnLang.Height));
+  LangMenu.PopUp(p.X, p.Y);
+end;
+
+procedure TMainForm.LangPick(Sender: TObject);
+var
+  v: string;
+begin
+  case (Sender as TMenuItem).Tag of
+    0: v := 'vi';
+    1: v := 'en';
+  else
+    v := 'auto';
+  end;
+  if v = Store.Settings.Lang then
+    Exit;
+  Store.Lock;
+  Store.Settings.Lang := v;
+  Store.Unlock;
+  Store.Save;
+  LoadSettingsUI;
+  AskRelaunch;
+end;
+
+procedure TMainForm.ZoomClick(Sender: TObject);
+var
+  p: TPoint;
+begin
+  p := BtnZoom.ClientToScreen(Point(0, BtnZoom.Height));
+  ZoomMenu.PopUp(p.X, p.Y);
+end;
+
+procedure TMainForm.ZoomPick(Sender: TObject);
+var
+  z: Integer;
+begin
+  z := (Sender as TMenuItem).Tag;
+  (Sender as TMenuItem).Checked := True;
+  if z = Store.Settings.Zoom then
+    Exit;
+  Store.Lock;
+  Store.Settings.Zoom := z;
+  Store.Unlock;
+  Store.Save;
+  LoadSettingsUI;
+  AskRelaunch;
+end;
+
+{ ngôn ngữ / cỡ chữ áp dụng khi dựng cửa sổ → mở lại app }
+procedure TMainForm.AskRelaunch;
+var
+  msg: string;
+begin
+  msg := _('Đã lưu. Mở lại tCleanKit ngay để áp dụng?');
+  if (FScanTh <> nil) or (FCleanTh <> nil) then
+    msg := msg + LineEnding + LineEnding + _('Việc quét / dọn đang chạy sẽ dừng.');
+  if MessageDlg(AppName, msg, mtConfirmation, [mbYes, mbNo], 0) <> mrYes then
+    Exit;
+  FRelaunch := True;
+  Close;
+end;
+
+procedure TMainForm.HelpClick(Sender: TObject);
+begin
+  ShowGuide(gkUser);
+end;
+
+procedure TMainForm.AboutClick(Sender: TObject);
+begin
+  ShowAbout(Self, @ManualUpdCheck, @HelpClick);
+end;
+
+procedure TMainForm.SettingsClick(Sender: TObject);
+begin
+  Pages.ActivePage := TsSettings;
+end;
+
+procedure TMainForm.ManualUpdCheck(Sender: TObject);
+begin
+  StartUpdCheck(True);
+end;
+
+procedure TMainForm.StartUpdCheck(Manual: Boolean);
+begin
+  if FUpd <> nil then
+    Exit;
+  if Manual and (LblUpd <> nil) then
+    LblUpd.Caption := _('Đang kiểm tra bản mới…');
+  FUpd := TUpdTask.Create(False, Manual, Default(TUpdateInfo));
+end;
+
+{ tự kiểm tra: khi mở app (sau ~5 giây), cách lần kiểm tra được trước ≥ 6 giờ – như tFolderAudit }
+function TMainForm.AutoUpdDue: Boolean;
+begin
+  Result := Store.Settings.AutoUpdate and (EnvUtf8('TCK_DATA') = '') and not FDemo and
+    ((Now - Store.Settings.LastUpdCheck >= 6 / 24) or (Store.Settings.LastUpdCheck > Now));
+end;
+
+procedure TMainForm.SetUpdButton(const Cap: string);
+begin
+  BtnUpd.Caption := Cap;
+  BtnUpd.Visible := Cap <> '';
+  LayoutHeader;
+end;
+
+procedure TMainForm.StartUpdDownload(Manual: Boolean);
+begin
+  if (FUpd <> nil) or (FUpdZip <> '') then
+    Exit;
+  SetUpdButton(Format(_('Đang tải bản mới… %d%%'), [0]));
+  FUpd := TUpdTask.Create(True, Manual, FUpdInfo);
+end;
+
+procedure TMainForm.UpdFinished;
+var
+  u: TUpdTask;
+begin
+  u := FUpd;
+  FUpd := nil;
+  try
+    if u.Download then
+    begin
+      if not u.Ok then
+      begin
+        SetUpdButton(Format(_('Có bản mới %s'), [FUpdInfo.Version]));
+        SetStatus(_('Không tải được bản mới: ') + u.Err);
+        if u.Manual and (MessageDlg(AppName, _('Không tải được bản mới: ') + u.Err + LineEnding + LineEnding +
+          _('Mở trang tải về để tải tay?'), mtWarning, [mbYes, mbNo], 0) = mrYes) then
+          OpenURL(IfThen(FUpdInfo.PageUrl <> '', FUpdInfo.PageUrl, ReleasesUrl));
+        Exit;
+      end;
+      FUpdZip := u.Zip;
+      FUpdReady := True;
+      SetUpdButton(Format(_('Cài bản %s'), [FUpdInfo.Version]));
+      SetStatus(Format(_('Đã tải bản mới %s – sẽ khởi động lại để cài khi không quét / dọn.'), [FUpdInfo.Version]));
+      Exit;
+    end;
+    if u.Ok then
+    begin
+      Store.Lock;
+      Store.Settings.LastUpdCheck := Now;
+      Store.Unlock;
+      Store.Save;
+    end;
+    if LblUpd <> nil then
+      if not u.Ok then
+        LblUpd.Caption := _('Không kiểm tra được bản mới: ') + u.Err
+      else if u.Info.Newer then
+        LblUpd.Caption := Format(_('Có bản mới %s.'), [u.Info.Version])
+      else
+        LblUpd.Caption := Format(_('Bạn đang dùng bản mới nhất (%s).'), [AppVersion]);
+    if not u.Ok then
+    begin
+      if u.Manual then
+        MessageDlg(AppName, _('Không kiểm tra được bản mới: ') + u.Err, mtWarning, [mbOK], 0);
+      Exit;
+    end;
+    if not u.Info.Newer then
+    begin
+      if u.Manual then
+        MessageDlg(AppName, Format(_('Bạn đang dùng bản mới nhất (%s).'), [AppVersion]), mtInformation, [mbOK], 0);
+      Exit;
+    end;
+    if (not u.Manual) and (u.Info.Version = Store.Settings.SkipVersion) then
+      Exit;
+    FUpdInfo := u.Info;
+    SetUpdButton(Format(_('Có bản mới %s'), [u.Info.Version]));
+    if u.Manual then
+      UpdClick(nil)
+    else if Store.Settings.AutoInstall and CanSelfUpdate and (FUpdInfo.AssetUrl <> '') then
+      StartUpdDownload(False);
+  finally
+    u.Free;
+  end;
+end;
+
+procedure TMainForm.UpdTick;
+var
+  pct: Int64;
+begin
+  if (FUpd <> nil) and FUpd.Download and not FUpd.Finished and (FUpdInfo.AssetSize > 0) and (FTick mod 3 = 0) then
+  begin
+    pct := 100 * FileSizeOf(UpdateStageDir + SafeFileName(FUpdInfo.AssetName)) div FUpdInfo.AssetSize;
+    SetUpdButton(Format(_('Đang tải bản mới… %d%%'), [EnsureRange(pct, 0, 100)]));
+  end;
+  if FUpdReady and (FScanTh = nil) and (FCleanTh = nil) and (FBg = nil) and Visible and
+    (WindowState <> wsMinimized) and (Screen.ActiveForm = Self) then
+  begin
+    FUpdReady := False;
+    if ShowRestartCountdown(Self, FUpdInfo.Version, 10) then
+      RestartToUpdate
+    else
+    begin
+      FApplyZip := FUpdZip;
+      SetStatus(Format(_('Bản %s sẽ được cài khi bạn thoát tCleanKit.'), [FUpdInfo.Version]));
+    end;
+  end;
+end;
+
+procedure TMainForm.RestartToUpdate;
+begin
+  FApplyZip := FUpdZip;
+  FRelaunch := True;
+  FQuit := True;
+  Close;
+end;
+
+procedure TMainForm.UpdClick(Sender: TObject);
+begin
+  if FUpd <> nil then
+    Exit;
+  if FUpdZip <> '' then
+  begin
+    if ShowRestartCountdown(Self, FUpdInfo.Version, 10) then
+      RestartToUpdate;
+    Exit;
+  end;
+  case ShowUpdateDialog(Self, FUpdInfo.Version, FUpdInfo.Notes, CanSelfUpdate and (FUpdInfo.AssetUrl <> '')) of
+    ucNow:
+      if CanSelfUpdate and (FUpdInfo.AssetUrl <> '') then
+        StartUpdDownload(True)
+      else
+        OpenURL(IfThen(FUpdInfo.PageUrl <> '', FUpdInfo.PageUrl, ReleasesUrl));
+    ucSkip:
+      begin
+        Store.Lock;
+        Store.Settings.SkipVersion := FUpdInfo.Version;
+        Store.Unlock;
+        Store.Save;
+        SetUpdButton('');
+      end;
+  end;
+end;
+
+procedure TMainForm.PromoHide(Sender: TObject);
+begin
+  Promo.Visible := False;
+  Store.Settings.ShowPromo := False;
+  Store.Save;
+  XPromo.Checked := False;
+  StatusResize(nil);
+end;
+
+procedure TMainForm.PromoShowClick(Sender: TObject);
+begin
+  Promo.Visible := Promo.HasApps;
+  Store.Settings.ShowPromo := True;
+  Store.Save;
+  XPromo.Checked := True;
+  StatusResize(nil);
+end;
+
+procedure TMainForm.PagesChange(Sender: TObject);
+begin
+  TabBar.Sync;
+  if Pages.ActivePage = TsHist then
+    RefreshHistory;
+  if (Pages.ActivePage = TsRules) and (FInfoRule < 0) then
+    ShowRuleInfo(-1);
+end;
+
+procedure TMainForm.TimerTick(Sender: TObject);
+var
+  cur: string;
+  files, bytes, total: Int64;
+  done, tot, k: Integer;
+begin
+  Inc(FTick);
+  TabBar.Sync;
+  if FDemoMode <> 0 then
+    DemoTick;
+  if FScanTh <> nil then
+  begin
+    FScanTh.Job.Progress(cur, files, bytes, done, tot);
+    k := RuleIndex(cur);
+    if k >= 0 then
+      cur := RuleName(Rules[k]);
+    Stage.SetScanProgress(done / Max(1, tot), bytes, files, cur);
+    if FScanTh.Done then
+      ScanFinished;
+  end;
+  if FCleanTh <> nil then
+  begin
+    FCleanTh.Job.Progress(cur, bytes, total, files);
+    Stage.SetCleanProgress(bytes / Max(1, total), bytes, cur);
+    if FCleanTh.Done then
+      CleanFinished;
+  end;
+  if (FBg <> nil) and FBg.Done then
+    BgFinished;
+  if (FUpd <> nil) and FUpd.Finished then
+    UpdFinished;
+  if (FTick = 16) and AutoUpdDue then
+    StartUpdCheck(False);
+  UpdTick;
+end;
+
+{ F1: mở Hướng dẫn đúng mục của thẻ đang xem (số mục giống nhau ở bản Việt / Anh) }
+procedure TMainForm.FormKey(Sender: TObject; var Key: Word; Shift: TShiftState);
+const
+  TabSec: array[0..6] of string = ('3', '4', '5', '6', '7', '8', '9');
+begin
+  if (Key = VK_OEM_COMMA) and (Shift = [ssCtrl]) then
+  begin
+    Key := 0;
+    SettingsClick(nil);
+  end
+  else if (Key = VK_F1) and (Shift = []) then
+  begin
+    Key := 0;
+    if Pages.ActivePageIndex in [0..6] then
+      ShowGuide(gkUser, TabSec[Pages.ActivePageIndex])
+    else
+      ShowGuide(gkUser);
+  end
+  else if (Key = VK_F5) and (Shift = []) then
+  begin
+    Key := 0;
+    StartScan;
+  end
+  else if (Key = VK_RETURN) and (Shift = [ssCtrl]) then
+  begin
+    Key := 0;
+    StartClean;
+  end
+  else if (Key = VK_ESCAPE) and ((FScanTh <> nil) or (FDemoMode = 1)) then
+  begin
+    Key := 0;
+    StopScan;
+  end
+  else if (Key = VK_F) and (Shift = [ssCtrl]) then
+  begin
+    Key := 0;
+    Pages.ActivePage := TsRules;
+    EFilter.SetFocus;
+  end;
+end;
+
+procedure TMainForm.FormCloseQuery(Sender: TObject; var CanClose: Boolean);
+begin
+  if (FCleanTh <> nil) and not FCleanTh.Done then
+  begin
+    if MessageDlg(AppName, _('Đang dọn dở. Dừng và thoát? (Tệp đã dọn vẫn ghi lịch sử, hoàn tác được.)'), mtConfirmation,
+      [mbYes, mbNo], 0) <> mrYes then
+    begin
+      CanClose := False;
+      Exit;
+    end;
+    FCleanTh.Job.Cancel;
+    FCleanTh.WaitFor;
+    FreeAndNil(FCleanTh);
+  end;
+  CanClose := True;
+  if FScanTh <> nil then
+  begin
+    FScanTh.Job.Cancel;
+    FScanTh.WaitFor;
+    FreeAndNil(FScanTh);
+  end;
+  if FBg <> nil then
+  begin
+    FCancelAi := True;
+    FBg.WaitFor;
+    FreeAndNil(FBg);
+  end;
+  if not FDemo then
+    Store.Save;
+end;
+
+procedure TMainForm.FormDestroy(Sender: TObject);
+var
+  err: string;
+begin
+  if FUpd <> nil then
+  begin
+    FUpd.WaitFor;
+    FreeAndNil(FUpd);
+  end;
+  FreeResults(FResults);
+  if (FApplyZip = '') and (FUpdZip <> '') and FileExists(FUpdZip) then
+    FApplyZip := FUpdZip;
+  if FApplyZip <> '' then
+    if not ApplyUpdate(FApplyZip, err) then
+    begin
+      MessageDlg(AppName, _('Không cài được bản mới: ') + err + LineEnding + LineEnding +
+        _('tCleanKit sẽ mở lại bản đang dùng. Bạn có thể tải bản mới từ trang phát hành.'), mtWarning, [mbOK], 0);
+      OpenURL(ReleasesUrl);
+    end;
+  if FRelaunch then
+  begin
+    ReleaseInstanceLock;
+    RelaunchSelf;
+  end;
+end;
+
+{ ---------- thử / chụp ảnh, liên kết app ---------- }
+
+procedure TMainForm.TestSetup;
+var
+  v, cur0: string;
+  i: Integer;
+begin
+  v := EnvUtf8('TCK_TAB');
+  if v <> '' then
+    Pages.ActivePageIndex := EnsureRange(StrToIntDef(v, 0), 0, Pages.PageCount - 1);
+  v := EnvUtf8('TCK_SETPAGE');
+  if v <> '' then
+    SetNav.ActivePage := SetNav.PageAt(EnsureRange(StrToIntDef(v, 0), 0, SetNav.Count - 1));
+  v := EnvUtf8('TCK_AIPAGE');
+  if v <> '' then
+    AiNav.ActivePage := AiNav.PageAt(EnsureRange(StrToIntDef(v, 0), 0, AiNav.Count - 1));
+  v := EnvUtf8('TCK_APPPAGE');
+  if v <> '' then
+    AppNav.ActivePage := AppNav.PageAt(EnsureRange(StrToIntDef(v, 0), 0, AppNav.Count - 1));
+  // TCK_STAGE=idle|scan|messy|clean|done – dựng sẵn trạng thái thẻ Dọn dẹp (bản mẫu TCK_DEMO=1, không đụng ổ đĩa)
+  v := LowerCase(EnvUtf8('TCK_STAGE'));
+  if FDemo and (v <> '') and (v <> 'idle') then
+  begin
+    FResults := DemoResults;
+    ApplySelection(FResults, nil);
+    FScanned := True;
+    RefreshRules;
+    RefreshGroupList(LvDev, ['ai', 'dev']);
+    RefreshGroupList(LvApps, ['apps']);
+    if v = 'scan' then
+    begin
+      Stage.SetState(ssScanning);
+      Stage.SetScanProgress(0.55, SelBytes div 2, 812, RuleName(Rules[RuleIndex('br.chrome.unix') + 0]));
+    end
+    else
+    begin
+      PushFound;
+      Stage.SetState(ssMessy);
+      if v = 'clean' then
+      begin
+        Stage.SetState(ssCleaning);
+        Stage.SetCleanProgress(0.45, SelBytes * 45 div 100, '');
+      end
+      else if v = 'done' then
+      begin
+        Stage.SetState(ssCleaning);
+        Stage.SetCleanDone(SelBytes, SelFiles, SelBytes div 9, 2);
+        Stage.SetState(ssSpotless);
+      end;
+    end;
+  end;
+  if FDemo and (Pages.ActivePage = TsRules) and (LvRules.Items.Count > 3) then
+    LvRules.Items[3].Selected := True;
+  if FDemo and (EnvUtf8('TCK_SOFT') <> '') then
+    SoftCheckClick(nil);
+  if FDemo then
+  begin
+    // bản mẫu thẻ Zalo / AI: số liệu giả, không đọc ổ đĩa
+    SetLength(FZalo.Places, 3);
+    FZalo.Installed := True;
+    FZalo.Places[0].Kind := 'data';   FZalo.Places[0].Dir := 'C:\Users\an\AppData\Roaming\ZaloPC';   {noi18n}
+    FZalo.Places[0].Bytes := Int64(18) * 1024 * 1024 * 1024; FZalo.Places[0].Files := 48211;
+    FZalo.Places[1].Kind := 'local';  FZalo.Places[1].Dir := 'C:\Users\an\AppData\Local\ZaloPC';   {noi18n}
+    FZalo.Places[1].Bytes := Int64(2300) * 1024 * 1024; FZalo.Places[1].Files := 9120;
+    FZalo.Places[2].Kind := 'received'; FZalo.Places[2].Dir := 'C:\Users\an\Documents\Zalo Received Files';   {noi18n}
+    FZalo.Places[2].Bytes := Int64(6100) * 1024 * 1024; FZalo.Places[2].Files := 2210;
+    FZalo.Places[2].IsJunction := True; FZalo.Places[2].Target := 'D:\ZaloData\Zalo Received Files';   {noi18n}
+    SetLength(FZalo.Accounts, 2);
+    FZalo.Accounts[0].Id := '4412873301928374'; FZalo.Accounts[0].Bytes := Int64(14) * 1024 * 1024 * 1024;   {noi18n}
+    FZalo.Accounts[0].Files := 39012; FZalo.Accounts[0].Changed := Now;
+    FZalo.Accounts[1].Id := '7720019938475521'; FZalo.Accounts[1].Bytes := Int64(3900) * 1024 * 1024;   {noi18n}
+    FZalo.Accounts[1].Files := 8100; FZalo.Accounts[1].Changed := Now - 40;
+    Store.Settings.ZaloNames.Values['4412873301928374'] := _('Zalo công ty');   {noi18n}
+    FZalo.Total := FZalo.Places[0].Bytes + FZalo.Places[1].Bytes + FZalo.Places[2].Bytes;
+    ShowZalo;
+    SetLength(FAiStores, 2);
+    FAiStores[0].Kind := 'ollama'; FAiStores[0].Dir := 'C:\Users\an\.ollama\models';   {noi18n}
+    FAiStores[0].Bytes := Int64(21) * 1024 * 1024 * 1024; FAiStores[0].Models := 4;
+    FAiStores[1].Kind := 'huggingface'; FAiStores[1].Dir := 'C:\Users\an\.cache\huggingface\hub';   {noi18n}
+    FAiStores[1].Bytes := Int64(9) * 1024 * 1024 * 1024; FAiStores[1].Models := 3;
+    SetLength(FAiFiles, 4);
+    for i := 0 to 3 do
+    begin
+      FAiFiles[i] := Default(TAiFile);
+      FAiFiles[i].Store := IfThen(i < 2, 'ollama', 'huggingface');   {noi18n}
+    end;
+    FAiFiles[0].Name := 'llama3.1:8b'; FAiFiles[0].Size := Int64(4700) * 1024 * 1024;   {noi18n}
+    FAiFiles[0].Path := 'C:\Users\an\.ollama\models\blobs\sha256-8eeb52df';   {noi18n}
+    FAiFiles[1].Name := 'qwen2.5:14b'; FAiFiles[1].Size := Int64(9000) * 1024 * 1024;   {noi18n}
+    FAiFiles[1].Path := 'C:\Users\an\.ollama\models\blobs\sha256-2049f512';   {noi18n}
+    FAiFiles[2].Name := 'Qwen/Qwen2.5-7B-Instruct-GGUF'; FAiFiles[2].Size := Int64(4700) * 1024 * 1024;   {noi18n}
+    FAiFiles[2].Path := 'C:\Users\an\.cache\huggingface\hub\models--Qwen--Qwen2.5-7B-Instruct-GGUF\blobs\a1b2';   {noi18n}
+    FAiFiles[3].Name := 'openai/whisper-large-v3'; FAiFiles[3].Size := Int64(3100) * 1024 * 1024;   {noi18n}
+    FAiFiles[3].Path := 'C:\Users\an\.cache\huggingface\hub\models--openai--whisper-large-v3\blobs\c3d4';   {noi18n}
+    SetLength(FAiDups, 1);
+    FAiDups[0].Size := FAiFiles[0].Size;
+    FAiDups[0].Items := [0, 2];
+    FAiDups[0].Saving := FAiFiles[0].Size;
+    ShowAi;
+  end;
+  v := LowerCase(EnvUtf8('TCK_DLG'));
+  if v = 'about' then
+    AboutClick(nil)
+  else if v = 'pro' then
+    ShowProActivate(Self)
+  else if v = 'confirm' then
+  begin
+    if not FScanned then
+    begin
+      FResults := DemoResults;
+      ApplySelection(FResults, nil);
+      FScanned := True;
+    end;
+    StartClean;
+  end
+  else if v = 'text' then
+  begin
+    cur0 := '';
+    AskText(Self, _('Đặt tên gợi nhớ'), _('Tên dễ nhớ cho tài khoản Zalo này (VD Zalo công ty, Zalo cá nhân). Chỉ lưu trên máy này.'),
+      cur0, True);
+  end
+  else if v = 'update' then
+    ShowUpdateDialog(Self, '0.2.0', '- ' + _('Thêm quy tắc dọn mới'), True)   {noi18n}
+  else if v = 'restart' then
+    ShowRestartCountdown(Self, '0.2.0', 10);   {noi18n}
+end;
+
+procedure TMainForm.OpenPageArg;
+var
+  i: Integer;
+  pg: string;
+begin
+  pg := '';
+  for i := 1 to ParamCount - 1 do
+    if SameText(ParamStr(i), '--page') then   {noi18n}
+      pg := LowerCase(ParamStr(i + 1));
+  if pg <> '' then
+    GoPage(pg);
+end;
+
+{ mở thẻ theo tên – dùng cho --page (app tinsoftware khác gọi sang) }
+procedure TMainForm.GoPage(const Pg: string);
+var
+  i: Integer;
+begin
+  for i := 0 to High(TCK_PAGES) do
+    if TCK_PAGES[i] = Pg then
+      Pages.ActivePageIndex := i;
+  if Pg = 'scan' then   {noi18n}
+    StartScan;
+end;
+
+end.

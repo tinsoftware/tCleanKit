@@ -1,0 +1,656 @@
+{ tCleanKit – bộ quy tắc dọn (data/rules.json, nhúng vào exe thành tài nguyên RULES_JSON – scripts/build-assets.sh).
+  Mỗi quy tắc: nhóm, hệ điều hành, tên & giải thích VI/EN, đường dẫn (có biến %TEMP% %LOCALAPPDATA% ~ …, ký tự * trong
+  tên thư mục), mẫu tên tệp, tuổi tối thiểu, mức an toàn (0 An toàn · 1 Cân nhắc · 2 Chuyên gia), tiến trình cần đóng,
+  kiểu xử lý (files · recyclebin · command · docker · report · ollama-orphans · zalo-cache · zalo-media), cách tự dọn.
+  Thứ tự nạp: biến TCK_RULES (tệp thử) › DataDir/rules.json (bản tải về, mới hơn bản nhúng) › bản nhúng.
+  Không phụ thuộc LCL. }
+unit tck_rules;
+
+{$mode objfpc}{$H+}
+
+interface
+
+uses
+  Classes, SysUtils;
+
+type
+  TRuleKind = (rkFiles, rkRecycleBin, rkCommand, rkDocker, rkReport, rkOllamaOrphans, rkZaloCache, rkZaloMedia);
+
+  TRule = record
+    Id, Group: string;
+    OsWin, OsLinux, OsMac: Boolean;
+    NameVi, NameEn, DescVi, DescEn, HowVi, HowEn: string;
+    Paths: TStringArray;
+    Masks: string;          // 'thumbcache_*.db;iconcache_*.db' – '' = mọi tệp
+    Recurse: Boolean;
+    MinAge: Integer;        // ngày (theo lần sửa cuối)
+    Risk: Integer;          // 0 An toàn · 1 Cân nhắc · 2 Chuyên gia
+    DefaultOn: Boolean;
+    Admin: Boolean;         // cần quyền quản trị / root
+    Pro: Boolean;           // gói máy chủ (pfServer)
+    Close: TStringArray;    // tiến trình nên đóng trước khi dọn
+    Kind: TRuleKind;
+    Cmd: string;            // rkCommand: exe|tham số|…
+    Needs: string;          // chỉ hiện khi đường dẫn này tồn tại (VD WSUS)
+  end;
+  TRuleArray = array of TRule;
+
+  TRuleGroup = record
+    Id, NameVi, NameEn, Icon: string;
+  end;
+
+var
+  Rules: TRuleArray;
+  Groups: array of TRuleGroup;
+  RulesVersion: Integer = 0;
+  RulesDate: string = '';
+  RulesSource: string = '';     // 'embedded' | đường dẫn tệp
+
+{ nạp bộ quy tắc (gọi một lần lúc khởi động; gọi lại sau khi tải bản mới) }
+procedure LoadRules;
+{ nạp từ chuỗi JSON – False nếu sai định dạng }
+function LoadRulesJson(const Json: string; out Err: string): Boolean;
+{ quy tắc chạy được trên hệ điều hành này }
+function RuleForThisOs(const R: TRule): Boolean;
+function RuleIndex(const Id: string): Integer;
+function GroupIndex(const Id: string): Integer;
+function RuleName(const R: TRule): string;
+function RuleDesc(const R: TRule): string;
+function RuleHow(const R: TRule): string;
+function GroupName(const Id: string): string;
+function GroupIcon(const Id: string): string;
+function RiskName(Risk: Integer): string;
+function RiskHex(Risk: Integer): string;
+function KindName(K: TRuleKind): string;
+{ thay biến trong đường dẫn: %TEMP% %LOCALAPPDATA% %APPDATA% %USERPROFILE% %WINDIR% %PROGRAMDATA% %PROGRAMFILES%
+  %SYSTEMDRIVE% %OLLAMA_MODELS% %HF_HOME% ~ ; biến rỗng → '' (bỏ đường dẫn). %ALLUSERS% → nhiều đường dẫn. }
+function ExpandRulePath(const P: string): TStringArray;
+{ mở rộng ký tự * / ? trong tên thư mục: C:\Users\*\AppData → danh sách thư mục có thật }
+function ExpandGlobDirs(const P: string): TStringArray;
+{ các đường dẫn có thật của quy tắc (đã thay biến, mở rộng *) }
+function RulePaths(const R: TRule): TStringArray;
+{ tệp có khớp mẫu (không phân biệt hoa thường trên Windows / macOS) }
+function MatchMasks(const FileName, Masks: string): Boolean;
+function HomeDir: string;
+{ tệp dữ liệu quy tắc nhúng trong exe }
+function EmbeddedRulesJson: string;
+
+implementation
+
+uses
+  StrUtils, fpjson, jsonparser, tck_sys, tck_i18n, tck_assets;
+
+const
+  KIND_IDS: array[TRuleKind] of string = ('files', 'recyclebin', 'command', 'docker', 'report', 'ollama-orphans',
+    'zalo-cache', 'zalo-media');   {noi18n}
+
+function HomeDir: string;
+begin
+  {$IFDEF WINDOWS}
+  Result := EnvUtf8('USERPROFILE');
+  {$ELSE}
+  Result := EnvUtf8('HOME');
+  {$ENDIF}
+  Result := ExcludeTrailingPathDelimiter(Result);
+end;
+
+function KindName(K: TRuleKind): string;
+begin
+  Result := KIND_IDS[K];
+end;
+
+function StrArr(D: TJSONData): TStringArray;
+var
+  i: Integer;
+begin
+  Result := nil;
+  if not (D is TJSONArray) then
+    Exit;
+  SetLength(Result, TJSONArray(D).Count);
+  for i := 0 to TJSONArray(D).Count - 1 do
+    Result[i] := TJSONArray(D).Items[i].AsString;
+end;
+
+function LoadRulesJson(const Json: string; out Err: string): Boolean;
+var
+  j: TJSONData;
+  o, ro: TJSONObject;
+  a: TJSONArray;
+  i, k: Integer;
+  r: TRule;
+  os, kn: string;
+  nr: TRuleArray;
+begin
+  Result := False;
+  Err := '';
+  try
+    j := GetJSON(Json);
+  except
+    on E: Exception do
+    begin
+      Err := E.Message;
+      Exit;
+    end;
+  end;
+  try
+    if not (j is TJSONObject) then
+    begin
+      Err := 'not an object';   {noi18n}
+      Exit;
+    end;
+    o := TJSONObject(j);
+    if not (o.Find('rules') is TJSONArray) then
+    begin
+      Err := 'no rules';   {noi18n}
+      Exit;
+    end;
+    a := TJSONArray(o.Find('rules'));
+    nr := nil;
+    SetLength(nr, a.Count);
+    for i := 0 to a.Count - 1 do
+    begin
+      ro := a.Objects[i];
+      r := Default(TRule);
+      r.Id := ro.Get('id', '');
+      r.Group := ro.Get('group', 'system');
+      if ro.Find('os') is TJSONArray then
+        for os in StrArr(ro.Find('os')) do
+          if os = 'win' then r.OsWin := True
+          else if os = 'linux' then r.OsLinux := True
+          else if os = 'mac' then r.OsMac := True;
+      r.NameVi := ro.Get('vi', r.Id);
+      r.NameEn := ro.Get('en', r.NameVi);
+      r.DescVi := ro.Get('dvi', '');
+      r.DescEn := ro.Get('den', r.DescVi);
+      r.HowVi := ro.Get('how_vi', '');
+      r.HowEn := ro.Get('how_en', r.HowVi);
+      r.Paths := StrArr(ro.Find('paths'));
+      r.Masks := ro.Get('mask', '');
+      r.Recurse := ro.Get('recurse', True);
+      r.MinAge := ro.Get('minAge', 0);
+      r.Risk := ro.Get('risk', 0);
+      r.DefaultOn := ro.Get('on', r.Risk = 0);
+      r.Admin := ro.Get('admin', False);
+      r.Pro := ro.Get('pro', False);
+      r.Close := StrArr(ro.Find('close'));
+      r.Cmd := ro.Get('cmd', '');
+      r.Needs := ro.Get('needs', '');
+      kn := ro.Get('kind', 'files');
+      r.Kind := rkFiles;
+      for k := 0 to Ord(High(TRuleKind)) do
+        if KIND_IDS[TRuleKind(k)] = kn then
+          r.Kind := TRuleKind(k);
+      nr[i] := r;
+    end;
+    Rules := nr;
+    Groups := nil;
+    if o.Find('groups') is TJSONArray then
+    begin
+      a := TJSONArray(o.Find('groups'));
+      SetLength(Groups, a.Count);
+      for i := 0 to a.Count - 1 do
+      begin
+        Groups[i].Id := a.Objects[i].Get('id', '');
+        Groups[i].NameVi := a.Objects[i].Get('vi', Groups[i].Id);
+        Groups[i].NameEn := a.Objects[i].Get('en', Groups[i].NameVi);
+        Groups[i].Icon := a.Objects[i].Get('icon', 'box');
+      end;
+    end;
+    RulesVersion := o.Get('version', 0);
+    RulesDate := o.Get('date', '');
+    Result := Length(Rules) > 0;
+  finally
+    j.Free;
+  end;
+end;
+
+function EmbeddedRulesJson: string;
+var
+  rs: TStream;
+  ss: TStringStream;
+begin
+  Result := '';
+  rs := ResStream('RULES_JSON');
+  if rs = nil then
+    Exit;
+  ss := TStringStream.Create('');
+  try
+    ss.CopyFrom(rs, 0);
+    Result := ss.DataString;
+  finally
+    ss.Free;
+    rs.Free;
+  end;
+end;
+
+function ReadText(const FN: string): string;
+var
+  ss: TStringStream;
+begin
+  Result := '';
+  ss := TStringStream.Create('');
+  try
+    try
+      ss.LoadFromFile(FN);
+      Result := ss.DataString;
+    except
+      Result := '';
+    end;
+  finally
+    ss.Free;
+  end;
+end;
+
+function DateOf(const Json: string): string;
+var
+  j: TJSONData;
+begin
+  Result := '';
+  try
+    j := GetJSON(Json);
+    try
+      if j is TJSONObject then
+        Result := TJSONObject(j).Get('date', '');
+    finally
+      j.Free;
+    end;
+  except
+    Result := '';
+  end;
+end;
+
+procedure LoadRules;
+var
+  fn, emb, dl, err: string;
+begin
+  fn := EnvUtf8('TCK_RULES');
+  if (fn <> '') and FileExists(fn) and LoadRulesJson(ReadText(fn), err) then
+  begin
+    RulesSource := fn;
+    Exit;
+  end;
+  emb := EmbeddedRulesJson;
+  fn := DataDir + 'rules.json';
+  // bản tải về chỉ dùng khi mới hơn bản nhúng (ngày phát hành bộ quy tắc)
+  if FileExists(fn) then
+  begin
+    dl := ReadText(fn);
+    if (DateOf(dl) > DateOf(emb)) and LoadRulesJson(dl, err) then
+    begin
+      RulesSource := fn;
+      Exit;
+    end;
+  end;
+  if (emb <> '') and LoadRulesJson(emb, err) then
+    RulesSource := 'embedded'   {noi18n}
+  else
+  begin
+    // chạy từ mã nguồn khi chưa dựng tài nguyên: data/rules.json cạnh exe / thư mục cha
+    fn := ExeDir + 'data' + PathDelim + 'rules.json';
+    if not FileExists(fn) then
+      fn := ExeDir + '..' + PathDelim + 'data' + PathDelim + 'rules.json';
+    if FileExists(fn) and LoadRulesJson(ReadText(fn), err) then
+      RulesSource := fn;
+  end;
+end;
+
+function RuleForThisOs(const R: TRule): Boolean;
+begin
+  {$IFDEF WINDOWS}
+  Result := R.OsWin;
+  {$ELSE}
+  {$IFDEF DARWIN}
+  Result := R.OsMac;
+  {$ELSE}
+  Result := R.OsLinux;
+  {$ENDIF}
+  {$ENDIF}
+  if Result and (R.Needs <> '') then
+    Result := Length(ExpandRulePath(R.Needs)) > 0;
+end;
+
+function RuleIndex(const Id: string): Integer;
+var
+  i: Integer;
+begin
+  for i := 0 to High(Rules) do
+    if Rules[i].Id = Id then
+      Exit(i);
+  Result := -1;
+end;
+
+function GroupIndex(const Id: string): Integer;
+var
+  i: Integer;
+begin
+  for i := 0 to High(Groups) do
+    if Groups[i].Id = Id then
+      Exit(i);
+  Result := -1;
+end;
+
+function RuleName(const R: TRule): string;
+begin
+  Result := IfThen(IsVi, R.NameVi, R.NameEn);
+end;
+
+function RuleDesc(const R: TRule): string;
+begin
+  Result := IfThen(IsVi, R.DescVi, R.DescEn);
+end;
+
+function RuleHow(const R: TRule): string;
+begin
+  Result := IfThen(IsVi, R.HowVi, R.HowEn);
+end;
+
+function GroupName(const Id: string): string;
+var
+  i: Integer;
+begin
+  i := GroupIndex(Id);
+  if i < 0 then
+    Exit(Id);
+  Result := IfThen(IsVi, Groups[i].NameVi, Groups[i].NameEn);
+end;
+
+function GroupIcon(const Id: string): string;
+var
+  i: Integer;
+begin
+  i := GroupIndex(Id);
+  if i < 0 then
+    Exit('box');   {noi18n}
+  Result := Groups[i].Icon;
+end;
+
+function RiskName(Risk: Integer): string;
+begin
+  case Risk of
+    0: Result := _('An toàn');
+    1: Result := _('Cân nhắc');
+  else
+    Result := _('Chuyên gia');
+  end;
+end;
+
+function RiskHex(Risk: Integer): string;
+begin
+  case Risk of
+    0: Result := '#15803D';
+    1: Result := '#D97706';
+  else
+    Result := '#DC2626';
+  end;
+end;
+
+{ ---------- đường dẫn ---------- }
+
+function EnvPath(const Name: string): string;
+var
+  u: string;
+begin
+  u := UpperCase(Name);
+  Result := '';
+  {$IFDEF WINDOWS}
+  if u = 'TEMP' then
+  begin
+    Result := EnvUtf8('TEMP');
+    if Result = '' then
+      Result := EnvUtf8('TMP');
+  end
+  else if u = 'WINDIR' then
+  begin
+    Result := EnvUtf8('WINDIR');
+    if Result = '' then
+      Result := EnvUtf8('SystemRoot');
+  end
+  else if u = 'PROGRAMFILES' then
+    Result := EnvUtf8('ProgramW6432');
+  if Result = '' then
+    Result := EnvUtf8(Name);
+  if (Result = '') and (u = 'HF_HOME') then
+    Result := HomeDir + '\.cache\huggingface';
+  {$ELSE}
+  if u = 'TEMP' then
+    Result := GetTempDir(False)
+  else if u = 'HF_HOME' then
+  begin
+    Result := EnvUtf8('HF_HOME');
+    if Result = '' then
+      Result := HomeDir + '/.cache/huggingface';
+  end
+  else
+    Result := EnvUtf8(Name);
+  {$ENDIF}
+  Result := ExcludeTrailingPathDelimiter(Result);
+end;
+
+function UserProfiles: TStringArray;
+var
+  base: string;
+  sr: TSearchRec;
+  lo: string;
+begin
+  Result := nil;
+  {$IFDEF WINDOWS}
+  base := EnvUtf8('SystemDrive') + '\Users\';
+  {$ELSE}
+  {$IFDEF DARWIN}
+  base := '/Users/';
+  {$ELSE}
+  base := '/home/';
+  {$ENDIF}
+  {$ENDIF}
+  if FindFirst(base + '*', faDirectory, sr) = 0 then
+  begin
+    repeat
+      lo := LowerCase(sr.Name);
+      if (sr.Attr and faDirectory <> 0) and (sr.Attr and faSymLink = 0) and (lo <> '.') and (lo <> '..') and
+        (lo <> 'public') and (lo <> 'default') and (lo <> 'default user') and (lo <> 'all users') and
+        (lo <> 'shared') and (Pos('defaultapppool', lo) = 0) then
+      begin
+        SetLength(Result, Length(Result) + 1);
+        Result[High(Result)] := base + sr.Name;
+      end;
+    until FindNext(sr) <> 0;
+    SysUtils.FindClose(sr);
+  end;
+end;
+
+function ExpandRulePath(const P: string): TStringArray;
+var
+  s, v, val: string;
+  i, j: Integer;
+  profs: TStringArray;
+begin
+  Result := nil;
+  s := P;
+  {$IFNDEF WINDOWS}
+  s := StringReplace(s, '\', '/', [rfReplaceAll]);
+  {$ELSE}
+  s := StringReplace(s, '/', '\', [rfReplaceAll]);
+  {$ENDIF}
+  if (s <> '') and (s[1] = '~') then
+    s := HomeDir + Copy(s, 2, MaxInt);
+  // %ALLUSERS% → mỗi hồ sơ một đường dẫn
+  if Pos('%ALLUSERS%', UpperCase(s)) > 0 then
+  begin
+    profs := UserProfiles;
+    for i := 0 to High(profs) do
+    begin
+      SetLength(Result, Length(Result) + 1);
+      Result[High(Result)] := StringReplace(s, '%ALLUSERS%', profs[i], [rfIgnoreCase]);
+    end;
+    Exit;
+  end;
+  // các biến %…%
+  i := Pos('%', s);
+  while i > 0 do
+  begin
+    j := PosEx('%', s, i + 1);
+    if j = 0 then
+      Break;
+    v := Copy(s, i + 1, j - i - 1);
+    val := EnvPath(v);
+    if val = '' then
+      Exit(nil);   // biến không có trên máy này → bỏ đường dẫn
+    s := Copy(s, 1, i - 1) + val + Copy(s, j + 1, MaxInt);
+    i := Pos('%', s);
+  end;
+  SetLength(Result, 1);
+  Result[0] := s;
+end;
+
+function HasWild(const S: string): Boolean;
+begin
+  Result := (Pos('*', S) > 0) or (Pos('?', S) > 0);
+end;
+
+function ExpandGlobDirs(const P: string): TStringArray;
+var
+  parts: TStringArray;
+  cur, next: TStringArray;
+  i, k: Integer;
+  sr: TSearchRec;
+  pre, seg: string;
+begin
+  Result := nil;
+  if not HasWild(P) then
+  begin
+    if DirectoryExists(P) or FileExists(P) then
+    begin
+      SetLength(Result, 1);
+      Result[0] := ExcludeTrailingPathDelimiter(P);
+    end;
+    Exit;
+  end;
+  parts := P.Split([PathDelim]);
+  SetLength(cur, 1);
+  cur[0] := '';
+  for i := 0 to High(parts) do
+  begin
+    seg := parts[i];
+    next := nil;
+    for k := 0 to High(cur) do
+    begin
+      if i = 0 then
+        pre := ''
+      else
+        pre := cur[k] + PathDelim;
+      if not HasWild(seg) then
+      begin
+        SetLength(next, Length(next) + 1);
+        next[High(next)] := pre + seg;
+      end
+      else if FindFirst(pre + seg, faAnyFile, sr) = 0 then
+      begin
+        repeat
+          if (sr.Name <> '.') and (sr.Name <> '..') and (sr.Attr and faSymLink = 0) and
+            ((sr.Attr and faDirectory <> 0) or (i = High(parts))) then
+          begin
+            SetLength(next, Length(next) + 1);
+            next[High(next)] := pre + sr.Name;
+          end;
+        until FindNext(sr) <> 0;
+        SysUtils.FindClose(sr);
+      end;
+    end;
+    cur := next;
+    if Length(cur) = 0 then
+      Exit;
+  end;
+  for k := 0 to High(cur) do
+    if DirectoryExists(cur[k]) or FileExists(cur[k]) then
+    begin
+      SetLength(Result, Length(Result) + 1);
+      Result[High(Result)] := cur[k];
+    end;
+end;
+
+function RulePaths(const R: TRule): TStringArray;
+var
+  i, j, k, n: Integer;
+  ex, gl: TStringArray;
+  dup: Boolean;
+begin
+  Result := nil;
+  for i := 0 to High(R.Paths) do
+  begin
+    ex := ExpandRulePath(R.Paths[i]);
+    for j := 0 to High(ex) do
+    begin
+      gl := ExpandGlobDirs(ex[j]);
+      for k := 0 to High(gl) do
+      begin
+        dup := False;
+        for n := 0 to High(Result) do
+          if SameFileName(Result[n], gl[k]) then
+            dup := True;
+        if not dup then
+        begin
+          SetLength(Result, Length(Result) + 1);
+          Result[High(Result)] := gl[k];
+        end;
+      end;
+    end;
+  end;
+end;
+
+{ khớp mẫu * và ? (không dùng unit Masks của LazUtils để bản dòng lệnh dựng bằng fpc thuần) }
+function WildMatch(const S, P: string): Boolean;
+var
+  i, j, star, mark: Integer;
+begin
+  i := 1;
+  j := 1;
+  star := 0;
+  mark := 0;
+  while i <= Length(S) do
+  begin
+    if (j <= Length(P)) and ((P[j] = '?') or (P[j] = S[i])) then
+    begin
+      Inc(i);
+      Inc(j);
+    end
+    else if (j <= Length(P)) and (P[j] = '*') then
+    begin
+      star := j;
+      mark := i;
+      Inc(j);
+    end
+    else if star > 0 then
+    begin
+      j := star + 1;
+      Inc(mark);
+      i := mark;
+    end
+    else
+      Exit(False);
+  end;
+  while (j <= Length(P)) and (P[j] = '*') do
+    Inc(j);
+  Result := j > Length(P);
+end;
+
+function MatchMasks(const FileName, Masks: string): Boolean;
+var
+  m: string;
+begin
+  if (Masks = '') or (Masks = '*') then
+    Exit(True);
+  for m in Masks.Split([';']) do
+    if m <> '' then
+    begin
+      {$IF defined(WINDOWS) or defined(DARWIN)}
+      if WildMatch(LowerCase(FileName), LowerCase(m)) then
+        Exit(True);
+      {$ELSE}
+      if WildMatch(FileName, m) then
+        Exit(True);
+      {$ENDIF}
+    end;
+  Result := False;
+end;
+
+end.

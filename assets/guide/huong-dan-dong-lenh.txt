@@ -1,0 +1,57 @@
+H1	tCleanKit – Bản dòng lệnh
+P	`tCleanKit-cli` (Windows: `tCleanKit-cli.exe`) nằm cạnh app, làm được mọi việc của giao diện: quét, dọn, hoàn tác, Zalo, model AI, phần mềm cũ, lịch dọn, máy chủ MCP. Dùng cho máy chủ không có giao diện (Windows Server Core, Linux), kịch bản quản trị, lịch tự động và trợ lý AI. Chữ in ra theo ngôn ngữ hệ thống – `--lang vi|en` để chọn.
+P	Cài đặt (cách dọn, số ngày cách ly, danh sách loại trừ, mục đã chọn) dùng chung với app.
+H2	1-lệnh	1. Lệnh
+TR	Lệnh	Việc làm
+TR	`--disk`	Dung lượng các ổ đĩa, dung lượng đang cách ly
+TR	`--scan [--rules <mã,nhóm>] [--json] [--safe-only]`	Quét rác (chỉ đọc). Không có `--rules` = các mục đang chọn
+TR	`--clean [--rules …] [--mode …] [--dry-run] --yes`	Dọn. **Thiếu `--yes` chỉ in kế hoạch** (mã thoát 3)
+TR	`--auto [--if-free-below <N>]`	Dọn tự động (lịch): chỉ mục An toàn đang chọn; chỉ dọn khi ổ hệ thống còn dưới N% trống
+TR	`--rules`	Danh sách quy tắc (`*` = đang chọn)
+TR	`--explain <mã>`	Giải thích quy tắc: xoá gì, mức an toàn, cách tự dọn bằng tay
+TR	`--paths <mã>`	Đường dẫn thật của quy tắc trên máy này
+TR	`--history`	Lịch sử dọn
+TR	`--undo <mã lần dọn>`	Trả các tệp đang cách ly về chỗ cũ
+TR	`--quarantine`	Các lần dọn còn tệp trong cách ly
+TR	`--purge <mã lần dọn>` · `--purge expired`	Xả cách ly (xoá hẳn) một lần dọn · mọi lần đã quá hạn
+TR	`--zalo`	Dữ liệu Zalo PC: thư mục, tài khoản, dung lượng
+TR	`--move-zalo <thư mục> --to <thư mục ổ khác>`	Chuyển dữ liệu Zalo sang ổ khác (junction, Windows)
+TR	`--unmove-zalo <thư mục>`	Đưa dữ liệu Zalo về chỗ cũ
+TR	`--ai` · `--ai-dups`	Kho model AI · tìm model trùng
+TR	`--ai-dedup --yes`	Gộp model trùng bằng hard link (PRO)
+TR	`--outdated` · `--upgrade <Id>`	Phần mềm có bản mới (winget / apt / Homebrew) · cập nhật một gói
+TR	`--schedule install|remove|status`	Lịch dọn tự động (PRO) theo Cài đặt
+TR	`--rules-json` · `--update-rules`	In bộ quy tắc đang dùng · tải bộ quy tắc mới
+TR	`--mcp` · `--mcp-config`	Máy chủ MCP (stdio) cho trợ lý AI · in cấu hình mẫu
+TR	`--capabilities` · `--find-app tfa|tnk|tva`	tKit Link: khả năng nhận lệnh · tìm app tinsoftware khác
+TR	`--license` · `--machine-id` · `--activate <mã>` · `--deactivate`	Bản quyền Pro
+TR	`--version` · `--check-update`	Phiên bản · kiểm tra bản mới
+/T
+H2	2-tùy-chọn-khi-dọn	2. Tùy chọn khi dọn
+LI	`--rules` nhận **mã quy tắc** (`win.temp`, `br.chrome`) hoặc **mã nhóm** (`system`, `browser`, `apps`, `ai`, `dev`, `server`), cách nhau dấu phẩy.
+LI	`--mode risk` (mặc định – An toàn xoá hẳn, Cân nhắc / Chuyên gia vào cách ly) · `quarantine` (luôn cách ly) · `recycle` (Thùng rác) · `delete` (xoá hẳn).
+LI	`--safe-only` – chỉ mục An toàn. `--dry-run` – in từng tệp sẽ dọn, không xoá.
+LI	Mục của ứng dụng đang mở, mục cần quyền quản trị khi không chạy bằng quyền quản trị: tự bỏ qua, in lý do.
+H2	3-ví-dụ	3. Ví dụ
+C	tCleanKit-cli --scan
+C	tCleanKit-cli --scan --rules browser,ai --json > rac.json
+C	tCleanKit-cli --clean --rules win.temp,br.chrome --yes
+C	tCleanKit-cli --clean --mode quarantine --yes
+C	tCleanKit-cli --history
+C	tCleanKit-cli --undo 20261215-093000
+C	tCleanKit-cli --purge expired
+C	tCleanKit-cli --explain win.component
+/C
+P	Máy chủ RDS (chạy bằng quyền quản trị, cần PRO):
+C	tCleanKit-cli --clean --rules server --mode quarantine --yes
+/C
+H2	4-mã-thoát	4. Mã thoát
+TR	Mã	Ý nghĩa
+TR	0	Xong
+TR	1	Lỗi
+TR	2	Sai cách dùng
+TR	3	Cần `--yes` (đã in kế hoạch, chưa dọn)
+TR	4	Tính năng PRO đang khoá
+/T
+H2	5-english-summary	5. English summary
+P	`tCleanKit-cli --scan` scans (read-only). `--clean --yes` cleans the selected rules (`--rules` takes rule or group ids; without `--yes` it only prints the plan and exits 3). `--mode risk|quarantine|recycle|delete`, `--safe-only`, `--dry-run`. `--history`, `--undo <run>`, `--purge <run>|expired`. `--zalo`, `--move-zalo <dir> --to <dir>`, `--ai`, `--ai-dups`, `--ai-dedup --yes` (Pro), `--outdated`, `--upgrade <id>`, `--schedule install|remove|status` (Pro), `--mcp`. Exit codes: 0 ok, 1 error, 2 usage, 3 needs `--yes`, 4 Pro locked.

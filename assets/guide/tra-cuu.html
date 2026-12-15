@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cẩm nang tự dọn máy – tCleanKit</title><style>
+@font-face{font-family:'Exo 2';src:url('Exo2-Regular.ttf');font-weight:400}
+@font-face{font-family:'Exo 2';src:url('Exo2-Bold.ttf');font-weight:700}
+@font-face{font-family:'Chakra Petch';src:url('ChakraPetch-SemiBold.ttf');font-weight:600}
+@font-face{font-family:'Chakra Petch';src:url('ChakraPetch-Bold.ttf');font-weight:700}
+:root{--ink:#0F172A;--text:#1E293B;--muted:#64748B;--line:#E2E8F0;--soft:#F1F5F9;--pri:#2563EB;--blue:#3d9bff;--red:#F87171;--yel:#FDE047;--live:#E11D48}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;padding-top:60px;font:15px/1.6 'Exo 2','Segoe UI',system-ui,sans-serif;color:var(--text);background:#fff}
+header{position:fixed;top:0;left:0;right:0;z-index:5;display:flex;align-items:center;gap:12px;height:60px;padding:0 20px;background:var(--ink);color:#fff}
+header svg{width:36px;height:36px;flex:none}
+.brand{font:700 22px 'Chakra Petch',sans-serif;color:var(--blue);white-space:nowrap}.brand b{color:var(--yel)}
+.sub{color:#94A3B8;font-size:13px;margin-top:2px}
+header .sp{flex:1}
+header input{width:240px;max-width:32vw;padding:7px 12px;border-radius:8px;border:1px solid #334155;background:#1E293B;color:#fff;font:inherit;font-size:14px}
+header a.lang{color:#fff;text-decoration:none;border:1px solid #334155;border-radius:8px;padding:6px 12px;font:600 14px 'Chakra Petch',sans-serif;white-space:nowrap}
+header a.lang:hover{background:#1E293B}
+.wrap{display:flex;align-items:flex-start}
+nav{position:sticky;top:60px;flex:none;width:280px;height:calc(100vh - 60px);overflow:auto;padding:16px 10px 24px;border-right:1px solid var(--line);background:var(--soft)}
+nav a{display:block;padding:6px 10px;border-radius:6px;color:var(--text);text-decoration:none;font-size:14px;line-height:1.35}
+nav a:hover{background:#E2E8F0}
+nav a.on{background:var(--pri);color:#fff}
+nav a.hide{display:none}
+main{flex:1;min-width:0;max-width:980px;padding:8px 40px 80px}
+figure{margin:14px 0 18px;break-inside:avoid}figure svg{display:block;max-width:100%;height:auto;border:1px solid #E2E8F0;border-radius:10px}
+figcaption{font-size:13px;color:#64748B;text-align:center;margin-top:6px}
+h1{font:700 30px 'Chakra Petch',sans-serif;color:var(--ink);margin:20px 0 6px}
+h2{font:700 22px 'Chakra Petch',sans-serif;color:var(--ink);margin:40px 0 10px;padding-top:14px;border-top:1px solid var(--line)}
+h3{font:600 18px 'Chakra Petch',sans-serif;color:var(--ink);margin:24px 0 8px}
+h4{font-size:16px;margin:18px 0 6px}
+h1+p,h1+p+p{color:var(--muted)}
+a{color:var(--pri)}a.ext::after{content:' ↗';font-size:.8em}
+code{font:13px Consolas,'Cascadia Mono',monospace;background:var(--soft);border:1px solid var(--line);border-radius:4px;padding:1px 5px}
+pre{background:var(--ink);color:#E2E8F0;border-radius:10px;padding:14px 16px;overflow:auto}
+pre code{background:none;border:0;color:inherit;padding:0}
+.tbl{overflow-x:auto;margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:var(--soft);font-family:'Chakra Petch',sans-serif;font-weight:600}
+tr:nth-child(even) td{background:#FAFBFC}
+blockquote{margin:14px 0;padding:10px 16px;border-left:4px solid var(--pri);background:#EFF6FF;border-radius:0 8px 8px 0}
+blockquote.warn{border-color:#D97706;background:#FFFBEB}
+blockquote p{margin:4px 0}
+hr{border:0;border-top:1px solid var(--line);margin:24px 0}
+li{margin:3px 0}
+mark{background:#FEF08A;padding:0 1px}
+.top{position:fixed;right:22px;bottom:22px;width:42px;height:42px;border-radius:50%;border:0;background:var(--pri);color:#fff;font-size:20px;cursor:pointer;box-shadow:0 4px 12px rgba(15,23,42,.25);display:none}
+footer{margin-top:48px;padding-top:14px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
+.tin{color:var(--red)}.sw{color:var(--blue)}
+@media (max-width:860px){nav{display:none}main{padding:8px 18px 60px}}
+@media print{header,nav,.top{display:none}main{max-width:none;padding:0}}
+</style></head>
+<body>
+<header><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 850.4 850.4"><defs><linearGradient id="tck1" gradientUnits="userSpaceOnUse" x1="237.643" y1="100.3664" x2="612.7805" y2="750.1025"> <stop offset="0" stop-color="#FFFB59"/> <stop offset="0.05" stop-color="#EFF16A"/> <stop offset="0.21" stop-color="#C6D697"/> <stop offset="0.38" stop-color="#A3C0BD"/> <stop offset="0.54" stop-color="#88AFDA"/> <stop offset="0.69" stop-color="#75A3EE"/> <stop offset="0.85" stop-color="#6A9BFB"/> <stop offset="1" stop-color="#6699FF"/> </linearGradient><linearGradient id="tck2" gradientUnits="userSpaceOnUse" x1="377.4124" y1="343.8413" x2="536.5637" y2="619.5101"> <stop offset="0" stop-color="#FFFB59"/> <stop offset="0.05" stop-color="#EFF16A"/> <stop offset="0.21" stop-color="#C6D697"/> <stop offset="0.38" stop-color="#A3C0BD"/> <stop offset="0.54" stop-color="#88AFDA"/> <stop offset="0.69" stop-color="#75A3EE"/> <stop offset="0.85" stop-color="#6A9BFB"/> <stop offset="1" stop-color="#6699FF"/> </linearGradient></defs><path fill="url(#tck1)" d="M748.3,178.7L477.1,22.1c-32.2-18.5-71.7-18.5-103.9,0L102.1,178.7c-32.1,18.6-51.9,52.9-51.9,90v313.1 c0,37.1,19.8,71.4,51.9,90l271.2,156.5c32.2,18.5,71.7,18.5,103.9,0l271.2-156.5c32.1-18.6,51.9-52.9,51.9-90V268.6 C800.2,231.5,780.4,197.3,748.3,178.7z M734.2,581.8c0,13.5-7.2,26-18.9,32.8L444.1,771.1c-11.7,6.7-26.1,6.7-37.9,0L208.4,656.9 h-0.9l0.1-0.4L135,614.6c-11.7-6.8-18.9-19.3-18.9-32.8V268.6c0-13.5,7.2-26,18.9-32.8L406.3,79.3c11.7-6.7,26.1-6.7,37.9,0 l195.8,113l0.2-0.1l-0.1,0.2l75.2,43.4c11.7,6.8,18.9,19.3,18.9,32.8L734.2,581.8z"/><path fill="url(#tck2)" d="M587.1,339.8l53-147.4l-0.2-0.1L483.2,283c9.9,23.5,15,48.8,15,74.3c0,105.6-85.6,191.1-191.1,191.1 c-19.4,0-38.7-2.9-57.2-8.7l-42.1,116.8l0.7,0.4h263.3l72-199.6H599l114.2-117.4H587.1V339.8z"/><circle fill="#FF6666" cx="307" cy="417.9" r="9.4"/> <path fill="#FF6666" d="M307,166.2c-105.6,0-191.1,85.6-191.1,191.1S201.5,548.4,307,548.4s191.1-85.6,191.1-191.1 S412.6,166.2,307,166.2z M255.9,473.3c10.3-7.4,17.8-16.5,17.8-29.9h66.6c0.2,11.5,4.9,21.8,17.8,29.9H255.9z M442,425.8 c0,4-3.3,7.3-7.3,7.3H179.3c-4,0-7.3-3.3-7.3-7.3V256.7c0-4,3.3-7.3,7.3-7.3h255.3c4,0,7.3,3.3,7.3,7.3V425.8z"/> <path fill="#FF6666" d="M419.9,263.2H194.1c-3.6,0-6.5,2.9-6.5,6.5V396c0,3.6,2.9,6.5,6.5,6.5h225.9c3.6,0,6.5-2.9,6.5-6.5V269.7 C426.4,266.1,423.5,263.2,419.9,263.2z M276.2,354c-9.6,0-18.1,3.6-25.3,10.8c-7.2,7.2-10.8,15.7-10.8,25.3h-1.2 c0-9.6-3.6-18.1-10.8-25.3c-7.2-7.2-15.6-10.8-25.3-10.8v-1.2c9.6,0,18.1-3.6,25.3-10.8c7.2-7.2,10.8-15.7,10.8-25.3h1.2 c0,9.6,3.6,18.1,10.8,25.3c7.2,7.2,15.6,10.8,25.3,10.8V354z M234.5,295.8c-6.9-6.7-1.6-16.6,7.3-15.1l59.2,26.6l-6.9,15.1 L234.5,295.8z M343.3,383.2l-40.5-44.9c-2.9-3-3.6-6.4-1.8-10.4l4.3-9.3l0.1-0.2l4.6-10.1c2-2.9,4.5-3.9,7.5-3.5l0.2,0 c0.5,0.1,1.1,0.2,1.6,0.4c21.1,4.2,39.6-5.1,57.3-18.7C392.2,325.9,377,361.7,343.3,383.2z M420.5,369.9c-5.4,0-10.1,2-14.2,6.1 c-4.1,4-6.1,8.8-6.1,14.2h-0.7c0-5.4-2-10.1-6.1-14.2c-4-4-8.8-6.1-14.2-6.1v-0.7c5.4,0,10.1-2,14.2-6.1c4-4.1,6.1-8.8,6.1-14.2 h0.7c0,5.4,2,10.1,6.1,14.2c4,4,8.8,6.1,14.2,6.1V369.9z M420.5,283.7c-3.7,0-6.9,1.4-9.6,4.1c-2.8,2.7-4.1,5.9-4.1,9.6h-0.5 c0-3.7-1.4-6.9-4.1-9.6c-2.7-2.7-5.9-4.1-9.6-4.1v-0.5c3.7,0,6.9-1.4,9.6-4.1c2.7-2.8,4.1-6,4.1-9.6h0.5c0,3.7,1.4,6.9,4.1,9.6 c2.7,2.7,5.9,4.1,9.6,4.1V283.7z"/></svg><div><div class="brand"><b>t</b>CleanKit</div><div class="sub">Tra cứu hiện trường</div></div>
+<span class="sp"></span><input id="q" type="search" placeholder="Tìm trong tra cứu…" aria-label="Tìm trong tra cứu…"><a class="lang" href="reference.html">English</a></header>
+<div class="wrap"><nav aria-label="Mục lục"><a href="#1-windows">1. Windows</a>
+<a href="#2-trình-duyệt">2. Trình duyệt</a>
+<a href="#3-zalo-pc">3. Zalo PC</a>
+<a href="#4-ai--lập-trình">4. AI &amp; lập trình</a>
+<a href="#5-linux">5. Linux</a>
+<a href="#6-macos">6. macOS</a>
+<a href="#7-windows-server--rds">7. Windows Server / RDS</a>
+<a href="#8-liên-quan-trong-tcleankit">8. Liên quan trong tCleanKit</a></nav>
+<main><h1 id="cẩm-nang-tự-dọn-máy--tcleankit">Cẩm nang tự dọn máy – tCleanKit</h1>
+<p>Sổ tay cho kỹ thuật viên &amp; người dùng muốn <strong>tự dọn bằng tay</strong>, không cần tCleanKit. Mỗi mục: <strong>ở đâu → xoá được gì → cách làm đúng → không nên làm gì</strong>. Lệnh dưới đây là lệnh chính thức của hệ điều hành / nhà phát triển.</p>
+<blockquote><p>Thông tin chỉ tóm tắt tài liệu công khai của Microsoft, Apple, các dự án mã nguồn mở. Luôn <strong>đóng ứng dụng</strong> trước khi xoá bộ nhớ đệm của nó, và <strong>sao lưu</strong> trước khi dọn máy chủ.</p></blockquote>
+<h2 id="1-windows">1. Windows</h2>
+<h3 id="11-cách-chính-thức">1.1 Cách chính thức</h3>
+<ul>
+<li><strong>Settings › System › Storage › Temporary files</strong> (Windows 10/11) hoặc <strong>Storage Sense</strong> – dọn tệp tạm, Thùng rác, cache Windows Update, Delivery Optimization.</li>
+<li><strong>Disk Cleanup</strong> (<code>cleanmgr</code>) – bấm <em>Clean up system files</em> để thấy thêm Windows Update, bản Windows cũ.</li>
+<li>Kho thành phần <strong>WinSxS</strong>: chỉ dọn bằng <code>Dism.exe /Online /Cleanup-Image /StartComponentCleanup</code> (quyền quản trị). Thêm <code>/ResetBase</code> thì không gỡ được bản cập nhật đã cài nữa. <strong>Không bao giờ xoá tay</strong> thư mục <code>C:\Windows\WinSxS</code>.</li>
+<li>Xem trước WinSxS dọn được bao nhiêu: <code>Dism.exe /Online /Cleanup-Image /AnalyzeComponentStore</code>.</li>
+</ul>
+<h3 id="12-thư-mục-hay-phình-to">1.2 Thư mục hay phình to</h3>
+<div class="tbl"><table><thead><tr><th>Thư mục</th><th>Là gì</th><th>Xoá được?</th></tr></thead><tbody>
+<tr><td><code>%TEMP%</code> (<code>%LOCALAPPDATA%\Temp</code>)</td><td>tệp tạm của người dùng</td><td>Được – tệp đang mở sẽ báo lỗi, bỏ qua</td></tr>
+<tr><td><code>C:\Windows\Temp</code></td><td>tệp tạm hệ thống</td><td>Được (quyền quản trị)</td></tr>
+<tr><td><code>C:\Windows\SoftwareDistribution\Download</code></td><td>bản cập nhật đã tải</td><td>Được – dừng dịch vụ <code>wuauserv</code> trước</td></tr>
+<tr><td><code>C:\ProgramData\Microsoft\Windows\DeliveryOptimization\Cache</code></td><td>chia sẻ bản cập nhật ngang hàng</td><td>Được – nên dùng Storage Sense</td></tr>
+<tr><td><code>%LOCALAPPDATA%\CrashDumps</code>, <code>C:\Windows\Minidump</code>, <code>MEMORY.DMP</code></td><td>tệp kết xuất khi lỗi</td><td>Được – trừ khi đang gửi cho kỹ thuật phân tích</td></tr>
+<tr><td><code>C:\Windows.old</code></td><td>bản Windows trước</td><td>Được qua Settings / Disk Cleanup – mất khả năng quay lại</td></tr>
+<tr><td><code>C:\Windows\Prefetch</code></td><td>dữ liệu khởi động nhanh</td><td>Không nên – Windows tự quản, xoá chỉ làm chậm lần mở sau</td></tr>
+<tr><td><code>C:\Windows\Installer</code></td><td>bộ cài MSI để gỡ / sửa</td><td><strong>Không</strong> – mất khả năng gỡ, vá phần mềm</td></tr>
+<tr><td><code>hiberfil.sys</code></td><td>ngủ đông</td><td><code>powercfg /h off</code> nếu không dùng Hibernate / Fast Startup</td></tr>
+<tr><td><code>pagefile.sys</code></td><td>bộ nhớ ảo</td><td><strong>Không</strong> xoá; để Windows tự quản kích thước</td></tr>
+</tbody></table></div>
+<h3 id="13-không-nên-làm">1.3 Không nên làm</h3>
+<ul>
+<li>"Dọn registry", "tối ưu dịch vụ", tắt Windows Update – không làm máy nhanh hơn, dễ hỏng hệ thống.</li>
+<li>Xoá <code>C:\Windows\Installer</code>, <code>WinSxS</code>, thư mục trong <code>Program Files</code> của phần mềm đã gỡ mà không rõ.</li>
+</ul>
+<h2 id="2-trình-duyệt">2. Trình duyệt</h2>
+<ul>
+<li>Chrome / Edge / Cốc Cốc / Brave: <code>chrome://settings/clearBrowserData</code> → chỉ tích <strong>Cached images and files</strong> để không mất đăng nhập. Thư mục cache: <code>…\User Data\&lt;Profile&gt;\Cache</code>, <code>Code Cache</code>, <code>GPUCache</code>.</li>
+<li>Firefox: <code>about:preferences#privacy</code> → <em>Cookies and Site Data › Clear Data</em> → chỉ tích <em>Cached Web Content</em>. Thư mục: <code>%LOCALAPPDATA%\Mozilla\Firefox\Profiles\&lt;profile&gt;\cache2</code>.</li>
+<li><strong>Không xoá</strong> <code>Login Data</code>, <code>Cookies</code>, <code>History</code>, <code>Bookmarks</code>, <code>Local State</code> – mất mật khẩu, đăng nhập, lịch sử.</li>
+</ul>
+<h2 id="3-zalo-pc">3. Zalo PC</h2>
+<ul>
+<li>Dữ liệu: <code>%APPDATA%\ZaloPC</code> (tin nhắn, ảnh), bộ đệm <code>%LOCALAPPDATA%\ZaloPC</code>, tệp nhận: <code>Documents\Zalo Received Files</code>.</li>
+<li>Trong Zalo: <strong>Cài đặt › Dữ liệu</strong> có mục dọn bộ nhớ đệm và đổi thư mục lưu tệp nhận.</li>
+<li>Chuyển cả thư mục sang ổ khác: thoát hẳn Zalo → chép thư mục sang <code>D:\…</code> → đổi tên thư mục cũ → tạo liên kết <code>mklink /J &quot;%APPDATA%\ZaloPC&quot; &quot;D:\ZaloData\ZaloPC&quot;</code> → mở Zalo kiểm tra → xoá bản cũ.</li>
+</ul>
+<h2 id="4-ai--lập-trình">4. AI &amp; lập trình</h2>
+<div class="tbl"><table><thead><tr><th>Công cụ</th><th>Dọn đúng cách</th></tr></thead><tbody>
+<tr><td>Ollama</td><td><code>ollama list</code>, <code>ollama rm &lt;model&gt;</code> – không xoá tay trong <code>~/.ollama/models/blobs</code></td></tr>
+<tr><td>Hugging Face</td><td><code>huggingface-cli scan-cache</code>, <code>huggingface-cli delete-cache</code> (hoặc <code>hf cache …</code>)</td></tr>
+<tr><td>pip / uv</td><td><code>pip cache purge</code> · <code>uv cache clean</code></td></tr>
+<tr><td>conda</td><td><code>conda clean --all</code></td></tr>
+<tr><td>npm / Yarn / pnpm</td><td><code>npm cache clean --force</code> · <code>yarn cache clean</code> · <code>pnpm store prune</code></td></tr>
+<tr><td>Gradle</td><td>xoá <code>~/.gradle/caches</code> khi không build</td></tr>
+<tr><td>Go · Cargo</td><td><code>go clean -cache</code> · <code>cargo cache --autoclean</code> (cargo-cache) hoặc xoá <code>~/.cargo/registry/cache</code></td></tr>
+<tr><td>NuGet</td><td><code>dotnet nuget locals all --clear</code></td></tr>
+<tr><td>Docker</td><td><code>docker system df</code> xem trước · <code>docker builder prune</code> · <code>docker image prune</code> (<code>-a</code> = mọi image không có container)</td></tr>
+<tr><td>WSL</td><td><code>wsl --shutdown</code> rồi thu gọn ổ ảo: <code>Optimize-VHD -Path …\ext4.vhdx -Mode Full</code> (Hyper-V) hoặc <code>diskpart</code> › <code>compact vdisk</code></td></tr>
+<tr><td>Xcode</td><td>xoá <code>~/Library/Developer/Xcode/DerivedData</code></td></tr>
+</tbody></table></div>
+<h2 id="5-linux">5. Linux</h2>
+<ul>
+<li><code>sudo journalctl --vacuum-time=14d</code> (hoặc <code>--vacuum-size=200M</code>) – nhật ký systemd.</li>
+<li><code>sudo apt-get clean</code> · <code>sudo apt-get autoremove --purge</code> – gói đã tải, gói không còn dùng.</li>
+<li><code>~/.cache/thumbnails</code> – hình thu nhỏ. <code>~/.local/share/Trash</code> – Thùng rác.</li>
+<li>Snap giữ bản cũ: <code>sudo snap set system refresh.retain=2</code>.</li>
+</ul>
+<h2 id="6-macos">6. macOS</h2>
+<ul>
+<li><strong>Apple menu › System Settings › General › Storage</strong> – gợi ý dọn chính thức.</li>
+<li><code>~/Library/Caches/&lt;app&gt;</code> – xoá được khi ứng dụng đã đóng. <code>~/Library/Logs</code> – nhật ký ứng dụng.</li>
+<li>Không xoá <code>/System</code>, <code>/private/var/vm</code> (bộ nhớ ảo).</li>
+</ul>
+<h2 id="7-windows-server--rds">7. Windows Server / RDS</h2>
+<ul>
+<li>Hồ sơ người dùng cũ: <strong>System Properties › User Profiles</strong> hoặc GPO <em>Delete user profiles older than N days</em> – không xoá tay thư mục <code>C:\Users\&lt;tên&gt;</code>.</li>
+<li>Nhật ký IIS: <code>C:\inetpub\logs\LogFiles</code> – giữ theo chính sách, xoá tệp cũ hơn N ngày (Task Scheduler + PowerShell <code>Get-ChildItem … | Where LastWriteTime -lt (Get-Date).AddDays(-30) | Remove-Item</code>).</li>
+<li>SQL Server: <code>EXEC sp_cycle_errorlog</code> để xoay ERRORLOG; số tệp giữ lại đặt trong SSMS.</li>
+<li>WSUS: <code>Invoke-WsusServerCleanup -CleanupObsoleteUpdates -CleanupUnneededContentFiles -DeclineSupersededUpdates</code>.</li>
+<li>Exchange: nhật ký giao dịch chỉ được cắt <strong>sau sao lưu đầy đủ</strong> bằng phần mềm sao lưu hỗ trợ Exchange – không xoá tay.</li>
+</ul>
+<h2 id="8-liên-quan-trong-tcleankit">8. Liên quan trong tCleanKit</h2>
+<p>Mỗi quy tắc ở thẻ <strong>Chi tiết</strong> có khung <strong>Cách tự dọn bằng tay</strong> ứng với các mục trên. Lệnh <code>tCleanKit-cli --explain &lt;mã&gt;</code> in cùng nội dung ở dòng lệnh.</p>
+<footer>Phát triển bởi <b><span class="tin">tin</span><span class="sw">software</span></b> ·
+<a href="https://tinsoftware.net" class="ext" target="_blank">tinsoftware.net</a> · tinsoftware89@gmail.com</footer>
+</main></div><button class="top" title="↑">↑</button>
+<script>
+(function(){
+  var links=[].slice.call(document.querySelectorAll('nav a'));
+  var heads=links.map(function(a){return document.getElementById(a.getAttribute('href').slice(1));});
+  function spy(){var y=window.scrollY+90,k=0;for(var i=0;i<heads.length;i++){if(heads[i]&&heads[i].offsetTop<=y)k=i;}
+    links.forEach(function(a,i){a.classList.toggle('on',i===k);});
+    document.querySelector('.top').style.display=window.scrollY>600?'block':'none';}
+  window.addEventListener('scroll',spy);spy();
+  document.querySelector('.top').onclick=function(){window.scrollTo(0,0);};
+  // tìm trong hướng dẫn: ẩn mục lục không khớp, tô vàng chữ khớp, nhảy tới chỗ đầu tiên
+  var box=document.getElementById('q'),main=document.querySelector('main');
+  function norm(t){return t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').toLowerCase();}
+  function clear(){[].slice.call(main.querySelectorAll('mark')).forEach(function(m){m.replaceWith(document.createTextNode(m.textContent));});main.normalize();}
+  var timer;
+  box.addEventListener('input',function(){clearTimeout(timer);timer=setTimeout(run,200);});
+  box.addEventListener('keydown',function(e){if(e.key==='Escape'){box.value='';run();}});
+  function run(){
+    clear();var q=norm(box.value.trim());
+    if(!q){links.forEach(function(a){a.classList.remove('hide');});return;}
+    var first=null;
+    var walk=document.createTreeWalker(main,NodeFilter.SHOW_TEXT,null),nodes=[],n;
+    while((n=walk.nextNode()))nodes.push(n);
+    nodes.forEach(function(t){var s=norm(t.data),i=s.indexOf(q);if(i<0)return;
+      var r=document.createRange();r.setStart(t,i);r.setEnd(t,i+q.length);var m=document.createElement('mark');
+      try{r.surroundContents(m);if(!first)first=m;}catch(e){}});
+    links.forEach(function(a,i){var h=heads[i],ok=false,e=h;
+      while(e){if(e!==h&&e.tagName==='H2')break;if(e.querySelector&&e.querySelector('mark')||e.tagName==='MARK')ok=true;e=e.nextElementSibling;}
+      a.classList.toggle('hide',!ok);});
+    if(first)first.scrollIntoView({block:'center'});
+  }
+})();
+</script></body></html>

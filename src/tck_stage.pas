@@ -1,0 +1,1195 @@
+{ tCleanKit – "sân khấu" của thẻ Dọn dẹp: một màn hình máy tính lớn kể lại việc dọn bằng hình.
+    ssIdle     màn hình nền xanh gọn gàng + nút tròn kiểu công trường QUÉT RÁC
+    ssScanning tia quét chạy dọc màn hình, rác (giấy vụn, tệp TMP, cookie, hộp cache, khối model AI…) lần lượt hiện ra,
+               nền xỉn dần theo dung lượng tìm thấy; nút thành DỪNG + vòng tiến độ
+    ssMessy    màn hình bừa bộn, rác nhấp nhô; bảng TÌM THẤY x GB + nhóm; nút xanh DỌN NGAY · Xem chi tiết
+    ssCleaning robot hút bụi đội mũ bảo hộ chạy từng hàng, hút rác vào, để lại vệt sạch; số GB đã giải phóng tăng dần
+    ssSpotless nền sáng, lấp lánh, hoa giấy; SẠCH BONG! + số liệu thật · Hoàn tác · Quét lại
+  Hình là SVG tự vẽ (assets/stage) dựng sẵn thành PNG (ST_*), thu phóng mượt một lần mỗi cỡ rồi vẽ có kênh alpha.
+  Mọi con số là số thật từ tck_scan / tck_clean; hoạt cảnh chỉ minh hoạ. Tắt hoạt cảnh (Anim = False): vẽ khung tĩnh.
+  Không gọi lõi – cửa sổ chính đẩy số liệu vào bằng Set…; sự kiện bấm nút: OnMain / OnDetails / OnUndo / OnRescan. }
+unit tck_stage;
+
+{$mode objfpc}{$H+}
+
+interface
+
+uses
+  Classes, SysUtils, Types, Math, StrUtils, Controls, Graphics, ExtCtrls, Forms;
+
+type
+  TStageState = (ssIdle, ssScanning, ssMessy, ssCleaning, ssSpotless);
+  TStageHit = (shNone, shMain, shDetails, shUndo, shRescan);
+
+  TStageGroup = record
+    Name, Icon: string;
+    Bytes: Int64;
+  end;
+
+  TJunk = record
+    Kind: Integer;
+    X, Y: Double;          // tâm, tỉ lệ 0..1 trong màn hình
+    Size: Double;          // tỉ lệ theo chiều cao màn hình
+    Born: Double;          // thời điểm hiện (giây, theo FClock)
+    GoneAt: Double;        // thời điểm bị hút (-1 = chưa)
+    Phase: Double;
+  end;
+
+  TParticle = record
+    X, Y, VX, VY: Double;  // px
+    Life, Age: Double;
+    Color: TColor;
+    Kind: Integer;         // 0 hoa giấy · 1 bụi
+  end;
+
+  TStage = class(TCustomControl)
+  private
+    FState: TStageState;
+    FAnim: Boolean;
+    FTimer: TTimer;
+    FClock, FStateAt, FLastTick: Double;
+    FBuf: TBitmap;
+    FCache: TStringList;
+    FJunk: array of TJunk;
+    FParts: array of TParticle;
+    FSparkles: array of TPointF;
+    FHot, FDown: TStageHit;
+    FMainC: TPoint;
+    FMainR: Integer;
+    FDetRect, FUndoRect, FRescanRect: TRect;
+    FScr: TRect;           // vùng màn hình (px, trong control)
+    FMon: TRect;           // hình màn hình đầy đủ
+    FDust: Double;         // 0 sạch … 1 bừa bộn (màu nền)
+    FRobot: Double;        // vị trí robot trên đường chạy 0..1
+    FRobotPt: TPointF;
+    FRng: Cardinal;
+    // số liệu
+    FPct: Double;
+    FBytes, FFiles, FFreed, FQuar: Int64;
+    FFailed: Integer;
+    FCur, FInfo, FInfo2: string;
+    FGroups: array of TStageGroup;
+    FCleanDone: Boolean;
+    FDoneAt: Double;
+    function Rnd: Double;
+    function Spr(const AName: string; W, H: Integer): TRasterImage;
+    procedure DrawSpr(Cv: TCanvas; const AName: string; CX, CY, W, H: Integer);
+    procedure Tick(Sender: TObject);
+    procedure Layout;
+    procedure SpawnJunk(N: Integer; Instant: Boolean);
+    procedure FitJunk(Target: Integer; Instant: Boolean);
+    function JunkTarget(Bytes: Int64): Integer;
+    function RobotAt(P: Double): TPointF;
+    procedure DrawWallpaper(Cv: TCanvas);
+    procedure DrawDesktop(Cv: TCanvas);
+    procedure DrawJunk(Cv: TCanvas);
+    procedure DrawRobot(Cv: TCanvas);
+    procedure DrawParticles(Cv: TCanvas);
+    procedure DrawSparkles(Cv: TCanvas);
+    procedure DrawOverlay(Cv: TCanvas);
+    procedure DrawMainButton(Cv: TCanvas; const Kind, Cap: string; Ring: Double);
+    procedure DrawPill(Cv: TCanvas; var R: TRect; CX, CY: Integer; const Cap, Ico: string; Hot, Light: Boolean);
+    procedure TextC(Cv: TCanvas; const T: string; CX, Y: Integer; Clr: TColor; Shadow: Boolean);
+    function HitAt(X, Y: Integer): TStageHit;
+    procedure SetAnim(V: Boolean);
+  protected
+    procedure Paint; override;
+    procedure Resize; override;
+    procedure MouseMove(Shift: TShiftState; X, Y: Integer); override;
+    procedure MouseDown(Button: TMouseButton; Shift: TShiftState; X, Y: Integer); override;
+    procedure MouseUp(Button: TMouseButton; Shift: TShiftState; X, Y: Integer); override;
+    procedure MouseLeave; override;
+  public
+    OnMain, OnDetails, OnUndo, OnRescan: TNotifyEvent;
+    constructor Create(AOwner: TComponent); override;
+    destructor Destroy; override;
+    procedure SetState(S: TStageState);
+    { thông tin dưới nút ở trạng thái chờ (lần dọn trước, tổng đã giải phóng) }
+    procedure SetIdleInfo(const Line1, Line2: string);
+    procedure SetScanProgress(Pct: Double; Bytes, Files: Int64; const Cur: string);
+    procedure SetFound(Bytes, Files: Int64; const Groups: array of TStageGroup);
+    procedure SetCleanProgress(Pct: Double; Freed: Int64; const Cur: string);
+    procedure SetCleanDone(Freed, Files, Quarantined: Int64; Failed: Integer);
+    property State: TStageState read FState;
+    property Anim: Boolean read FAnim write SetAnim;
+  end;
+
+implementation
+
+uses
+  IntfGraphics, LazCanvas, FPCanvas, FPImage, GraphType, tck_ui, tck_brand, tck_i18n, tck_sys, tck_assets;
+
+const
+  JUNK_KINDS: array[0..11] of string = ('j_paper', 'j_file', 'j_folder', 'j_box', 'j_cookie', 'j_log', 'j_zip',
+    'j_cube', 'j_ghost', 'j_dust', 'j_bag', 'j_photo');   {noi18n}
+  // vùng màn hình trong ảnh monitor (hệ toạ độ 1000 × 720)
+  MON_W = 1000;
+  MON_H = 720;
+  SCR_L = 40;
+  SCR_T = 40;
+  SCR_R = 960;
+  SCR_B = 580;
+  ROBOT_ROWS = 4;
+  CONFETTI: array[0..5] of string = ('#F87171', '#FDE047', '#3D9BFF', '#22C55E', '#F97316', '#A78BFA');   {noi18n}
+
+type
+  TSprite = class
+    Src: TPortableNetworkGraphic;
+    Scaled: TStringList;   // "WxH" → TBitmap
+    destructor Destroy; override;
+  end;
+
+destructor TSprite.Destroy;
+var
+  i: Integer;
+begin
+  if Scaled <> nil then
+    for i := 0 to Scaled.Count - 1 do
+      Scaled.Objects[i].Free;
+  Scaled.Free;
+  Src.Free;
+  inherited Destroy;
+end;
+
+function MkPt(AX, AY: Double): TPointF;
+begin
+  Result.X := AX;
+  Result.Y := AY;
+end;
+
+function Lerp(A, B, T: Double): Double; inline;
+begin
+  Result := A + (B - A) * T;
+end;
+
+function MixColor(A, B: TColor; T: Double): TColor;
+var
+  ca, cb: LongInt;
+begin
+  T := EnsureRange(T, 0, 1);
+  ca := ColorToRGB(A);
+  cb := ColorToRGB(B);
+  Result := RGBToColor(Round(Lerp(Red(ca), Red(cb), T)), Round(Lerp(Green(ca), Green(cb), T)),
+    Round(Lerp(Blue(ca), Blue(cb), T)));
+end;
+
+function EaseOut(T: Double): Double; inline;
+begin
+  T := EnsureRange(T, 0, 1);
+  Result := 1 - (1 - T) * (1 - T) * (1 - T);
+end;
+
+{ bật ra hơi quá cỡ rồi về đúng cỡ }
+function EaseBack(T: Double): Double;
+const
+  C1 = 1.70158;
+  C3 = C1 + 1;
+begin
+  T := EnsureRange(T, 0, 1);
+  Result := 1 + C3 * Power(T - 1, 3) + C1 * Power(T - 1, 2);
+end;
+
+{ ---------- TStage ---------- }
+
+constructor TStage.Create(AOwner: TComponent);
+begin
+  inherited Create(AOwner);
+  ControlStyle := ControlStyle + [csOpaque];
+  FBuf := TBitmap.Create;
+  FCache := TStringList.Create;
+  FCache.OwnsObjects := True;
+  FCache.Sorted := True;
+  FTimer := TTimer.Create(Self);
+  FTimer.Interval := 33;
+  FTimer.OnTimer := @Tick;
+  FTimer.Enabled := False;
+  FAnim := True;
+  FRng := 20261215;
+  FLastTick := Now * 86400;
+  SetState(ssIdle);
+end;
+
+destructor TStage.Destroy;
+begin
+  FTimer.Enabled := False;
+  FCache.Free;
+  FBuf.Free;
+  inherited Destroy;
+end;
+
+function TStage.Rnd: Double;
+begin
+  // xorshift – cố định theo hạt giống để ảnh chụp lặp lại được
+  FRng := FRng xor (FRng shl 13);
+  FRng := FRng xor (FRng shr 17);
+  FRng := FRng xor (FRng shl 5);
+  Result := (FRng mod 100000) / 100000;
+end;
+
+procedure TStage.SetAnim(V: Boolean);
+begin
+  FAnim := V;
+  FTimer.Enabled := V and (FState <> ssIdle);
+  Invalidate;
+end;
+
+function TStage.Spr(const AName: string; W, H: Integer): TRasterImage;
+var
+  k, j: Integer;
+  sp: TSprite;
+  rs: TStream;
+  src, dst: TLazIntfImage;
+  desc: TRawImageDescription;
+  cv: TLazCanvas;
+  ip: TMitchelInterpolation;
+  key: string;
+begin
+  Result := nil;
+  if (W < 2) or (H < 2) then
+    Exit;
+  k := FCache.IndexOf(AName);
+  if k < 0 then
+  begin
+    sp := TSprite.Create;
+    sp.Scaled := TStringList.Create;
+    rs := ResStream('ST_' + UpperCase(AName));
+    if rs <> nil then
+      try
+        sp.Src := TPortableNetworkGraphic.Create;
+        try
+          sp.Src.LoadFromStream(rs);
+        except
+          FreeAndNil(sp.Src);
+        end;
+      finally
+        rs.Free;
+      end;
+    FCache.AddObject(AName, sp);
+  end
+  else
+    sp := TSprite(FCache.Objects[k]);
+  if sp.Src = nil then
+    Exit;
+  key := IntToStr(W) + 'x' + IntToStr(H);
+  j := sp.Scaled.IndexOf(key);
+  if j >= 0 then
+    Exit(TRasterImage(sp.Scaled.Objects[j]));
+  if sp.Scaled.Count > 40 then
+  begin
+    for j := 0 to sp.Scaled.Count - 1 do
+      sp.Scaled.Objects[j].Free;
+    sp.Scaled.Clear;
+  end;
+  Result := TPortableNetworkGraphic.Create;   // ảnh có kênh alpha – Canvas.Draw tự trộn (như biểu tượng Lucide)
+  src := sp.Src.CreateIntfImage;
+  dst := TLazIntfImage.Create(0, 0, [riqfRGB, riqfAlpha]);
+  try
+    desc.Init_BPP32_B8G8R8A8_BIO_TTB(W, H);   // 32 bit có kênh alpha (GetDescriptionFromDevice trên gtk2 bỏ alpha)
+    dst.DataDescription := desc;
+    dst.FillPixels(colTransparent);
+    cv := TLazCanvas.Create(dst);
+    ip := TMitchelInterpolation.Create;
+    try
+      cv.Interpolation := ip;
+      cv.StretchDraw(0, 0, W, H, src);
+    finally
+      cv.Free;
+      ip.Free;
+    end;
+    Result.LoadFromIntfImage(dst);
+  finally
+    src.Free;
+    dst.Free;
+  end;
+  sp.Scaled.AddObject(key, Result);
+end;
+
+procedure TStage.DrawSpr(Cv: TCanvas; const AName: string; CX, CY, W, H: Integer);
+var
+  b: TRasterImage;
+begin
+  b := Spr(AName, W, H);
+  if b <> nil then
+    Cv.Draw(CX - W div 2, CY - H div 2, b);
+end;
+
+procedure TStage.Layout;
+var
+  aw, ah, mw, mh: Integer;
+begin
+  aw := ClientWidth - S(32);
+  ah := ClientHeight - S(24);
+  mw := aw;
+  mh := Round(mw * MON_H / MON_W);
+  if mh > ah then
+  begin
+    mh := ah;
+    mw := Round(mh * MON_W / MON_H);
+  end;
+  mw := Max(mw, 200);
+  mh := Max(mh, 144);
+  FMon := Rect((ClientWidth - mw) div 2, S(12) + (ah - mh) div 2, 0, 0);
+  FMon.Right := FMon.Left + mw;
+  FMon.Bottom := FMon.Top + mh;
+  FScr := Rect(FMon.Left + Round(mw * SCR_L / MON_W), FMon.Top + Round(mh * SCR_T / MON_H),
+    FMon.Left + Round(mw * SCR_R / MON_W), FMon.Top + Round(mh * SCR_B / MON_H));
+end;
+
+procedure TStage.Resize;
+begin
+  inherited Resize;
+  Layout;
+  Invalidate;
+end;
+
+function TStage.JunkTarget(Bytes: Int64): Integer;
+begin
+  // 1 MB → ~3 món · 100 MB → ~13 · 1 GB → ~19 · 10 GB+ → 28 (thang log, đủ "bừa" mà không che hết)
+  if Bytes <= 0 then
+    Exit(0);
+  Result := EnsureRange(Round(Ln(Bytes / 1048576 + 1) * 3.2), 1, 28);
+end;
+
+procedure TStage.SpawnJunk(N: Integer; Instant: Boolean);
+var
+  i, k, tries: Integer;
+  j: TJunk;
+  ok: Boolean;
+  dx, dy: Double;
+begin
+  for i := 1 to N do
+  begin
+    j := Default(TJunk);
+    j.Kind := Trunc(Rnd * Length(JUNK_KINDS)) mod Length(JUNK_KINDS);
+    j.Size := 0.13 + Rnd * 0.08;
+    // rải đều, tránh chồng khít: thử vài chỗ, lấy chỗ đầu tiên đủ xa
+    tries := 0;
+    repeat
+      j.X := 0.10 + Rnd * 0.83;
+      j.Y := 0.12 + Rnd * 0.70;
+      // chừa cột giữa (số liệu, nút lớn, chữ) cho dễ đọc
+      ok := (j.X < 0.28) or (j.X > 0.72) or (j.Y > 0.74);
+      if ok then
+      for k := 0 to High(FJunk) do
+      begin
+        dx := FJunk[k].X - j.X;
+        dy := (FJunk[k].Y - j.Y) * 0.6;
+        if dx * dx + dy * dy < 0.006 then
+        begin
+          ok := False;
+          Break;
+        end;
+      end;
+      Inc(tries);
+    until ok or (tries > 40);
+    j.Phase := Rnd * 6.28;
+    if Instant then
+      j.Born := FClock - 10
+    else
+      j.Born := FClock + (i - 1) * 0.12;
+    j.GoneAt := -1;
+    SetLength(FJunk, Length(FJunk) + 1);
+    FJunk[High(FJunk)] := j;
+  end;
+end;
+
+procedure TStage.FitJunk(Target: Integer; Instant: Boolean);
+begin
+  if Target > Length(FJunk) then
+    SpawnJunk(Target - Length(FJunk), Instant);
+end;
+
+procedure TStage.SetState(S: TStageState);
+var
+  i: Integer;
+begin
+  FState := S;
+  FStateAt := FClock;
+  FHot := shNone;
+  case S of
+    ssIdle:
+      begin
+        FJunk := nil;
+        FParts := nil;
+        FDust := 0;
+        FBytes := 0;
+        FPct := 0;
+      end;
+    ssScanning:
+      begin
+        FJunk := nil;
+        FParts := nil;
+        FRng := 20261215;
+        FPct := 0;
+        FBytes := 0;
+        FFiles := 0;
+        FCur := '';
+      end;
+    ssCleaning:
+      begin
+        FCleanDone := False;
+        FFreed := 0;
+        FRobot := 0;
+        FPct := 0;
+        FRobotPt := RobotAt(0);
+      end;
+    ssSpotless:
+      begin
+        FJunk := nil;
+        FDust := 0;
+        FParts := nil;
+        SetLength(FSparkles, 9);
+        for i := 0 to High(FSparkles) do
+          FSparkles[i] := MkPt(0.08 + Rnd * 0.84, 0.10 + Rnd * 0.62);
+        if FAnim then
+          for i := 0 to 90 do
+          begin
+            SetLength(FParts, Length(FParts) + 1);
+            with FParts[High(FParts)] do
+            begin
+              X := FScr.Left + Rnd * FScr.Width;
+              Y := FScr.Top - Rnd * FScr.Height * 0.8;
+              VX := (Rnd - 0.5) * 60;
+              VY := 90 + Rnd * 120;
+              Life := 4 + Rnd * 2;
+              Age := 0;
+              Color := HexToColor(CONFETTI[i mod Length(CONFETTI)]);
+              Kind := 0;
+            end;
+          end;
+      end;
+  end;
+  FTimer.Enabled := FAnim and (S <> ssIdle);
+  Invalidate;
+end;
+
+procedure TStage.SetIdleInfo(const Line1, Line2: string);
+begin
+  FInfo := Line1;
+  FInfo2 := Line2;
+  Invalidate;
+end;
+
+procedure TStage.SetScanProgress(Pct: Double; Bytes, Files: Int64; const Cur: string);
+begin
+  FPct := Pct;
+  FBytes := Bytes;
+  FFiles := Files;
+  FCur := Cur;
+  FitJunk(JunkTarget(Bytes), not FAnim);
+  FDust := EnsureRange(Length(FJunk) / 22, 0, 1);
+  if not FAnim then
+    Invalidate;
+end;
+
+procedure TStage.SetFound(Bytes, Files: Int64; const Groups: array of TStageGroup);
+var
+  i: Integer;
+begin
+  FBytes := Bytes;
+  FFiles := Files;
+  SetLength(FGroups, Length(Groups));
+  for i := 0 to High(Groups) do
+    FGroups[i] := Groups[i];
+  FitJunk(JunkTarget(Bytes), True);
+  if Bytes <= 0 then
+    FJunk := nil;
+  FDust := EnsureRange(Length(FJunk) / 22, 0, 1);
+  Invalidate;
+end;
+
+procedure TStage.SetCleanProgress(Pct: Double; Freed: Int64; const Cur: string);
+begin
+  FPct := EnsureRange(Pct, 0, 1);
+  FFreed := Freed;
+  FCur := Cur;
+  if not FAnim then
+    Invalidate;
+end;
+
+procedure TStage.SetCleanDone(Freed, Files, Quarantined: Int64; Failed: Integer);
+begin
+  FFreed := Freed;
+  FFiles := Files;
+  FQuar := Quarantined;
+  FFailed := Failed;
+  FCleanDone := True;
+  FPct := 1;
+  FDoneAt := FClock;
+  if not FAnim then
+    SetState(ssSpotless);
+end;
+
+{ đường chạy của robot: từng hàng trái → phải → phải → trái (kiểu robot hút bụi thật), đi từ trên xuống }
+function TStage.RobotAt(P: Double): TPointF;
+var
+  row: Integer;
+  f, y0, y1: Double;
+begin
+  P := EnsureRange(P, 0, 1);
+  row := Min(ROBOT_ROWS - 1, Trunc(P * ROBOT_ROWS));
+  f := P * ROBOT_ROWS - row;
+  y0 := 0.16 + row * (0.66 / (ROBOT_ROWS - 1));
+  y1 := y0;
+  if row < ROBOT_ROWS - 1 then
+    y1 := 0.16 + (row + 1) * (0.66 / (ROBOT_ROWS - 1));
+  // 85% quãng đi ngang, 15% cuối chuyển hàng
+  if f < 0.85 then
+  begin
+    f := f / 0.85;
+    if Odd(row) then
+      f := 1 - f;
+    Result.X := 0.08 + f * 0.84;
+    Result.Y := y0;
+  end
+  else
+  begin
+    f := (f - 0.85) / 0.15;
+    if Odd(row) then
+      Result.X := 0.08
+    else
+      Result.X := 0.92;
+    Result.Y := Lerp(y0, y1, f);
+  end;
+end;
+
+procedure TStage.Tick(Sender: TObject);
+var
+  now_, dt, target, d: Double;
+  i: Integer;
+  sw, sh: Integer;
+begin
+  now_ := Now * 86400;
+  dt := EnsureRange(now_ - FLastTick, 0, 0.1);
+  FLastTick := now_;
+  FClock := FClock + dt;
+  sw := FScr.Width;
+  sh := FScr.Height;
+  case FState of
+    ssCleaning:
+      begin
+        // robot đi theo tiến độ thật nhưng không nhanh hơn ~4,5 giây cho cả màn hình (để kịp nhìn)
+        target := Min(FPct, (FClock - FStateAt) / 4.5);
+        if FCleanDone then
+          target := Min(1, (FClock - FStateAt) / 4.5);
+        if target > FRobot then
+          FRobot := Min(target, FRobot + dt * 0.45);
+        FRobotPt := RobotAt(FRobot);
+        for i := 0 to High(FJunk) do
+          if FJunk[i].GoneAt < 0 then
+          begin
+            d := Sqr((FJunk[i].X - FRobotPt.X) * sw) + Sqr((FJunk[i].Y - FRobotPt.Y) * sh);
+            if d < Sqr(sh * 0.17) then
+            begin
+              FJunk[i].GoneAt := FClock;
+              // bụi bay khi hút
+              SetLength(FParts, Length(FParts) + 1);
+              with FParts[High(FParts)] do
+              begin
+                X := FScr.Left + FJunk[i].X * sw;
+                Y := FScr.Top + FJunk[i].Y * sh;
+                VX := (Rnd - 0.5) * 40;
+                VY := -20 - Rnd * 30;
+                Life := 0.7;
+                Age := 0;
+                Kind := 1;
+              end;
+            end;
+          end;
+        FDust := 0;
+        for i := 0 to High(FJunk) do
+          if FJunk[i].GoneAt < 0 then
+            FDust := FDust + 1;
+        FDust := EnsureRange(FDust / 22, 0, 1);
+        if FCleanDone and (FRobot >= 0.999) and (FClock - FDoneAt > 0.3) then
+        begin
+          SetState(ssSpotless);
+          Exit;
+        end;
+      end;
+  end;
+  for i := High(FParts) downto 0 do
+  begin
+    FParts[i].Age := FParts[i].Age + dt;
+    FParts[i].X := FParts[i].X + FParts[i].VX * dt;
+    FParts[i].Y := FParts[i].Y + FParts[i].VY * dt;
+    if FParts[i].Kind = 0 then
+      FParts[i].VX := FParts[i].VX + Sin(FClock * 3 + i) * 8 * dt;
+    if (FParts[i].Age > FParts[i].Life) or (FParts[i].Y > FScr.Bottom) then
+    begin
+      FParts[i] := FParts[High(FParts)];
+      SetLength(FParts, Length(FParts) - 1);
+    end;
+  end;
+  Invalidate;
+end;
+
+{ ---------- vẽ ---------- }
+
+procedure TStage.DrawWallpaper(Cv: TCanvas);
+var
+  cTop, cBot, t1, t2: TColor;
+  r: TRect;
+  i, y, sy: Integer;
+begin
+  // nền xanh gọn gàng → xỉn nâu xám khi bừa → sáng trong khi sạch bong
+  case FState of
+    ssSpotless:
+      begin
+        cTop := HexToColor('#38BDF8');
+        cBot := HexToColor('#E0F2FE');
+      end;
+  else
+    cTop := MixColor(HexToColor('#1E40AF'), HexToColor('#57534E'), FDust);
+    cBot := MixColor(HexToColor('#0B1E4A'), HexToColor('#292524'), FDust);
+  end;
+  r := FScr;
+  Cv.GradientFill(r, cTop, cBot, gdVertical);
+  // vệt sạch sau robot: các hàng đã đi qua sáng hơn
+  if FState = ssCleaning then
+  begin
+    t1 := MixColor(HexToColor('#38BDF8'), cTop, 0.35);
+    t2 := HexToColor('#E0F2FE');
+    sy := Round(FScr.Height * 0.66 / (ROBOT_ROWS - 1));
+    for i := 0 to ROBOT_ROWS - 1 do
+    begin
+      y := FScr.Top + Round(FScr.Height * (0.16 + i * 0.66 / (ROBOT_ROWS - 1)));
+      if FRobot * ROBOT_ROWS >= i + 0.85 then
+        Cv.GradientFill(Rect(FScr.Left, Max(FScr.Top, y - sy div 2), FScr.Right, Min(FScr.Bottom, y + sy div 2 + 1)),
+          t1, MixColor(t1, t2, 0.4), gdVertical)
+      else if FRobot * ROBOT_ROWS > i then
+      begin
+        // hàng đang đi: phần đã qua
+        if Odd(i) then
+          Cv.GradientFill(Rect(FScr.Left + Round(FRobotPt.X * FScr.Width), Max(FScr.Top, y - sy div 2), FScr.Right,
+            Min(FScr.Bottom, y + sy div 2 + 1)), t1, MixColor(t1, t2, 0.4), gdVertical)
+        else
+          Cv.GradientFill(Rect(FScr.Left, Max(FScr.Top, y - sy div 2), FScr.Left + Round(FRobotPt.X * FScr.Width),
+            Min(FScr.Bottom, y + sy div 2 + 1)), t1, MixColor(t1, t2, 0.4), gdVertical);
+      end;
+    end;
+  end;
+end;
+
+{ thanh tác vụ + biểu tượng trên màn hình nền – cho ra dáng màn hình máy tính thật }
+procedure TStage.DrawDesktop(Cv: TCanvas);
+var
+  th, ip, x, y, i: Integer;
+  bar: TColor;
+  light: Boolean;
+const
+  DESK: array[0..2] of string = ('hard-drive', 'trash-2', 'folder-open');   {noi18n}
+  TASK: array[0..3] of string = ('folder-open', 'globe', 'message-circle', 'terminal');   {noi18n}
+begin
+  light := FState = ssSpotless;
+  th := Max(S(22), FScr.Height div 14);
+  if light then
+    bar := HexToColor('#F8FAFC')
+  else
+    bar := MixColor(HexToColor('#0F172A'), HexToColor('#1C1917'), FDust);
+  Cv.Brush.Style := bsSolid;
+  Cv.Brush.Color := bar;
+  Cv.Pen.Style := psClear;
+  Cv.FillRect(Rect(FScr.Left, FScr.Bottom - th, FScr.Right, FScr.Bottom));
+  ip := Min(S(18), th - 6);
+  x := FScr.Left + th div 2;
+  // nút "bắt đầu" – logo tCleanKit nhỏ
+  DrawIcon(Cv, 'sparkles', IfThen(light, 'B', 'W')[1], x - ip div 2, FScr.Bottom - th div 2 - ip div 2, ip);
+  Inc(x, th + S(6));
+  for i := 0 to High(TASK) do
+  begin
+    DrawIcon(Cv, TASK[i], IfThen(light, 'D', 'W')[1], x - ip div 2, FScr.Bottom - th div 2 - ip div 2, ip);
+    Inc(x, th);
+  end;
+  Cv.Font.Name := UIFontHead;
+  Cv.Font.Size := Max(7, th div 3);
+  Cv.Font.Style := [];
+  Cv.Font.Color := IfThen(light, ClrText, clWhite);
+  Cv.Brush.Style := bsClear;
+  Cv.TextOut(FScr.Right - Cv.TextWidth('00:00') - th div 2, FScr.Bottom - th div 2 - Cv.TextHeight('0') div 2,
+    FormatDateTime('hh:nn', Now));   {noi18n}
+  // biểu tượng màn hình nền (cột trái)
+  if FScr.Height < S(220) then
+    Exit;
+  y := FScr.Top + S(12);
+  for i := 0 to High(DESK) do
+  begin
+    DrawIcon(Cv, DESK[i], IfThen(light, 'D', 'W')[1], FScr.Left + S(16), y, S(24));
+    Inc(y, S(44));
+  end;
+end;
+
+procedure TStage.DrawJunk(Cv: TCanvas);
+var
+  i, px, py, sz: Integer;
+  j: TJunk;
+  a, g, sc: Double;
+  q: Integer;
+begin
+  for i := 0 to High(FJunk) do
+  begin
+    j := FJunk[i];
+    a := FClock - j.Born;
+    if a < 0 then
+      Continue;
+    sc := EaseBack(a / 0.35);
+    px := FScr.Left + Round(j.X * FScr.Width);
+    py := FScr.Top + Round(j.Y * FScr.Height);
+    if FState = ssMessy then
+      py := py + Round(Sin(FClock * 2.2 + j.Phase) * FScr.Height * 0.006);
+    if j.GoneAt >= 0 then
+    begin
+      g := (FClock - j.GoneAt) / 0.35;
+      if g >= 1 then
+        Continue;
+      g := EaseOut(g);
+      sc := sc * (1 - g);
+      px := Round(Lerp(px, FScr.Left + FRobotPt.X * FScr.Width, g));
+      py := Round(Lerp(py, FScr.Top + FRobotPt.Y * FScr.Height, g));
+    end;
+    if not FAnim then
+      sc := 1;
+    // cỡ lượng tử hoá 10% để bộ đệm hình không phình
+    q := Max(1, Round(sc * 10));
+    sz := Round(j.Size * FScr.Height * q / 10);
+    if sz < 4 then
+      Continue;
+    DrawSpr(Cv, JUNK_KINDS[j.Kind], px, py, sz, sz);
+  end;
+end;
+
+procedure TStage.DrawRobot(Cv: TCanvas);
+var
+  sz, px, py: Integer;
+begin
+  if FState <> ssCleaning then
+    Exit;
+  sz := Round(FScr.Height * 0.26);
+  px := FScr.Left + Round(FRobotPt.X * FScr.Width);
+  py := FScr.Top + Round(FRobotPt.Y * FScr.Height);
+  if FAnim then
+    py := py + Round(Sin(FClock * 18) * 1.5);
+  DrawSpr(Cv, 'robot', px, py, sz, sz);
+end;
+
+procedure TStage.DrawParticles(Cv: TCanvas);
+var
+  i, w, h, sz: Integer;
+begin
+  Cv.Pen.Style := psClear;
+  Cv.Brush.Style := bsSolid;
+  for i := 0 to High(FParts) do
+    with FParts[i] do
+      if Kind = 0 then
+      begin
+        w := S(5);
+        h := Max(2, Round(Abs(Sin(Age * 6 + i)) * S(9)));
+        Cv.Brush.Color := Color;
+        Cv.FillRect(Round(X), Round(Y), Round(X) + w, Round(Y) + h);
+      end
+      else
+      begin
+        sz := Round(FScr.Height * 0.08 * (0.6 + Age / Life));
+        if sz > 6 then
+          DrawSpr(Cv, 'puff', Round(X), Round(Y), sz, sz);
+      end;
+end;
+
+procedure TStage.DrawSparkles(Cv: TCanvas);
+var
+  i, sz, q: Integer;
+  t: Double;
+begin
+  if FState <> ssSpotless then
+    Exit;
+  for i := 0 to High(FSparkles) do
+  begin
+    if FAnim then
+      t := 0.5 + 0.5 * Sin(FClock * 3 + i * 1.7)
+    else
+      t := 0.8;
+    q := Max(2, Round(t * 6));
+    sz := Round(FScr.Height * 0.035 * q);
+    DrawSpr(Cv, 'sparkle', FScr.Left + Round(FSparkles[i].X * FScr.Width),
+      FScr.Top + Round(FSparkles[i].Y * FScr.Height), sz, sz);
+  end;
+end;
+
+procedure TStage.TextC(Cv: TCanvas; const T: string; CX, Y: Integer; Clr: TColor; Shadow: Boolean);
+var
+  w: Integer;
+begin
+  Cv.Brush.Style := bsClear;
+  w := Cv.TextWidth(T);
+  if Shadow then
+  begin
+    Cv.Font.Color := HexToColor('#020617');
+    Cv.TextOut(CX - w div 2 + Max(1, S(2) div 2), Y + Max(1, S(2) div 2), T);
+  end;
+  Cv.Font.Color := Clr;
+  Cv.TextOut(CX - w div 2, Y, T);
+end;
+
+procedure TStage.DrawMainButton(Cv: TCanvas; const Kind, Cap: string; Ring: Double);
+var
+  nm: string;
+  d, th, tw: Integer;
+  ang: Integer;
+begin
+  d := FMainR * 2;
+  nm := 'btn_' + Kind;
+  if FDown = shMain then
+    nm := nm + '_down'
+  else if FHot = shMain then
+    nm := nm + '_hot';
+  // vòng tiến độ quanh nút (đang quét / đang dọn)
+  if Ring >= 0 then
+  begin
+    Cv.Pen.Style := psSolid;
+    Cv.Pen.Width := Max(3, d div 28);
+    Cv.Pen.Color := HexToColor('#1E293B');
+    Cv.Brush.Style := bsClear;
+    Cv.Ellipse(FMainC.X - FMainR - S(8), FMainC.Y - FMainR - S(8), FMainC.X + FMainR + S(8),
+      FMainC.Y + FMainR + S(8));
+    Cv.Pen.Color := HexToColor('#22D3EE');
+    ang := Round(EnsureRange(Ring, 0, 1) * 360 * 16);
+    if ang > 0 then
+      Cv.Arc(FMainC.X - FMainR - S(8), FMainC.Y - FMainR - S(8), FMainC.X + FMainR + S(8), FMainC.Y + FMainR + S(8),
+        90 * 16, -ang);
+    Cv.Pen.Width := 1;
+  end;
+  DrawSpr(Cv, nm, FMainC.X, FMainC.Y, d, d);
+  Cv.Font.Name := UIFontHead;
+  Cv.Font.Style := [fsBold];
+  Cv.Font.Size := Max(8, d div 11);
+  tw := Cv.TextWidth(Cap);
+  while (tw > d * 0.58) and (Cv.Font.Size > 7) do
+  begin
+    Cv.Font.Size := Cv.Font.Size - 1;
+    tw := Cv.TextWidth(Cap);
+  end;
+  th := Cv.TextHeight(Cap);
+  TextC(Cv, Cap, FMainC.X, FMainC.Y - th div 2 + IfThen(FDown = shMain, S(2), 0) - S(2), clWhite, True);
+end;
+
+procedure TStage.DrawPill(Cv: TCanvas; var R: TRect; CX, CY: Integer; const Cap, Ico: string; Hot, Light: Boolean);
+var
+  w, h, ip: Integer;
+begin
+  Cv.Font.Name := UIFontHead;
+  Cv.Font.Style := [fsBold];
+  Cv.Font.Size := FS(10);
+  ip := 18;
+  h := S(38);
+  w := Cv.TextWidth(Cap) + S(ip) + S(40);
+  R := Rect(CX - w div 2, CY - h div 2, CX - w div 2 + w, CY - h div 2 + h);
+  Cv.Pen.Style := psSolid;
+  Cv.Pen.Width := 1;
+  if Light then
+  begin
+    Cv.Brush.Color := IfThen(Hot, HexToColor('#E0F2FE'), clWhite);
+    Cv.Pen.Color := HexToColor('#93C5FD');
+  end
+  else
+  begin
+    Cv.Brush.Color := IfThen(Hot, HexToColor('#334155'), HexToColor('#1E293B'));
+    Cv.Pen.Color := HexToColor('#475569');
+  end;
+  Cv.Brush.Style := bsSolid;
+  Cv.RoundRect(R, h, h);
+  DrawIcon(Cv, Ico, IfThen(Light, 'B', 'W')[1], R.Left + S(16), CY - S(ip) div 2, S(ip));
+  Cv.Brush.Style := bsClear;
+  Cv.Font.Color := IfThen(Light, ClrPrimary, clWhite);
+  Cv.TextOut(R.Left + S(16) + S(ip) + S(8), CY - Cv.TextHeight(Cap) div 2, Cap);
+end;
+
+procedure TStage.DrawOverlay(Cv: TCanvas);
+var
+  cx, y, i, x, gw, pw, ph, n: Integer;
+  t, big: string;
+  r: TRect;
+begin
+  cx := (FScr.Left + FScr.Right) div 2;
+  FMainR := EnsureRange(Round(FScr.Height * 0.20), S(46), S(120));
+  FDetRect := Rect(0, 0, 0, 0);
+  FUndoRect := FDetRect;
+  FRescanRect := FDetRect;
+  Cv.Font.Name := UIFontHead;
+  case FState of
+    ssIdle:
+      begin
+        Cv.Font.Style := [fsBold];
+        Cv.Font.Size := Max(10, FScr.Height div 20);
+        y := FScr.Top + Round(FScr.Height * 0.08);
+        TextC(Cv, _('Máy của bạn đang chứa bao nhiêu rác?'), cx, y, clWhite, True);
+        FMainC := Point(cx, FScr.Top + Round(FScr.Height * 0.47));
+        DrawMainButton(Cv, 'scan', VnUpper(_('Quét rác')), -1);
+        Cv.Font.Name := UIFontBody;
+        Cv.Font.Style := [];
+        Cv.Font.Size := Max(8, FScr.Height div 34);
+        y := FMainC.Y + FMainR + S(14);
+        TextC(Cv, FInfo, cx, y, HexToColor('#E0F2FE'), True);
+        TextC(Cv, FInfo2, cx, y + Cv.TextHeight('Ag') + S(4), HexToColor('#93C5FD'), True);
+      end;
+    ssScanning:
+      begin
+        Cv.Font.Style := [fsBold];
+        Cv.Font.Size := Max(14, FScr.Height div 11);
+        y := FScr.Top + Round(FScr.Height * 0.05);
+        TextC(Cv, HumanBytes(FBytes), cx, y, HexToColor('#FDE047'), True);
+        Inc(y, Cv.TextHeight('0') + S(2));
+        Cv.Font.Style := [];
+        Cv.Font.Size := Max(8, FScr.Height div 34);
+        TextC(Cv, Format(_('rác tìm thấy · %d tệp'), [FFiles]), cx, y, clWhite, True);
+        FMainC := Point(cx, FScr.Top + Round(FScr.Height * 0.52));
+        DrawMainButton(Cv, 'stop', VnUpper(_('Dừng')), FPct);
+        Cv.Font.Name := UIFontBody;
+        Cv.Font.Style := [];
+        Cv.Font.Size := Max(8, FScr.Height div 34);
+        TextC(Cv, _('Đang quét:') + ' ' + FCur, cx, FMainC.Y + FMainR + S(18), HexToColor('#E0F2FE'), True);
+      end;
+    ssMessy:
+      begin
+        // bảng kết quả trên cùng (nền tối đặc để chữ nổi trên đống rác)
+        ph := Round(FScr.Height * 0.30);
+        pw := Min(FScr.Width - S(40), S(640));
+        r := Rect(cx - pw div 2, FScr.Top + S(14), cx + pw div 2, FScr.Top + S(14) + ph);
+        Cv.Brush.Style := bsSolid;
+        Cv.Brush.Color := HexToColor('#0F172A');
+        Cv.Pen.Color := HexToColor('#F97316');
+        Cv.Pen.Width := Max(2, S(2));
+        Cv.RoundRect(r, S(18), S(18));
+        Cv.Pen.Width := 1;
+        Cv.Font.Name := UIFontHead;
+        Cv.Font.Style := [fsBold];
+        Cv.Font.Size := Max(8, ph div 9);
+        y := r.Top + S(8);
+        if FBytes > 0 then
+        begin
+          TextC(Cv, VnUpper(_('Tìm thấy')), cx, y, HexToColor('#FDBA74'), False);
+          Inc(y, Cv.TextHeight('A'));
+          Cv.Font.Size := Max(12, ph div 4);
+          big := HumanBytes(FBytes);
+          TextC(Cv, big, cx, y, HexToColor('#FDE047'), False);
+          Inc(y, Cv.TextHeight('0'));
+          Cv.Font.Name := UIFontBody;
+          Cv.Font.Style := [];
+          Cv.Font.Size := Max(8, ph div 11);
+          TextC(Cv, Format(_('rác có thể dọn trong %d tệp – bạn chọn, tCleanKit dọn'), [FFiles]), cx, y,
+            HexToColor('#E2E8F0'), False);
+        end
+        else
+        begin
+          Cv.Font.Size := Max(12, ph div 5);
+          TextC(Cv, _('Máy đã sạch!'), cx, r.Top + ph div 3, HexToColor('#86EFAC'), False);
+        end;
+        // nhóm (tối đa 4 ô) dưới bảng
+        n := Min(4, Length(FGroups));
+        if n > 0 then
+        begin
+          Cv.Font.Name := UIFontBody;
+          Cv.Font.Style := [fsBold];
+          Cv.Font.Size := Max(7, ph div 12);
+          gw := 0;
+          for i := 0 to n - 1 do
+            Inc(gw, Cv.TextWidth(FGroups[i].Name + '  ' + HumanBytes(FGroups[i].Bytes)) + S(52));
+          x := cx - gw div 2;
+          y := r.Bottom + S(10);
+          for i := 0 to n - 1 do
+          begin
+            t := FGroups[i].Name + '  ' + HumanBytes(FGroups[i].Bytes);
+            Cv.Brush.Style := bsSolid;
+            Cv.Brush.Color := HexToColor('#1E293B');
+            Cv.Pen.Color := HexToColor('#475569');
+            Cv.RoundRect(x, y, x + Cv.TextWidth(t) + S(44), y + S(30), S(30), S(30));
+            DrawIcon(Cv, FGroups[i].Icon, 'W', x + S(10), y + (S(30) - S(16)) div 2, S(16));
+            Cv.Brush.Style := bsClear;
+            Cv.Font.Color := clWhite;
+            Cv.TextOut(x + S(32), y + (S(30) - Cv.TextHeight(t)) div 2, t);
+            Inc(x, Cv.TextWidth(t) + S(52));
+          end;
+        end;
+        FMainC := Point(cx, FScr.Bottom - Round(FScr.Height * 0.07) - FMainR - Max(S(22), FScr.Height div 14));
+        if FBytes > 0 then
+        begin
+          DrawMainButton(Cv, 'clean', VnUpper(_('Dọn ngay')), -1);
+          // nút phụ bên phải nút chính
+          Cv.Font.Name := UIFontHead;
+          Cv.Font.Style := [fsBold];
+          Cv.Font.Size := FS(10);
+          x := Cv.TextWidth(_('Xem chi tiết')) + S(18) + S(40);
+          DrawPill(Cv, FDetRect, FMainC.X + FMainR + S(30) + x div 2, FMainC.Y, _('Xem chi tiết'), 'list-checks',
+            FHot = shDetails, False);
+        end
+        else
+          DrawPill(Cv, FRescanRect, cx, FMainC.Y, _('Quét lại'), 'refresh-cw', FHot = shRescan, False);
+      end;
+    ssCleaning:
+      begin
+        Cv.Font.Style := [fsBold];
+        Cv.Font.Size := Max(14, FScr.Height div 12);
+        y := FScr.Top + Round(FScr.Height * 0.03);
+        TextC(Cv, HumanBytes(FFreed), cx, y, HexToColor('#86EFAC'), True);
+        Inc(y, Cv.TextHeight('0'));
+        Cv.Font.Name := UIFontBody;
+        Cv.Font.Style := [];
+        Cv.Font.Size := Max(8, FScr.Height div 34);
+        TextC(Cv, Format(_('đã giải phóng / %s · đang dọn…'), [HumanBytes(FBytes)]), cx, y, clWhite, True);
+      end;
+    ssSpotless:
+      begin
+        ph := Round(FScr.Height * 0.42);
+        pw := Min(FScr.Width - S(40), S(600));
+        r := Rect(cx - pw div 2, FScr.Top + Round(FScr.Height * 0.12), cx + pw div 2,
+          FScr.Top + Round(FScr.Height * 0.12) + ph);
+        Cv.Brush.Style := bsSolid;
+        Cv.Brush.Color := clWhite;
+        Cv.Pen.Color := HexToColor('#15803D');
+        Cv.Pen.Width := Max(3, S(3));
+        Cv.RoundRect(r, S(22), S(22));
+        Cv.Pen.Width := 1;
+        Cv.Font.Name := UIFontHead;
+        Cv.Font.Style := [fsBold];
+        Cv.Font.Size := Max(14, ph div 5);
+        y := r.Top + S(10);
+        TextC(Cv, VnUpper(_('Sạch bong!')), cx, y, HexToColor('#15803D'), False);
+        Inc(y, Cv.TextHeight('A') + S(2));
+        Cv.Font.Size := Max(10, ph div 9);
+        TextC(Cv, Format(_('Đã giải phóng %s'), [HumanBytes(FFreed)]), cx, y, ClrInk, False);
+        Inc(y, Cv.TextHeight('A') + S(4));
+        Cv.Font.Name := UIFontBody;
+        Cv.Font.Style := [];
+        Cv.Font.Size := Max(8, ph div 13);
+        TextC(Cv, Format(_('%d tệp đã dọn'), [FFiles]) + IfThen(FFailed > 0, ' · ' + Format(_('%d mục đang dùng nên bỏ qua'),
+          [FFailed]), ''), cx, y, ClrText, False);
+        Inc(y, Cv.TextHeight('A') + S(2));
+        if FQuar > 0 then
+          TextC(Cv, Format(_('%s đang cách ly – hoàn tác được trong vài ngày'), [HumanBytes(FQuar)]), cx, y,
+            HexToColor('#B45309'), False);
+        y := r.Bottom + S(36);
+        if FQuar > 0 then
+        begin
+          DrawPill(Cv, FUndoRect, cx - S(110), y, _('Hoàn tác'), 'undo-2', FHot = shUndo, True);
+          DrawPill(Cv, FRescanRect, cx + S(110), y, _('Quét lại'), 'refresh-cw', FHot = shRescan, True);
+        end
+        else
+          DrawPill(Cv, FRescanRect, cx, y, _('Quét lại'), 'refresh-cw', FHot = shRescan, True);
+        FMainC := Point(-1000, -1000);
+      end;
+  end;
+end;
+
+procedure TStage.Paint;
+var
+  cv: TCanvas;
+  by, bh: Integer;
+  b: TRasterImage;
+begin
+  if (ClientWidth < 10) or (ClientHeight < 10) then
+    Exit;
+  if FScr.Width <= 0 then
+    Layout;
+  if (FBuf.Width <> ClientWidth) or (FBuf.Height <> ClientHeight) then
+    FBuf.SetSize(ClientWidth, ClientHeight);
+  cv := FBuf.Canvas;
+  // bàn làm việc: nền sáng nhẹ
+  cv.GradientFill(Rect(0, 0, ClientWidth, ClientHeight), HexToColor('#F8FAFC'), HexToColor('#E2E8F0'), gdVertical);
+  DrawWallpaper(cv);
+  DrawDesktop(cv);
+  DrawSparkles(cv);
+  DrawJunk(cv);
+  // tia quét
+  if (FState = ssScanning) and FAnim then
+  begin
+    bh := Max(8, FScr.Height div 8);
+    by := FScr.Top + Round(Frac((FClock - FStateAt) / 1.6) * (FScr.Height - bh));
+    b := Spr('beam', FScr.Width, bh);
+    if b <> nil then
+      cv.Draw(FScr.Left, by, b);
+  end;
+  DrawRobot(cv);
+  DrawParticles(cv);
+  DrawOverlay(cv);
+  // khung màn hình (bezel) vẽ sau cùng: che phần rác / hạt tràn ra ngoài màn hình
+  b := Spr('monitor', FMon.Width, FMon.Height);
+  if b <> nil then
+    cv.Draw(FMon.Left, FMon.Top, b);
+  Canvas.Draw(0, 0, FBuf);
+end;
+
+{ ---------- chuột ---------- }
+
+function TStage.HitAt(X, Y: Integer): TStageHit;
+begin
+  Result := shNone;
+  if (FState in [ssIdle, ssScanning, ssMessy]) and (Sqr(X - FMainC.X) + Sqr(Y - FMainC.Y) <= Sqr(FMainR)) then
+    if (FState <> ssMessy) or (FBytes > 0) then
+      Exit(shMain);
+  if PtInRect(FDetRect, Point(X, Y)) then
+    Exit(shDetails);
+  if PtInRect(FUndoRect, Point(X, Y)) then
+    Exit(shUndo);
+  if PtInRect(FRescanRect, Point(X, Y)) then
+    Exit(shRescan);
+end;
+
+procedure TStage.MouseMove(Shift: TShiftState; X, Y: Integer);
+var
+  h: TStageHit;
+begin
+  inherited MouseMove(Shift, X, Y);
+  h := HitAt(X, Y);
+  if h <> FHot then
+  begin
+    FHot := h;
+    if h = shNone then
+      Cursor := crDefault
+    else
+      Cursor := crHandPoint;
+    Invalidate;
+  end;
+end;
+
+procedure TStage.MouseDown(Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
+begin
+  inherited MouseDown(Button, Shift, X, Y);
+  if Button = mbLeft then
+  begin
+    FDown := HitAt(X, Y);
+    Invalidate;
+  end;
+end;
+
+procedure TStage.MouseUp(Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
+var
+  h, d: TStageHit;
+begin
+  inherited MouseUp(Button, Shift, X, Y);
+  d := FDown;
+  FDown := shNone;
+  Invalidate;
+  if Button <> mbLeft then
+    Exit;
+  h := HitAt(X, Y);
+  if (h = shNone) or (h <> d) then
+    Exit;
+  case h of
+    shMain: if Assigned(OnMain) then OnMain(Self);
+    shDetails: if Assigned(OnDetails) then OnDetails(Self);
+    shUndo: if Assigned(OnUndo) then OnUndo(Self);
+    shRescan: if Assigned(OnRescan) then OnRescan(Self);
+  end;
+end;
+
+procedure TStage.MouseLeave;
+begin
+  inherited MouseLeave;
+  if FHot <> shNone then
+  begin
+    FHot := shNone;
+    Cursor := crDefault;
+    Invalidate;
+  end;
+end;
+
+end.

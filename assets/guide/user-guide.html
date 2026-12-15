@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>tCleanKit User Guide</title><style>
+@font-face{font-family:'Exo 2';src:url('Exo2-Regular.ttf');font-weight:400}
+@font-face{font-family:'Exo 2';src:url('Exo2-Bold.ttf');font-weight:700}
+@font-face{font-family:'Chakra Petch';src:url('ChakraPetch-SemiBold.ttf');font-weight:600}
+@font-face{font-family:'Chakra Petch';src:url('ChakraPetch-Bold.ttf');font-weight:700}
+:root{--ink:#0F172A;--text:#1E293B;--muted:#64748B;--line:#E2E8F0;--soft:#F1F5F9;--pri:#2563EB;--blue:#3d9bff;--red:#F87171;--yel:#FDE047;--live:#E11D48}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;padding-top:60px;font:15px/1.6 'Exo 2','Segoe UI',system-ui,sans-serif;color:var(--text);background:#fff}
+header{position:fixed;top:0;left:0;right:0;z-index:5;display:flex;align-items:center;gap:12px;height:60px;padding:0 20px;background:var(--ink);color:#fff}
+header svg{width:36px;height:36px;flex:none}
+.brand{font:700 22px 'Chakra Petch',sans-serif;color:var(--blue);white-space:nowrap}.brand b{color:var(--yel)}
+.sub{color:#94A3B8;font-size:13px;margin-top:2px}
+header .sp{flex:1}
+header input{width:240px;max-width:32vw;padding:7px 12px;border-radius:8px;border:1px solid #334155;background:#1E293B;color:#fff;font:inherit;font-size:14px}
+header a.lang{color:#fff;text-decoration:none;border:1px solid #334155;border-radius:8px;padding:6px 12px;font:600 14px 'Chakra Petch',sans-serif;white-space:nowrap}
+header a.lang:hover{background:#1E293B}
+.wrap{display:flex;align-items:flex-start}
+nav{position:sticky;top:60px;flex:none;width:280px;height:calc(100vh - 60px);overflow:auto;padding:16px 10px 24px;border-right:1px solid var(--line);background:var(--soft)}
+nav a{display:block;padding:6px 10px;border-radius:6px;color:var(--text);text-decoration:none;font-size:14px;line-height:1.35}
+nav a:hover{background:#E2E8F0}
+nav a.on{background:var(--pri);color:#fff}
+nav a.hide{display:none}
+main{flex:1;min-width:0;max-width:980px;padding:8px 40px 80px}
+figure{margin:14px 0 18px;break-inside:avoid}figure svg{display:block;max-width:100%;height:auto;border:1px solid #E2E8F0;border-radius:10px}
+figcaption{font-size:13px;color:#64748B;text-align:center;margin-top:6px}
+h1{font:700 30px 'Chakra Petch',sans-serif;color:var(--ink);margin:20px 0 6px}
+h2{font:700 22px 'Chakra Petch',sans-serif;color:var(--ink);margin:40px 0 10px;padding-top:14px;border-top:1px solid var(--line)}
+h3{font:600 18px 'Chakra Petch',sans-serif;color:var(--ink);margin:24px 0 8px}
+h4{font-size:16px;margin:18px 0 6px}
+h1+p,h1+p+p{color:var(--muted)}
+a{color:var(--pri)}a.ext::after{content:' ↗';font-size:.8em}
+code{font:13px Consolas,'Cascadia Mono',monospace;background:var(--soft);border:1px solid var(--line);border-radius:4px;padding:1px 5px}
+pre{background:var(--ink);color:#E2E8F0;border-radius:10px;padding:14px 16px;overflow:auto}
+pre code{background:none;border:0;color:inherit;padding:0}
+.tbl{overflow-x:auto;margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:var(--soft);font-family:'Chakra Petch',sans-serif;font-weight:600}
+tr:nth-child(even) td{background:#FAFBFC}
+blockquote{margin:14px 0;padding:10px 16px;border-left:4px solid var(--pri);background:#EFF6FF;border-radius:0 8px 8px 0}
+blockquote.warn{border-color:#D97706;background:#FFFBEB}
+blockquote p{margin:4px 0}
+hr{border:0;border-top:1px solid var(--line);margin:24px 0}
+li{margin:3px 0}
+mark{background:#FEF08A;padding:0 1px}
+.top{position:fixed;right:22px;bottom:22px;width:42px;height:42px;border-radius:50%;border:0;background:var(--pri);color:#fff;font-size:20px;cursor:pointer;box-shadow:0 4px 12px rgba(15,23,42,.25);display:none}
+footer{margin-top:48px;padding-top:14px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
+.tin{color:var(--red)}.sw{color:var(--blue)}
+@media (max-width:860px){nav{display:none}main{padding:8px 18px 60px}}
+@media print{header,nav,.top{display:none}main{max-width:none;padding:0}}
+</style></head>
+<body>
+<header><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 850.4 850.4"><defs><linearGradient id="tck1" gradientUnits="userSpaceOnUse" x1="237.643" y1="100.3664" x2="612.7805" y2="750.1025"> <stop offset="0" stop-color="#FFFB59"/> <stop offset="0.05" stop-color="#EFF16A"/> <stop offset="0.21" stop-color="#C6D697"/> <stop offset="0.38" stop-color="#A3C0BD"/> <stop offset="0.54" stop-color="#88AFDA"/> <stop offset="0.69" stop-color="#75A3EE"/> <stop offset="0.85" stop-color="#6A9BFB"/> <stop offset="1" stop-color="#6699FF"/> </linearGradient><linearGradient id="tck2" gradientUnits="userSpaceOnUse" x1="377.4124" y1="343.8413" x2="536.5637" y2="619.5101"> <stop offset="0" stop-color="#FFFB59"/> <stop offset="0.05" stop-color="#EFF16A"/> <stop offset="0.21" stop-color="#C6D697"/> <stop offset="0.38" stop-color="#A3C0BD"/> <stop offset="0.54" stop-color="#88AFDA"/> <stop offset="0.69" stop-color="#75A3EE"/> <stop offset="0.85" stop-color="#6A9BFB"/> <stop offset="1" stop-color="#6699FF"/> </linearGradient></defs><path fill="url(#tck1)" d="M748.3,178.7L477.1,22.1c-32.2-18.5-71.7-18.5-103.9,0L102.1,178.7c-32.1,18.6-51.9,52.9-51.9,90v313.1 c0,37.1,19.8,71.4,51.9,90l271.2,156.5c32.2,18.5,71.7,18.5,103.9,0l271.2-156.5c32.1-18.6,51.9-52.9,51.9-90V268.6 C800.2,231.5,780.4,197.3,748.3,178.7z M734.2,581.8c0,13.5-7.2,26-18.9,32.8L444.1,771.1c-11.7,6.7-26.1,6.7-37.9,0L208.4,656.9 h-0.9l0.1-0.4L135,614.6c-11.7-6.8-18.9-19.3-18.9-32.8V268.6c0-13.5,7.2-26,18.9-32.8L406.3,79.3c11.7-6.7,26.1-6.7,37.9,0 l195.8,113l0.2-0.1l-0.1,0.2l75.2,43.4c11.7,6.8,18.9,19.3,18.9,32.8L734.2,581.8z"/><path fill="url(#tck2)" d="M587.1,339.8l53-147.4l-0.2-0.1L483.2,283c9.9,23.5,15,48.8,15,74.3c0,105.6-85.6,191.1-191.1,191.1 c-19.4,0-38.7-2.9-57.2-8.7l-42.1,116.8l0.7,0.4h263.3l72-199.6H599l114.2-117.4H587.1V339.8z"/><circle fill="#FF6666" cx="307" cy="417.9" r="9.4"/> <path fill="#FF6666" d="M307,166.2c-105.6,0-191.1,85.6-191.1,191.1S201.5,548.4,307,548.4s191.1-85.6,191.1-191.1 S412.6,166.2,307,166.2z M255.9,473.3c10.3-7.4,17.8-16.5,17.8-29.9h66.6c0.2,11.5,4.9,21.8,17.8,29.9H255.9z M442,425.8 c0,4-3.3,7.3-7.3,7.3H179.3c-4,0-7.3-3.3-7.3-7.3V256.7c0-4,3.3-7.3,7.3-7.3h255.3c4,0,7.3,3.3,7.3,7.3V425.8z"/> <path fill="#FF6666" d="M419.9,263.2H194.1c-3.6,0-6.5,2.9-6.5,6.5V396c0,3.6,2.9,6.5,6.5,6.5h225.9c3.6,0,6.5-2.9,6.5-6.5V269.7 C426.4,266.1,423.5,263.2,419.9,263.2z M276.2,354c-9.6,0-18.1,3.6-25.3,10.8c-7.2,7.2-10.8,15.7-10.8,25.3h-1.2 c0-9.6-3.6-18.1-10.8-25.3c-7.2-7.2-15.6-10.8-25.3-10.8v-1.2c9.6,0,18.1-3.6,25.3-10.8c7.2-7.2,10.8-15.7,10.8-25.3h1.2 c0,9.6,3.6,18.1,10.8,25.3c7.2,7.2,15.6,10.8,25.3,10.8V354z M234.5,295.8c-6.9-6.7-1.6-16.6,7.3-15.1l59.2,26.6l-6.9,15.1 L234.5,295.8z M343.3,383.2l-40.5-44.9c-2.9-3-3.6-6.4-1.8-10.4l4.3-9.3l0.1-0.2l4.6-10.1c2-2.9,4.5-3.9,7.5-3.5l0.2,0 c0.5,0.1,1.1,0.2,1.6,0.4c21.1,4.2,39.6-5.1,57.3-18.7C392.2,325.9,377,361.7,343.3,383.2z M420.5,369.9c-5.4,0-10.1,2-14.2,6.1 c-4.1,4-6.1,8.8-6.1,14.2h-0.7c0-5.4-2-10.1-6.1-14.2c-4-4-8.8-6.1-14.2-6.1v-0.7c5.4,0,10.1-2,14.2-6.1c4-4.1,6.1-8.8,6.1-14.2 h0.7c0,5.4,2,10.1,6.1,14.2c4,4,8.8,6.1,14.2,6.1V369.9z M420.5,283.7c-3.7,0-6.9,1.4-9.6,4.1c-2.8,2.7-4.1,5.9-4.1,9.6h-0.5 c0-3.7-1.4-6.9-4.1-9.6c-2.7-2.7-5.9-4.1-9.6-4.1v-0.5c3.7,0,6.9-1.4,9.6-4.1c2.7-2.8,4.1-6,4.1-9.6h0.5c0,3.7,1.4,6.9,4.1,9.6 c2.7,2.7,5.9,4.1,9.6,4.1V283.7z"/></svg><div><div class="brand"><b>t</b>CleanKit</div><div class="sub">User guide</div></div>
+<span class="sp"></span><input id="q" type="search" placeholder="Search the guide…" aria-label="Search the guide…"><a class="lang" href="huong-dan-su-dung.html">Tiếng Việt</a></header>
+<div class="wrap"><nav aria-label="Contents"><a href="#1-install--first-run">1. Install &amp; first run</a>
+<a href="#2-main-window">2. Main window</a>
+<a href="#3-clean-up">3. Clean up</a>
+<a href="#4-details--pick-each-item">4. Details – pick each item</a>
+<a href="#5-ai--developer">5. AI &amp; Developer</a>
+<a href="#6-apps--zalo">6. Apps &amp; Zalo</a>
+<a href="#7-outdated-software">7. Outdated software</a>
+<a href="#8-history--quarantine">8. History &amp; quarantine</a>
+<a href="#9-settings">9. Settings</a>
+<a href="#10-safety-levels--what-is-never-touched">10. Safety levels &amp; what is never touched</a>
+<a href="#11-scheduled-cleaning--servers">11. Scheduled cleaning &amp; servers</a>
+<a href="#12-ai-assistant-mcp">12. AI assistant (MCP)</a>
+<a href="#13-command-line">13. Command line</a>
+<a href="#14-troubleshooting">14. Troubleshooting</a>
+<a href="#15-faq">15. FAQ</a>
+<a href="#16-pro-license">16. Pro license</a></nav>
+<main><h1 id="tcleankit-user-guide">tCleanKit User Guide</h1>
+<p><strong>tCleanKit</strong> cleans junk from your computer <strong>safely and transparently</strong>: temporary files, system and browser caches, Zalo and other app caches, <strong>AI junk</strong> (partial model downloads, orphaned Ollama blobs, pip / conda / PyTorch / Hugging Face caches), developer caches (npm, Gradle, Go, Cargo, Docker…) and Windows Server housekeeping (RDS, IIS, SQL Server, WSUS). Every item tells you <strong>what it deletes, where, how risky it is, and how to clean it by hand</strong>. Anything uncertain goes to <strong>quarantine</strong> so you can <strong>undo</strong>.</p>
+<p>Runs on Windows 10/11, Windows Server 2016 and later, Linux and macOS. Includes a command-line edition (<code>tCleanKit-cli</code>) and an MCP server for AI assistants.</p>
+<p>Product page: <a href="https://tinsoftware.net/app/tcleankit" class="ext" target="_blank">https://tinsoftware.net/app/tcleankit</a> · Support: tinsoftware89@gmail.com</p>
+<blockquote><p>✅ <strong>Safety promise:</strong> no scare tactics ("3,000 problems found"), no registry cleaning, no disabling Windows services, never touches your documents / photos / messages. tCleanKit only cleans <strong>what you select</strong>, lets you preview <strong>every file</strong>, and logs every run. See section 10.</p></blockquote>
+<h2 id="1-install--first-run">1. Install &amp; first run</h2>
+<ul>
+<li><strong>Windows:</strong> unzip and run <code>tCleanKit.exe</code>. No installer. Cleaning your own files needs <strong>no admin rights</strong>; some system items (Windows Update, WinSxS, Prefetch, Windows temp) need <strong>Run as administrator</strong> – they are marked "needs admin" and skipped otherwise.</li>
+<li><strong>Linux:</strong> unzip and run <code>tCleanKit</code>. System logs / apt packages need <code>sudo</code> (run the command-line edition with <code>sudo</code>).</li>
+<li><strong>macOS:</strong> unzip and open <code>tCleanKit.app</code>.</li>
+</ul>
+<p>On first run the <strong>Clean up</strong> tab shows a <strong>big computer screen</strong> with an orange <strong>SCAN</strong> button. Press it (or <strong>F5</strong>) – scanning only <strong>looks</strong>, it deletes nothing.</p>
+<h2 id="2-main-window">2. Main window</h2>
+<ul>
+<li><strong>Header</strong> (top right): Language · Text size · Guide (F1) · About · Settings. When an update is available, an <strong>Update</strong> button appears first.</li>
+<li><strong>Tabs:</strong> Clean up · Details · AI &amp; Developer · Apps · Software · History &amp; quarantine · Settings.</li>
+<li><strong>Status bar:</strong> what is happening, result of the last scan / clean.</li>
+</ul>
+<p>Shortcuts: <strong>F5</strong> scan · <strong>Ctrl+Enter</strong> clean selected · <strong>Esc</strong> stop scan · <strong>Ctrl+F</strong> filter · <strong>F1</strong> guide for the current tab · <strong>Ctrl+,</strong> settings.</p>
+<h2 id="3-clean-up">3. Clean up</h2>
+<p>The first tab is a <strong>big computer screen</strong> – the main job takes <strong>one button</strong>:</p>
+<ol>
+<li><strong>SCAN</strong> (orange, with a yellow-black hazard ring). The screen gets dustier, progress runs around the button, the current item shows underneath. Press again (or <strong>Esc</strong>) to stop.</li>
+<li>When the scan finishes the <strong>screen is messy</strong>: scraps of paper, TMP files, cache boxes, AI model cubes, dust bunnies – the more junk, the bigger the mess. A panel shows the <strong>total you can reclaim</strong> and the largest groups. The button turns into <strong>CLEAN</strong> (green). Use <strong>See details</strong> to pick items first (section 4).</li>
+<li><strong>CLEAN</strong> → a confirmation shows how much will be <strong>deleted</strong>, how much goes to <strong>quarantine</strong>, which <strong>system cleanup commands</strong> run, and which apps are open (their items are skipped). Confirm and a <strong>robot vacuum</strong> sweeps the screen, sucking each piece of junk into the bin; the area behind it shines again.</li>
+<li><strong>Spotless screen</strong> – confetti and sparkles, <strong>space freed</strong>, file count, amount in quarantine. Buttons <strong>Undo</strong> (restore the quarantined files) and <strong>Scan again</strong>.</li>
+</ol>
+<p>The strip at the top shows <strong>free space per drive</strong> (red above 90% used) and the current <strong>clean mode</strong>.</p>
+<blockquote><p>💡 The animation is just presentation – the numbers are real, measured on disk. On a slow PC, or if you prefer a static view, turn it off in Settings › General › <strong>Clean-up animation</strong>.</p></blockquote>
+<h2 id="4-details--pick-each-item">4. Details – pick each item</h2>
+<p>The list of <strong>cleaning rules</strong> in groups: <strong>System · Browsers · Apps &amp; Zalo · AI junk · Developer · Server</strong>. Only rules for the running OS are shown.</p>
+<ul>
+<li><strong>Level</strong>: <strong>Safe</strong> (green) · <strong>Review</strong> (orange) · <strong>Expert</strong> (red) – see section 10.</li>
+<li><strong>Size / Files</strong>: after a scan. "unknown" = the item runs a system cleanup command (DISM, journalctl…) that measures itself.</li>
+<li><strong>Note</strong>: "needs admin", "close Chrome first"…</li>
+<li><strong>Checkbox</strong>: select to clean. Ticking a group row selects / clears the whole group. By default only <strong>Safe</strong> items are selected; <strong>Default selection</strong> restores that, <strong>Select none</strong> starts from scratch. Your choice is remembered, also for scheduled cleaning.</li>
+<li><strong>Right panel</strong>: <strong>what</strong> the item deletes, the <strong>real paths</strong> on this PC (<strong>Open folder</strong>), file masks, minimum age, apps to close first, and <strong>How to clean by hand</strong> – you can always do it yourself without tCleanKit.</li>
+<li><strong>Filter</strong> (Ctrl+F): type an app name (<code>zalo</code>, <code>chrome</code>, <code>docker</code>).</li>
+</ul>
+<div class="tbl"><table><thead><tr><th>Item</th><th>Level</th><th>Note</th></tr></thead><tbody>
+<tr><td>User temporary files (<code>%TEMP%</code>)</td><td>Safe</td><td>only files older than 1 day; open files are skipped</td></tr>
+<tr><td>Browser caches</td><td>Safe</td><td>cache only – <strong>not</strong> passwords, cookies, history, bookmarks</td></tr>
+<tr><td>Windows Update cache</td><td>Review</td><td>needs admin; Windows downloads again when needed</td></tr>
+<tr><td>Component store (WinSxS)</td><td>Review</td><td>runs <code>DISM /StartComponentCleanup</code> – the Microsoft-recommended way; <strong>never delete WinSxS by hand</strong></td></tr>
+<tr><td>Windows.old</td><td>Expert</td><td>you can no longer roll back to the previous Windows</td></tr>
+<tr><td>Recycle Bin</td><td>Review</td><td>emptying is permanent</td></tr>
+</tbody></table></div>
+<h2 id="5-ai--developer">5. AI &amp; Developer</h2>
+<p><strong>AI model stores</strong> – tCleanKit finds <strong>Ollama</strong>, <strong>Hugging Face</strong>, <strong>LM Studio</strong> and folders you add (ComfyUI, Stable Diffusion WebUI…). Top list: each store, size, model files. Bottom list: each model file ≥ 50 MB.</p>
+<ul>
+<li><strong>Find duplicate models</strong>: compares sizes, then hashes the first and last 4 MB to find <strong>identical copies in different places</strong> (e.g. the same GGUF in Hugging Face and LM Studio). Files that are already hard links of each other don't count.</li>
+<li><strong>Merge duplicates</strong> (Pro): verifies the <strong>full SHA-256</strong>, then replaces the extra copies with <strong>hard links</strong> – the disk keeps one copy, every app still sees the file in its place. Same drive only. Any error rolls back.</li>
+<li>tCleanKit <strong>never deletes a model</strong> you use. Remove unused models in the app itself (e.g. <code>ollama rm &lt;name&gt;</code>).</li>
+</ul>
+<p><strong>AI junk</strong> safe to clean (AI junk group in Details): <strong>orphaned</strong> Ollama blobs (no model points to them) and partial downloads, Hugging Face <code>.incomplete</code> files, pip / uv / conda caches. PyTorch Hub checkpoints and downloaded Whisper models are <strong>Review</strong>.</p>
+<p><strong>AI &amp; developer caches</strong> – second page: npm, Yarn, pnpm, Gradle, NuGet, Go, Cargo, JetBrains, Docker (dangling images, build cache), Xcode DerivedData, <strong>grown WSL / Docker Desktop virtual disks</strong> (report only – how to compact them is in the Details panel). <strong>Pick &amp; clean in Details</strong> jumps to the rule list.</p>
+<h2 id="6-apps--zalo">6. Apps &amp; Zalo</h2>
+<p><strong>Zalo PC</strong> often takes tens of GB because it keeps every photo, video and file received. Press <strong>Scan Zalo</strong>:</p>
+<ul>
+<li>Top: <strong>Zalo data</strong> (<code>%APPDATA%\ZaloPC</code>), cache (<code>%LOCALAPPDATA%\ZaloPC</code>), <strong>Zalo Received Files</strong> – size, files, whether it is on the original drive or <strong>moved</strong>.</li>
+<li>Bottom: <strong>each account</strong> signed in on this PC (by folder id). <strong>Set a label…</strong> gives it a friendly name (e.g. "Work Zalo") – stored <strong>only on this PC</strong>, shown in green (personal data).</li>
+<li><strong>Clean Zalo cache</strong>: opens Details filtered to Zalo – cache (Safe) and <strong>photos / videos / files older than 90 days</strong> (Review → quarantine). Messages are <strong>never touched</strong>.</li>
+<li><strong>Move to another drive…</strong> (Windows): pick a row, pick a folder on another drive (e.g. <code>D:\ZaloData</code>). tCleanKit checks Zalo is closed and there is space, then <strong>copies → verifies file count &amp; size → creates a directory junction at the old place → deletes the old copy</strong>. Zalo keeps working, nothing is lost, drive C gets lighter. <strong>Move back</strong> reverses it.</li>
+</ul>
+<blockquote class="warn"><p>⚠️ Quit Zalo completely (including the tray icon) before moving. Zalo paths may change between Zalo versions – if tCleanKit can't find Zalo, please send feedback to tinsoftware.</p></blockquote>
+<p><strong>Other apps</strong> – Telegram Desktop, Discord, Microsoft Teams (classic), Spotify, Steam, VS Code, Adobe Media Cache, CapCut, Microsoft Office. <strong>Caches only</strong> – accounts, messages and projects are untouched. Items of <strong>running</strong> apps are skipped.</p>
+<h2 id="7-outdated-software">7. Outdated software</h2>
+<p>Old software often has <strong>security holes</strong>. <strong>Check for updates</strong> asks the official package manager – <strong>winget</strong> (Windows), <strong>apt</strong> (Ubuntu / Debian), <strong>Homebrew</strong> (macOS) – and lists software with newer versions. Tick and <strong>Update ticked</strong>. Installers come from the publisher; the package manager verifies hashes.</p>
+<h2 id="8-history--quarantine">8. History &amp; quarantine</h2>
+<p>Every run (manual, scheduled, command line, AI assistant) is recorded: time, source, cleaned, freed right away, in quarantine, files, skipped. The lower pane shows the run's <strong>CSV log</strong> (each file: action, size, rule).</p>
+<ul>
+<li><strong>Quarantine</strong>: files are <strong>moved</strong> to <code>…/quarantine/&lt;run id&gt;/</code> instead of deleted. Kept <strong>7 days</strong> (Settings) then purged.</li>
+<li><strong>Undo</strong>: restores every quarantined file of the run to <strong>its original place</strong> (never overwrites a newer file).</li>
+<li><strong>Purge</strong>: deletes the run's quarantined files for good. <strong>Purge expired</strong>: purges every run older than the retention.</li>
+<li><strong>Deleted</strong> files (Safe items) and <strong>system cleanup commands</strong> (DISM, journalctl, docker prune) cannot be undone.</li>
+</ul>
+<h2 id="9-settings">9. Settings</h2>
+<ul>
+<li><strong>General:</strong> language, text size, clean-up animation, tinsoftware app promo, tCleanKit updates (auto check / auto install, proxy), <strong>cleaning rules</strong> (auto-download new rules – paths for new apps without updating tCleanKit), Pro license.</li>
+<li><strong>Cleaning &amp; safety:</strong> <strong>clean mode</strong> – <em>By safety level</em> (recommended: Safe deleted, Review / Expert quarantined) · <em>Always quarantine</em> · <em>To the Recycle Bin</em> · <em>Delete</em>; quarantine days; <strong>exclusions</strong> (never scanned / cleaned); extra AI model folders; data folder.</li>
+<li><strong>Schedule</strong> (Pro): section 11. <strong>AI assistant (MCP):</strong> section 12.</li>
+<li><strong>Linked apps:</strong> find &amp; open other tinsoftware apps (tFolderAudit, tNetKit, tVideoAuto) – identical in every tKit app.</li>
+</ul>
+<h2 id="10-safety-levels--what-is-never-touched">10. Safety levels &amp; what is never touched</h2>
+<div class="tbl"><table><thead><tr><th>Level</th><th>Meaning</th><th>Default action</th></tr></thead><tbody>
+<tr><td><strong>Safe</strong></td><td>Caches, temp files – apps recreate them.</td><td>Delete</td></tr>
+<tr><td><strong>Review</strong></td><td>Small loss of convenience: re-downloads (Windows Update cache, downloaded models), thumbnails, Recycle Bin.</td><td>Quarantine 7 days</td></tr>
+<tr><td><strong>Expert</strong></td><td>Only if you understand it: Windows.old, Prefetch, LM Studio models, Exchange logs.</td><td>Quarantine 7 days</td></tr>
+</tbody></table></div>
+<p>tCleanKit <strong>never</strong>:</p>
+<ul>
+<li>cleans the <strong>registry</strong> ("registry fixing" doesn't make PCs faster and can break Windows – Microsoft does not support it);</li>
+<li>disables services, uninstalls apps, deletes restore points, touches drivers;</li>
+<li>touches <strong>documents, photos, messages, passwords, cookies, history, bookmarks</strong>;</li>
+<li>deletes open files, files newer than the rule's minimum age, <strong>excluded</strong> paths, or follows <strong>links</strong> (symlinks / junctions) out of a rule's folder;</li>
+<li>sends scan results to tinsoftware – everything runs and stays <strong>on this PC</strong>.</li>
+</ul>
+<h2 id="11-scheduled-cleaning--servers">11. Scheduled cleaning &amp; servers</h2>
+<p><strong>Scheduled cleaning</strong> (Pro) – Settings › Schedule: daily / weekly / monthly, hour, only when idle, only on AC power, only when the system drive has less than N% free → <strong>Schedule</strong>. The OS runs <code>tCleanKit-cli --auto</code> (Windows <strong>Task Scheduler</strong> – folder <code>tinsoftware</code>, Linux <strong>systemd</strong> user timer, macOS <strong>launchd</strong>) – no need to open the app. Scheduled runs <strong>only clean selected Safe items</strong> and are logged like manual runs.</p>
+<p><strong>Server pack</strong> (Pro, Server group) for Windows Server / RDS: temp files &amp; browser caches of <strong>all users</strong> (Remote Desktop hosts), IIS logs older than 30 days, old SQL Server ERRORLOGs, WSUS cleanup (<code>Invoke-WsusServerCleanup</code>), Exchange transaction log report (report only – truncate them properly with a full backup). Run as administrator.</p>
+<h2 id="12-ai-assistant-mcp">12. AI assistant (MCP)</h2>
+<p>tCleanKit has an <strong>MCP server</strong> (Model Context Protocol) so Claude Desktop, VS Code, Cursor… can check disks, scan junk, explain rules, list AI models, outdated software and history in the chat. Settings › AI assistant (MCP) has a <strong>sample config</strong> – <strong>Copy config</strong> and paste it into <code>claude_desktop_config.json</code>.</p>
+<p>Cleaning through an assistant is always <strong>two steps</strong>: the assistant calls <code>plan_clean</code> → gets a plan with a <strong>6-digit confirmation code</strong> (valid 10 minutes) → only after you agree does it call <code>clean_confirm</code> with that code. Turn off <strong>Allow the assistant to clean &amp; undo</strong> and it can only look. Data only goes to the assistant you use, never to tinsoftware.</p>
+<h2 id="13-command-line">13. Command line</h2>
+<p><code>tCleanKit-cli</code> (Windows <code>tCleanKit-cli.exe</code>) does everything the app does: scan, clean, undo, Zalo, AI models, outdated software, schedule, MCP. See the <strong>Command-line guide</strong> (button at the top of the Guide window).</p>
+<pre><code>tCleanKit-cli --scan
+tCleanKit-cli --clean --yes
+tCleanKit-cli --history
+tCleanKit-cli --undo 20261215-093000</code></pre>
+<h2 id="14-troubleshooting">14. Troubleshooting</h2>
+<ul>
+<li><strong>"needs admin"</strong>: Windows – right-click <code>tCleanKit.exe</code> › Run as administrator. Linux – <code>sudo tCleanKit-cli --clean …</code>.</li>
+<li><strong>"close … first"</strong>: the open app holds its files – close it (including the tray icon) and <strong>Scan again</strong>.</li>
+<li><strong>Drive still full after cleaning</strong>: quarantined files free space only when purged (History &amp; quarantine › Purge). Check AI &amp; Developer (models, WSL disks) and Zalo – usually the biggest. To find large files by folder, use <strong>tFolderAudit</strong>.</li>
+<li><strong>Many files skipped</strong>: files in use, or locked by antivirus – normal, they go next time.</li>
+<li><strong>Antivirus warning</strong>: the app deletes many files quickly – allow it. Official builds come from tinsoftware's GitHub Releases with SHA-256 checksums.</li>
+</ul>
+<h2 id="15-faq">15. FAQ</h2>
+<ul>
+<li><strong>Will clearing browser cache sign me out?</strong> No – only <em>Cache / Code Cache / GPUCache</em> folders; cookies, passwords, history stay.</li>
+<li><strong>How often should I clean?</strong> Office PCs: once a month is plenty. Caches grow back; cleaning too often makes apps slower at first.</li>
+<li><strong>Will it make my PC faster?</strong> Mostly it <strong>reclaims space</strong>. A PC gets noticeably faster only when the system drive is <strong>nearly full</strong> (under 10–15% free).</li>
+<li><strong>Does it clean the registry?</strong> No, and you shouldn't use any tool that does – section 10.</li>
+<li><strong>Does tCleanKit run in the background?</strong> No. Scheduled cleaning is the OS starting the command-line edition, which then exits.</li>
+</ul>
+<h2 id="16-pro-license">16. Pro license</h2>
+<p>Free forever: scan &amp; clean every junk group manually (except Server), quarantine &amp; undo, Zalo, outdated software, read-only MCP, command line. <strong>Pro</strong> (30-day trial): scheduled cleaning, server pack (RDS, IIS, SQL Server, WSUS, Exchange), merging duplicate AI models, letting the AI assistant clean &amp; undo, cleaning reports. The tKit license is shared between tinsoftware apps. Activate in Settings › General › <strong>Activate Pro</strong> or <code>tCleanKit-cli --activate &lt;key&gt;</code>.</p>
+<footer>Developed by <b><span class="tin">tin</span><span class="sw">software</span></b> ·
+<a href="https://tinsoftware.net" class="ext" target="_blank">tinsoftware.net</a> · tinsoftware89@gmail.com</footer>
+</main></div><button class="top" title="↑">↑</button>
+<script>
+(function(){
+  var links=[].slice.call(document.querySelectorAll('nav a'));
+  var heads=links.map(function(a){return document.getElementById(a.getAttribute('href').slice(1));});
+  function spy(){var y=window.scrollY+90,k=0;for(var i=0;i<heads.length;i++){if(heads[i]&&heads[i].offsetTop<=y)k=i;}
+    links.forEach(function(a,i){a.classList.toggle('on',i===k);});
+    document.querySelector('.top').style.display=window.scrollY>600?'block':'none';}
+  window.addEventListener('scroll',spy);spy();
+  document.querySelector('.top').onclick=function(){window.scrollTo(0,0);};
+  // tìm trong hướng dẫn: ẩn mục lục không khớp, tô vàng chữ khớp, nhảy tới chỗ đầu tiên
+  var box=document.getElementById('q'),main=document.querySelector('main');
+  function norm(t){return t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').toLowerCase();}
+  function clear(){[].slice.call(main.querySelectorAll('mark')).forEach(function(m){m.replaceWith(document.createTextNode(m.textContent));});main.normalize();}
+  var timer;
+  box.addEventListener('input',function(){clearTimeout(timer);timer=setTimeout(run,200);});
+  box.addEventListener('keydown',function(e){if(e.key==='Escape'){box.value='';run();}});
+  function run(){
+    clear();var q=norm(box.value.trim());
+    if(!q){links.forEach(function(a){a.classList.remove('hide');});return;}
+    var first=null;
+    var walk=document.createTreeWalker(main,NodeFilter.SHOW_TEXT,null),nodes=[],n;
+    while((n=walk.nextNode()))nodes.push(n);
+    nodes.forEach(function(t){var s=norm(t.data),i=s.indexOf(q);if(i<0)return;
+      var r=document.createRange();r.setStart(t,i);r.setEnd(t,i+q.length);var m=document.createElement('mark');
+      try{r.surroundContents(m);if(!first)first=m;}catch(e){}});
+    links.forEach(function(a,i){var h=heads[i],ok=false,e=h;
+      while(e){if(e!==h&&e.tagName==='H2')break;if(e.querySelector&&e.querySelector('mark')||e.tagName==='MARK')ok=true;e=e.nextElementSibling;}
+      a.classList.toggle('hide',!ok);});
+    if(first)first.scrollIntoView({block:'center'});
+  }
+})();
+</script></body></html>

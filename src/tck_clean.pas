@@ -1,0 +1,706 @@
+{ tCleanKit – dọn theo kết quả quét (tck_scan): xoá hẳn / cách ly / Thùng rác theo cách dọn (tck_model.CM_*), chạy lệnh
+  dọn (DISM, journalctl, pnpm, docker), làm rỗng Thùng rác. Mỗi lần dọn có mã (NewRunId), nhật ký CSV
+  (DataDir/clean-log/<mã>.csv) và – nếu có cách ly – bảng kê (<kho cách ly>/<mã>/manifest.tsv) để hoàn tác.
+  Tệp đang bị khoá / không có quyền: bỏ qua, ghi nhật ký. Không đụng thư mục gốc của quy tắc (chỉ xoá thư mục con rỗng).
+  Không phụ thuộc LCL. }
+unit tck_clean;
+
+{$mode objfpc}{$H+}
+
+interface
+
+uses
+  Classes, SysUtils, SyncObjs, tck_rules, tck_scan, tck_model;
+
+type
+  TCleanJob = class
+  private
+    FCs: SyncObjs.TCriticalSection;
+    FCancel: Boolean;
+    FCur: string;
+    FDoneBytes, FTotalBytes: Int64;
+    FDoneFiles: Int64;
+    FLog: TStringList;
+    FManifest: TStringList;
+    FQDir: string;
+    FCmds: Integer;
+    procedure Log(const Action, RuleId, Path: string; Size: Int64; const Res: string);
+    function Quarantine(const P: string; Sz: Int64; const RuleId: string): Boolean;
+    function Recycle(const P: string): Boolean;
+    procedure RemoveEmptyDirs(const Dir: string; IsBase: Boolean);
+    procedure CleanFiles(R: TRuleResult; Mode: Integer);
+    procedure CleanCommand(R: TRuleResult);
+    procedure CleanDocker(R: TRuleResult);
+    procedure CleanRecycleBin(R: TRuleResult);
+  public
+    Run: TRunInfo;
+    Errors: TStringList;      // tệp / lệnh không dọn được (để hiện)
+    constructor Create(const Source: string);
+    destructor Destroy; override;
+    { dọn các kết quả có Selected = True; Mode = -1 → theo Store.Settings.CleanMode }
+    procedure Execute(const Results: TRuleResults; Mode: Integer = -1);
+    procedure Cancel;
+    procedure Progress(out Cur: string; out DoneBytes, TotalBytes, DoneFiles: Int64);
+  end;
+
+  TCleanThread = class(TThread)
+  private
+    FResults: TRuleResults;
+    FMode: Integer;
+  protected
+    procedure Execute; override;
+  public
+    Job: TCleanJob;
+    Done: Boolean;
+    constructor Create(const Results: TRuleResults; const Source: string; Mode: Integer = -1);
+    destructor Destroy; override;
+  end;
+
+{ thư mục cách ly chung (DataDir/quarantine) }
+function QuarantineRoot: string;
+{ hoàn tác một lần dọn: trả lại các tệp đang cách ly về chỗ cũ; Restored/Failed đếm tệp }
+function UndoRun(const RunId: string; out Restored, Failed: Integer): Boolean;
+{ xả cách ly của một lần dọn (xoá hẳn) }
+function PurgeRun(const RunId: string): Int64;
+{ xả mọi lần dọn đã quá Store.Settings.QuarantineDays ngày; trả số byte giải phóng }
+function PurgeExpired: Int64;
+{ dung lượng đang cách ly }
+function QuarantineBytes: Int64;
+{ hành động sẽ làm với tệp của quy tắc theo cách dọn: 'delete' | 'quarantine' | 'recycle' }
+function ActionFor(const R: TRule; Mode: Integer): string;
+function ActionName(const A: string): string;
+
+implementation
+
+uses
+  {$IFDEF WINDOWS}Windows, ShellApi,{$ENDIF}
+  {$IFDEF UNIX}BaseUnix,{$ENDIF}
+  StrUtils, Math, DateUtils, tck_sys, tck_i18n;
+
+function QuarantineRoot: string;
+begin
+  Result := DataDir + 'quarantine' + PathDelim;
+end;
+
+function LogDir: string;
+begin
+  Result := DataDir + 'clean-log' + PathDelim;
+  ForceDirectories(Result);
+end;
+
+function ActionFor(const R: TRule; Mode: Integer): string;
+begin
+  if R.Kind in [rkCommand, rkDocker] then
+    Exit('command');
+  if R.Kind = rkRecycleBin then
+    // Windows: làm rỗng Thùng rác bằng API · Linux / macOS: xoá hẳn từng tệp trong Thùng rác
+    Exit({$IFDEF WINDOWS}'command'{$ELSE}'delete'{$ENDIF});
+  case Mode of
+    CM_QUARANTINE: Result := 'quarantine';
+    CM_RECYCLE: Result := 'recycle';
+    CM_DELETE: Result := 'delete';
+  else
+    if R.Risk = 0 then
+      Result := 'delete'
+    else
+      Result := 'quarantine';
+  end;
+end;
+
+function ActionName(const A: string): string;
+begin
+  if A = 'delete' then
+    Result := _('Xoá hẳn')
+  else if A = 'quarantine' then
+    Result := _('Cách ly')
+  else if A = 'recycle' then
+    Result := _('Vào Thùng rác')
+  else if A = 'command' then
+    Result := _('Chạy lệnh dọn')
+  else
+    Result := A;
+end;
+
+function CsvQ(const S: string): string;
+begin
+  Result := '"' + StringReplace(S, '"', '""', [rfReplaceAll]) + '"';
+end;
+
+{ ---------- TCleanJob ---------- }
+
+constructor TCleanJob.Create(const Source: string);
+begin
+  FCs := SyncObjs.TCriticalSection.Create;
+  FLog := TStringList.Create;
+  FManifest := TStringList.Create;
+  Errors := TStringList.Create;
+  Run := Default(TRunInfo);
+  Run.Id := NewRunId;
+  Run.At := Now;
+  Run.Source := Source;
+  FLog.Add('time,action,rule,path,size,result');   {noi18n}
+end;
+
+destructor TCleanJob.Destroy;
+begin
+  FLog.Free;
+  FManifest.Free;
+  Errors.Free;
+  FCs.Free;
+  inherited Destroy;
+end;
+
+procedure TCleanJob.Cancel;
+begin
+  FCancel := True;
+end;
+
+procedure TCleanJob.Progress(out Cur: string; out DoneBytes, TotalBytes, DoneFiles: Int64);
+begin
+  FCs.Enter;
+  try
+    Cur := FCur;
+    DoneBytes := FDoneBytes;
+    TotalBytes := FTotalBytes;
+    DoneFiles := FDoneFiles;
+  finally
+    FCs.Leave;
+  end;
+end;
+
+procedure TCleanJob.Log(const Action, RuleId, Path: string; Size: Int64; const Res: string);
+begin
+  FLog.Add(FormatDateTime('hh:nn:ss', Now) + ',' + Action + ',' + RuleId + ',' + CsvQ(Path) + ',' + IntToStr(Size) +
+    ',' + CsvQ(Res));
+end;
+
+{ tên lưu trong kho cách ly: số thứ tự + tên gốc (tránh trùng, tránh đường dẫn dài) }
+function TCleanJob.Quarantine(const P: string; Sz: Int64; const RuleId: string): Boolean;
+var
+  dst: string;
+  fs, fd: TFileStream;
+begin
+  Result := False;
+  if FQDir = '' then
+  begin
+    FQDir := QuarantineRoot + Run.Id + PathDelim;
+    ForceDirectories(FQDir);
+  end;
+  dst := FQDir + IntToStr(FManifest.Count + 1) + '_' + SafeFileName(ExtractFileName(P), 80);
+  // cùng ổ đĩa: đổi tên tức thì; khác ổ: chép rồi xoá
+  if SysUtils.RenameFile(P, dst) then
+    Result := True
+  else
+  begin
+    try
+      fs := TFileStream.Create(P, fmOpenRead or fmShareDenyWrite);
+      try
+        fd := TFileStream.Create(dst, fmCreate);
+        try
+          fd.CopyFrom(fs, 0);
+        finally
+          fd.Free;
+        end;
+      finally
+        fs.Free;
+      end;
+      if SysUtils.DeleteFile(P) then
+        Result := True
+      else
+        SysUtils.DeleteFile(dst);
+    except
+      SysUtils.DeleteFile(dst);
+    end;
+  end;
+  if Result then
+    FManifest.Add(ExtractFileName(dst) + #9 + P + #9 + IntToStr(Sz) + #9 + RuleId);
+end;
+
+function TCleanJob.Recycle(const P: string): Boolean;
+{$IFDEF WINDOWS}
+var
+  op: TSHFileOpStructW;
+  w: UnicodeString;
+begin
+  w := UnicodeString(P) + #0#0;
+  FillChar(op, SizeOf(op), 0);
+  op.wFunc := FO_DELETE;
+  op.pFrom := PWideChar(w);
+  op.fFlags := FOF_ALLOWUNDO or FOF_NOCONFIRMATION or FOF_SILENT or FOF_NOERRORUI;
+  Result := (SHFileOperationW(@op) = 0) and not op.fAnyOperationsAborted and not FileExists(P);
+end;
+{$ELSE}
+var
+  trash, base, name, info: string;
+  n: Integer;
+  sl: TStringList;
+begin
+  {$IFDEF DARWIN}
+  trash := HomeDir + '/.Trash/';
+  base := ExtractFileName(P);
+  name := base;
+  n := 1;
+  while FileExists(trash + name) do
+  begin
+    Inc(n);
+    name := ChangeFileExt(base, '') + ' ' + IntToStr(n) + ExtractFileExt(base);
+  end;
+  Result := SysUtils.RenameFile(P, trash + name);
+  {$ELSE}
+  // chuẩn freedesktop.org Trash: files/ + info/<tên>.trashinfo
+  trash := EnvUtf8('XDG_DATA_HOME');
+  if trash = '' then
+    trash := HomeDir + '/.local/share';
+  trash := trash + '/Trash/';
+  ForceDirectories(trash + 'files');
+  ForceDirectories(trash + 'info');
+  base := ExtractFileName(P);
+  name := base;
+  n := 1;
+  while FileExists(trash + 'files/' + name) or FileExists(trash + 'info/' + name + '.trashinfo') do
+  begin
+    Inc(n);
+    name := ChangeFileExt(base, '') + '.' + IntToStr(n) + ExtractFileExt(base);
+  end;
+  info := '[Trash Info]' + LineEnding + 'Path=' + P + LineEnding + 'DeletionDate=' +
+    FormatDateTime('yyyy-mm-dd"T"hh:nn:ss', Now) + LineEnding;
+  sl := TStringList.Create;
+  try
+    sl.Text := info;
+    try
+      sl.SaveToFile(trash + 'info/' + name + '.trashinfo');
+    except
+      Exit(False);
+    end;
+  finally
+    sl.Free;
+  end;
+  Result := SysUtils.RenameFile(P, trash + 'files/' + name);
+  if not Result then
+    SysUtils.DeleteFile(trash + 'info/' + name + '.trashinfo');
+  {$ENDIF}
+end;
+{$ENDIF}
+
+procedure TCleanJob.RemoveEmptyDirs(const Dir: string; IsBase: Boolean);
+var
+  sr: TSearchRec;
+  d: string;
+begin
+  d := IncludeTrailingPathDelimiter(Dir);
+  if FindFirst(d + '*', faAnyFile or faDirectory, sr) = 0 then
+  begin
+    repeat
+      if (sr.Name = '.') or (sr.Name = '..') then
+        Continue;
+      if ((sr.Attr and faDirectory) <> 0) and ((sr.Attr and faSymLink) = 0) then
+        RemoveEmptyDirs(d + sr.Name, False);
+    until FindNext(sr) <> 0;
+    SysUtils.FindClose(sr);
+  end;
+  if not IsBase then
+    SysUtils.RemoveDir(Dir);   // chỉ thành công khi thư mục rỗng
+end;
+
+procedure TCleanJob.CleanFiles(R: TRuleResult; Mode: Integer);
+var
+  i: Integer;
+  act, p, rid: string;
+  ok: Boolean;
+  sz: Int64;
+  b: string;
+begin
+  rid := R.Rule.Id;
+  act := ActionFor(R.Rule, Mode);
+  for i := 0 to R.Files.Count - 1 do
+  begin
+    if FCancel then
+      Exit;
+    p := R.Files[i];
+    sz := R.Sizes[i];
+    FCs.Enter;
+    FCur := p;
+    FCs.Leave;
+    if not FileExists(p) then
+    begin
+      Log(act, rid, p, sz, 'gone');
+      Continue;
+    end;
+    if act = 'quarantine' then
+      ok := Quarantine(p, sz, rid)
+    else if act = 'recycle' then
+      ok := Recycle(p)
+    else
+      ok := SysUtils.DeleteFile(p);
+    if ok then
+    begin
+      Inc(Run.Files);
+      Inc(Run.Bytes, sz);
+      if act = 'quarantine' then
+        Inc(Run.Quarantined, sz)
+      else
+        Inc(Run.Freed, sz);
+      Log(act, rid, p, sz, 'ok');
+    end
+    else
+    begin
+      Inc(Run.Failed);
+      Log(act, rid, p, sz, 'locked');
+      if Errors.Count < 500 then
+        Errors.Add(p);
+    end;
+    FCs.Enter;
+    Inc(FDoneBytes, sz);
+    Inc(FDoneFiles);
+    FCs.Leave;
+  end;
+  // dọn thư mục con rỗng còn lại (chỉ quy tắc tệp thường, không đụng thư mục gốc)
+  if (R.Rule.Kind = rkFiles) and R.Rule.Recurse then
+    for b in R.Bases do
+      RemoveEmptyDirs(b, True);
+end;
+
+procedure TCleanJob.CleanCommand(R: TRuleResult);
+var
+  exe, outp: string;
+  rc: Integer;
+begin
+  exe := RuleCmdExe(R.Rule);
+  if exe = '' then
+    Exit;
+  FCs.Enter;
+  FCur := R.Rule.Cmd.Replace('|', ' ');
+  FCs.Leave;
+  rc := RunCapture(exe, RuleCmdArgs(R.Rule), outp, 30 * 60000);
+  if rc = 0 then
+    Log('command', R.Rule.Id, FCur, 0, 'ok')
+  else
+  begin
+    Inc(Run.Failed);
+    Log('command', R.Rule.Id, FCur, 0, 'exit ' + IntToStr(rc) + ': ' + Copy(Trim(outp), 1, 200));
+    Errors.Add(FCur + ' → ' + IntToStr(rc));
+  end;
+end;
+
+procedure TCleanJob.CleanDocker(R: TRuleResult);
+var
+  exe, outp: string;
+  rc: Integer;
+  b0: Int64;
+begin
+  exe := FindTool('docker');
+  if exe = '' then
+    Exit;
+  b0 := Max(R.Bytes, 0);
+  FCs.Enter;
+  FCur := 'docker builder prune -f · docker image prune -f';
+  FCs.Leave;
+  // chỉ bộ đệm build và image lơ lửng (<none>) – không đụng container, volume, image đang dùng
+  rc := RunCapture(exe, ['builder', 'prune', '-f'], outp, 20 * 60000);
+  if rc = 0 then
+    rc := RunCapture(exe, ['image', 'prune', '-f'], outp, 20 * 60000);
+  if rc = 0 then
+  begin
+    Inc(Run.Bytes, b0);
+    Inc(Run.Freed, b0);
+    Log('command', R.Rule.Id, FCur, b0, 'ok');
+  end
+  else
+  begin
+    Inc(Run.Failed);
+    Log('command', R.Rule.Id, FCur, 0, 'exit ' + IntToStr(rc));
+    Errors.Add('docker → ' + IntToStr(rc));
+  end;
+end;
+
+procedure TCleanJob.CleanRecycleBin(R: TRuleResult);
+{$IFDEF WINDOWS}
+const
+  SHERB_NOCONFIRMATION = 1;
+  SHERB_NOPROGRESSUI = 2;
+  SHERB_NOSOUND = 4;
+var
+  hr: HRESULT;
+begin
+  hr := SHEmptyRecycleBinW(0, nil, SHERB_NOCONFIRMATION or SHERB_NOPROGRESSUI or SHERB_NOSOUND);
+  if Succeeded(hr) or (hr = HRESULT($8000FFFF)) then   // E_UNEXPECTED = thùng rác đã rỗng
+  begin
+    Inc(Run.Bytes, Max(R.Bytes, 0));
+    Inc(Run.Freed, Max(R.Bytes, 0));
+    Inc(Run.Files, R.Count);
+    Log('command', R.Rule.Id, 'SHEmptyRecycleBin', R.Bytes, 'ok');
+  end
+  else
+  begin
+    Inc(Run.Failed);
+    Log('command', R.Rule.Id, 'SHEmptyRecycleBin', 0, 'hr ' + IntToHex(hr, 8));
+  end;
+end;
+{$ELSE}
+  // Linux / macOS: kết quả quét đã liệt kê từng tệp trong Thùng rác → xoá hẳn (không đưa Thùng rác vào Thùng rác)
+var
+  b: string;
+begin
+  CleanFiles(R, CM_DELETE);
+  // thư mục đã bỏ vào Thùng rác còn lại rỗng
+  for b in R.Bases do
+    RemoveEmptyDirs(b, True);
+end;
+{$ENDIF}
+
+procedure TCleanJob.Execute(const Results: TRuleResults; Mode: Integer);
+var
+  r: TRuleResult;
+  ids: string;
+begin
+  if Mode < 0 then
+    Mode := Store.Settings.CleanMode;
+  FTotalBytes := 0;
+  for r in Results do
+    if r.Selected and r.Available and not r.NeedAdmin and (r.Rule.Kind <> rkReport) and (r.Bytes > 0) then
+      Inc(FTotalBytes, r.Bytes);
+  ids := '';
+  for r in Results do
+  begin
+    if FCancel then
+      Break;
+    if not (r.Selected and r.Available) or r.NeedAdmin or (r.Rule.Kind = rkReport) then
+      Continue;
+    if r.Running <> '' then
+    begin
+      Log('skip', r.Rule.Id, '', 0, 'running: ' + r.Running);
+      Errors.Add(Format(_('%s: bỏ qua vì %s đang chạy'), [RuleName(r.Rule), r.Running]));
+      Continue;
+    end;
+    if ids <> '' then
+      ids := ids + ',';
+    ids := ids + r.Rule.Id;
+    case r.Rule.Kind of
+      rkCommand:
+        begin
+          Inc(FCmds);
+          CleanCommand(r);
+        end;
+      rkDocker:
+        begin
+          Inc(FCmds);
+          CleanDocker(r);
+        end;
+      rkRecycleBin:
+        begin
+          Inc(FCmds);
+          CleanRecycleBin(r);
+        end;
+    else
+      CleanFiles(r, Mode);
+    end;
+  end;
+  Run.Rules := ids;
+  Run.Log := LogDir + Run.Id + '.csv';
+  try
+    FLog.SaveToFile(Run.Log);
+  except
+    Run.Log := '';
+  end;
+  if FManifest.Count > 0 then
+    try
+      FManifest.SaveToFile(FQDir + 'manifest.tsv');
+    except
+    end;
+  if (ids <> '') and ((Run.Files > 0) or (Run.Failed > 0) or (FCmds > 0)) then
+    Store.AddRun(Run);
+end;
+
+{ ---------- TCleanThread ---------- }
+
+constructor TCleanThread.Create(const Results: TRuleResults; const Source: string; Mode: Integer);
+begin
+  FResults := Results;
+  FMode := Mode;
+  Job := TCleanJob.Create(Source);
+  FreeOnTerminate := False;
+  inherited Create(False);
+end;
+
+destructor TCleanThread.Destroy;
+begin
+  Job.Free;
+  inherited Destroy;
+end;
+
+procedure TCleanThread.Execute;
+begin
+  try
+    Job.Execute(FResults, FMode);
+  except
+    on E: Exception do
+      Job.Errors.Add(E.Message);
+  end;
+  Done := True;
+end;
+
+{ ---------- hoàn tác / xả cách ly ---------- }
+
+function DirBytes(const Dir: string): Int64;
+var
+  sr: TSearchRec;
+  d: string;
+begin
+  Result := 0;
+  d := IncludeTrailingPathDelimiter(Dir);
+  if FindFirst(d + '*', faAnyFile or faDirectory, sr) = 0 then
+  begin
+    repeat
+      if (sr.Name = '.') or (sr.Name = '..') then
+        Continue;
+      if (sr.Attr and faDirectory) <> 0 then
+        Inc(Result, DirBytes(d + sr.Name))
+      else
+        Inc(Result, sr.Size);
+    until FindNext(sr) <> 0;
+    SysUtils.FindClose(sr);
+  end;
+end;
+
+function KillDir(const Dir: string): Boolean;
+var
+  sr: TSearchRec;
+  d: string;
+begin
+  d := IncludeTrailingPathDelimiter(Dir);
+  if FindFirst(d + '*', faAnyFile or faDirectory, sr) = 0 then
+  begin
+    repeat
+      if (sr.Name = '.') or (sr.Name = '..') then
+        Continue;
+      if ((sr.Attr and faDirectory) <> 0) and ((sr.Attr and faSymLink) = 0) then
+        KillDir(d + sr.Name)
+      else
+        SysUtils.DeleteFile(d + sr.Name);
+    until FindNext(sr) <> 0;
+    SysUtils.FindClose(sr);
+  end;
+  Result := SysUtils.RemoveDir(Dir);
+end;
+
+function UndoRun(const RunId: string; out Restored, Failed: Integer): Boolean;
+var
+  qd, ln, dst: string;
+  sl: TStringList;
+  parts: TStringArray;
+  k: Integer;
+begin
+  Restored := 0;
+  Failed := 0;
+  Result := False;
+  if (RunId = '') or (Pos('..', RunId) > 0) or (Pos(PathDelim, RunId) > 0) then
+    Exit;
+  qd := QuarantineRoot + RunId + PathDelim;
+  if not FileExists(qd + 'manifest.tsv') then
+    Exit;
+  sl := TStringList.Create;
+  try
+    sl.LoadFromFile(qd + 'manifest.tsv');
+    for ln in sl do
+    begin
+      parts := ln.Split([#9]);
+      if Length(parts) < 2 then
+        Continue;
+      dst := parts[1];
+      if FileExists(dst) then
+      begin
+        Inc(Failed);   // đã có tệp mới cùng tên – giữ nguyên tệp mới, tệp cũ vẫn trong cách ly
+        Continue;
+      end;
+      ForceDirectories(ExtractFileDir(dst));
+      if SysUtils.RenameFile(qd + parts[0], dst) then
+        Inc(Restored)
+      else
+        Inc(Failed);
+    end;
+  finally
+    sl.Free;
+  end;
+  Result := Restored > 0;
+  if Failed = 0 then
+    KillDir(qd);
+  Store.Lock;
+  try
+    Store.LoadRuns;
+    k := Store.RunIndex(RunId);
+    if k >= 0 then
+    begin
+      Store.Runs[k].Undone := True;
+      Store.SaveRuns;
+    end;
+  finally
+    Store.Unlock;
+  end;
+end;
+
+function PurgeRun(const RunId: string): Int64;
+var
+  qd: string;
+  k: Integer;
+begin
+  Result := 0;
+  if (RunId = '') or (Pos('..', RunId) > 0) or (Pos(PathDelim, RunId) > 0) then
+    Exit;
+  qd := QuarantineRoot + RunId;
+  if DirectoryExists(qd) then
+  begin
+    Result := DirBytes(qd);
+    KillDir(qd);
+  end;
+  Store.Lock;
+  try
+    Store.LoadRuns;
+    k := Store.RunIndex(RunId);
+    if k >= 0 then
+    begin
+      Store.Runs[k].Purged := True;
+      Store.SaveRuns;
+    end;
+  finally
+    Store.Unlock;
+  end;
+end;
+
+function RunIdDate(const Id: string; out D: TDateTime): Boolean;
+var
+  y, m, dd, h, n, s: Integer;
+begin
+  Result := (Length(Id) >= 15) and TryStrToInt(Copy(Id, 1, 4), y) and TryStrToInt(Copy(Id, 5, 2), m) and
+    TryStrToInt(Copy(Id, 7, 2), dd) and TryStrToInt(Copy(Id, 10, 2), h) and TryStrToInt(Copy(Id, 12, 2), n) and
+    TryStrToInt(Copy(Id, 14, 2), s) and TryEncodeDateTime(y, m, dd, h, n, s, 0, D);
+end;
+
+function PurgeExpired: Int64;
+var
+  sr: TSearchRec;
+  d: TDateTime;
+  days: Integer;
+begin
+  Result := 0;
+  days := Store.Settings.QuarantineDays;
+  if FindFirst(QuarantineRoot + '*', faDirectory, sr) = 0 then
+  begin
+    repeat
+      if (sr.Name = '.') or (sr.Name = '..') or ((sr.Attr and faDirectory) = 0) then
+        Continue;
+      if RunIdDate(sr.Name, d) and (DaysBetween(Now, d) >= days) then
+        Inc(Result, PurgeRun(sr.Name));
+    until FindNext(sr) <> 0;
+    SysUtils.FindClose(sr);
+  end;
+end;
+
+function QuarantineBytes: Int64;
+begin
+  if DirectoryExists(QuarantineRoot) then
+    Result := DirBytes(QuarantineRoot)
+  else
+    Result := 0;
+end;
+
+end.

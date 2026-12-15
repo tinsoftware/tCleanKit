@@ -1,0 +1,709 @@
+{ tCleanKit – bản dòng lệnh (tCleanKit-cli): quét, dọn, hoàn tác, Zalo, kho model AI, phần mềm cũ, lịch tự động, MCP.
+  Cùng lõi với giao diện (tck_scan, tck_clean, tck_model) – lịch sử & cách ly dùng chung.
+  Mã thoát: 0 xong · 1 lỗi · 2 sai cách dùng · 3 cần xác nhận (--yes) · 4 tính năng PRO đang khoá. }
+unit tck_cli;
+
+{$mode objfpc}{$H+}
+
+interface
+
+function IsCliMode: Boolean;
+function RunCli: Integer;
+
+implementation
+
+uses
+  Classes, SysUtils, StrUtils, Math, fpjson, tck_brand, tck_sys, tck_i18n, tck_rules, tck_scan, tck_model, tck_clean,
+  tck_jobs, tck_zalo, tck_ai, tck_soft, tck_sched, tck_mcp, tck_update, tck_license, tck_pro, tkit_link, tck_kitlink;
+
+function HasOpt(const Name: string): Boolean;
+var
+  i: Integer;
+begin
+  for i := 1 to ArgCount do
+    if SameText(Arg(i), Name) then
+      Exit(True);
+  Result := False;
+end;
+
+function OptVal(const Name: string; const Def: string = ''): string;
+var
+  i: Integer;
+begin
+  for i := 1 to ArgCount - 1 do
+    if SameText(Arg(i), Name) then
+      Exit(Arg(i + 1));
+  Result := Def;
+end;
+
+const
+  CLI_OPTS: array[0..33] of string = ('--scan', '--clean', '--auto', '--rules', '--explain', '--history', '--undo',
+    '--purge', '--quarantine', '--disk', '--zalo', '--move-zalo', '--unmove-zalo', '--ai', '--ai-dups', '--ai-dedup',
+    '--outdated', '--upgrade', '--schedule', '--mcp', '--mcp-config', '--capabilities', '--find-app', '--version',
+    '--help', '-h', '--check-update', '--license', '--machine-id', '--activate', '--deactivate', '--rules-json',
+    '--update-rules', '--paths');   {noi18n}
+
+function IsCliMode: Boolean;
+var
+  o: string;
+begin
+  for o in CLI_OPTS do
+    if HasOpt(o) then
+      Exit(True);
+  Result := False;
+end;
+
+procedure Help;
+begin
+  WriteLn(AppName + ' ' + AppVersion + ' – ' + _(AppTagline));
+  WriteLn;
+  WriteLn(_('Cách dùng:'));
+  WriteLn('  tCleanKit-cli --disk                               ' + _('dung lượng các ổ đĩa, dung lượng đang cách ly'));  {noi18n}
+  WriteLn('  tCleanKit-cli --scan [--rules <mã,nhóm>] [--json]  ' + _('quét rác (chỉ đọc)'));  {noi18n}
+  WriteLn('  tCleanKit-cli --clean [--rules <mã,nhóm>] --yes    ' + _('dọn các mục đang chọn (thiếu --yes thì chỉ in kế hoạch)'));  {noi18n}
+  WriteLn('        [--mode risk|quarantine|recycle|delete]     ' + _('cách dọn (mặc định theo Cài đặt: theo mức an toàn)'));  {noi18n}
+  WriteLn('        [--safe-only] [--dry-run]                   ' + _('chỉ mục An toàn · chỉ in, không xoá'));  {noi18n}
+  WriteLn('  tCleanKit-cli --auto [--if-free-below 15]          ' + _('dọn tự động (lịch): chỉ mục An toàn đang chọn'));  {noi18n}
+  WriteLn('  tCleanKit-cli --rules | --explain <mã>             ' + _('danh sách quy tắc · giải thích & cách tự dọn'));  {noi18n}
+  WriteLn('  tCleanKit-cli --paths <mã>                         ' + _('đường dẫn thật của quy tắc trên máy này'));  {noi18n}
+  WriteLn('  tCleanKit-cli --history | --undo <mã lần dọn>      ' + _('lịch sử dọn · trả lại tệp đang cách ly'));  {noi18n}
+  WriteLn('  tCleanKit-cli --quarantine | --purge [mã|expired]  ' + _('xem / xả cách ly (xoá hẳn)'));  {noi18n}
+  WriteLn;
+  WriteLn(_('Ứng dụng, AI, phần mềm:'));
+  WriteLn('  --zalo                                             ' + _('dữ liệu Zalo PC: thư mục, tài khoản, dung lượng'));  {noi18n}
+  WriteLn('  --move-zalo <thư mục Zalo> --to <thư mục ổ khác>   ' + _('chuyển dữ liệu Zalo sang ổ khác (junction, Windows)'));  {noi18n}
+  WriteLn('  --unmove-zalo <thư mục Zalo>                       ' + _('đưa dữ liệu Zalo về chỗ cũ'));  {noi18n}
+  WriteLn('  --ai | --ai-dups | --ai-dedup --yes                ' + _('kho model AI · tìm model trùng · gộp bằng hard link (PRO)'));  {noi18n}
+  WriteLn('  --outdated | --upgrade <Id>                        ' + _('phần mềm có bản mới (winget / apt / Homebrew) · cập nhật một gói'));  {noi18n}
+  WriteLn('  --schedule install|remove|status                   ' + _('lịch dọn tự động (PRO) theo Cài đặt'));  {noi18n}
+  WriteLn('  --rules-json | --update-rules                      ' + _('in bộ quy tắc đang dùng · tải bộ quy tắc mới'));  {noi18n}
+  WriteLn;
+  WriteLn(_('Trợ lý AI & liên kết:'));
+  WriteLn('  --mcp | --mcp-config                               ' + _('máy chủ MCP (stdio) cho trợ lý AI · cấu hình mẫu'));  {noi18n}
+  WriteLn('  --capabilities | --find-app tfa|tnk|tva            ' + _('tKit Link: khả năng nhận · tìm app tinsoftware khác'));  {noi18n}
+  WriteLn;
+  WriteLn(_('Bản quyền Pro (dùng thử 30 ngày; mã thoát 4 = tính năng PRO đang khoá):'));
+  WriteLn('  --license | --machine-id | --activate <mã> | --deactivate');  {noi18n}
+  WriteLn('  --lang vi|en  --version  --check-update');  {noi18n}
+  WriteLn;
+  WriteLn(_('Mã thoát: 0 xong · 1 lỗi · 2 sai cách dùng · 3 cần --yes · 4 PRO đang khoá.'));
+  WriteLn(_(ScopeNote));
+end;
+
+function ModeArg: Integer;
+var
+  m: string;
+begin
+  m := LowerCase(OptVal('--mode'));
+  if m = 'quarantine' then
+    Result := CM_QUARANTINE
+  else if m = 'recycle' then
+    Result := CM_RECYCLE
+  else if m = 'delete' then
+    Result := CM_DELETE
+  else if m = 'risk' then
+    Result := CM_BY_RISK
+  else
+    Result := Store.Settings.CleanMode;
+end;
+
+function DoScan(OnlySafe: Boolean; out Ids: TStringArray): TRuleResults;
+var
+  sk: TStringList;
+  s: string;
+begin
+  Ids := SplitIds(OptVal('--rules'));
+  sk := TStringList.Create;
+  try
+    Result := ScanSync(PickRules(Ids, OnlySafe, sk));
+    ApplySelection(Result, Ids);
+    if not HasOpt('--json') then
+      for s in sk do
+        WriteLn(StdErr, _('Bỏ qua') + ' ' + s);
+  finally
+    sk.Free;
+  end;
+end;
+
+function CmdScan: Integer;
+var
+  res: TRuleResults;
+  ids: TStringArray;
+  j: TJSONObject;
+begin
+  res := DoScan(HasOpt('--safe-only'), ids);
+  try
+    if HasOpt('--json') then
+    begin
+      j := ResultsJson(res);
+      WriteLn(j.FormatJSON);
+      j.Free;
+    end
+    else
+      Write(ResultsText(res));
+    Store.Settings.LastScanBytes := TotalBytes(res, True);
+    Store.Settings.LastScanAt := Now;
+    Store.Save;
+  finally
+    FreeResults(res);
+  end;
+  Result := 0;
+end;
+
+procedure PrintRun(const R: TRunInfo; Errors: TStrings);
+var
+  i: Integer;
+begin
+  WriteLn(Format(_('Đã dọn %s (%d tệp): giải phóng ngay %s · cách ly %s.'), [HumanBytes(R.Bytes), R.Files,
+    HumanBytes(R.Freed), HumanBytes(R.Quarantined)]));
+  if R.Quarantined > 0 then
+    WriteLn(Format(_('Hoàn tác trong %d ngày: tCleanKit-cli --undo %s'), [Store.Settings.QuarantineDays, R.Id]));
+  if R.Failed > 0 then
+    WriteLn(Format(_('%d mục không dọn được (đang dùng / không có quyền) – xem nhật ký %s'), [R.Failed, R.Log]));
+  for i := 0 to Min(9, Errors.Count - 1) do
+    WriteLn('  ! ' + Errors[i]);
+end;
+
+function CmdClean(Auto: Boolean): Integer;
+var
+  res: TRuleResults;
+  ids: TStringArray;
+  job: TCleanJob;
+  x: TRuleResult;
+  mode, lim, pct: Integer;
+begin
+  if Auto then
+  begin
+    lim := StrToIntDef(OptVal('--if-free-below'), 0);
+    pct := SystemFreePct;
+    if (lim > 0) and (pct >= 0) and (pct >= lim) then
+    begin
+      WriteLn(Format(_('Ổ hệ thống còn trống %d%% (≥ %d%%) – lần này không cần dọn.'), [pct, lim]));
+      Exit(0);
+    end;
+  end;
+  mode := ModeArg;
+  res := DoScan(Auto or HasOpt('--safe-only'), ids);
+  try
+    if TotalBytes(res, True) <= 0 then
+    begin
+      WriteLn(_('Máy đã sạch – không có gì để dọn trong các mục đã chọn.'));
+      Exit(0);
+    end;
+    if not Auto and (HasOpt('--dry-run') or not HasOpt('--yes')) then
+    begin
+      Write(ResultsText(res));
+      WriteLn;
+      WriteLn(_('Sẽ làm:'));
+      for x in res do
+        if x.Selected and x.Available and (x.Rule.Kind <> rkReport) then
+          WriteLn('  ' + x.Rule.Id + ': ' + ActionName(ActionFor(x.Rule, mode)));
+      if HasOpt('--dry-run') then
+        Exit(0);
+      WriteLn;
+      WriteLn(_('Chưa dọn. Thêm --yes để dọn thật.'));
+      Exit(3);
+    end;
+    job := TCleanJob.Create(IfThen(Auto, 'auto', 'cli'));
+    try
+      job.Execute(res, mode);
+      PrintRun(job.Run, job.Errors);
+      if job.Run.Failed > 0 then
+        Result := 1
+      else
+        Result := 0;
+    finally
+      job.Free;
+    end;
+    PurgeExpired;
+  finally
+    FreeResults(res);
+  end;
+end;
+
+function CmdRules: Integer;
+var
+  i: Integer;
+  r: TRule;
+
+  function PadU(const S: string; W: Integer): string;
+  begin
+    Result := S;
+    while Length(UTF8Decode(Result)) < W do
+      Result := Result + ' ';
+  end;
+
+begin
+  WriteLn(Format(_('Bộ quy tắc v%d (%s) – %s'), [RulesVersion, RulesDate, RulesSource]));
+  for i in ApplicableIdx do
+  begin
+    r := Rules[i];
+    WriteLn(PadU(IfThen(Store.RuleSelected(r.Id, r.DefaultOn), '* ', '  ') + r.Id, 24) + PadU(r.Group, 9) +
+      PadU(RiskName(r.Risk), 12) + RuleName(r) + IfThen(r.Pro, ' [PRO]', '') + IfThen(r.Admin, ' [admin]', ''));  {noi18n}
+  end;
+  Result := 0;
+end;
+
+function CmdExplain: Integer;
+var
+  t: string;
+  err: Boolean;
+  o: TJSONObject;
+begin
+  o := TJSONObject.Create;
+  try
+    o.Add('id', OptVal('--explain'));
+    // dùng chung nội dung với công cụ MCP explain_rule
+    t := McpHandleLine('{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"explain_rule","arguments":' +
+      o.AsJSON + '}}');   {noi18n}
+  finally
+    o.Free;
+  end;
+  with GetJSON(t) as TJSONObject do
+    try
+      err := Objects['result'].Get('isError', True);
+      WriteLn(Objects['result'].Arrays['content'].Objects[0].Get('text', ''));
+    finally
+      Free;
+    end;
+  if err then
+    Result := 1
+  else
+    Result := 0;
+end;
+
+function CmdPaths: Integer;
+var
+  k: Integer;
+  p: string;
+begin
+  k := RuleIndex(OptVal('--paths'));
+  if k < 0 then
+  begin
+    WriteLn(_('Không có quy tắc này.'));
+    Exit(2);
+  end;
+  for p in RulePaths(Rules[k]) do
+    WriteLn(p);
+  Result := 0;
+end;
+
+function CmdHistory: Integer;
+var
+  i: Integer;
+  r: TRunInfo;
+begin
+  Store.LoadRuns;
+  if Length(Store.Runs) = 0 then
+    WriteLn(_('Chưa có lần dọn nào.'));
+  for i := High(Store.Runs) downto Max(0, High(Store.Runs) - 29) do
+  begin
+    r := Store.Runs[i];
+    WriteLn(Format('%s  %s  %-5s  %10s  ' + _('cách ly') + ' %10s  %s', [r.Id, FormatDateTime('yyyy-mm-dd hh:nn', r.At),
+      r.Source, HumanBytes(r.Bytes), HumanBytes(r.Quarantined), IfThen(r.Undone, _('đã hoàn tác'),
+      IfThen(r.Purged, _('đã xả cách ly'), ''))]));
+  end;
+  WriteLn(Format(_('Tổng đã dọn từ trước tới nay: %s'), [HumanBytes(TotalFreed)]));
+  Result := 0;
+end;
+
+function CmdUndo: Integer;
+var
+  ok, fail: Integer;
+begin
+  UndoRun(OptVal('--undo'), ok, fail);
+  if ok + fail = 0 then
+  begin
+    WriteLn(_('Lần dọn này không có tệp nào đang cách ly (tệp xoá hẳn / lệnh dọn không hoàn tác được).'));
+    Exit(1);
+  end;
+  WriteLn(Format(_('Đã trả lại %d tệp, %d tệp không trả được (đã có tệp mới cùng tên).'), [ok, fail]));
+  Result := IfThen(fail = 0, 0, 1);
+end;
+
+function CmdPurge: Integer;
+var
+  v: string;
+  b: Int64;
+begin
+  v := OptVal('--purge', 'expired');
+  if StartsStr('-', v) then
+    v := 'expired';
+  if v = 'expired' then
+    b := PurgeExpired
+  else
+    b := PurgeRun(v);
+  WriteLn(Format(_('Đã xả cách ly, giải phóng %s.'), [HumanBytes(b)]));
+  Result := 0;
+end;
+
+function CmdZalo: Integer;
+var
+  z: TZaloInfo;
+  p: TZaloPlace;
+  a: TZaloAccount;
+begin
+  z := ZaloScan;
+  if not z.Installed then
+  begin
+    WriteLn(_('Không thấy Zalo PC trên máy này.'));
+    Exit(0);
+  end;
+  WriteLn(Format(_('Zalo PC – tổng %s%s'), [HumanBytes(z.Total), IfThen(z.Running, ' · ' + _('đang chạy'), '')]));
+  for p in z.Places do
+    WriteLn(Format('  %-38s %10s  %s%s', [ZaloPlaceName(p.Kind), HumanBytes(p.Bytes), p.Dir,
+      IfThen(p.IsJunction, ' → ' + p.Target, '')]));
+  if Length(z.Accounts) > 0 then
+  begin
+    WriteLn(_('Tài khoản đã đăng nhập trên máy:'));
+    for a in z.Accounts do
+      WriteLn(Format('  %-24s %10s  %s', [ZaloAccountLabel(a.Id), HumanBytes(a.Bytes),
+        FormatDateTime('yyyy-mm-dd', a.Changed)]));
+  end;
+  Result := 0;
+end;
+
+type
+  TCliProg = class
+    Last: QWord;
+    procedure OnProg(const Cur: string; Done, Total: Int64);
+  end;
+
+procedure TCliProg.OnProg(const Cur: string; Done, Total: Int64);
+begin
+  if GetTickCount64 - Last < 1000 then
+    Exit;
+  Last := GetTickCount64;
+  if Total > 0 then
+    WriteLn(StdErr, Format('%3d%%  %s', [Round(Done * 100 / Total), HumanBytes(Done)]));
+end;
+
+function CmdMoveZalo(Back: Boolean): Integer;
+var
+  pr: TCliProg;
+  err: string;
+  ok: Boolean;
+begin
+  if not Back and (OptVal('--to') = '') then
+  begin
+    WriteLn(_('Cách dùng: --move-zalo <thư mục Zalo> --to <thư mục ổ khác>'));
+    Exit(2);
+  end;
+  pr := TCliProg.Create;
+  try
+    if Back then
+      ok := ZaloUnmove(OptVal('--unmove-zalo'), @pr.OnProg, err)
+    else
+      ok := ZaloMove(OptVal('--move-zalo'), OptVal('--to'), @pr.OnProg, err);
+  finally
+    pr.Free;
+  end;
+  if ok then
+  begin
+    WriteLn(_('Xong. Mở lại Zalo và kiểm tra tin nhắn, ảnh cũ.'));
+    Result := 0;
+  end
+  else
+  begin
+    WriteLn(_('Lỗi:') + ' ' + err);
+    Result := 1;
+  end;
+end;
+
+function CmdAi(Mode: Integer): Integer;
+var
+  st: TAiStores;
+  s: TAiStore;
+  files: TAiFiles;
+  f: TAiFile;
+  g: TDupGroup;
+  dups: TDupGroups;
+  cancel: Boolean;
+  i: Integer;
+  saved: Int64;
+  err: string;
+begin
+  Result := 0;
+  st := AiStores;
+  for s in st do
+    WriteLn(Format('%-14s %10s  %3d model  %s', [AiStoreName(s.Kind), HumanBytes(s.Bytes), s.Models, s.Dir]));  {noi18n}
+  if Length(st) = 0 then
+  begin
+    WriteLn(_('Không thấy kho model AI nào (Ollama, Hugging Face, LM Studio, thư mục tự thêm).'));
+    Exit;
+  end;
+  files := AiModelFiles(st);
+  if Mode = 0 then
+  begin
+    for f in files do
+      WriteLn(Format('  %10s  %-40s %s', [HumanBytes(f.Size), f.Name, f.Path]));
+    Exit;
+  end;
+  if (Mode = 2) and not ProAllowed(pfAiDedup) then
+  begin
+    WriteLn(ProLockedMsg(pfAiDedup));
+    Exit(4);
+  end;
+  cancel := False;
+  dups := AiFindDuplicates(files, nil, cancel);
+  if Length(dups) = 0 then
+  begin
+    WriteLn(_('Không có model trùng nhau.'));
+    Exit;
+  end;
+  saved := 0;
+  for g in dups do
+  begin
+    WriteLn(Format(_('Trùng %d bản × %s – lấy lại được %s'), [Length(g.Items), HumanBytes(g.Size),
+      HumanBytes(g.Saving)]));
+    for i in g.Items do
+      WriteLn('    ' + files[i].Path);
+    if Mode = 2 then
+    begin
+      if not HasOpt('--yes') then
+        Continue;
+      Inc(saved, AiDedupGroup(files, g, err));
+      if err <> '' then
+        WriteLn('    ! ' + err);
+    end;
+  end;
+  if (Mode = 2) and not HasOpt('--yes') then
+  begin
+    WriteLn(_('Chưa gộp. Thêm --yes để gộp bằng hard link.'));
+    Exit(3);
+  end;
+  if Mode = 2 then
+    WriteLn(Format(_('Đã gộp, lấy lại %s.'), [HumanBytes(saved)]));
+end;
+
+function CmdOutdated: Integer;
+var
+  items: TOutdatedArray;
+  it: TOutdated;
+  err: string;
+begin
+  if not ListOutdated(items, err) then
+  begin
+    WriteLn(_('Lỗi:') + ' ' + err);
+    Exit(1);
+  end;
+  if Length(items) = 0 then
+    WriteLn(_('Mọi phần mềm đã là bản mới nhất.'));
+  for it in items do
+    WriteLn(Format('%-36s %-36s %-16s → %s', [Copy(it.Name, 1, 35), Copy(it.Id, 1, 35), it.Current, it.Available]));
+  Result := 0;
+end;
+
+function CmdUpgrade: Integer;
+var
+  o: string;
+begin
+  if UpgradeOne(OptVal('--upgrade'), o) then
+    Result := 0
+  else
+    Result := 1;
+  WriteLn(Trim(o));
+end;
+
+function CmdSchedule: Integer;
+var
+  a, err: string;
+begin
+  a := LowerCase(OptVal('--schedule', 'status'));
+  Result := 0;
+  if a = 'install' then
+  begin
+    if not ProAllowed(pfSchedule) then
+    begin
+      WriteLn(ProLockedMsg(pfSchedule));
+      Exit(4);
+    end;
+    if SchedInstall(err) then
+    begin
+      Store.Settings.SchedOn := True;
+      Store.Save;
+      WriteLn(_('Đã đặt lịch:') + ' ' + SchedDescribe);
+    end
+    else
+    begin
+      WriteLn(_('Lỗi:') + ' ' + err);
+      Result := 1;
+    end;
+  end
+  else if a = 'remove' then
+  begin
+    SchedRemove(err);
+    Store.Settings.SchedOn := False;
+    Store.Save;
+    WriteLn(_('Đã gỡ lịch dọn tự động.'));
+  end
+  else if SchedInstalled then
+    WriteLn(_('Đang bật:') + ' ' + SchedDescribe)
+  else
+    WriteLn(_('Chưa đặt lịch dọn tự động.'));
+end;
+
+function CmdLicense: Integer;
+var
+  lic: TLicense;
+begin
+  WriteLn(ProStatusText);
+  if CurrentLicense(lic) then
+    WriteLn('  ' + lic.Org + ' · ' + PlanName(lic.Plan) + ' · ' + lic.Id);
+  WriteLn(_('Mã máy:') + ' ' + MachineId + '  (' + MachineName + ')');
+  WriteLn(_('Tính năng PRO:'));
+  WriteLn(ProFeatList);
+  Result := IfThen(ProUnlocked, 0, 2);
+end;
+
+function CmdActivate: Integer;
+var
+  v, err: string;
+  lic: TLicense;
+  ok: Boolean;
+begin
+  v := Trim(OptVal('--activate'));
+  if v = '' then
+  begin
+    WriteLn(_('Cách dùng: --activate <mã ngắn TCK-XXXX-XXXX-XXXX-XXXX | mã dài TCK1-… | file.lic>'));
+    Exit(2);
+  end;
+  if IsShortKey(v) then
+    ok := ActivateOnline(v, lic, err)
+  else
+    ok := InstallLicense(v, lic, err);
+  if not ok then
+  begin
+    WriteLn(_('Lỗi:') + ' ' + err);
+    Exit(1);
+  end;
+  WriteLn(Format(_('Đã kích hoạt Pro cho %s. Cảm ơn bạn đã ủng hộ tinsoftware!'), [lic.Org]));
+  Result := 0;
+end;
+
+function CmdUpdateRules: Integer;
+var
+  o, err, fn: string;
+begin
+  fn := DataDir + 'rules.json.new';
+  if RunCapture(CurlExe, ['-fsSL', '--max-time', '30', '-o', fn, RulesUrl], o, 60000) <> 0 then
+  begin
+    WriteLn(_('Không tải được bộ quy tắc mới.') + ' ' + Trim(o));
+    Exit(1);
+  end;
+  with TStringList.Create do
+    try
+      LoadFromFile(fn);
+      if not LoadRulesJson(Text, err) then
+      begin
+        WriteLn(_('Bộ quy tắc tải về không hợp lệ:') + ' ' + err);
+        DeleteFile(fn);
+        LoadRules;
+        Exit(1);
+      end;
+    finally
+      Free;
+    end;
+  DeleteFile(DataDir + 'rules.json');
+  RenameFile(fn, DataDir + 'rules.json');
+  LoadRules;
+  WriteLn(Format(_('Bộ quy tắc v%d (%s) – %s'), [RulesVersion, RulesDate, RulesSource]));
+  Result := 0;
+end;
+
+function RunCli: Integer;
+var
+  u: TUpdateInfo;
+  m: string;
+begin
+  Result := 0;
+  Store.Load;
+  if OptVal('--lang') <> '' then
+    I18nInit(OptVal('--lang'))
+  else
+    I18nInit(Store.Settings.Lang);
+  LoadRules;
+  KitLinkInit;
+  if HasOpt('--version') then
+    WriteLn(AppName + ' ' + AppVersion)
+  else if HasOpt('--capabilities') then
+    WriteLn(KitCapabilitiesJson('tck', AppVersion, TCK_CAPS))   {noi18n}
+  else if HasOpt('--find-app') then
+    WriteLn(KitFindAppText(OptVal('--find-app'), Result))
+  else if HasOpt('--help') or HasOpt('-h') then
+    Help
+  else if HasOpt('--mcp-config') then
+    WriteLn(McpConfigSnippet)
+  else if HasOpt('--mcp') then
+    Result := RunMcpServer
+  else if HasOpt('--disk') then
+    WriteLn(DiskText(False))
+  else if HasOpt('--scan') then
+    Result := CmdScan
+  else if HasOpt('--clean') then
+    Result := CmdClean(False)
+  else if HasOpt('--auto') then
+    Result := CmdClean(True)
+  else if HasOpt('--explain') then
+    Result := CmdExplain
+  else if HasOpt('--paths') then
+    Result := CmdPaths
+  else if HasOpt('--rules-json') then
+    WriteLn(EmbeddedRulesJson)
+  else if HasOpt('--update-rules') then
+    Result := CmdUpdateRules
+  else if HasOpt('--rules') then
+    Result := CmdRules
+  else if HasOpt('--history') then
+    Result := CmdHistory
+  else if HasOpt('--undo') then
+    Result := CmdUndo
+  else if HasOpt('--purge') then
+    Result := CmdPurge
+  else if HasOpt('--quarantine') then
+    WriteLn(Format(_('Đang cách ly: %s (tự xả sau %d ngày)'), [HumanBytes(QuarantineBytes),
+      Store.Settings.QuarantineDays]))
+  else if HasOpt('--zalo') then
+    Result := CmdZalo
+  else if HasOpt('--move-zalo') then
+    Result := CmdMoveZalo(False)
+  else if HasOpt('--unmove-zalo') then
+    Result := CmdMoveZalo(True)
+  else if HasOpt('--ai-dedup') then
+    Result := CmdAi(2)
+  else if HasOpt('--ai-dups') then
+    Result := CmdAi(1)
+  else if HasOpt('--ai') then
+    Result := CmdAi(0)
+  else if HasOpt('--outdated') then
+    Result := CmdOutdated
+  else if HasOpt('--upgrade') then
+    Result := CmdUpgrade
+  else if HasOpt('--schedule') then
+    Result := CmdSchedule
+  else if HasOpt('--license') or HasOpt('--machine-id') then
+    Result := CmdLicense
+  else if HasOpt('--activate') then
+    Result := CmdActivate
+  else if HasOpt('--deactivate') then
+  begin
+    if RemoveLicense(m) then
+      Result := 0
+    else
+      Result := 1;
+    if m <> '' then
+      WriteLn(m);
+  end
+  else if HasOpt('--check-update') then
+  begin
+    u := CheckForUpdate;
+    if not u.Ok then
+      WriteLn(u.Err)
+    else if u.Newer then
+      WriteLn(Format(_('Có bản mới %s.'), [u.Version]))
+    else
+      WriteLn(_('Đang dùng bản mới nhất.'));
+  end;
+end;
+
+end.

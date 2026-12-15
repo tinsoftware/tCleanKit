@@ -1,0 +1,244 @@
+# tCleanKit (Lazarus / Free Pascal) – bản máy tính.
+#  - Tự chạy mỗi lần push / Pull Request, hoặc bấm "Run workflow" (tab Actions › tCleanKit).
+#  - linux-test: kiểm tra bản dịch + hướng dẫn + bộ quy tắc, build, chạy thử bản dòng lệnh trên thư mục giả, chụp ảnh giao diện.
+#  - windows: build exe portable, chạy thử dòng lệnh (quét / dọn vào cách ly / hoàn tác trên thư mục giả), chụp ảnh, đóng gói zip, Release.
+name: tCleanKit
+on:
+  push:
+    branches: ['**']
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      release:
+        description: 'Phát hành bản mới (số tự tăng: VERSION + .n → v0.1.0, v0.1.1…)'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: tck-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  version:
+    runs-on: ubuntu-24.04
+    outputs:
+      ver: ${{ steps.v.outputs.ver }}
+      release: ${{ steps.v.outputs.release }}
+      notes: ${{ steps.n.outputs.notes }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: v
+        run: |
+          base=$(tr -d ' \r\n' < VERSION)
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            ver="${GITHUB_REF_NAME#v}"; rel=true
+          elif [ "${{ inputs.release }}" = "true" ]; then
+            git fetch --tags -q
+            last=$(git tag -l "v$base.*" | sed "s/^v$base\.//" | grep -E '^[0-9]+$' | sort -n | tail -1 || true)
+            if [ -z "$last" ]; then n=0; else n=$((last + 1)); fi
+            ver="$base.$n"; rel=true
+          else
+            ver=$(sed -n "s/.*AppVersion *= *'\([^']*\)'.*/\1/p" src/tck_brand.pas); rel=false
+          fi
+          echo "ver=$ver" >> "$GITHUB_OUTPUT"
+          echo "release=$rel" >> "$GITHUB_OUTPUT"
+          echo "### Phiên bản: $ver · phát hành: $rel" >> "$GITHUB_STEP_SUMMARY"
+      - id: n
+        name: Ghi chú phát hành (từ lịch sử git)
+        if: steps.v.outputs.release == 'true'
+        run: |
+          git fetch --tags -q
+          bash scripts/release-notes.sh "v${{ steps.v.outputs.ver }}" > notes.txt
+          cat notes.txt >> "$GITHUB_STEP_SUMMARY"
+          { echo 'notes<<TCK_NOTES_EOF'; cat notes.txt; echo 'TCK_NOTES_EOF'; } >> "$GITHUB_OUTPUT"
+
+  linux-test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Cài Lazarus
+        run: |
+          sudo apt-get update -q
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends lazarus-3.0 lcl-gtk2-3.0 lcl-units-3.0 fpc xvfb imagemagick
+      - name: Kiểm tra bản dịch (i18n)
+        run: python3 scripts/i18n.py --check
+      - name: Hướng dẫn trong app khớp docs/*.md
+        run: python3 scripts/gen_guide.py --check
+      - name: Bộ quy tắc hợp lệ (data/rules.json)
+        run: python3 -c "import json; d=json.load(open('data/rules.json')); ids=[r['id'] for r in d['rules']]; assert len(ids)==len(set(ids)), 'trùng id'; print(len(ids), 'quy tắc')"
+      - name: Build
+        run: |
+          lazbuild --ws=gtk2 tck.lpi
+          mkdir -p lib/cli && fpc -O2 -dTCK_CONSOLE -Fusrc -FUlib/cli -FEbin tckcli.lpr
+      - name: Chạy thử bản dòng lệnh (thư mục giả)
+        run: bash tests/e2e.sh
+      - name: Chụp ảnh giao diện
+        continue-on-error: true
+        run: |
+          mkdir -p shots
+          export TCK_DATA=$RUNNER_TEMP/tckdata TCK_DEMO=1 TCK_STATIC=1
+          for st in idle scan messy clean done; do
+            TCK_STAGE=$st timeout 15 xvfb-run -a -s "-screen 0 1400x1000x24" bash -c "./bin/tCleanKit & sleep 6; import -window root shots/stage-$st.png; kill %1" || true
+          done
+          for t in 1 2 3 4 5 6; do
+            TCK_STAGE=messy TCK_TAB=$t timeout 15 xvfb-run -a -s "-screen 0 1400x1000x24" bash -c "./bin/tCleanKit & sleep 6; import -window root shots/tab$t.png; kill %1" || true
+          done
+          for d in about confirm text; do
+            TCK_DLG=$d timeout 15 xvfb-run -a -s "-screen 0 1400x1000x24" bash -c "./bin/tCleanKit & sleep 6; import -window root shots/dlg-$d.png; kill %1" || true
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tCleanKit-linux-anh-chup
+          path: shots/
+          if-no-files-found: ignore
+
+  windows:
+    needs: version
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ghi số phiên bản ${{ needs.version.outputs.ver }}
+        shell: bash
+        run: sed -i "s/AppVersion *= *'[^']*'/AppVersion   = '${{ needs.version.outputs.ver }}'/" src/tck_brand.pas && grep AppVersion src/tck_brand.pas | head -1
+      - uses: gcarreno/setup-lazarus@v3
+        with:
+          lazarus-version: stable
+          with-cache: true
+      - name: Build tCleanKit.exe (giao diện)
+        run: |
+          lazbuild --build-all tck.lpi
+          if (-not (Test-Path bin/tCleanKit.exe)) { throw 'Không có bin/tCleanKit.exe' }
+      - name: Build tCleanKit-cli.exe (dòng lệnh)
+        run: |
+          New-Item -ItemType Directory -Force lib/cli | Out-Null
+          fpc -O2 -Xs -dTCK_CONSOLE -Fusrc -FUlib/cli -FEbin tckcli.lpr
+          if ($LASTEXITCODE -ne 0) { throw 'fpc lỗi' }
+          Move-Item -Force bin/tckcli.exe bin/tCleanKit-cli.exe
+      - name: Chạy thử dòng lệnh (thư mục giả – không đụng dữ liệu máy CI)
+        run: |
+          [Console]::OutputEncoding = [Text.Encoding]::UTF8
+          $root = "$PWD\out\fake"
+          $env:TCK_DATA = "$PWD\out\data"
+          $env:TEMP = "$root\Temp"; $env:TMP = $env:TEMP
+          $env:LOCALAPPDATA = "$root\Local"; $env:APPDATA = "$root\Roaming"
+          New-Item -ItemType Directory -Force $env:TEMP, "$env:LOCALAPPDATA\Google\Chrome\User Data\Default\Cache\Cache_Data" | Out-Null
+          $old = (Get-Date).AddDays(-10)
+          foreach ($f in "$env:TEMP\a.tmp", "$env:TEMP\b.log", "$env:LOCALAPPDATA\Google\Chrome\User Data\Default\Cache\Cache_Data\f_000001") {
+            [IO.File]::WriteAllBytes($f, (New-Object byte[] 300000)); (Get-Item $f).LastWriteTime = $old
+          }
+          ./bin/tCleanKit-cli.exe --version
+          ./bin/tCleanKit-cli.exe --disk
+          if ($LASTEXITCODE -ne 0) { throw "--disk mã thoát $LASTEXITCODE" }
+          ./bin/tCleanKit-cli.exe --scan --rules win.temp,br.chrome
+          if ($LASTEXITCODE -ne 0) { throw "--scan mã thoát $LASTEXITCODE" }
+          ./bin/tCleanKit-cli.exe --clean --rules win.temp
+          if ($LASTEXITCODE -ne 3) { throw "thiếu --yes phải trả mã 3, được $LASTEXITCODE" }
+          ./bin/tCleanKit-cli.exe --clean --rules win.temp,br.chrome --mode quarantine --yes
+          if (Test-Path "$env:TEMP\a.tmp") { throw 'tệp tạm chưa vào cách ly' }
+          $run = ((./bin/tCleanKit-cli.exe --history) | Select-String -Pattern '\d{8}-\d{6}(-\d+)?' | Select-Object -First 1).Matches.Value
+          ./bin/tCleanKit-cli.exe --undo $run
+          if (-not (Test-Path "$env:TEMP\a.tmp")) { throw 'hoàn tác không trả lại tệp' }
+          ./bin/tCleanKit-cli.exe --zalo
+          ./bin/tCleanKit-cli.exe --ai
+          $global:LASTEXITCODE = 0
+      - name: Chụp ảnh giao diện
+        continue-on-error: true
+        run: |
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          New-Item -ItemType Directory -Force shots | Out-Null
+          $env:TCK_DATA = "$PWD\out\gui"
+          $env:TCK_DEMO = '1'
+          $env:TCK_STATIC = '1'
+          function Shot($name) {
+            $p = Start-Process ./bin/tCleanKit.exe -PassThru
+            Start-Sleep -Seconds 8
+            $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+            $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+            $g = [System.Drawing.Graphics]::FromImage($bmp)
+            $g.CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
+            $bmp.Save("shots/$name.png", [System.Drawing.Imaging.ImageFormat]::Png)
+            $g.Dispose(); $bmp.Dispose()
+            Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+            Start-Sleep -Seconds 1
+          }
+          foreach ($s in 'idle', 'messy', 'clean', 'done') { $env:TCK_STAGE = $s; Shot "stage-$s" }
+          foreach ($t in 1, 2, 3, 4, 5, 6) { $env:TCK_STAGE = 'messy'; $env:TCK_TAB = "$t"; Shot "tab$t" }
+          $env:TCK_TAB = ''
+          foreach ($d in 'about', 'confirm') { $env:TCK_DLG = $d; Shot "dlg-$d" }
+      - name: Đóng gói portable
+        run: |
+          New-Item -ItemType Directory -Force pkg | Out-Null
+          Copy-Item bin/tCleanKit.exe, bin/tCleanKit-cli.exe, README.md, docs/huong-dan-su-dung.md, docs/user-guide.md, docs/huong-dan-dong-lenh.md pkg/
+          Copy-Item assets/fonts/OFL-*.txt pkg/ -ErrorAction SilentlyContinue
+          Compress-Archive -Path pkg/* -DestinationPath tCleanKit-win64.zip -Force
+      - name: GitHub Release
+        if: needs.version.outputs.release == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASES_TOKEN: ${{ secrets.RELEASES_TOKEN }}
+          TCK_NOTES: ${{ needs.version.outputs.notes }}
+        run: |
+          $ver = '${{ needs.version.outputs.ver }}'
+          $tag = "v$ver"
+          $zip = 'tCleanKit-win64.zip'
+          $notes = $env:TCK_NOTES
+          if (-not $notes) { $notes = "tCleanKit $tag – bản Windows 64-bit portable. Giải nén, chạy tCleanKit.exe." }
+          $nf = Join-Path $env:RUNNER_TEMP 'notes.md'
+          [IO.File]::WriteAllText($nf, $notes, (New-Object Text.UTF8Encoding $false))
+          $sha = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLower()
+          $size = (Get-Item $zip).Length
+          function Write-Manifest($repo) {
+            @{ app = 'tCleanKit'; version = $ver; page = "https://github.com/$repo/releases/tag/$tag"; notes = $notes;
+               assets = @(@{ name = $zip; url = "https://github.com/$repo/releases/download/$tag/$zip"; size = $size; sha256 = $sha }) } |
+              ConvertTo-Json -Depth 5 | Out-File -Encoding utf8NoBOM tCleanKit-update.json
+          }
+          Write-Manifest '${{ github.repository }}'
+          gh release create $tag $zip tCleanKit-update.json --title "tCleanKit $tag" --notes-file $nf --latest --target $env:GITHUB_SHA
+          if ($LASTEXITCODE -ne 0) { gh release upload $tag $zip tCleanKit-update.json --clobber; gh release edit $tag --notes-file $nf }
+          # kho chỉ chứa bản phát hành, luôn công khai – cần secret RELEASES_TOKEN (fine-grained, Contents: write cho tinsoftware/tCleanKit-releases)
+          if (-not $env:RELEASES_TOKEN) {
+            Write-Warning 'Chưa có secret RELEASES_TOKEN – bỏ qua kho tinsoftware/tCleanKit-releases'
+            exit 0
+          }
+          $env:GH_TOKEN = $env:RELEASES_TOKEN
+          $rel = 'tinsoftware/tCleanKit-releases'
+          Write-Manifest $rel
+          gh release create $tag $zip tCleanKit-update.json --repo $rel --title "tCleanKit $tag" --notes-file $nf --latest
+          if ($LASTEXITCODE -ne 0) { gh release upload $tag $zip tCleanKit-update.json --repo $rel --clobber; gh release edit $tag --repo $rel --notes-file $nf }
+          if ($LASTEXITCODE -ne 0) { throw "Không đăng được lên $rel" }
+          foreach ($g in 'huong-dan-su-dung.md', 'user-guide.md', 'huong-dan-dong-lenh.md') {
+            $path = "docs/$g"
+            $b64 = [Convert]::ToBase64String([IO.File]::ReadAllBytes($path))
+            $raw = gh api "repos/$rel/contents/$path" 2>$null
+            $old = if ($LASTEXITCODE -eq 0) { $raw | ConvertFrom-Json } else { $null }
+            $body = @{ message = "Hướng dẫn sử dụng $tag"; content = $b64 }
+            if ($old) {
+              if (($old.content -replace '\s', '') -eq $b64) { continue }
+              $body.sha = $old.sha
+            }
+            $jf = Join-Path $env:RUNNER_TEMP 'put.json'
+            [IO.File]::WriteAllText($jf, ($body | ConvertTo-Json -Compress), (New-Object Text.UTF8Encoding $false))
+            gh api -X PUT "repos/$rel/contents/$path" --input $jf --silent
+            if ($LASTEXITCODE -ne 0) { Write-Warning "Không đăng được $path lên $rel" }
+          }
+          $global:LASTEXITCODE = 0
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tCleanKit-win64
+          path: tCleanKit-win64.zip
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tCleanKit-win-anh-chup
+          path: shots/
+          if-no-files-found: ignore

@@ -1,0 +1,1509 @@
+{
+ "version": 1,
+ "date": "2026-12-15",
+ "groups": [
+  {
+   "id": "system",
+   "vi": "Hệ thống",
+   "en": "System",
+   "icon": "monitor"
+  },
+  {
+   "id": "browser",
+   "vi": "Trình duyệt",
+   "en": "Browsers",
+   "icon": "globe"
+  },
+  {
+   "id": "apps",
+   "vi": "Ứng dụng & Zalo",
+   "en": "Apps & Zalo",
+   "icon": "message-circle"
+  },
+  {
+   "id": "ai",
+   "vi": "Rác AI",
+   "en": "AI junk",
+   "icon": "bot"
+  },
+  {
+   "id": "dev",
+   "vi": "Lập trình",
+   "en": "Developer",
+   "icon": "terminal"
+  },
+  {
+   "id": "server",
+   "vi": "Máy chủ",
+   "en": "Server",
+   "icon": "server"
+  }
+ ],
+ "rules": [
+  {
+   "id": "win.temp",
+   "group": "system",
+   "os": [
+    "win"
+   ],
+   "vi": "Tệp tạm của người dùng",
+   "en": "User temporary files",
+   "dvi": "Tệp tạm (%TEMP%) do ứng dụng và trình cài đặt để lại. Chỉ xoá tệp cũ hơn 1 ngày, bỏ qua tệp đang dùng.",
+   "den": "Temporary files (%TEMP%) left by apps and installers. Only files older than 1 day; files in use are skipped.",
+   "paths": [
+    "%TEMP%"
+   ],
+   "how_vi": "Windows + R → gõ %temp% → Enter → Ctrl + A → Delete. Tệp đang dùng: bấm Bỏ qua.",
+   "how_en": "Windows + R → type %temp% → Enter → Ctrl + A → Delete. Files in use: click Skip.",
+   "minAge": 1,
+   "risk": 0,
+   "on": true
+  },
+  {
+   "id": "win.wintemp",
+   "group": "system",
+   "os": [
+    "win"
+   ],
+   "vi": "Tệp tạm của Windows",
+   "en": "Windows temporary files",
+   "dvi": "Thư mục C:\\Windows\\Temp – tệp tạm của dịch vụ hệ thống và trình cài đặt. Cần quyền quản trị.",
+   "den": "C:\\Windows\\Temp – temporary files of system services and installers. Needs administrator rights.",
+   "paths": [
+    "%WINDIR%\\Temp"
+   ],
+   "how_vi": "Mở C:\\Windows\\Temp (bấm Tiếp tục khi Windows hỏi quyền) → chọn các tệp cũ → Delete.",
+   "how_en": "Open C:\\Windows\\Temp (click Continue when asked for permission) → select old files → Delete.",
+   "minAge": 2,
+   "admin": true,
+   "risk": 0,
+   "on": true
+  },
+  {
+   "id": "win.dumps",
+   "group": "system",
+   "os": [
+    "win"
+   ],
+   "vi": "Tệp kết xuất khi ứng dụng lỗi",
+   "en": "Crash dumps",
+   "dvi": "Bản ghi bộ nhớ khi ứng dụng / Windows bị lỗi (crash dump, minidump). Chỉ cần khi gửi cho nhà phát triển phân tích lỗi.",
+   "den": "Memory dumps written when an app or Windows crashes. Only needed when sending them to a developer.",
+   "paths": [
+    "%LOCALAPPDATA%\\CrashDumps",
+    "%WINDIR%\\Minidump",
+    "%WINDIR%\\MEMORY.DMP",
+    "%WINDIR%\\LiveKernelReports"
+   ],
+   "how_vi": "Cài đặt › Hệ thống › Lưu trữ › Tệp tạm thời › tích \"Tệp kết xuất lỗi hệ thống\" → Xoá tệp.",
+   "how_en": "Settings › System › Storage › Temporary files › tick \"System error memory dump files\" → Remove files.",
+   "mask": "*.dmp",
+   "admin": true,
+   "risk": 0,
+   "on": true
+  },
+  {
+   "id": "win.wer",
+   "group": "system",
+   "os": [
+    "win"
+   ],
+   "vi": "Báo cáo lỗi Windows (WER)",
+   "en": "Windows Error Reporting",
+   "dvi": "Báo cáo lỗi đã gửi / đang chờ gửi cho Microsoft. Xoá không ảnh hưởng hệ thống.",
+   "den": "Error reports sent to or queued for Microsoft. Safe to remove.",
+   "paths": [
+    "%PROGRAMDATA%\\Microsoft\\Windows\\WER\\ReportArchive",
+    "%PROGRAMDATA%\\Microsoft\\Windows\\WER\\ReportQueue",
+    "%LOCALAPPDATA%\\Microsoft\\Windows\\WER"
+   ],
+   "how_vi": "Cài đặt › Hệ thống › Lưu trữ › Tệp tạm thời › tích \"Tệp báo cáo lỗi Windows\" → Xoá tệp.",
+   "how_en": "Settings › System › Storage › Temporary files › tick \"Windows error reporting files\" → Remove files.",
+   "risk": 0,
+   "on": true
+  },
+  {
+   "id": "win.update",
+   "group": "system",
+   "os": [
+    "win"
+   ],
+   "vi": "Bộ nhớ đệm Windows Update",
+   "en": "Windows Update cache",
+   "dvi": "Gói cập nhật đã tải về và đã cài xong (SoftwareDistribution\\Download). Windows tự tải lại nếu cần. Cần quyền quản trị.",
+   "den": "Downloaded update packages that are already installed (SoftwareDistribution\\Download). Windows re-downloads if needed. Needs administrator rights.",
+   "paths": [
+    "%WINDIR%\\SoftwareDistribution\\Download"
+   ],
+   "how_vi": "Cài đặt › Hệ thống › Lưu trữ › Tệp tạm thời › tích \"Dọn dẹp Windows Update\" → Xoá tệp (hoặc chạy Disk Cleanup › Clean up system files).",
+   "how_en": "Settings › System › Storage › Temporary files › tick \"Windows Update Cleanup\" → Remove files (or Disk Cleanup › Clean up system files).",
+   "minAge": 3,
+   "admin": true,
+   "risk": 1,
+   "on": false
+  },
+  {
+   "id": "win.do",
+   "group": "system",
+   "os": [
+    "win"
+   ],
+   "vi": "Bộ nhớ đệm Tối ưu hoá phân phối",
+   "en": "Delivery Optimization cache",
+   "dvi": "Bản cập nhật Windows / Store chia sẻ cho máy khác trong mạng (Delivery Optimization). Cần quyền quản trị.",
+   "den": "Windows / Store updates shared with other PCs (Delivery Optimization). Needs administrator rights.",
+   "paths": [
+    "%WINDIR%\\ServiceProfiles\\NetworkService\\AppData\\Local\\Microsoft\\Windows\\DeliveryOptimization\\Cache"
+   ],
+   "how_vi": "Cài đặt › Hệ thống › Lưu trữ › Tệp tạm thời › tích \"Tệp Tối ưu hoá phân phối\" → Xoá tệp.",
+   "how_en": "Settings › System › Storage › Temporary files › tick \"Delivery Optimization Files\" → Remove files.",
+   "admin": true,
+   "risk": 0,
+   "on": true
+  },
+  {
+   "id": "win.thumbs",
+   "group": "system",
+   "os": [
+    "win"
+   ],
+   "vi": "Bộ nhớ đệm hình thu nhỏ",
+   "en": "Thumbnail cache",
+   "dvi": "Hình thu nhỏ của ảnh / video trong File Explorer. Explorer tự tạo lại (lần đầu mở thư mục ảnh hơi chậm). Tệp đang khoá sẽ được bỏ qua.",
+   "den": "Explorer thumbnails of photos / videos. Rebuilt automatically (first opening of photo folders is a bit slower). Locked files are skipped.",
+   "paths": [
+    "%LOCALAPPDATA%\\Microsoft\\Windows\\Explorer"
+   ],
+   "how_vi": "Disk Cleanup (cleanmgr) → tích \"Thumbnails\" → OK.",
+   "how_en": "Disk Cleanup (cleanmgr) → tick \"Thumbnails\" → OK.",
+   "mask": "thumbcache_*.db;iconcache_*.db",
+   "recurse": false,
+   "risk": 1,
+   "on": false
+  },
+  {
+   "id": "win.shader",
+   "group": "system",
+   "os": [
+    "win"
+   ],
+   "vi": "Bộ nhớ đệm đồ hoạ (shader)",
+   "en": "Graphics shader cache",
+   "dvi": "Shader DirectX / NVIDIA / AMD đã biên dịch. Game và ứng dụng tự tạo lại (lần chạy đầu có thể giật nhẹ).",
+   "den": "Compiled DirectX / NVIDIA / AMD shaders. Games and apps rebuild them (first run may stutter a little).",
+   "paths": [
+    "%LOCALAPPDATA%\\D3DSCache",
+    "%LOCALAPPDATA%\\NVIDIA\\DXCache",
+    "%LOCALAPPDATA%\\NVIDIA\\GLCache",
+    "%LOCALAPPDATA%\\AMD\\DxCache",
+    "%LOCALAPPDATA%\\AMD\\DxcCache"
+   ],
+   "how_vi": "Cài đặt › Hệ thống › Lưu trữ › Tệp tạm thời › tích \"Bộ nhớ đệm DirectX Shader\" → Xoá tệp.",
+   "how_en": "Settings › System › Storage › Temporary files › tick \"DirectX Shader Cache\" → Remove files.",
+   "risk": 1,
+   "on": false
+  },
+  {
+   "id": "win.logs",
+   "group": "system",
+   "os": [
+    "win"
+   ],
+   "vi": "Nhật ký cài đặt Windows (CBS, DISM)",
+   "en": "Windows setup logs (CBS, DISM)",
+   "dvi": "Nhật ký cũ hơn 30 ngày của bộ cài thành phần Windows. Cần quyền quản trị.",
+   "den": "Windows component servicing logs older than 30 days. Needs administrator rights.",
+   "paths": [
+    "%WINDIR%\\Logs\\CBS",
+    "%WINDIR%\\Logs\\DISM",
+    "%WINDIR%\\Logs\\WindowsUpdate"
+   ],
+   "how_vi": "Mở C:\\Windows\\Logs\\CBS → xoá các tệp .log / .cab cũ (không xoá tệp đang ghi CBS.log).",
+   "how_en": "Open C:\\Windows\\Logs\\CBS → delete old .log / .cab files (not the CBS.log being written).",
+   "mask": "*.log;*.cab;*.etl",
+   "minAge": 30,
+   "admin": true,
+   "risk": 0,
+   "on": true
+  },
+  {
+   "id": "win.prefetch",
+   "group": "system",
+   "os": [
+    "win"
+   ],
+   "vi": "Prefetch",
+   "en": "Prefetch",
+   "dvi": "Dữ liệu Windows dùng để mở ứng dụng nhanh hơn. Xoá KHÔNG làm máy nhanh hơn – ngược lại, lần mở sau chậm hơn. Chỉ dọn khi sửa lỗi.",
+   "den": "Data Windows uses to start apps faster. Removing it does NOT speed up the PC – the next launches are slower. Only clean when troubleshooting.",
+   "paths": [
+    "%WINDIR%\\Prefetch"
+   ],
+   "how_vi": "Không nên tự dọn. Nếu cần: mở C:\\Windows\\Prefetch → xoá tệp .pf.",
+   "how_en": "Not recommended. If needed: open C:\\Windows\\Prefetch → delete .pf files.",
+   "mask": "*.pf",
+   "admin": true,
+   "risk": 2,
+   "on": false
+  },
+  {
+   "id": "win.recycle",
+   "group": "system",
+   "os": [
+    "win"
+   ],
+   "vi": "Thùng rác",
+   "en": "Recycle Bin",
+   "dvi": "Tệp bạn đã xoá vào Thùng rác trên mọi ổ đĩa. Dọn = xoá hẳn, không khôi phục được.",
+   "den": "Files you deleted to the Recycle Bin on all drives. Emptying is permanent.",
+   "paths": [],
+   "how_vi": "Chuột phải biểu tượng Thùng rác trên màn hình › Empty Recycle Bin.",
+   "how_en": "Right-click the Recycle Bin icon on the desktop › Empty Recycle Bin.",
+   "kind": "recyclebin",
+   "risk": 1,
+   "on": false
+  },
+  {
+   "id": "win.component",
+   "group": "system",
+   "os": [
+    "win"
+   ],
+   "vi": "Kho thành phần Windows (WinSxS)",
+   "en": "Windows component store (WinSxS)",
+   "dvi": "Gỡ bản cũ của thành phần Windows đã được thay thế – cách chính thức của Microsoft (DISM /StartComponentCleanup). Chạy vài phút, cần quyền quản trị.",
+   "den": "Removes superseded versions of Windows components – Microsoft's official method (DISM /StartComponentCleanup). Takes a few minutes, needs administrator rights.",
+   "paths": [],
+   "how_vi": "Mở Command Prompt (Run as administrator) → gõ: DISM /Online /Cleanup-Image /StartComponentCleanup",
+   "how_en": "Open Command Prompt (Run as administrator) → run: DISM /Online /Cleanup-Image /StartComponentCleanup",
+   "kind": "command",
+   "cmd": "DISM.exe|/Online|/Cleanup-Image|/StartComponentCleanup",
+   "admin": true,
+   "risk": 1,
+   "on": false
+  },
+  {
+   "id": "win.old",
+   "group": "system",
+   "os": [
+    "win"
+   ],
+   "vi": "Bản Windows cũ (Windows.old)",
+   "en": "Previous Windows installation (Windows.old)",
+   "dvi": "Bản Windows trước khi nâng cấp – cần để quay lại bản cũ trong 10 ngày. tCleanKit chỉ báo dung lượng; xoá bằng công cụ của Windows.",
+   "den": "The previous Windows after an upgrade – needed to roll back within 10 days. tCleanKit only reports its size; remove it with Windows' own tool.",
+   "paths": [
+    "%SYSTEMDRIVE%\\Windows.old"
+   ],
+   "how_vi": "Cài đặt › Hệ thống › Lưu trữ › Tệp tạm thời › tích \"Bản cài đặt Windows trước\" → Xoá tệp.",
+   "how_en": "Settings › System › Storage › Temporary files › tick \"Previous Windows installation(s)\" → Remove files.",
+   "kind": "report",
+   "risk": 2,
+   "on": false
+  },
+  {
+   "id": "lin.thumbs",
+   "group": "system",
+   "os": [
+    "linux"
+   ],
+   "vi": "Bộ nhớ đệm hình thu nhỏ",
+   "en": "Thumbnail cache",
+   "dvi": "Hình thu nhỏ do trình quản lý tệp tạo. Tự tạo lại khi cần.",
+   "den": "Thumbnails created by the file manager. Rebuilt when needed.",
+   "paths": [
+    "~/.cache/thumbnails"
+   ],
+   "how_vi": "rm -rf ~/.cache/thumbnails/*",
+   "how_en": "rm -rf ~/.cache/thumbnails/*",
+   "risk": 0,
+   "on": true
+  },
+  {
+   "id": "lin.trash",
+   "group": "system",
+   "os": [
+    "linux",
+    "mac"
+   ],
+   "vi": "Thùng rác",
+   "en": "Trash",
+   "dvi": "Tệp đã chuyển vào Thùng rác. Dọn = xoá hẳn.",
+   "den": "Files moved to the Trash. Emptying is permanent.",
+   "paths": [],
+   "how_vi": "Trình quản lý tệp › Thùng rác › Làm trống.",
+   "how_en": "File manager › Trash › Empty.",
+   "kind": "recyclebin",
+   "risk": 1,
+   "on": false
+  },
+  {
+   "id": "lin.journal",
+   "group": "system",
+   "os": [
+    "linux"
+   ],
+   "vi": "Nhật ký systemd (journal) cũ",
+   "en": "Old systemd journal",
+   "dvi": "Giữ nhật ký 14 ngày gần nhất (journalctl --vacuum-time=14d). Cần quyền root.",
+   "den": "Keeps the last 14 days of logs (journalctl --vacuum-time=14d). Needs root.",
+   "paths": [],
+   "how_vi": "sudo journalctl --vacuum-time=14d",
+   "how_en": "sudo journalctl --vacuum-time=14d",
+   "kind": "command",
+   "cmd": "journalctl|--vacuum-time=14d",
+   "admin": true,
+   "risk": 0,
+   "on": true
+  },
+  {
+   "id": "lin.apt",
+   "group": "system",
+   "os": [
+    "linux"
+   ],
+   "vi": "Gói .deb đã tải (apt)",
+   "en": "Downloaded .deb packages (apt)",
+   "dvi": "Gói cài đặt apt đã tải về và đã cài xong.",
+   "den": "apt packages already downloaded and installed.",
+   "paths": [
+    "/var/cache/apt/archives"
+   ],
+   "how_vi": "sudo apt-get clean",
+   "how_en": "sudo apt-get clean",
+   "mask": "*.deb",
+   "recurse": false,
+   "admin": true,
+   "risk": 0,
+   "on": true
+  },
+  {
+   "id": "lin.oldlogs",
+   "group": "system",
+   "os": [
+    "linux"
+   ],
+   "vi": "Nhật ký hệ thống đã nén",
+   "en": "Rotated system logs",
+   "dvi": "Nhật ký cũ đã xoay vòng (*.gz, *.1) trong /var/log.",
+   "den": "Rotated old logs (*.gz, *.1) in /var/log.",
+   "paths": [
+    "/var/log"
+   ],
+   "how_vi": "sudo find /var/log -name '*.gz' -delete",
+   "how_en": "sudo find /var/log -name '*.gz' -delete",
+   "mask": "*.gz;*.1;*.old",
+   "admin": true,
+   "risk": 0,
+   "on": true
+  },
+  {
+   "id": "mac.logs",
+   "group": "system",
+   "os": [
+    "mac"
+   ],
+   "vi": "Nhật ký ứng dụng",
+   "en": "App logs",
+   "dvi": "Nhật ký của ứng dụng trong ~/Library/Logs.",
+   "den": "App logs in ~/Library/Logs.",
+   "paths": [
+    "~/Library/Logs"
+   ],
+   "how_vi": "Finder › Đi › Đi tới thư mục › ~/Library/Logs → xoá tệp cũ.",
+   "how_en": "Finder › Go › Go to Folder › ~/Library/Logs → delete old files.",
+   "minAge": 7,
+   "risk": 0,
+   "on": true
+  },
+  {
+   "id": "mac.caches",
+   "group": "system",
+   "os": [
+    "mac"
+   ],
+   "vi": "Bộ nhớ đệm ứng dụng (macOS)",
+   "en": "App caches (macOS)",
+   "dvi": "Bộ nhớ đệm trong ~/Library/Caches. Ứng dụng tự tạo lại; nên đóng ứng dụng trước.",
+   "den": "Caches in ~/Library/Caches. Apps rebuild them; close apps first.",
+   "paths": [
+    "~/Library/Caches"
+   ],
+   "how_vi": "Finder › Đi tới thư mục › ~/Library/Caches → xoá nội dung các thư mục con.",
+   "how_en": "Finder › Go to Folder › ~/Library/Caches → delete the contents of subfolders.",
+   "minAge": 2,
+   "risk": 1,
+   "on": false
+  },
+  {
+   "id": "br.chrome",
+   "group": "browser",
+   "os": [
+    "win"
+   ],
+   "vi": "Bộ nhớ đệm Google Chrome",
+   "en": "Google Chrome cache",
+   "dvi": "Ảnh, mã trang web đã lưu tạm của Google Chrome (mọi hồ sơ). Không xoá mật khẩu, lịch sử, cookie đăng nhập.",
+   "den": "Google Chrome cached images and page code (all profiles). Passwords, history and login cookies are kept.",
+   "paths": [
+    "%LOCALAPPDATA%\\Google\\Chrome\\User Data\\*\\Cache\\Cache_Data",
+    "%LOCALAPPDATA%\\Google\\Chrome\\User Data\\*\\Code Cache",
+    "%LOCALAPPDATA%\\Google\\Chrome\\User Data\\*\\GPUCache"
+   ],
+   "how_vi": "Trong Google Chrome: Ctrl + Shift + Delete → chỉ tích \"Hình ảnh và tệp được lưu trong bộ nhớ đệm\" → Xoá dữ liệu.",
+   "how_en": "In Google Chrome: Ctrl + Shift + Delete → tick only \"Cached images and files\" → Clear data.",
+   "close": [
+    "chrome.exe"
+   ],
+   "risk": 0,
+   "on": true
+  },
+  {
+   "id": "br.chrome.unix",
+   "group": "browser",
+   "os": [
+    "linux",
+    "mac"
+   ],
+   "vi": "Bộ nhớ đệm Google Chrome",
+   "en": "Google Chrome cache",
+   "dvi": "Ảnh, mã trang web đã lưu tạm của Google Chrome. Không xoá mật khẩu, lịch sử, cookie.",
+   "den": "Google Chrome cached images and page code. Passwords, history and cookies are kept.",
+   "paths": [
+    "~/.cache/google-chrome/*/Cache",
+    "~/.cache/google-chrome/*/Code Cache",
+    "~/Library/Caches/Google/Chrome/*/Cache",
+    "~/Library/Caches/Google/Chrome/*/Code Cache"
+   ],
+   "how_vi": "Ctrl + Shift + Delete → chỉ tích \"Hình ảnh và tệp được lưu trong bộ nhớ đệm\" → Xoá dữ liệu.",
+   "how_en": "Ctrl + Shift + Delete → tick only \"Cached images and files\" → Clear data.",
+   "close": [
+    "chrome"
+   ],
+   "risk": 0,
+   "on": true
+  },
+  {
+   "id": "br.edge",
+   "group": "browser",
+   "os": [
+    "win"
+   ],
+   "vi": "Bộ nhớ đệm Microsoft Edge",
+   "en": "Microsoft Edge cache",
+   "dvi": "Ảnh, mã trang web đã lưu tạm của Microsoft Edge (mọi hồ sơ). Không xoá mật khẩu, lịch sử, cookie đăng nhập.",
+   "den": "Microsoft Edge cached images and page code (all profiles). Passwords, history and login cookies are kept.",
+   "paths": [
+    "%LOCALAPPDATA%\\Microsoft\\Edge\\User Data\\*\\Cache\\Cache_Data",
+    "%LOCALAPPDATA%\\Microsoft\\Edge\\User Data\\*\\Code Cache",
+    "%LOCALAPPDATA%\\Microsoft\\Edge\\User Data\\*\\GPUCache"
+   ],
+   "how_vi": "Trong Microsoft Edge: Ctrl + Shift + Delete → chỉ tích \"Hình ảnh và tệp được lưu trong bộ nhớ đệm\" → Xoá dữ liệu.",
+   "how_en": "In Microsoft Edge: Ctrl + Shift + Delete → tick only \"Cached images and files\" → Clear data.",
+   "close": [
+    "msedge.exe"
+   ],
+   "risk": 0,
+   "on": true
+  },
+  {
+   "id": "br.edge.unix",
+   "group": "browser",
+   "os": [
+    "linux",
+    "mac"
+   ],
+   "vi": "Bộ nhớ đệm Microsoft Edge",
+   "en": "Microsoft Edge cache",
+   "dvi": "Ảnh, mã trang web đã lưu tạm của Microsoft Edge. Không xoá mật khẩu, lịch sử, cookie.",
+   "den": "Microsoft Edge cached images and page code. Passwords, history and cookies are kept.",
+   "paths": [
+    "~/.cache/microsoft-edge/*/Cache",
+    "~/.cache/microsoft-edge/*/Code Cache",
+    "~/Library/Caches/Microsoft Edge/*/Cache",
+    "~/Library/Caches/Microsoft Edge/*/Code Cache"
+   ],
+   "how_vi": "Ctrl + Shift + Delete → chỉ tích \"Hình ảnh và tệp được lưu trong bộ nhớ đệm\" → Xoá dữ liệu.",
+   "how_en": "Ctrl + Shift + Delete → tick only \"Cached images and files\" → Clear data.",
+   "close": [
+    "msedge"
+   ],
+   "risk": 0,
+   "on": true
+  },
+  {
+   "id": "br.coccoc",
+   "group": "browser",
+   "os": [
+    "win"
+   ],
+   "vi": "Bộ nhớ đệm Cốc Cốc",
+   "en": "Cốc Cốc cache",
+   "dvi": "Ảnh, mã trang web đã lưu tạm của Cốc Cốc (mọi hồ sơ). Không xoá mật khẩu, lịch sử, cookie đăng nhập.",
+   "den": "Cốc Cốc cached images and page code (all profiles). Passwords, history and login cookies are kept.",
+   "paths": [
+    "%LOCALAPPDATA%\\CocCoc\\Browser\\User Data\\*\\Cache\\Cache_Data",
+    "%LOCALAPPDATA%\\CocCoc\\Browser\\User Data\\*\\Code Cache",
+    "%LOCALAPPDATA%\\CocCoc\\Browser\\User Data\\*\\GPUCache"
+   ],
+   "how_vi": "Trong Cốc Cốc: Ctrl + Shift + Delete → chỉ tích \"Hình ảnh và tệp được lưu trong bộ nhớ đệm\" → Xoá dữ liệu.",
+   "how_en": "In Cốc Cốc: Ctrl + Shift + Delete → tick only \"Cached images and files\" → Clear data.",
+   "close": [
+    "browser.exe"
+   ],
+   "risk": 0,
+   "on": true
+  },
+  {
+   "id": "br.brave",
+   "group": "browser",
+   "os": [
+    "win"
+   ],
+   "vi": "Bộ nhớ đệm Brave",
+   "en": "Brave cache",
+   "dvi": "Ảnh, mã trang web đã lưu tạm của Brave (mọi hồ sơ). Không xoá mật khẩu, lịch sử, cookie đăng nhập.",
+   "den": "Brave cached images and page code (all profiles). Passwords, history and login cookies are kept.",
+   "paths": [
+    "%LOCALAPPDATA%\\BraveSoftware\\Brave-Browser\\User Data\\*\\Cache\\Cache_Data",
+    "%LOCALAPPDATA%\\BraveSoftware\\Brave-Browser\\User Data\\*\\Code Cache",
+    "%LOCALAPPDATA%\\BraveSoftware\\Brave-Browser\\User Data\\*\\GPUCache"
+   ],
+   "how_vi": "Trong Brave: Ctrl + Shift + Delete → chỉ tích \"Hình ảnh và tệp được lưu trong bộ nhớ đệm\" → Xoá dữ liệu.",
+   "how_en": "In Brave: Ctrl + Shift + Delete → tick only \"Cached images and files\" → Clear data.",
+   "close": [
+    "brave.exe"
+   ],
+   "risk": 0,
+   "on": true
+  },
+  {
+   "id": "br.brave.unix",
+   "group": "browser",
+   "os": [
+    "linux",
+    "mac"
+   ],
+   "vi": "Bộ nhớ đệm Brave",
+   "en": "Brave cache",
+   "dvi": "Ảnh, mã trang web đã lưu tạm của Brave. Không xoá mật khẩu, lịch sử, cookie.",
+   "den": "Brave cached images and page code. Passwords, history and cookies are kept.",
+   "paths": [
+    "~/.cache/BraveSoftware/Brave-Browser/*/Cache",
+    "~/.cache/BraveSoftware/Brave-Browser/*/Code Cache",
+    "~/Library/Caches/BraveSoftware/Brave-Browser/*/Cache",
+    "~/Library/Caches/BraveSoftware/Brave-Browser/*/Code Cache"
+   ],
+   "how_vi": "Ctrl + Shift + Delete → chỉ tích \"Hình ảnh và tệp được lưu trong bộ nhớ đệm\" → Xoá dữ liệu.",
+   "how_en": "Ctrl + Shift + Delete → tick only \"Cached images and files\" → Clear data.",
+   "close": [
+    "brave"
+   ],
+   "risk": 0,
+   "on": true
+  },
+  {
+   "id": "br.chromium",
+   "group": "browser",
+   "os": [
+    "linux"
+   ],
+   "vi": "Bộ nhớ đệm Chromium",
+   "en": "Chromium cache",
+   "dvi": "Ảnh, mã trang web đã lưu tạm của Chromium. Không xoá mật khẩu, lịch sử, cookie.",
+   "den": "Chromium cached images and page code. Passwords, history and cookies are kept.",
+   "paths": [
+    "~/.cache/chromium/*/Cache",
+    "~/.cache/chromium/*/Code Cache"
+   ],
+   "how_vi": "Ctrl + Shift + Delete → chỉ tích \"Hình ảnh và tệp được lưu trong bộ nhớ đệm\" → Xoá dữ liệu.",
+   "how_en": "Ctrl + Shift + Delete → tick only \"Cached images and files\" → Clear data.",
+   "close": [
+    "chromium"
+   ],
+   "risk": 0,
+   "on": true
+  },
+  {
+   "id": "br.opera",
+   "group": "browser",
+   "os": [
+    "win"
+   ],
+   "vi": "Bộ nhớ đệm Opera",
+   "en": "Opera cache",
+   "dvi": "Ảnh, mã trang web đã lưu tạm của Opera.",
+   "den": "Opera cached images and page code.",
+   "paths": [
+    "%LOCALAPPDATA%\\Opera Software\\Opera Stable\\Cache",
+    "%LOCALAPPDATA%\\Opera Software\\Opera Stable\\Default\\Cache",
+    "%LOCALAPPDATA%\\Opera Software\\Opera GX Stable\\Cache"
+   ],
+   "how_vi": "Trong Opera: Ctrl + Shift + Delete → chỉ tích \"Ảnh và tệp được lưu trong bộ nhớ đệm\".",
+   "how_en": "In Opera: Ctrl + Shift + Delete → tick only \"Cached images and files\".",
+   "close": [
+    "opera.exe"
+   ],
+   "risk": 0,
+   "on": true
+  },
+  {
+   "id": "br.firefox",
+   "group": "browser",
+   "os": [
+    "win"
+   ],
+   "vi": "Bộ nhớ đệm Firefox",
+   "en": "Firefox cache",
+   "dvi": "Bộ nhớ đệm cache2 của mọi hồ sơ Firefox. Không xoá mật khẩu, lịch sử.",
+   "den": "cache2 of all Firefox profiles. Passwords and history are kept.",
+   "paths": [
+    "%LOCALAPPDATA%\\Mozilla\\Firefox\\Profiles\\*\\cache2"
+   ],
+   "how_vi": "Firefox: Ctrl + Shift + Delete → chỉ tích \"Bộ nhớ đệm\" → OK.",
+   "how_en": "Firefox: Ctrl + Shift + Delete → tick only \"Cache\" → OK.",
+   "close": [
+    "firefox.exe"
+   ],
+   "risk": 0,
+   "on": true
+  },
+  {
+   "id": "br.firefox.unix",
+   "group": "browser",
+   "os": [
+    "linux",
+    "mac"
+   ],
+   "vi": "Bộ nhớ đệm Firefox",
+   "en": "Firefox cache",
+   "dvi": "Bộ nhớ đệm cache2 của mọi hồ sơ Firefox.",
+   "den": "cache2 of all Firefox profiles.",
+   "paths": [
+    "~/.cache/mozilla/firefox/*/cache2",
+    "~/Library/Caches/Firefox/Profiles/*/cache2"
+   ],
+   "how_vi": "Firefox: Ctrl + Shift + Delete → chỉ tích \"Bộ nhớ đệm\".",
+   "how_en": "Firefox: Ctrl + Shift + Delete → tick only \"Cache\".",
+   "close": [
+    "firefox"
+   ],
+   "risk": 0,
+   "on": true
+  },
+  {
+   "id": "br.safari",
+   "group": "browser",
+   "os": [
+    "mac"
+   ],
+   "vi": "Bộ nhớ đệm Safari",
+   "en": "Safari cache",
+   "dvi": "Bộ nhớ đệm của Safari.",
+   "den": "Safari cache.",
+   "paths": [
+    "~/Library/Caches/com.apple.Safari"
+   ],
+   "how_vi": "Safari › Cài đặt › Nâng cao › bật menu Phát triển → Phát triển › Dọn sạch bộ nhớ đệm.",
+   "how_en": "Safari › Settings › Advanced › show Develop menu → Develop › Empty Caches.",
+   "close": [
+    "Safari"
+   ],
+   "risk": 0,
+   "on": true
+  },
+  {
+   "id": "app.zalo.cache",
+   "group": "apps",
+   "os": [
+    "win"
+   ],
+   "vi": "Zalo – bộ nhớ đệm",
+   "en": "Zalo – cache",
+   "dvi": "Bộ nhớ đệm, ảnh thu nhỏ, nhật ký của Zalo PC (mọi tài khoản trên máy). Không xoá tin nhắn. Cần đóng Zalo.",
+   "den": "Zalo PC cache, thumbnails and logs (all accounts on this PC). Messages are kept. Close Zalo first.",
+   "paths": [
+    "%LOCALAPPDATA%\\ZaloPC",
+    "%APPDATA%\\ZaloPC",
+    "%APPDATA%\\ZaloData"
+   ],
+   "how_vi": "Zalo › Cài đặt › Dữ liệu › Quản lý dữ liệu › Bộ nhớ đệm → Xoá. Hoặc đóng Zalo rồi xoá các thư mục Cache / logs trong %localappdata%\\ZaloPC.",
+   "how_en": "Zalo › Settings › Data › Manage data › Cache → Clear. Or close Zalo and delete the Cache / logs folders in %localappdata%\\ZaloPC.",
+   "kind": "zalo-cache",
+   "close": [
+    "Zalo.exe"
+   ],
+   "risk": 0,
+   "on": true
+  },
+  {
+   "id": "app.zalo.media",
+   "group": "apps",
+   "os": [
+    "win"
+   ],
+   "vi": "Zalo – ảnh, video, tệp cũ hơn 90 ngày",
+   "en": "Zalo – photos, videos, files older than 90 days",
+   "dvi": "Ảnh / video / tệp đã nhận trong Zalo cũ hơn 90 ngày. Tin nhắn còn nguyên, nhưng tệp đã quá hạn lưu trên máy chủ Zalo sẽ không mở lại được. Đi vào cách ly để hoàn tác.",
+   "den": "Photos / videos / files received in Zalo older than 90 days. Messages stay, but files past Zalo's server retention cannot be reopened. Goes to quarantine so it can be undone.",
+   "paths": [
+    "%APPDATA%\\ZaloPC\\Zalo Received Files",
+    "%USERPROFILE%\\Documents\\Zalo Received Files",
+    "%LOCALAPPDATA%\\ZaloPC"
+   ],
+   "how_vi": "Zalo › Cài đặt › Dữ liệu › Quản lý dữ liệu → chọn Ảnh / Video / Tệp → Xoá. Tệp đã nhận: mở thư mục Zalo Received Files, xoá tệp không cần.",
+   "how_en": "Zalo › Settings › Data › Manage data → choose Photos / Videos / Files → Delete. Received files: open Zalo Received Files and delete what you no longer need.",
+   "kind": "zalo-media",
+   "minAge": 90,
+   "close": [
+    "Zalo.exe"
+   ],
+   "risk": 1,
+   "on": false
+  },
+  {
+   "id": "app.telegram",
+   "group": "apps",
+   "os": [
+    "win"
+   ],
+   "vi": "Telegram Desktop – bộ nhớ đệm",
+   "en": "Telegram Desktop – cache",
+   "dvi": "Ảnh, video, sticker đã xem (tdata\\user_data). Telegram tải lại từ đám mây khi mở lại tin nhắn.",
+   "den": "Photos, videos and stickers already viewed (tdata\\user_data). Telegram re-downloads them from the cloud.",
+   "paths": [
+    "%APPDATA%\\Telegram Desktop\\tdata\\user_data",
+    "%APPDATA%\\Telegram Desktop\\tdata\\emoji"
+   ],
+   "how_vi": "Telegram › Cài đặt › Nâng cao › Quản lý bộ nhớ thiết bị → Xoá tất cả.",
+   "how_en": "Telegram › Settings › Advanced › Manage local storage → Clear all.",
+   "close": [
+    "Telegram.exe"
+   ],
+   "risk": 0,
+   "on": true
+  },
+  {
+   "id": "app.discord",
+   "group": "apps",
+   "os": [
+    "win"
+   ],
+   "vi": "Discord – bộ nhớ đệm",
+   "en": "Discord – cache",
+   "dvi": "Bộ nhớ đệm của Discord.",
+   "den": "Discord cache.",
+   "paths": [
+    "%APPDATA%\\discord\\Cache\\Cache_Data",
+    "%APPDATA%\\discord\\Code Cache",
+    "%APPDATA%\\discord\\GPUCache"
+   ],
+   "how_vi": "Đóng Discord → Windows + R → %appdata%\\discord → xoá Cache, Code Cache, GPUCache.",
+   "how_en": "Quit Discord → Windows + R → %appdata%\\discord → delete Cache, Code Cache, GPUCache.",
+   "close": [
+    "Discord.exe"
+   ],
+   "risk": 0,
+   "on": true
+  },
+  {
+   "id": "app.teams",
+   "group": "apps",
+   "os": [
+    "win"
+   ],
+   "vi": "Microsoft Teams (bản cổ điển) – bộ nhớ đệm",
+   "en": "Microsoft Teams (classic) – cache",
+   "dvi": "Bộ nhớ đệm của Teams bản cổ điển.",
+   "den": "Classic Teams cache.",
+   "paths": [
+    "%APPDATA%\\Microsoft\\Teams\\Cache",
+    "%APPDATA%\\Microsoft\\Teams\\Code Cache",
+    "%APPDATA%\\Microsoft\\Teams\\GPUCache",
+    "%APPDATA%\\Microsoft\\Teams\\Service Worker\\CacheStorage"
+   ],
+   "how_vi": "Thoát Teams → %appdata%\\Microsoft\\Teams → xoá Cache, Code Cache, GPUCache.",
+   "how_en": "Quit Teams → %appdata%\\Microsoft\\Teams → delete Cache, Code Cache, GPUCache.",
+   "close": [
+    "Teams.exe"
+   ],
+   "risk": 0,
+   "on": true
+  },
+  {
+   "id": "app.spotify",
+   "group": "apps",
+   "os": [
+    "win"
+   ],
+   "vi": "Spotify – bộ nhớ đệm",
+   "en": "Spotify – cache",
+   "dvi": "Nhạc đã phát lưu tạm (không phải bài tải về nghe ngoại tuyến).",
+   "den": "Streamed music cache (not offline downloads).",
+   "paths": [
+    "%LOCALAPPDATA%\\Spotify\\Data",
+    "%LOCALAPPDATA%\\Spotify\\Browser\\Cache"
+   ],
+   "how_vi": "Spotify › Cài đặt › Bộ nhớ › Xoá bộ nhớ đệm.",
+   "how_en": "Spotify › Settings › Storage › Clear cache.",
+   "close": [
+    "Spotify.exe"
+   ],
+   "risk": 0,
+   "on": true
+  },
+  {
+   "id": "app.steam",
+   "group": "apps",
+   "os": [
+    "win"
+   ],
+   "vi": "Steam – bộ nhớ đệm trang web",
+   "en": "Steam – web cache",
+   "dvi": "Bộ nhớ đệm trình duyệt bên trong Steam.",
+   "den": "Steam's built-in browser cache.",
+   "paths": [
+    "%LOCALAPPDATA%\\Steam\\htmlcache"
+   ],
+   "how_vi": "Steam › Cài đặt › Trong game › Xoá bộ nhớ đệm trình duyệt web.",
+   "how_en": "Steam › Settings › In Game › Delete web browser data.",
+   "close": [
+    "steam.exe"
+   ],
+   "risk": 0,
+   "on": true
+  },
+  {
+   "id": "app.vscode",
+   "group": "apps",
+   "os": [
+    "win"
+   ],
+   "vi": "VS Code – bộ nhớ đệm, nhật ký",
+   "en": "VS Code – cache, logs",
+   "dvi": "Bộ nhớ đệm, gói tiện ích đã tải, nhật ký của Visual Studio Code.",
+   "den": "Visual Studio Code caches, downloaded extension packages and logs.",
+   "paths": [
+    "%APPDATA%\\Code\\Cache",
+    "%APPDATA%\\Code\\CachedData",
+    "%APPDATA%\\Code\\CachedExtensionVSIXs",
+    "%APPDATA%\\Code\\logs",
+    "%APPDATA%\\Code\\Code Cache"
+   ],
+   "how_vi": "Đóng VS Code → %appdata%\\Code → xoá Cache, CachedData, CachedExtensionVSIXs, logs.",
+   "how_en": "Quit VS Code → %appdata%\\Code → delete Cache, CachedData, CachedExtensionVSIXs, logs.",
+   "close": [
+    "Code.exe"
+   ],
+   "risk": 0,
+   "on": true
+  },
+  {
+   "id": "app.adobe",
+   "group": "apps",
+   "os": [
+    "win"
+   ],
+   "vi": "Adobe – Media Cache",
+   "en": "Adobe – Media Cache",
+   "dvi": "Tệp đệm âm thanh / video của Premiere, After Effects, Media Encoder. Dự án mở lại sẽ tạo lại (lâu hơn lần đầu).",
+   "den": "Audio / video cache of Premiere, After Effects, Media Encoder. Rebuilt when projects are reopened (slower the first time).",
+   "paths": [
+    "%APPDATA%\\Adobe\\Common\\Media Cache Files",
+    "%APPDATA%\\Adobe\\Common\\Media Cache",
+    "%APPDATA%\\Adobe\\Common\\Peak Files"
+   ],
+   "how_vi": "Premiere Pro › Edit › Preferences › Media Cache › Delete Unused.",
+   "how_en": "Premiere Pro › Edit › Preferences › Media Cache › Delete Unused.",
+   "risk": 1,
+   "on": false,
+   "close": [
+    "Adobe Premiere Pro.exe",
+    "AfterFX.exe"
+   ]
+  },
+  {
+   "id": "app.capcut",
+   "group": "apps",
+   "os": [
+    "win"
+   ],
+   "vi": "CapCut – bộ nhớ đệm",
+   "en": "CapCut – cache",
+   "dvi": "Tệp đệm, ảnh xem trước, hiệu ứng đã tải của CapCut. Dự án không bị xoá.",
+   "den": "CapCut cache, previews and downloaded effects. Projects are not touched.",
+   "paths": [
+    "%LOCALAPPDATA%\\CapCut\\User Data\\Cache"
+   ],
+   "how_vi": "CapCut › Cài đặt › Bộ nhớ đệm › Xoá bộ nhớ đệm.",
+   "how_en": "CapCut › Settings › Cache › Clear cache.",
+   "close": [
+    "CapCut.exe"
+   ],
+   "risk": 1,
+   "on": false
+  },
+  {
+   "id": "app.office",
+   "group": "apps",
+   "os": [
+    "win"
+   ],
+   "vi": "Microsoft Office – bộ nhớ đệm tài liệu",
+   "en": "Microsoft Office – document cache",
+   "dvi": "Bộ nhớ đệm Office Document Cache (bản sao tệp OneDrive / SharePoint đã mở). Nên đồng bộ xong trước khi dọn.",
+   "den": "Office Document Cache (copies of opened OneDrive / SharePoint files). Make sure sync has finished first.",
+   "paths": [
+    "%LOCALAPPDATA%\\Microsoft\\Office\\16.0\\OfficeFileCache"
+   ],
+   "how_vi": "Word › Tệp › Tuỳ chọn › Lưu › Thiết đặt bộ nhớ đệm › Xoá tệp đã lưu trong bộ nhớ đệm.",
+   "how_en": "Word › File › Options › Save › Cache Settings › Delete cached files.",
+   "risk": 1,
+   "on": false,
+   "close": [
+    "WINWORD.EXE",
+    "EXCEL.EXE",
+    "POWERPNT.EXE",
+    "OUTLOOK.EXE"
+   ]
+  },
+  {
+   "id": "ai.ollama.orphan",
+   "group": "ai",
+   "os": [
+    "win",
+    "linux",
+    "mac"
+   ],
+   "vi": "Ollama – blob mồ côi & tải dở",
+   "en": "Ollama – orphan blobs & partial downloads",
+   "dvi": "Lớp model không còn model nào dùng (sau khi xoá / cập nhật model) và tệp tải dở. Model đang có KHÔNG bị đụng tới.",
+   "den": "Model layers no model uses any more (after removing / updating models) and partial downloads. Installed models are NOT touched.",
+   "paths": [
+    "%OLLAMA_MODELS%",
+    "~/.ollama/models",
+    "/usr/share/ollama/.ollama/models"
+   ],
+   "how_vi": "ollama list → ollama rm <model không dùng>. Blob mồ côi: tCleanKit đối chiếu manifests với blobs.",
+   "how_en": "ollama list → ollama rm <unused model>. Orphan blobs: tCleanKit cross-checks manifests against blobs.",
+   "kind": "ollama-orphans",
+   "risk": 0,
+   "on": true
+  },
+  {
+   "id": "ai.hf.incomplete",
+   "group": "ai",
+   "os": [
+    "win",
+    "linux",
+    "mac"
+   ],
+   "vi": "Hugging Face – tệp tải dở",
+   "en": "Hugging Face – incomplete downloads",
+   "dvi": "Tệp *.incomplete do tải model bị ngắt giữa chừng trong bộ nhớ đệm Hugging Face.",
+   "den": "*.incomplete files from interrupted model downloads in the Hugging Face cache.",
+   "paths": [
+    "%HF_HOME%\\hub",
+    "~/.cache/huggingface/hub"
+   ],
+   "how_vi": "hf cache scan / huggingface-cli delete-cache, hoặc xoá tệp *.incomplete trong ~/.cache/huggingface/hub.",
+   "how_en": "hf cache scan / huggingface-cli delete-cache, or delete *.incomplete files in ~/.cache/huggingface/hub.",
+   "mask": "*.incomplete;*.lock",
+   "risk": 0,
+   "on": true
+  },
+  {
+   "id": "ai.hf.xet",
+   "group": "ai",
+   "os": [
+    "win",
+    "linux",
+    "mac"
+   ],
+   "vi": "Hugging Face – bộ nhớ đệm Xet",
+   "en": "Hugging Face – Xet cache",
+   "dvi": "Bộ nhớ đệm khối dữ liệu Xet (tăng tốc tải lại). Model đã tải không bị ảnh hưởng.",
+   "den": "Xet chunk cache (speeds up re-downloads). Downloaded models are not affected.",
+   "paths": [
+    "%HF_HOME%\\xet",
+    "~/.cache/huggingface/xet"
+   ],
+   "how_vi": "Xoá thư mục ~/.cache/huggingface/xet.",
+   "how_en": "Delete ~/.cache/huggingface/xet.",
+   "risk": 1,
+   "on": false
+  },
+  {
+   "id": "ai.pip",
+   "group": "ai",
+   "os": [
+    "win",
+    "linux",
+    "mac"
+   ],
+   "vi": "pip / uv – bộ nhớ đệm gói Python",
+   "en": "pip / uv – Python package cache",
+   "dvi": "Gói Python đã tải (PyTorch, CUDA… thường hàng GB). Cài lại sẽ tải lại.",
+   "den": "Downloaded Python packages (PyTorch, CUDA… often GBs). Reinstalling downloads them again.",
+   "paths": [
+    "%LOCALAPPDATA%\\pip\\Cache",
+    "%LOCALAPPDATA%\\uv\\cache",
+    "~/.cache/pip",
+    "~/.cache/uv",
+    "~/Library/Caches/pip"
+   ],
+   "how_vi": "pip cache purge · uv cache clean",
+   "how_en": "pip cache purge · uv cache clean",
+   "risk": 0,
+   "on": true
+  },
+  {
+   "id": "ai.conda",
+   "group": "ai",
+   "os": [
+    "win",
+    "linux",
+    "mac"
+   ],
+   "vi": "Conda – gói đã tải",
+   "en": "Conda – downloaded packages",
+   "dvi": "Tệp gói .conda / .tar.bz2 đã giải nén xong trong thư mục pkgs.",
+   "den": "Package archives (.conda / .tar.bz2) already extracted in pkgs.",
+   "paths": [
+    "%USERPROFILE%\\miniconda3\\pkgs",
+    "%USERPROFILE%\\anaconda3\\pkgs",
+    "~/miniconda3/pkgs",
+    "~/anaconda3/pkgs",
+    "~/miniforge3/pkgs"
+   ],
+   "how_vi": "conda clean --tarballs",
+   "how_en": "conda clean --tarballs",
+   "mask": "*.conda;*.tar.bz2",
+   "recurse": false,
+   "risk": 0,
+   "on": true
+  },
+  {
+   "id": "ai.torch",
+   "group": "ai",
+   "os": [
+    "win",
+    "linux",
+    "mac"
+   ],
+   "vi": "PyTorch Hub – checkpoint đã tải",
+   "en": "PyTorch Hub – downloaded checkpoints",
+   "dvi": "Trọng số model PyTorch Hub tải về tự động. Lần chạy sau sẽ tải lại.",
+   "den": "Model weights downloaded automatically by PyTorch Hub. Downloaded again on next use.",
+   "paths": [
+    "%USERPROFILE%\\.cache\\torch\\hub",
+    "~/.cache/torch/hub"
+   ],
+   "how_vi": "Xoá ~/.cache/torch/hub/checkpoints.",
+   "how_en": "Delete ~/.cache/torch/hub/checkpoints.",
+   "risk": 1,
+   "on": false
+  },
+  {
+   "id": "ai.whisper",
+   "group": "ai",
+   "os": [
+    "win",
+    "linux",
+    "mac"
+   ],
+   "vi": "Whisper – model đã tải",
+   "en": "Whisper – downloaded models",
+   "dvi": "Model nhận dạng giọng nói Whisper tải tự động.",
+   "den": "Whisper speech models downloaded automatically.",
+   "paths": [
+    "%USERPROFILE%\\.cache\\whisper",
+    "~/.cache/whisper"
+   ],
+   "how_vi": "Xoá ~/.cache/whisper.",
+   "how_en": "Delete ~/.cache/whisper.",
+   "risk": 1,
+   "on": false
+  },
+  {
+   "id": "ai.lmstudio",
+   "group": "ai",
+   "os": [
+    "win",
+    "linux",
+    "mac"
+   ],
+   "vi": "LM Studio – model",
+   "en": "LM Studio – models",
+   "dvi": "Model GGUF của LM Studio. tCleanKit chỉ báo dung lượng – xoá model trong LM Studio (My Models), hoặc gộp model trùng ở thẻ AI & Lập trình.",
+   "den": "LM Studio GGUF models. tCleanKit only reports the size – remove models in LM Studio (My Models), or merge duplicates in the AI & Developer tab.",
+   "paths": [
+    "~/.lmstudio/models",
+    "~/.cache/lm-studio/models"
+   ],
+   "how_vi": "LM Studio › My Models → chuột phải model › Delete.",
+   "how_en": "LM Studio › My Models → right-click model › Delete.",
+   "kind": "report",
+   "risk": 2,
+   "on": false
+  },
+  {
+   "id": "dev.npm",
+   "group": "dev",
+   "os": [
+    "win",
+    "linux",
+    "mac"
+   ],
+   "vi": "npm – bộ nhớ đệm",
+   "en": "npm – cache",
+   "dvi": "Gói npm đã tải (_cacache). npm tự tải lại khi cần.",
+   "den": "Downloaded npm packages (_cacache). npm re-downloads when needed.",
+   "paths": [
+    "%LOCALAPPDATA%\\npm-cache\\_cacache",
+    "~/.npm/_cacache"
+   ],
+   "how_vi": "npm cache clean --force",
+   "how_en": "npm cache clean --force",
+   "risk": 0,
+   "on": true
+  },
+  {
+   "id": "dev.yarn",
+   "group": "dev",
+   "os": [
+    "win",
+    "linux",
+    "mac"
+   ],
+   "vi": "Yarn – bộ nhớ đệm",
+   "en": "Yarn – cache",
+   "dvi": "Gói Yarn đã tải.",
+   "den": "Downloaded Yarn packages.",
+   "paths": [
+    "%LOCALAPPDATA%\\Yarn\\Cache",
+    "~/.cache/yarn",
+    "~/Library/Caches/Yarn"
+   ],
+   "how_vi": "yarn cache clean",
+   "how_en": "yarn cache clean",
+   "risk": 0,
+   "on": true
+  },
+  {
+   "id": "dev.pnpm",
+   "group": "dev",
+   "os": [
+    "win",
+    "linux",
+    "mac"
+   ],
+   "vi": "pnpm – gói không còn dùng",
+   "en": "pnpm – unreferenced packages",
+   "dvi": "Gói trong kho pnpm không còn dự án nào dùng (pnpm store prune).",
+   "den": "Packages in the pnpm store no project uses (pnpm store prune).",
+   "paths": [],
+   "how_vi": "pnpm store prune",
+   "how_en": "pnpm store prune",
+   "kind": "command",
+   "cmd": "pnpm|store|prune",
+   "risk": 1,
+   "on": false
+  },
+  {
+   "id": "dev.gradle",
+   "group": "dev",
+   "os": [
+    "win",
+    "linux",
+    "mac"
+   ],
+   "vi": "Gradle – bộ nhớ đệm",
+   "en": "Gradle – caches",
+   "dvi": "Thư viện và bản build Gradle lưu tạm. Lần build sau tải lại (lâu hơn).",
+   "den": "Gradle libraries and build caches. Next build downloads again (slower).",
+   "paths": [
+    "~/.gradle/caches"
+   ],
+   "how_vi": "Xoá ~/.gradle/caches (khi không có Gradle đang chạy).",
+   "how_en": "Delete ~/.gradle/caches (with no Gradle running).",
+   "risk": 1,
+   "on": false,
+   "close": [
+    "java.exe",
+    "java"
+   ]
+  },
+  {
+   "id": "dev.nuget",
+   "group": "dev",
+   "os": [
+    "win"
+   ],
+   "vi": "NuGet – bộ nhớ đệm HTTP",
+   "en": "NuGet – HTTP cache",
+   "dvi": "Bộ nhớ đệm HTTP của NuGet.",
+   "den": "NuGet HTTP cache.",
+   "paths": [
+    "%LOCALAPPDATA%\\NuGet\\v3-cache",
+    "%LOCALAPPDATA%\\NuGet\\plugins-cache"
+   ],
+   "how_vi": "dotnet nuget locals http-cache --clear",
+   "how_en": "dotnet nuget locals http-cache --clear",
+   "risk": 0,
+   "on": true
+  },
+  {
+   "id": "dev.go",
+   "group": "dev",
+   "os": [
+    "win",
+    "linux",
+    "mac"
+   ],
+   "vi": "Go – bộ nhớ đệm build",
+   "en": "Go – build cache",
+   "dvi": "Bộ nhớ đệm biên dịch của Go.",
+   "den": "Go build cache.",
+   "paths": [
+    "%LOCALAPPDATA%\\go-build",
+    "~/.cache/go-build",
+    "~/Library/Caches/go-build"
+   ],
+   "how_vi": "go clean -cache",
+   "how_en": "go clean -cache",
+   "risk": 0,
+   "on": true
+  },
+  {
+   "id": "dev.cargo",
+   "group": "dev",
+   "os": [
+    "win",
+    "linux",
+    "mac"
+   ],
+   "vi": "Cargo – gói đã tải",
+   "en": "Cargo – downloaded crates",
+   "dvi": "Crate .crate đã tải trong registry/cache.",
+   "den": "Downloaded .crate archives in registry/cache.",
+   "paths": [
+    "~/.cargo/registry/cache"
+   ],
+   "how_vi": "cargo cache --autoclean (cargo-cache) hoặc xoá ~/.cargo/registry/cache.",
+   "how_en": "cargo cache --autoclean (cargo-cache) or delete ~/.cargo/registry/cache.",
+   "risk": 0,
+   "on": true
+  },
+  {
+   "id": "dev.jetbrains",
+   "group": "dev",
+   "os": [
+    "win"
+   ],
+   "vi": "JetBrains – bộ nhớ đệm IDE",
+   "en": "JetBrains – IDE caches",
+   "dvi": "Chỉ mục và bộ nhớ đệm của IntelliJ, PyCharm, Rider… IDE tự lập lại chỉ mục.",
+   "den": "IntelliJ, PyCharm, Rider… indexes and caches. The IDE re-indexes.",
+   "paths": [
+    "%LOCALAPPDATA%\\JetBrains\\*\\caches",
+    "%LOCALAPPDATA%\\JetBrains\\*\\index"
+   ],
+   "how_vi": "IDE › File › Invalidate Caches…",
+   "how_en": "IDE › File › Invalidate Caches…",
+   "risk": 1,
+   "on": false
+  },
+  {
+   "id": "dev.docker",
+   "group": "dev",
+   "os": [
+    "win",
+    "linux",
+    "mac"
+   ],
+   "vi": "Docker – bộ nhớ đệm build & image không dùng",
+   "en": "Docker – build cache & dangling images",
+   "dvi": "docker builder prune + docker image prune (chỉ image không có tag). Container và volume KHÔNG bị xoá.",
+   "den": "docker builder prune + docker image prune (untagged images only). Containers and volumes are NOT removed.",
+   "paths": [],
+   "how_vi": "docker builder prune -f && docker image prune -f",
+   "how_en": "docker builder prune -f && docker image prune -f",
+   "kind": "docker",
+   "risk": 1,
+   "on": false
+  },
+  {
+   "id": "dev.wsl",
+   "group": "dev",
+   "os": [
+    "win"
+   ],
+   "vi": "WSL / Docker Desktop – ổ ảo phình to",
+   "en": "WSL / Docker Desktop – grown virtual disks",
+   "dvi": "Ổ ảo ext4.vhdx / docker_data.vhdx không tự co lại khi xoá dữ liệu bên trong. tCleanKit báo dung lượng và hướng dẫn thu gọn (compact).",
+   "den": "ext4.vhdx / docker_data.vhdx don't shrink when data inside is deleted. tCleanKit reports the size and shows how to compact them.",
+   "paths": [
+    "%LOCALAPPDATA%\\Packages\\*\\LocalState",
+    "%LOCALAPPDATA%\\Docker\\wsl\\disk",
+    "%LOCALAPPDATA%\\Docker\\wsl\\data"
+   ],
+   "how_vi": "wsl --shutdown → PowerShell (Admin): Optimize-VHD -Path <đường dẫn .vhdx> -Mode Full (Hyper-V) hoặc diskpart › select vdisk file=<.vhdx> › compact vdisk.",
+   "how_en": "wsl --shutdown → PowerShell (Admin): Optimize-VHD -Path <path .vhdx> -Mode Full (Hyper-V) or diskpart › select vdisk file=<.vhdx> › compact vdisk.",
+   "kind": "report",
+   "mask": "*.vhdx",
+   "risk": 2,
+   "on": false
+  },
+  {
+   "id": "dev.xcode",
+   "group": "dev",
+   "os": [
+    "mac"
+   ],
+   "vi": "Xcode – DerivedData",
+   "en": "Xcode – DerivedData",
+   "dvi": "Sản phẩm build trung gian của Xcode. Build lại sẽ tạo lại.",
+   "den": "Xcode intermediate build products. Rebuilt on next build.",
+   "paths": [
+    "~/Library/Developer/Xcode/DerivedData"
+   ],
+   "how_vi": "Xcode › Settings › Locations › DerivedData → mở thư mục → xoá.",
+   "how_en": "Xcode › Settings › Locations › DerivedData → open → delete.",
+   "close": [
+    "Xcode"
+   ],
+   "risk": 0,
+   "on": true
+  },
+  {
+   "id": "srv.profiles.temp",
+   "group": "server",
+   "os": [
+    "win"
+   ],
+   "vi": "Tệp tạm của MỌI người dùng (RDS)",
+   "en": "Temporary files of ALL users (RDS)",
+   "dvi": "Thư mục Temp của từng hồ sơ trong C:\\Users – hợp cho máy chủ Remote Desktop nhiều người dùng. Cần quyền quản trị.",
+   "den": "Temp folder of every profile in C:\\Users – for multi-user Remote Desktop servers. Needs administrator rights.",
+   "paths": [
+    "%ALLUSERS%\\AppData\\Local\\Temp"
+   ],
+   "how_vi": "Với từng người dùng: C:\\Users\\<tên>\\AppData\\Local\\Temp → xoá tệp cũ (khi người đó đã đăng xuất).",
+   "how_en": "For each user: C:\\Users\\<name>\\AppData\\Local\\Temp → delete old files (while they are signed out).",
+   "minAge": 2,
+   "admin": true,
+   "pro": true,
+   "risk": 0,
+   "on": true
+  },
+  {
+   "id": "srv.profiles.browser",
+   "group": "server",
+   "os": [
+    "win"
+   ],
+   "vi": "Bộ nhớ đệm trình duyệt của MỌI người dùng (RDS)",
+   "en": "Browser caches of ALL users (RDS)",
+   "dvi": "Chrome / Edge / Cốc Cốc cache của từng hồ sơ trên máy chủ nhiều người dùng.",
+   "den": "Chrome / Edge / Cốc Cốc caches of every profile on multi-user servers.",
+   "paths": [
+    "%ALLUSERS%\\AppData\\Local\\Google\\Chrome\\User Data\\*\\Cache\\Cache_Data",
+    "%ALLUSERS%\\AppData\\Local\\Microsoft\\Edge\\User Data\\*\\Cache\\Cache_Data",
+    "%ALLUSERS%\\AppData\\Local\\CocCoc\\Browser\\User Data\\*\\Cache\\Cache_Data"
+   ],
+   "how_vi": "Dùng Chính sách nhóm giới hạn dung lượng cache, hoặc xoá thư mục Cache_Data của từng hồ sơ.",
+   "how_en": "Use Group Policy to cap cache size, or delete each profile's Cache_Data folder.",
+   "admin": true,
+   "pro": true,
+   "risk": 0,
+   "on": true
+  },
+  {
+   "id": "srv.iis",
+   "group": "server",
+   "os": [
+    "win"
+   ],
+   "vi": "Nhật ký IIS cũ hơn 30 ngày",
+   "en": "IIS logs older than 30 days",
+   "dvi": "Nhật ký truy cập web IIS (inetpub\\logs). Giữ 30 ngày gần nhất.",
+   "den": "IIS web access logs (inetpub\\logs). Keeps the last 30 days.",
+   "paths": [
+    "%SYSTEMDRIVE%\\inetpub\\logs\\LogFiles"
+   ],
+   "how_vi": "PowerShell (Admin): Get-ChildItem C:\\inetpub\\logs\\LogFiles -Recurse -Filter *.log | ? LastWriteTime -lt (Get-Date).AddDays(-30) | Remove-Item",
+   "how_en": "PowerShell (Admin): Get-ChildItem C:\\inetpub\\logs\\LogFiles -Recurse -Filter *.log | ? LastWriteTime -lt (Get-Date).AddDays(-30) | Remove-Item",
+   "mask": "*.log",
+   "minAge": 30,
+   "admin": true,
+   "pro": true,
+   "risk": 0,
+   "on": true
+  },
+  {
+   "id": "srv.sqlerr",
+   "group": "server",
+   "os": [
+    "win"
+   ],
+   "vi": "SQL Server – ERRORLOG cũ",
+   "en": "SQL Server – old ERRORLOG files",
+   "dvi": "Nhật ký lỗi SQL Server đã xoay vòng (ERRORLOG.1…). Không đụng tới cơ sở dữ liệu.",
+   "den": "Rotated SQL Server error logs (ERRORLOG.1…). Databases are not touched.",
+   "paths": [
+    "%PROGRAMFILES%\\Microsoft SQL Server\\*\\MSSQL\\Log"
+   ],
+   "how_vi": "SSMS › Management › SQL Server Logs; giới hạn số tệp: chuột phải › Configure.",
+   "how_en": "SSMS › Management › SQL Server Logs; limit the number of files: right-click › Configure.",
+   "mask": "ERRORLOG.*;SQLAGENT.*;*.mdmp",
+   "minAge": 30,
+   "admin": true,
+   "pro": true,
+   "risk": 1,
+   "on": false
+  },
+  {
+   "id": "srv.wsus",
+   "group": "server",
+   "os": [
+    "win"
+   ],
+   "vi": "WSUS – dọn bản cập nhật cũ",
+   "en": "WSUS – server cleanup",
+   "dvi": "Chạy Server Cleanup Wizard của WSUS bằng PowerShell (bản cập nhật hết hạn / bị thay thế, tệp không cần). Chỉ trên máy chủ có WSUS.",
+   "den": "Runs the WSUS Server Cleanup Wizard via PowerShell (expired / superseded updates, unneeded files). Only on servers with WSUS.",
+   "paths": [],
+   "how_vi": "WSUS Console › Options › Server Cleanup Wizard.",
+   "how_en": "WSUS Console › Options › Server Cleanup Wizard.",
+   "kind": "command",
+   "cmd": "powershell.exe|-NoProfile|-Command|Invoke-WsusServerCleanup -CleanupObsoleteUpdates -CleanupUnneededContentFiles -DeclineExpiredUpdates -DeclineSupersededUpdates",
+   "admin": true,
+   "pro": true,
+   "risk": 1,
+   "on": false,
+   "needs": "%PROGRAMFILES%\\Update Services"
+  },
+  {
+   "id": "srv.exchange",
+   "group": "server",
+   "os": [
+    "win"
+   ],
+   "vi": "Exchange – nhật ký giao dịch",
+   "en": "Exchange – transaction logs",
+   "dvi": "CHỈ BÁO dung lượng. Nhật ký giao dịch Exchange chỉ được cắt bởi phần mềm sao lưu – tuyệt đối không xoá tay.",
+   "den": "REPORT ONLY. Exchange transaction logs are truncated by backup software – never delete them by hand.",
+   "paths": [
+    "%PROGRAMFILES%\\Microsoft\\Exchange Server\\V15\\Mailbox"
+   ],
+   "how_vi": "Chạy sao lưu đầy đủ bằng phần mềm hỗ trợ Exchange (VSS) để Exchange tự cắt nhật ký.",
+   "how_en": "Run a full Exchange-aware (VSS) backup so Exchange truncates its logs.",
+   "kind": "report",
+   "mask": "*.log",
+   "risk": 2,
+   "on": false,
+   "pro": true
+  }
+ ]
+}

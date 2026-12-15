@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Manual cleanup handbook – tCleanKit</title><style>
+@font-face{font-family:'Exo 2';src:url('Exo2-Regular.ttf');font-weight:400}
+@font-face{font-family:'Exo 2';src:url('Exo2-Bold.ttf');font-weight:700}
+@font-face{font-family:'Chakra Petch';src:url('ChakraPetch-SemiBold.ttf');font-weight:600}
+@font-face{font-family:'Chakra Petch';src:url('ChakraPetch-Bold.ttf');font-weight:700}
+:root{--ink:#0F172A;--text:#1E293B;--muted:#64748B;--line:#E2E8F0;--soft:#F1F5F9;--pri:#2563EB;--blue:#3d9bff;--red:#F87171;--yel:#FDE047;--live:#E11D48}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;padding-top:60px;font:15px/1.6 'Exo 2','Segoe UI',system-ui,sans-serif;color:var(--text);background:#fff}
+header{position:fixed;top:0;left:0;right:0;z-index:5;display:flex;align-items:center;gap:12px;height:60px;padding:0 20px;background:var(--ink);color:#fff}
+header svg{width:36px;height:36px;flex:none}
+.brand{font:700 22px 'Chakra Petch',sans-serif;color:var(--blue);white-space:nowrap}.brand b{color:var(--yel)}
+.sub{color:#94A3B8;font-size:13px;margin-top:2px}
+header .sp{flex:1}
+header input{width:240px;max-width:32vw;padding:7px 12px;border-radius:8px;border:1px solid #334155;background:#1E293B;color:#fff;font:inherit;font-size:14px}
+header a.lang{color:#fff;text-decoration:none;border:1px solid #334155;border-radius:8px;padding:6px 12px;font:600 14px 'Chakra Petch',sans-serif;white-space:nowrap}
+header a.lang:hover{background:#1E293B}
+.wrap{display:flex;align-items:flex-start}
+nav{position:sticky;top:60px;flex:none;width:280px;height:calc(100vh - 60px);overflow:auto;padding:16px 10px 24px;border-right:1px solid var(--line);background:var(--soft)}
+nav a{display:block;padding:6px 10px;border-radius:6px;color:var(--text);text-decoration:none;font-size:14px;line-height:1.35}
+nav a:hover{background:#E2E8F0}
+nav a.on{background:var(--pri);color:#fff}
+nav a.hide{display:none}
+main{flex:1;min-width:0;max-width:980px;padding:8px 40px 80px}
+figure{margin:14px 0 18px;break-inside:avoid}figure svg{display:block;max-width:100%;height:auto;border:1px solid #E2E8F0;border-radius:10px}
+figcaption{font-size:13px;color:#64748B;text-align:center;margin-top:6px}
+h1{font:700 30px 'Chakra Petch',sans-serif;color:var(--ink);margin:20px 0 6px}
+h2{font:700 22px 'Chakra Petch',sans-serif;color:var(--ink);margin:40px 0 10px;padding-top:14px;border-top:1px solid var(--line)}
+h3{font:600 18px 'Chakra Petch',sans-serif;color:var(--ink);margin:24px 0 8px}
+h4{font-size:16px;margin:18px 0 6px}
+h1+p,h1+p+p{color:var(--muted)}
+a{color:var(--pri)}a.ext::after{content:' ↗';font-size:.8em}
+code{font:13px Consolas,'Cascadia Mono',monospace;background:var(--soft);border:1px solid var(--line);border-radius:4px;padding:1px 5px}
+pre{background:var(--ink);color:#E2E8F0;border-radius:10px;padding:14px 16px;overflow:auto}
+pre code{background:none;border:0;color:inherit;padding:0}
+.tbl{overflow-x:auto;margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:var(--soft);font-family:'Chakra Petch',sans-serif;font-weight:600}
+tr:nth-child(even) td{background:#FAFBFC}
+blockquote{margin:14px 0;padding:10px 16px;border-left:4px solid var(--pri);background:#EFF6FF;border-radius:0 8px 8px 0}
+blockquote.warn{border-color:#D97706;background:#FFFBEB}
+blockquote p{margin:4px 0}
+hr{border:0;border-top:1px solid var(--line);margin:24px 0}
+li{margin:3px 0}
+mark{background:#FEF08A;padding:0 1px}
+.top{position:fixed;right:22px;bottom:22px;width:42px;height:42px;border-radius:50%;border:0;background:var(--pri);color:#fff;font-size:20px;cursor:pointer;box-shadow:0 4px 12px rgba(15,23,42,.25);display:none}
+footer{margin-top:48px;padding-top:14px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
+.tin{color:var(--red)}.sw{color:var(--blue)}
+@media (max-width:860px){nav{display:none}main{padding:8px 18px 60px}}
+@media print{header,nav,.top{display:none}main{max-width:none;padding:0}}
+</style></head>
+<body>
+<header><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 850.4 850.4"><defs><linearGradient id="tck1" gradientUnits="userSpaceOnUse" x1="237.643" y1="100.3664" x2="612.7805" y2="750.1025"> <stop offset="0" stop-color="#FFFB59"/> <stop offset="0.05" stop-color="#EFF16A"/> <stop offset="0.21" stop-color="#C6D697"/> <stop offset="0.38" stop-color="#A3C0BD"/> <stop offset="0.54" stop-color="#88AFDA"/> <stop offset="0.69" stop-color="#75A3EE"/> <stop offset="0.85" stop-color="#6A9BFB"/> <stop offset="1" stop-color="#6699FF"/> </linearGradient><linearGradient id="tck2" gradientUnits="userSpaceOnUse" x1="377.4124" y1="343.8413" x2="536.5637" y2="619.5101"> <stop offset="0" stop-color="#FFFB59"/> <stop offset="0.05" stop-color="#EFF16A"/> <stop offset="0.21" stop-color="#C6D697"/> <stop offset="0.38" stop-color="#A3C0BD"/> <stop offset="0.54" stop-color="#88AFDA"/> <stop offset="0.69" stop-color="#75A3EE"/> <stop offset="0.85" stop-color="#6A9BFB"/> <stop offset="1" stop-color="#6699FF"/> </linearGradient></defs><path fill="url(#tck1)" d="M748.3,178.7L477.1,22.1c-32.2-18.5-71.7-18.5-103.9,0L102.1,178.7c-32.1,18.6-51.9,52.9-51.9,90v313.1 c0,37.1,19.8,71.4,51.9,90l271.2,156.5c32.2,18.5,71.7,18.5,103.9,0l271.2-156.5c32.1-18.6,51.9-52.9,51.9-90V268.6 C800.2,231.5,780.4,197.3,748.3,178.7z M734.2,581.8c0,13.5-7.2,26-18.9,32.8L444.1,771.1c-11.7,6.7-26.1,6.7-37.9,0L208.4,656.9 h-0.9l0.1-0.4L135,614.6c-11.7-6.8-18.9-19.3-18.9-32.8V268.6c0-13.5,7.2-26,18.9-32.8L406.3,79.3c11.7-6.7,26.1-6.7,37.9,0 l195.8,113l0.2-0.1l-0.1,0.2l75.2,43.4c11.7,6.8,18.9,19.3,18.9,32.8L734.2,581.8z"/><path fill="url(#tck2)" d="M587.1,339.8l53-147.4l-0.2-0.1L483.2,283c9.9,23.5,15,48.8,15,74.3c0,105.6-85.6,191.1-191.1,191.1 c-19.4,0-38.7-2.9-57.2-8.7l-42.1,116.8l0.7,0.4h263.3l72-199.6H599l114.2-117.4H587.1V339.8z"/><circle fill="#FF6666" cx="307" cy="417.9" r="9.4"/> <path fill="#FF6666" d="M307,166.2c-105.6,0-191.1,85.6-191.1,191.1S201.5,548.4,307,548.4s191.1-85.6,191.1-191.1 S412.6,166.2,307,166.2z M255.9,473.3c10.3-7.4,17.8-16.5,17.8-29.9h66.6c0.2,11.5,4.9,21.8,17.8,29.9H255.9z M442,425.8 c0,4-3.3,7.3-7.3,7.3H179.3c-4,0-7.3-3.3-7.3-7.3V256.7c0-4,3.3-7.3,7.3-7.3h255.3c4,0,7.3,3.3,7.3,7.3V425.8z"/> <path fill="#FF6666" d="M419.9,263.2H194.1c-3.6,0-6.5,2.9-6.5,6.5V396c0,3.6,2.9,6.5,6.5,6.5h225.9c3.6,0,6.5-2.9,6.5-6.5V269.7 C426.4,266.1,423.5,263.2,419.9,263.2z M276.2,354c-9.6,0-18.1,3.6-25.3,10.8c-7.2,7.2-10.8,15.7-10.8,25.3h-1.2 c0-9.6-3.6-18.1-10.8-25.3c-7.2-7.2-15.6-10.8-25.3-10.8v-1.2c9.6,0,18.1-3.6,25.3-10.8c7.2-7.2,10.8-15.7,10.8-25.3h1.2 c0,9.6,3.6,18.1,10.8,25.3c7.2,7.2,15.6,10.8,25.3,10.8V354z M234.5,295.8c-6.9-6.7-1.6-16.6,7.3-15.1l59.2,26.6l-6.9,15.1 L234.5,295.8z M343.3,383.2l-40.5-44.9c-2.9-3-3.6-6.4-1.8-10.4l4.3-9.3l0.1-0.2l4.6-10.1c2-2.9,4.5-3.9,7.5-3.5l0.2,0 c0.5,0.1,1.1,0.2,1.6,0.4c21.1,4.2,39.6-5.1,57.3-18.7C392.2,325.9,377,361.7,343.3,383.2z M420.5,369.9c-5.4,0-10.1,2-14.2,6.1 c-4.1,4-6.1,8.8-6.1,14.2h-0.7c0-5.4-2-10.1-6.1-14.2c-4-4-8.8-6.1-14.2-6.1v-0.7c5.4,0,10.1-2,14.2-6.1c4-4.1,6.1-8.8,6.1-14.2 h0.7c0,5.4,2,10.1,6.1,14.2c4,4,8.8,6.1,14.2,6.1V369.9z M420.5,283.7c-3.7,0-6.9,1.4-9.6,4.1c-2.8,2.7-4.1,5.9-4.1,9.6h-0.5 c0-3.7-1.4-6.9-4.1-9.6c-2.7-2.7-5.9-4.1-9.6-4.1v-0.5c3.7,0,6.9-1.4,9.6-4.1c2.7-2.8,4.1-6,4.1-9.6h0.5c0,3.7,1.4,6.9,4.1,9.6 c2.7,2.7,5.9,4.1,9.6,4.1V283.7z"/></svg><div><div class="brand"><b>t</b>CleanKit</div><div class="sub">Field reference</div></div>
+<span class="sp"></span><input id="q" type="search" placeholder="Search the reference…" aria-label="Search the reference…"><a class="lang" href="tra-cuu.html">Tiếng Việt</a></header>
+<div class="wrap"><nav aria-label="Contents"><a href="#1-windows">1. Windows</a>
+<a href="#2-browsers">2. Browsers</a>
+<a href="#3-zalo-pc">3. Zalo PC</a>
+<a href="#4-ai--developer">4. AI &amp; developer</a>
+<a href="#5-linux">5. Linux</a>
+<a href="#6-macos">6. macOS</a>
+<a href="#7-windows-server--rds">7. Windows Server / RDS</a>
+<a href="#8-in-tcleankit">8. In tCleanKit</a></nav>
+<main><h1 id="manual-cleanup-handbook--tcleankit">Manual cleanup handbook – tCleanKit</h1>
+<p>A pocket guide for technicians and users who want to <strong>clean by hand</strong>, without tCleanKit. Each item: <strong>where → what can go → the right way → what not to do</strong>. Commands are the official ones from the OS / project.</p>
+<blockquote><p>Summarised from public documentation by Microsoft, Apple and open-source projects. Always <strong>close the app</strong> before clearing its cache, and <strong>back up</strong> before cleaning servers.</p></blockquote>
+<h2 id="1-windows">1. Windows</h2>
+<h3 id="11-official-tools">1.1 Official tools</h3>
+<ul>
+<li><strong>Settings › System › Storage › Temporary files</strong> or <strong>Storage Sense</strong> – temp files, Recycle Bin, Windows Update and Delivery Optimization caches.</li>
+<li><strong>Disk Cleanup</strong> (<code>cleanmgr</code>) – <em>Clean up system files</em> shows Windows Update and previous Windows installations.</li>
+<li><strong>WinSxS</strong> component store: only <code>Dism.exe /Online /Cleanup-Image /StartComponentCleanup</code> (admin). <code>/ResetBase</code> makes installed updates permanent. <strong>Never delete</strong> <code>C:\Windows\WinSxS</code> by hand.</li>
+<li>Preview: <code>Dism.exe /Online /Cleanup-Image /AnalyzeComponentStore</code>.</li>
+</ul>
+<h3 id="12-folders-that-grow">1.2 Folders that grow</h3>
+<div class="tbl"><table><thead><tr><th>Folder</th><th>What</th><th>Safe to delete?</th></tr></thead><tbody>
+<tr><td><code>%TEMP%</code></td><td>user temp files</td><td>Yes – open files fail, skip them</td></tr>
+<tr><td><code>C:\Windows\Temp</code></td><td>system temp</td><td>Yes (admin)</td></tr>
+<tr><td><code>C:\Windows\SoftwareDistribution\Download</code></td><td>downloaded updates</td><td>Yes – stop <code>wuauserv</code> first</td></tr>
+<tr><td><code>C:\ProgramData\Microsoft\Windows\DeliveryOptimization\Cache</code></td><td>peer update cache</td><td>Yes – prefer Storage Sense</td></tr>
+<tr><td><code>%LOCALAPPDATA%\CrashDumps</code>, <code>C:\Windows\Minidump</code>, <code>MEMORY.DMP</code></td><td>crash dumps</td><td>Yes – unless you are sending them for analysis</td></tr>
+<tr><td><code>C:\Windows.old</code></td><td>previous Windows</td><td>Via Settings / Disk Cleanup – no more rollback</td></tr>
+<tr><td><code>C:\Windows\Prefetch</code></td><td>launch optimisation data</td><td>Don't – Windows manages it</td></tr>
+<tr><td><code>C:\Windows\Installer</code></td><td>MSI packages for repair / uninstall</td><td><strong>No</strong> – breaks uninstall and patching</td></tr>
+<tr><td><code>hiberfil.sys</code></td><td>hibernation</td><td><code>powercfg /h off</code> if you don't use Hibernate / Fast Startup</td></tr>
+<tr><td><code>pagefile.sys</code></td><td>virtual memory</td><td><strong>No</strong>; let Windows manage it</td></tr>
+</tbody></table></div>
+<h3 id="13-dont">1.3 Don't</h3>
+<ul>
+<li>"Registry cleaning", "service tuning", disabling Windows Update – no speed gain, real risk.</li>
+<li>Deleting <code>C:\Windows\Installer</code>, <code>WinSxS</code> or leftover <code>Program Files</code> folders you are unsure about.</li>
+</ul>
+<h2 id="2-browsers">2. Browsers</h2>
+<ul>
+<li>Chrome / Edge / Brave: <code>chrome://settings/clearBrowserData</code> → tick only <strong>Cached images and files</strong> to stay signed in. Folders: <code>…\User Data\&lt;Profile&gt;\Cache</code>, <code>Code Cache</code>, <code>GPUCache</code>.</li>
+<li>Firefox: <em>Settings › Privacy › Cookies and Site Data › Clear Data</em> → only <em>Cached Web Content</em>. Folder: <code>…\Profiles\&lt;profile&gt;\cache2</code>.</li>
+<li><strong>Never delete</strong> <code>Login Data</code>, <code>Cookies</code>, <code>History</code>, <code>Bookmarks</code>, <code>Local State</code>.</li>
+</ul>
+<h2 id="3-zalo-pc">3. Zalo PC</h2>
+<ul>
+<li>Data: <code>%APPDATA%\ZaloPC</code>, cache <code>%LOCALAPPDATA%\ZaloPC</code>, received files <code>Documents\Zalo Received Files</code>.</li>
+<li>In Zalo: <strong>Settings › Data</strong> clears cache and changes the received-files folder.</li>
+<li>Move to another drive: quit Zalo → copy the folder to <code>D:\…</code> → rename the old folder → <code>mklink /J &quot;%APPDATA%\ZaloPC&quot; &quot;D:\ZaloData\ZaloPC&quot;</code> → open Zalo and check → delete the old copy.</li>
+</ul>
+<h2 id="4-ai--developer">4. AI &amp; developer</h2>
+<div class="tbl"><table><thead><tr><th>Tool</th><th>The right way</th></tr></thead><tbody>
+<tr><td>Ollama</td><td><code>ollama list</code>, <code>ollama rm &lt;model&gt;</code> – never delete inside <code>~/.ollama/models/blobs</code> by hand</td></tr>
+<tr><td>Hugging Face</td><td><code>huggingface-cli scan-cache</code>, <code>huggingface-cli delete-cache</code> (or <code>hf cache …</code>)</td></tr>
+<tr><td>pip / uv</td><td><code>pip cache purge</code> · <code>uv cache clean</code></td></tr>
+<tr><td>conda</td><td><code>conda clean --all</code></td></tr>
+<tr><td>npm / Yarn / pnpm</td><td><code>npm cache clean --force</code> · <code>yarn cache clean</code> · <code>pnpm store prune</code></td></tr>
+<tr><td>Gradle</td><td>delete <code>~/.gradle/caches</code> when not building</td></tr>
+<tr><td>Go · Cargo</td><td><code>go clean -cache</code> · delete <code>~/.cargo/registry/cache</code></td></tr>
+<tr><td>NuGet</td><td><code>dotnet nuget locals all --clear</code></td></tr>
+<tr><td>Docker</td><td><code>docker system df</code> first · <code>docker builder prune</code> · <code>docker image prune</code> (<code>-a</code> = every unused image)</td></tr>
+<tr><td>WSL</td><td><code>wsl --shutdown</code>, then compact: <code>Optimize-VHD -Path …\ext4.vhdx -Mode Full</code> or <code>diskpart</code> › <code>compact vdisk</code></td></tr>
+<tr><td>Xcode</td><td>delete <code>~/Library/Developer/Xcode/DerivedData</code></td></tr>
+</tbody></table></div>
+<h2 id="5-linux">5. Linux</h2>
+<ul>
+<li><code>sudo journalctl --vacuum-time=14d</code> (or <code>--vacuum-size=200M</code>).</li>
+<li><code>sudo apt-get clean</code> · <code>sudo apt-get autoremove --purge</code>.</li>
+<li><code>~/.cache/thumbnails</code> – thumbnails. <code>~/.local/share/Trash</code> – Trash.</li>
+<li>Snap keeps old revisions: <code>sudo snap set system refresh.retain=2</code>.</li>
+</ul>
+<h2 id="6-macos">6. macOS</h2>
+<ul>
+<li><strong>System Settings › General › Storage</strong> – official recommendations.</li>
+<li><code>~/Library/Caches/&lt;app&gt;</code> – deletable with the app closed. <code>~/Library/Logs</code> – app logs.</li>
+<li>Never delete <code>/System</code> or <code>/private/var/vm</code>.</li>
+</ul>
+<h2 id="7-windows-server--rds">7. Windows Server / RDS</h2>
+<ul>
+<li>Old user profiles: <strong>System Properties › User Profiles</strong> or the GPO <em>Delete user profiles older than N days</em> – never delete <code>C:\Users\&lt;name&gt;</code> by hand.</li>
+<li>IIS logs: <code>C:\inetpub\logs\LogFiles</code> – remove files older than your retention with a scheduled PowerShell task.</li>
+<li>SQL Server: <code>EXEC sp_cycle_errorlog</code>; set the number of kept logs in SSMS.</li>
+<li>WSUS: <code>Invoke-WsusServerCleanup -CleanupObsoleteUpdates -CleanupUnneededContentFiles -DeclineSupersededUpdates</code>.</li>
+<li>Exchange: transaction logs are truncated <strong>only by a full, Exchange-aware backup</strong> – never delete them by hand.</li>
+</ul>
+<h2 id="8-in-tcleankit">8. In tCleanKit</h2>
+<p>Every rule in <strong>Details</strong> has a <strong>How to clean by hand</strong> panel matching these items. <code>tCleanKit-cli --explain &lt;id&gt;</code> prints the same at the command line.</p>
+<footer>Developed by <b><span class="tin">tin</span><span class="sw">software</span></b> ·
+<a href="https://tinsoftware.net" class="ext" target="_blank">tinsoftware.net</a> · tinsoftware89@gmail.com</footer>
+</main></div><button class="top" title="↑">↑</button>
+<script>
+(function(){
+  var links=[].slice.call(document.querySelectorAll('nav a'));
+  var heads=links.map(function(a){return document.getElementById(a.getAttribute('href').slice(1));});
+  function spy(){var y=window.scrollY+90,k=0;for(var i=0;i<heads.length;i++){if(heads[i]&&heads[i].offsetTop<=y)k=i;}
+    links.forEach(function(a,i){a.classList.toggle('on',i===k);});
+    document.querySelector('.top').style.display=window.scrollY>600?'block':'none';}
+  window.addEventListener('scroll',spy);spy();
+  document.querySelector('.top').onclick=function(){window.scrollTo(0,0);};
+  // tìm trong hướng dẫn: ẩn mục lục không khớp, tô vàng chữ khớp, nhảy tới chỗ đầu tiên
+  var box=document.getElementById('q'),main=document.querySelector('main');
+  function norm(t){return t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').toLowerCase();}
+  function clear(){[].slice.call(main.querySelectorAll('mark')).forEach(function(m){m.replaceWith(document.createTextNode(m.textContent));});main.normalize();}
+  var timer;
+  box.addEventListener('input',function(){clearTimeout(timer);timer=setTimeout(run,200);});
+  box.addEventListener('keydown',function(e){if(e.key==='Escape'){box.value='';run();}});
+  function run(){
+    clear();var q=norm(box.value.trim());
+    if(!q){links.forEach(function(a){a.classList.remove('hide');});return;}
+    var first=null;
+    var walk=document.createTreeWalker(main,NodeFilter.SHOW_TEXT,null),nodes=[],n;
+    while((n=walk.nextNode()))nodes.push(n);
+    nodes.forEach(function(t){var s=norm(t.data),i=s.indexOf(q);if(i<0)return;
+      var r=document.createRange();r.setStart(t,i);r.setEnd(t,i+q.length);var m=document.createElement('mark');
+      try{r.surroundContents(m);if(!first)first=m;}catch(e){}});
+    links.forEach(function(a,i){var h=heads[i],ok=false,e=h;
+      while(e){if(e!==h&&e.tagName==='H2')break;if(e.querySelector&&e.querySelector('mark')||e.tagName==='MARK')ok=true;e=e.nextElementSibling;}
+      a.classList.toggle('hide',!ok);});
+    if(first)first.scrollIntoView({block:'center'});
+  }
+})();
+</script></body></html>

@@ -1,0 +1,64 @@
+H1	Manual cleanup handbook – tCleanKit
+P	A pocket guide for technicians and users who want to **clean by hand**, without tCleanKit. Each item: **where → what can go → the right way → what not to do**. Commands are the official ones from the OS / project.
+Q	i	Summarised from public documentation by Microsoft, Apple and open-source projects. Always **close the app** before clearing its cache, and **back up** before cleaning servers.
+H2	1-windows	1. Windows
+H3	11-official-tools	1.1 Official tools
+LI	**Settings › System › Storage › Temporary files** or **Storage Sense** – temp files, Recycle Bin, Windows Update and Delivery Optimization caches.
+LI	**Disk Cleanup** (`cleanmgr`) – *Clean up system files* shows Windows Update and previous Windows installations.
+LI	**WinSxS** component store: only `Dism.exe /Online /Cleanup-Image /StartComponentCleanup` (admin). `/ResetBase` makes installed updates permanent. **Never delete** `C:\Windows\WinSxS` by hand.
+LI	Preview: `Dism.exe /Online /Cleanup-Image /AnalyzeComponentStore`.
+H3	12-folders-that-grow	1.2 Folders that grow
+TR	Folder	What	Safe to delete?
+TR	`%TEMP%`	user temp files	Yes – open files fail, skip them
+TR	`C:\Windows\Temp`	system temp	Yes (admin)
+TR	`C:\Windows\SoftwareDistribution\Download`	downloaded updates	Yes – stop `wuauserv` first
+TR	`C:\ProgramData\Microsoft\Windows\DeliveryOptimization\Cache`	peer update cache	Yes – prefer Storage Sense
+TR	`%LOCALAPPDATA%\CrashDumps`, `C:\Windows\Minidump`, `MEMORY.DMP`	crash dumps	Yes – unless you are sending them for analysis
+TR	`C:\Windows.old`	previous Windows	Via Settings / Disk Cleanup – no more rollback
+TR	`C:\Windows\Prefetch`	launch optimisation data	Don't – Windows manages it
+TR	`C:\Windows\Installer`	MSI packages for repair / uninstall	**No** – breaks uninstall and patching
+TR	`hiberfil.sys`	hibernation	`powercfg /h off` if you don't use Hibernate / Fast Startup
+TR	`pagefile.sys`	virtual memory	**No**; let Windows manage it
+/T
+H3	13-dont	1.3 Don't
+LI	"Registry cleaning", "service tuning", disabling Windows Update – no speed gain, real risk.
+LI	Deleting `C:\Windows\Installer`, `WinSxS` or leftover `Program Files` folders you are unsure about.
+H2	2-browsers	2. Browsers
+LI	Chrome / Edge / Brave: `chrome://settings/clearBrowserData` → tick only **Cached images and files** to stay signed in. Folders: `…\User Data\<Profile>\Cache`, `Code Cache`, `GPUCache`.
+LI	Firefox: *Settings › Privacy › Cookies and Site Data › Clear Data* → only *Cached Web Content*. Folder: `…\Profiles\<profile>\cache2`.
+LI	**Never delete** `Login Data`, `Cookies`, `History`, `Bookmarks`, `Local State`.
+H2	3-zalo-pc	3. Zalo PC
+LI	Data: `%APPDATA%\ZaloPC`, cache `%LOCALAPPDATA%\ZaloPC`, received files `Documents\Zalo Received Files`.
+LI	In Zalo: **Settings › Data** clears cache and changes the received-files folder.
+LI	Move to another drive: quit Zalo → copy the folder to `D:\…` → rename the old folder → `mklink /J "%APPDATA%\ZaloPC" "D:\ZaloData\ZaloPC"` → open Zalo and check → delete the old copy.
+H2	4-ai--developer	4. AI & developer
+TR	Tool	The right way
+TR	Ollama	`ollama list`, `ollama rm <model>` – never delete inside `~/.ollama/models/blobs` by hand
+TR	Hugging Face	`huggingface-cli scan-cache`, `huggingface-cli delete-cache` (or `hf cache …`)
+TR	pip / uv	`pip cache purge` · `uv cache clean`
+TR	conda	`conda clean --all`
+TR	npm / Yarn / pnpm	`npm cache clean --force` · `yarn cache clean` · `pnpm store prune`
+TR	Gradle	delete `~/.gradle/caches` when not building
+TR	Go · Cargo	`go clean -cache` · delete `~/.cargo/registry/cache`
+TR	NuGet	`dotnet nuget locals all --clear`
+TR	Docker	`docker system df` first · `docker builder prune` · `docker image prune` (`-a` = every unused image)
+TR	WSL	`wsl --shutdown`, then compact: `Optimize-VHD -Path …\ext4.vhdx -Mode Full` or `diskpart` › `compact vdisk`
+TR	Xcode	delete `~/Library/Developer/Xcode/DerivedData`
+/T
+H2	5-linux	5. Linux
+LI	`sudo journalctl --vacuum-time=14d` (or `--vacuum-size=200M`).
+LI	`sudo apt-get clean` · `sudo apt-get autoremove --purge`.
+LI	`~/.cache/thumbnails` – thumbnails. `~/.local/share/Trash` – Trash.
+LI	Snap keeps old revisions: `sudo snap set system refresh.retain=2`.
+H2	6-macos	6. macOS
+LI	**System Settings › General › Storage** – official recommendations.
+LI	`~/Library/Caches/<app>` – deletable with the app closed. `~/Library/Logs` – app logs.
+LI	Never delete `/System` or `/private/var/vm`.
+H2	7-windows-server--rds	7. Windows Server / RDS
+LI	Old user profiles: **System Properties › User Profiles** or the GPO *Delete user profiles older than N days* – never delete `C:\Users\<name>` by hand.
+LI	IIS logs: `C:\inetpub\logs\LogFiles` – remove files older than your retention with a scheduled PowerShell task.
+LI	SQL Server: `EXEC sp_cycle_errorlog`; set the number of kept logs in SSMS.
+LI	WSUS: `Invoke-WsusServerCleanup -CleanupObsoleteUpdates -CleanupUnneededContentFiles -DeclineSupersededUpdates`.
+LI	Exchange: transaction logs are truncated **only by a full, Exchange-aware backup** – never delete them by hand.
+H2	8-in-tcleankit	8. In tCleanKit
+P	Every rule in **Details** has a **How to clean by hand** panel matching these items. `tCleanKit-cli --explain <id>` prints the same at the command line.

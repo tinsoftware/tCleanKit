@@ -1,0 +1,81 @@
+# tCleanKit – Bản dòng lệnh
+
+`tCleanKit-cli` (Windows: `tCleanKit-cli.exe`) nằm cạnh app, làm được mọi việc của giao diện: quét, dọn, hoàn tác, Zalo, model
+AI, phần mềm cũ, lịch dọn, máy chủ MCP. Dùng cho máy chủ không có giao diện (Windows Server Core, Linux), kịch bản quản trị, lịch
+tự động và trợ lý AI. Chữ in ra theo ngôn ngữ hệ thống – `--lang vi|en` để chọn.
+
+Cài đặt (cách dọn, số ngày cách ly, danh sách loại trừ, mục đã chọn) dùng chung với app.
+
+## 1. Lệnh
+
+| Lệnh | Việc làm |
+|---|---|
+| `--disk` | Dung lượng các ổ đĩa, dung lượng đang cách ly |
+| `--scan [--rules <mã,nhóm>] [--json] [--safe-only]` | Quét rác (chỉ đọc). Không có `--rules` = các mục đang chọn |
+| `--clean [--rules …] [--mode …] [--dry-run] --yes` | Dọn. **Thiếu `--yes` chỉ in kế hoạch** (mã thoát 3) |
+| `--auto [--if-free-below <N>]` | Dọn tự động (lịch): chỉ mục An toàn đang chọn; chỉ dọn khi ổ hệ thống còn dưới N% trống |
+| `--rules` | Danh sách quy tắc (`*` = đang chọn) |
+| `--explain <mã>` | Giải thích quy tắc: xoá gì, mức an toàn, cách tự dọn bằng tay |
+| `--paths <mã>` | Đường dẫn thật của quy tắc trên máy này |
+| `--history` | Lịch sử dọn |
+| `--undo <mã lần dọn>` | Trả các tệp đang cách ly về chỗ cũ |
+| `--quarantine` | Các lần dọn còn tệp trong cách ly |
+| `--purge <mã lần dọn>` · `--purge expired` | Xả cách ly (xoá hẳn) một lần dọn · mọi lần đã quá hạn |
+| `--zalo` | Dữ liệu Zalo PC: thư mục, tài khoản, dung lượng |
+| `--move-zalo <thư mục> --to <thư mục ổ khác>` | Chuyển dữ liệu Zalo sang ổ khác (junction, Windows) |
+| `--unmove-zalo <thư mục>` | Đưa dữ liệu Zalo về chỗ cũ |
+| `--ai` · `--ai-dups` | Kho model AI · tìm model trùng |
+| `--ai-dedup --yes` | Gộp model trùng bằng hard link (PRO) |
+| `--outdated` · `--upgrade <Id>` | Phần mềm có bản mới (winget / apt / Homebrew) · cập nhật một gói |
+| `--schedule install\|remove\|status` | Lịch dọn tự động (PRO) theo Cài đặt |
+| `--rules-json` · `--update-rules` | In bộ quy tắc đang dùng · tải bộ quy tắc mới |
+| `--mcp` · `--mcp-config` | Máy chủ MCP (stdio) cho trợ lý AI · in cấu hình mẫu |
+| `--capabilities` · `--find-app tfa\|tnk\|tva` | tKit Link: khả năng nhận lệnh · tìm app tinsoftware khác |
+| `--license` · `--machine-id` · `--activate <mã>` · `--deactivate` | Bản quyền Pro |
+| `--version` · `--check-update` | Phiên bản · kiểm tra bản mới |
+
+## 2. Tùy chọn khi dọn
+
+- `--rules` nhận **mã quy tắc** (`win.temp`, `br.chrome`) hoặc **mã nhóm** (`system`, `browser`, `apps`, `ai`, `dev`, `server`),
+  cách nhau dấu phẩy.
+- `--mode risk` (mặc định – An toàn xoá hẳn, Cân nhắc / Chuyên gia vào cách ly) · `quarantine` (luôn cách ly) · `recycle` (Thùng
+  rác) · `delete` (xoá hẳn).
+- `--safe-only` – chỉ mục An toàn. `--dry-run` – in từng tệp sẽ dọn, không xoá.
+- Mục của ứng dụng đang mở, mục cần quyền quản trị khi không chạy bằng quyền quản trị: tự bỏ qua, in lý do.
+
+## 3. Ví dụ
+
+```
+tCleanKit-cli --scan
+tCleanKit-cli --scan --rules browser,ai --json > rac.json
+tCleanKit-cli --clean --rules win.temp,br.chrome --yes
+tCleanKit-cli --clean --mode quarantine --yes
+tCleanKit-cli --history
+tCleanKit-cli --undo 20261215-093000
+tCleanKit-cli --purge expired
+tCleanKit-cli --explain win.component
+```
+
+Máy chủ RDS (chạy bằng quyền quản trị, cần PRO):
+
+```
+tCleanKit-cli --clean --rules server --mode quarantine --yes
+```
+
+## 4. Mã thoát
+
+| Mã | Ý nghĩa |
+|---|---|
+| 0 | Xong |
+| 1 | Lỗi |
+| 2 | Sai cách dùng |
+| 3 | Cần `--yes` (đã in kế hoạch, chưa dọn) |
+| 4 | Tính năng PRO đang khoá |
+
+## 5. English summary
+
+`tCleanKit-cli --scan` scans (read-only). `--clean --yes` cleans the selected rules (`--rules` takes rule or group ids; without
+`--yes` it only prints the plan and exits 3). `--mode risk|quarantine|recycle|delete`, `--safe-only`, `--dry-run`. `--history`,
+`--undo <run>`, `--purge <run>|expired`. `--zalo`, `--move-zalo <dir> --to <dir>`, `--ai`, `--ai-dups`, `--ai-dedup --yes` (Pro),
+`--outdated`, `--upgrade <id>`, `--schedule install|remove|status` (Pro), `--mcp`. Exit codes: 0 ok, 1 error, 2 usage, 3 needs
+`--yes`, 4 Pro locked.
