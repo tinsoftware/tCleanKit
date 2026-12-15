@@ -1,0 +1,60 @@
+/* tCleanKit web – cùng bộ màu, khung trang với bản web tFolderAudit / tNetKit / tVideoAuto */
+:root{--c:#2563eb;--btn:#2563eb;--bg:#f6f8fb;--card:#fff;--ink:#0f172a;--muted:#5b6474;--line:#dfe5ee;--soft:#eef2f7;--ok:#3E8C66;--warn:#b45309;--err:#c81e1e;--t:#F87171;--brand:#3d9bff;color-scheme:light}
+:root[data-theme=dark]{--c:#60a5fa;--btn:#2563eb;--bg:#0b1220;--card:#121a2b;--ink:#e6ecf5;--muted:#9aa6b8;--line:#243049;--soft:#1a2438;--ok:#5fbf8f;--warn:#f59e0b;--err:#f87171;--t:#FDE047;color-scheme:dark}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Exo 2",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-wrap:break-word}
+h1,h2,h3,.brand,.btn,.badge,.seg button{font-family:"Chakra Petch","Exo 2",system-ui,sans-serif}a{color:var(--c)}[hidden]{display:none!important}
+.ic{width:18px;height:18px;flex:none;vertical-align:-3px}
+code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;font-size:.9em}
+header{display:flex;align-items:center;gap:10px;max-width:1080px;margin:0 auto;padding:14px 16px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);font-weight:700;font-size:22px;line-height:1}
+.brand img{width:38px;height:38px}.brand b{color:var(--t)}.brand i{font-style:normal;color:var(--brand)}.brand small{display:block;font:500 12px "Exo 2",sans-serif;color:var(--muted);margin-top:3px}
+.eco-ics{display:flex;gap:6px;margin-left:auto}.eco-ic{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none;cursor:pointer;padding:0}.eco-ic:hover{border-color:var(--c)}
+main{max-width:1080px;margin:0 auto;padding:8px 16px 32px}
+h1{font-size:30px;margin:18px 0 6px;line-height:1.25}.lead{color:var(--muted);margin:0 0 16px}
+h2{display:flex;gap:8px;align-items:center;font-size:21px;margin:26px 0 8px}h2 .ic{width:22px;height:22px;color:var(--c)}
+.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;min-width:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--line);border-radius:12px;padding:10px 16px;font-weight:700;font-size:15px;letter-spacing:.3px;background:var(--card);color:var(--ink);cursor:pointer;text-decoration:none;white-space:nowrap;text-transform:uppercase}
+.btn.pri{background:var(--btn);border-color:var(--btn);color:#fff}.btn.pri:hover{filter:brightness(1.08)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.note{color:var(--muted);font-size:14px}
+/* tìm nhanh */
+.find{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:12px;position:sticky;top:6px;z-index:5;box-shadow:0 4px 18px rgb(15 23 42/.06)}
+.q{display:flex;align-items:center;gap:8px;flex:1 1 280px;min-width:0;border:1px solid var(--line);border-radius:12px;padding:0 12px;background:var(--bg)}.q .ic{color:var(--muted)}
+.q:focus-within{outline:2px solid var(--c);outline-offset:-1px}.q input{flex:1;min-width:0;border:0;background:none;color:var(--ink);font:inherit;padding:10px 0;outline:none}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:12px;overflow:hidden;flex:none;max-width:100%}.seg button{border:0;background:var(--card);color:var(--muted);padding:9px 14px;font-weight:600;font-size:14px;cursor:pointer}
+.seg button+button{border-left:1px solid var(--line)}.seg button.on{background:var(--btn);color:#fff}
+.nohit{margin:14px 2px}
+/* nhóm + thẻ mục */
+.part>h2{font-size:24px;margin-top:30px}
+.grp h3{display:flex;gap:8px;align-items:center;font-size:18px;margin:22px 0 4px}.grp h3 .ic{color:var(--c)}.grp h3 small{font:600 13px "Exo 2",sans-serif;color:var(--muted);background:var(--soft);border-radius:99px;padding:1px 9px}
+.grp>.note{margin:0 0 8px}
+.items{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px;margin-top:8px}
+.item{display:flex;flex-direction:column;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;text-decoration:none;color:var(--ink);min-width:0;transition:border-color .15s,transform .15s}
+.item:hover{border-color:var(--c);transform:translateY(-1px)}
+.it-h{display:flex;gap:8px;align-items:flex-start;justify-content:space-between}.it-h b{font-weight:600;line-height:1.35}
+.it-d{color:var(--muted);font-size:14px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto}
+.tag{display:inline-block;font-size:12px;color:var(--muted);background:var(--soft);border-radius:99px;padding:1px 9px}
+.badge{flex:none;display:inline-flex;gap:5px;align-items:center;font-size:12px;font-weight:600;border-radius:99px;padding:2px 9px;white-space:nowrap}.badge .ic{width:14px;height:14px;vertical-align:0}
+.badge.r0,.badge.l-remove{color:var(--ok);background:color-mix(in srgb,var(--ok) 13%,transparent)}
+.badge.r1,.badge.l-consider{color:var(--warn);background:color-mix(in srgb,var(--warn) 13%,transparent)}
+.badge.r2{color:var(--err);background:color-mix(in srgb,var(--err) 12%,transparent)}
+.badge.l-keep{color:var(--muted);background:var(--soft)}
+.legend{display:grid;gap:6px;margin:10px 0 4px;font-size:14px;color:var(--muted)}.legend span{display:flex;gap:8px;align-items:baseline}
+/* trang một mục */
+.crumbs{font-size:14px;color:var(--muted);margin:10px 0 0}.crumbs a{color:var(--muted)}
+.doc h1{margin-top:2px}.doc h2{font-size:19px;margin:22px 0 6px}
+.meta{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}
+.riskd{display:flex;gap:8px;align-items:flex-start;background:var(--soft);border-radius:10px;padding:10px 12px}.riskd .ic{margin-top:2px}
+.paths{list-style:none;padding:0;margin:0;display:grid;gap:4px}.paths code{display:block;background:var(--soft);border-radius:8px;padding:6px 10px;word-break:break-all}
+.how{white-space:pre-line;margin:0}
+.steps{padding-left:22px;margin:0}.steps li{margin:0 0 8px}
+pre.code{position:relative;background:#0f172a;color:#e2e8f0;border-radius:10px;padding:12px 14px;padding-right:96px;overflow-x:auto;white-space:pre-wrap;word-break:break-all;margin:8px 0}
+.cp{position:absolute;top:8px;right:8px;display:inline-flex;gap:5px;align-items:center;border:1px solid #334155;background:#1e293b;color:#e2e8f0;border-radius:8px;padding:4px 9px;font:600 12px "Exo 2",sans-serif;cursor:pointer}.cp .ic{width:14px;height:14px}
+.doc ul:not(.paths){padding-left:20px;margin:0}
+/* bản máy tính, hỏi đáp, chân trang */
+.desk{margin-top:28px}.desk h2{font-size:19px;margin:0 0 8px}.desk ul{margin:0 0 4px;padding-left:20px;color:var(--muted)}
+.faq{margin-top:26px}.faq h2{font-size:22px;margin:0 0 10px}.faq details{margin-bottom:8px;padding:12px 16px}.faq summary{cursor:pointer;font-weight:600}.faq details p{margin:8px 0 0;color:var(--muted)}
+.plat{margin:12px 0 0}.zone{margin:16px 0}
+footer{max-width:1080px;margin:0 auto;padding:16px;border-top:1px solid var(--line);color:var(--muted);font-size:13px;text-align:center}footer a{color:var(--muted)}footer small{font-size:12px}
+@media (max-width:560px){h1{font-size:24px}.brand{font-size:19px}.part>h2{font-size:20px}.box{padding:12px}.items{grid-template-columns:1fr}.find{position:static}.seg{width:100%}.seg button{flex:1;padding:9px 6px}}

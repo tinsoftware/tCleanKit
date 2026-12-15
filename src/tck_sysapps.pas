@@ -20,6 +20,7 @@ type
   TSysLevel = (slRemove, slConsider, slKeep, slOther);
 
   TSysAppDef = record
+    Id: string;          // mã trang (bản web: /go/<id>)
     Pattern: string;     // tên gói (Name của Get-AppxPackage), chữ thường, có * – mục đầu tiên khớp thắng
     Name: string;        // tên hiển thị
     Level: TSysLevel;
@@ -29,7 +30,7 @@ type
 
   TSysApp = record
     PkgName, FullName, Family, Version, Publisher, Location, Signature: string;
-    Name, Why: string;
+    Id, Name, Why: string;
     Level: TSysLevel;
     InCatalog, NonRemovable, Removed: Boolean;
     Bytes: Int64;        // thư mục cài đặt + dữ liệu (%LOCALAPPDATA%\Packages\<họ gói>); -1 = không đo được
@@ -64,168 +65,102 @@ function StartupSettingsUrl: string;
 implementation
 
 uses
-  StrUtils, tck_i18n, tck_sys, tck_rules, tck_appsize, tck_relocate, tck_model
+  StrUtils, fpjson, jsonparser, tck_i18n, tck_sys, tck_rules, tck_appsize, tck_relocate, tck_model, tck_assets
   {$IFDEF WINDOWS}, Windows, Registry{$ENDIF};
 
-procedure Add(var L: TSysAppDefs; const Pattern, Name: string; Level: TSysLevel; const Why: string);
 var
-  n: Integer;
+  GCat: TSysAppDefs;
+  GCatLang: string;
+
+function LevelOf(const S: string): TSysLevel;
 begin
-  n := Length(L);
-  SetLength(L, n + 1);
-  L[n].Pattern := Pattern;
-  L[n].Name := Name;
-  L[n].Level := Level;
-  L[n].Why := Why;
+  if S = 'remove' then   {noi18n}
+    Result := slRemove
+  else if S = 'consider' then   {noi18n}
+    Result := slConsider
+  else
+    Result := slKeep;
+end;
+
+{ data/sysapps.json – nhúng SYSAPPS_JSON (scripts/build-assets.sh); DataDir/sysapps.json (nếu có) ưu tiên }
+function CatalogJson: string;
+var
+  rs: TStream;
+  ss: TStringStream;
+  fn: string;
+begin
+  Result := '';
+  fn := IncludeTrailingPathDelimiter(DataDir) + 'sysapps.json';   {noi18n}
+  ss := TStringStream.Create('');
+  try
+    if FileExists(fn) then
+      try
+        ss.LoadFromFile(fn);
+        Result := ss.DataString;
+      except
+        Result := '';
+      end;
+    if Result = '' then
+    begin
+      rs := ResStream('SYSAPPS_JSON');   {noi18n}
+      if rs <> nil then
+        try
+          ss.Size := 0;
+          ss.CopyFrom(rs, 0);
+          Result := ss.DataString;
+        finally
+          rs.Free;
+        end;
+    end;
+  finally
+    ss.Free;
+  end;
 end;
 
 function SysAppCatalog: TSysAppDefs;
 var
-  wBing, wPromo, wMaybe, wAv, wOem, wDriver, wCodec, wCore, wXbox, wXboxCore, wTool, wGone: string;
+  j: TJSONData;
+  arr, m: TJSONArray;
+  o: TJSONObject;
+  i, k, n: Integer;
+  vi: Boolean;
 begin
-  Result := nil;
-  wBing := _('Lấy tin từ Internet, hay chạy nền và hiện thông báo – xem trên trình duyệt cũng được.');
-  wPromo := _('Ứng dụng quảng cáo cài sẵn theo máy – gỡ nếu không dùng; muốn dùng lại thì cài từ Microsoft Store.');
-  wMaybe := _('Có thể được cài sẵn để quảng cáo, cũng có thể bạn tự cài – gỡ thì mất đăng nhập và tệp tải về trong ứng dụng.');
-  wAv := _('Bản dùng thử cài sẵn theo máy. Windows đã có Bảo mật Windows (Microsoft Defender); chỉ nên dùng một phần mềm diệt virus. Bản đầy đủ gỡ ở Phần mềm › Đã cài đặt.');
-  wOem := _('Công cụ của hãng máy: cập nhật driver / BIOS, chế độ pin, bảo hành – trên laptop nên giữ, trừ khi bạn chắc không dùng.');
-  wDriver := _('Bảng điều khiển đi kèm driver (âm thanh, đồ hoạ, bàn di chuột) – gỡ có thể mất tuỳ chỉnh âm thanh / màn hình.');
-  wCodec := _('Bộ giải mã ảnh / video (HEIF, HEVC, WebP, AV1…) – gỡ thì Ảnh, trình phát, trình duyệt không mở được loại tệp đó.');
-  wCore := _('Thành phần của Windows – gỡ có thể làm hỏng tính năng khác.');
-  wXbox := _('Cần cho game từ Microsoft Store / Game Pass và ghi hình màn hình (Win+G). Không chơi game thì gỡ được.');
-  wXboxCore := _('Đăng nhập Xbox cho game Microsoft Store / Game Pass – gỡ làm các game đó không chạy.');
-  wTool := _('Công cụ nhỏ của Windows, chiếm ít chỗ – chỉ gỡ nếu chắc chắn không dùng.');
-  wGone := _('Microsoft đã ngừng ứng dụng này – gỡ không ảnh hưởng gì.');
-
-  // nên giữ – đặt trước các mẫu chung
-  Add(Result, 'microsoft.windowsstore', 'Microsoft Store', slKeep, _('Cần để cài, cập nhật ứng dụng – và để cài lại ứng dụng đã gỡ.'));   {noi18n}
-  Add(Result, 'microsoft.storepurchaseapp', 'Store Purchase App', slKeep, wCore);   {noi18n}
-  Add(Result, 'microsoft.desktopappinstaller', _('Trình cài ứng dụng (App Installer, winget)'), slKeep,
-    _('Chứa winget – thẻ Phần mềm › Cập nhật và việc cài .msix cần tới.'));
-  Add(Result, 'microsoft.sechealthui', _('Bảo mật Windows'), slKeep, _('Giao diện của Microsoft Defender – không gỡ.'));
-  Add(Result, 'microsoft.xboxidentityprovider', 'Xbox Identity Provider', slKeep, wXboxCore);   {noi18n}
-  Add(Result, 'microsoft.gamingservices', 'Gaming Services', slKeep, wXboxCore);   {noi18n}
-  Add(Result, 'microsoft.*extension*', _('Bộ giải mã ảnh / video'), slKeep, wCodec);
-  Add(Result, 'microsoft.winget.source', 'winget source', slKeep, wCore);   {noi18n}
-  Add(Result, 'microsoft.languageexperiencepack*', _('Gói ngôn ngữ Windows'), slKeep, _('Ngôn ngữ hiển thị của Windows – gỡ thì mất ngôn ngữ đó.'));
-  Add(Result, 'microsoft.microsoftedge*', 'Microsoft Edge', slKeep, wCore);   {noi18n}
-  Add(Result, 'microsoft.windowsappruntime*', 'Windows App Runtime', slKeep, wCore);   {noi18n}
-  Add(Result, 'microsoft.applicationcompatibilityenhancements', 'Application Compatibility Enhancements', slKeep, wCore);   {noi18n}
-  Add(Result, 'microsoftcorporationii.windowssubsystemforlinux', 'Windows Subsystem for Linux', slKeep,   {noi18n}
-    _('Chạy Linux trong Windows – gỡ thì mất các bản Linux đã cài trong đó.'));
-  Add(Result, 'realtek*', _('Bảng điều khiển âm thanh Realtek'), slKeep, wDriver);
-  Add(Result, '*realtekaudio*', _('Bảng điều khiển âm thanh Realtek'), slKeep, wDriver);
-  Add(Result, 'dolbylaboratories.*', 'Dolby Audio', slKeep, wDriver);   {noi18n}
-  Add(Result, '*wavesaudio*', 'Waves MaxxAudio', slKeep, wDriver);   {noi18n}
-  Add(Result, 'nvidiacorp.*', 'NVIDIA Control Panel', slKeep, wDriver);   {noi18n}
-  Add(Result, 'appup.intelgraphicsexperience', 'Intel Graphics Command Center', slKeep, wDriver);   {noi18n}
-  Add(Result, 'appup.intel*', _('Công cụ Intel'), slKeep, wDriver);
-  Add(Result, 'advancedmicrodevicesinc*', 'AMD Radeon Software', slKeep, wDriver);   {noi18n}
-  Add(Result, '*synaptics*', _('Bàn di chuột Synaptics'), slKeep, wDriver);
-  Add(Result, '*elantech*', _('Bàn di chuột ELAN'), slKeep, wDriver);
-
-  // gỡ được
-  Add(Result, 'clipchamp.clipchamp', 'Clipchamp', slRemove, _('Trình dựng video cài sẵn – dùng trình dựng khác thì gỡ được.'));   {noi18n}
-  Add(Result, 'microsoft.bingnews', 'Microsoft News', slRemove, wBing);   {noi18n}
-  Add(Result, 'microsoft.bingweather', 'MSN Weather', slRemove, wBing);   {noi18n}
-  Add(Result, 'microsoft.bingfinance', 'MSN Money', slRemove, wBing);   {noi18n}
-  Add(Result, 'microsoft.bingsports', 'MSN Sports', slRemove, wBing);   {noi18n}
-  Add(Result, 'microsoft.bingsearch', 'Bing Search', slRemove, wBing);   {noi18n}
-  Add(Result, 'microsoft.microsoftsolitairecollection', 'Microsoft Solitaire Collection', slRemove,   {noi18n}
-    _('Trò chơi bài cài sẵn, có quảng cáo.'));
-  Add(Result, 'microsoft.getstarted', 'Tips', slRemove, _('Giới thiệu tính năng Windows – gỡ không ảnh hưởng gì.'));   {noi18n}
-  Add(Result, 'microsoft.gethelp', 'Get Help', slRemove, _('Hỏi đáp hỗ trợ của Microsoft – xem trên web cũng được.'));   {noi18n}
-  Add(Result, 'microsoft.windowsfeedbackhub', 'Feedback Hub', slRemove, _('Gửi góp ý cho Microsoft – người dùng thường không cần.'));   {noi18n}
-  Add(Result, 'microsoftteams', _('Microsoft Teams (cá nhân)'), slRemove,
-    _('Teams bản cá nhân đi kèm Windows 11 – không phải Teams cơ quan / trường học.'));
-  Add(Result, 'microsoft.microsoftofficehub', _('Microsoft 365 (lối vào)'), slRemove,
-    _('Chỉ là lối vào / quảng cáo Microsoft 365 – không phải Word, Excel đã cài.'));
-  Add(Result, 'microsoft.skypeapp', 'Skype', slRemove, wGone);   {noi18n}
-  Add(Result, 'microsoft.549981c3f5f10', 'Cortana', slRemove, wGone);   {noi18n}
-  Add(Result, 'microsoft.mspaint', 'Paint 3D', slRemove, wGone);   {noi18n}
-  Add(Result, 'microsoft.microsoft3dviewer', '3D Viewer', slRemove, wGone);   {noi18n}
-  Add(Result, 'microsoft.print3d', 'Print 3D', slRemove, wGone);   {noi18n}
-  Add(Result, 'microsoft.3dbuilder', '3D Builder', slRemove, wGone);   {noi18n}
-  Add(Result, 'microsoft.mixedreality.portal', 'Mixed Reality Portal', slRemove, wGone);   {noi18n}
-  Add(Result, 'microsoft.windows.devhome', 'Dev Home', slRemove, wGone);   {noi18n}
-  Add(Result, 'microsoft.messaging', 'Messaging', slRemove, wGone);   {noi18n}
-  Add(Result, 'microsoft.oneconnect', 'Mobile Plans', slRemove, _('Mua gói dữ liệu di động – máy không có SIM thì không cần.'));   {noi18n}
-  Add(Result, 'microsoft.people', 'People', slRemove, _('Danh bạ đồng bộ tài khoản Microsoft – gỡ không mất danh bạ.'));   {noi18n}
-  Add(Result, 'microsoft.windowsmaps', 'Maps', slRemove, _('Bản đồ ngoại tuyến – dùng bản đồ trên web thì gỡ được.'));   {noi18n}
-  Add(Result, 'microsoft.zunevideo', 'Movies & TV', slRemove, _('Trình xem phim cũ – Windows có Media Player thay thế.'));   {noi18n}
-  Add(Result, 'microsoft.powerautomatedesktop', 'Power Automate', slRemove, _('Tự động hoá thao tác – không dùng thì gỡ được.'));   {noi18n}
-  Add(Result, 'king.com.*', 'Candy Crush / King', slRemove, wPromo);   {noi18n}
-  Add(Result, '*candycrush*', 'Candy Crush', slRemove, wPromo);   {noi18n}
-  Add(Result, '*.disney*', 'Disney+', slRemove, wPromo);   {noi18n}
-  Add(Result, 'amazonvideo.primevideo', 'Prime Video', slRemove, wPromo);   {noi18n}
-  Add(Result, '*.adobephotoshopexpress', 'Photoshop Express', slRemove, wPromo);   {noi18n}
-  Add(Result, '*.picsart*', 'Picsart', slRemove, wPromo);   {noi18n}
-  Add(Result, '*hulu*', 'Hulu', slRemove, wPromo);   {noi18n}
-  Add(Result, '*mcafee*', 'McAfee', slRemove, wAv);   {noi18n}
-  Add(Result, '*norton*', 'Norton', slRemove, wAv);   {noi18n}
-
-  // cân nhắc
-  Add(Result, 'mstteams', _('Microsoft Teams (mới)'), slConsider, _('Có thể đang dùng cho cơ quan / trường học – hỏi người quản trị trước khi gỡ.'));
-  Add(Result, 'microsoft.gamingapp', 'Xbox', slConsider, wXbox);   {noi18n}
-  Add(Result, 'microsoft.xboxgamingoverlay', 'Xbox Game Bar', slConsider, wXbox);   {noi18n}
-  Add(Result, 'microsoft.xbox*', _('Xbox (thành phần)'), slConsider, wXbox);
-  Add(Result, 'microsoft.copilot', 'Copilot', slConsider, _('Trợ lý AI của Microsoft – không dùng thì gỡ được; phím Copilot trên bàn phím sẽ không mở gì.'));   {noi18n}
-  Add(Result, 'microsoft.windows.ai.copilot*', 'Copilot', slConsider, _('Trợ lý AI của Microsoft – không dùng thì gỡ được; phím Copilot trên bàn phím sẽ không mở gì.'));   {noi18n}
-  Add(Result, 'microsoft.outlookforwindows', _('Outlook (mới)'), slConsider,
-    _('Thư lưu trên máy chủ, gỡ không mất thư – nhưng nếu đây là ứng dụng thư bạn đang dùng thì giữ.'));
-  Add(Result, 'microsoft.windowscommunicationsapps', _('Thư & Lịch (cũ)'), slConsider,
-    _('Microsoft đã ngừng – nếu còn dùng để đọc thư thì chuyển sang Outlook trước khi gỡ.'));
-  Add(Result, 'microsoft.yourphone', 'Phone Link', slConsider, _('Nối điện thoại để nhắn tin, xem ảnh trên máy tính – không dùng thì gỡ được.'));   {noi18n}
-  Add(Result, 'microsoft.todos', 'Microsoft To Do', slConsider, _('Việc cần làm lưu trên tài khoản Microsoft – gỡ không mất dữ liệu.'));   {noi18n}
-  Add(Result, 'microsoft.microsoftstickynotes', 'Sticky Notes', slConsider, _('Ghi chú đồng bộ tài khoản Microsoft – kiểm tra đã đồng bộ trước khi gỡ.'));   {noi18n}
-  Add(Result, 'microsoft.onedrivesync', 'OneDrive', slConsider, _('Gỡ thì tệp không còn đồng bộ lên đám mây – tệp "chỉ trên mạng" phải tải về máy trước.'));   {noi18n}
-  Add(Result, 'microsoftwindows.client.webexperience', 'Widgets', slConsider,   {noi18n}
-    _('Bảng tin tức, thời tiết (Win+W), chạy nền – gỡ thì nút Tiện ích trên thanh tác vụ không còn.'));
-  Add(Result, 'microsoft.zunemusic', 'Media Player', slConsider, _('Trình phát nhạc / video mặc định – gỡ thì cần trình phát khác (VD VLC).'));   {noi18n}
-  Add(Result, 'microsoft.windows.photos', 'Photos', slConsider, _('Trình xem ảnh mặc định – gỡ thì cần trình xem ảnh khác.'));   {noi18n}
-  Add(Result, 'microsoft.windowscamera', 'Camera', slConsider, wTool);   {noi18n}
-  Add(Result, 'microsoft.windowsalarms', 'Clock', slConsider, wTool);   {noi18n}
-  Add(Result, 'microsoft.windowssoundrecorder', 'Sound Recorder', slConsider, wTool);   {noi18n}
-  Add(Result, 'microsoft.windowscalculator', 'Calculator', slConsider, wTool);   {noi18n}
-  Add(Result, 'microsoft.windowsnotepad', 'Notepad', slConsider, wTool);   {noi18n}
-  Add(Result, 'microsoft.paint', 'Paint', slConsider, wTool);   {noi18n}
-  Add(Result, 'microsoft.screensketch', 'Snipping Tool', slConsider, wTool);   {noi18n}
-  Add(Result, 'microsoft.windowsterminal', 'Terminal', slConsider, wTool);   {noi18n}
-  Add(Result, 'microsoftcorporationii.quickassist', 'Quick Assist', slConsider,   {noi18n}
-    _('Để người khác hỗ trợ từ xa – nên giữ nếu có người hay giúp bạn sửa máy.'));
-  Add(Result, 'microsoftcorporationii.microsoftfamily', 'Microsoft Family', slConsider,   {noi18n}
-    _('Quản lý thời gian dùng máy của trẻ – giữ nếu gia đình đang dùng.'));
-  Add(Result, 'spotifyab.spotifymusic', 'Spotify', slConsider, wMaybe);   {noi18n}
-  Add(Result, '4df9e0f8.netflix', 'Netflix', slConsider, wMaybe);   {noi18n}
-  Add(Result, '*tiktok*', 'TikTok', slConsider, wMaybe);   {noi18n}
-  Add(Result, 'facebook.*', 'Facebook / Messenger', slConsider, wMaybe);   {noi18n}
-  Add(Result, '*instagram*', 'Instagram', slConsider, wMaybe);   {noi18n}
-  Add(Result, '*whatsapp*', 'WhatsApp', slConsider, wMaybe);   {noi18n}
-  Add(Result, '7ee7776c.linkedinforwindows', 'LinkedIn', slConsider, wMaybe);   {noi18n}
-  Add(Result, 'dellinc.*', _('Công cụ Dell'), slConsider, wOem);
-  Add(Result, 'ad2f1837.*', _('Công cụ HP'), slConsider, wOem);
-  Add(Result, 'e046963f.*', _('Công cụ Lenovo'), slConsider, wOem);
-  Add(Result, 'b9eced6f.*', _('Công cụ ASUS'), slConsider, wOem);
-  Add(Result, 'acerincorporated.*', _('Công cụ Acer'), slConsider, wOem);
-  Add(Result, '*msi.*', _('Công cụ MSI'), slConsider, wOem);
-
-  // thành phần Windows (mẫu chung – để cuối)
-  Add(Result, 'microsoft.windows.*', _('Thành phần Windows'), slKeep, wCore);
-  Add(Result, 'microsoftwindows.*', _('Thành phần Windows'), slKeep, wCore);
-  Add(Result, 'windows.*', _('Thành phần Windows'), slKeep, wCore);
-  Add(Result, 'microsoft.aad.*', _('Thành phần Windows'), slKeep, wCore);
-  Add(Result, 'microsoft.accountscontrol', _('Thành phần Windows'), slKeep, wCore);
-  Add(Result, 'microsoft.ecapp', _('Thành phần Windows'), slKeep, wCore);
-  Add(Result, 'microsoft.lockapp', _('Thành phần Windows'), slKeep, wCore);
-  Add(Result, 'microsoft.creddialoghost', _('Thành phần Windows'), slKeep, wCore);
-  Add(Result, 'microsoft.asynctextservice', _('Thành phần Windows'), slKeep, wCore);
-  Add(Result, 'microsoft.bioenrollment', _('Thành phần Windows'), slKeep, wCore);
-  Add(Result, 'microsoft.win32webviewhost', _('Thành phần Windows'), slKeep, wCore);
-  Add(Result, 'microsoft.ui.xaml*', _('Thành phần Windows'), slKeep, wCore);
-  Add(Result, 'microsoft.vclibs*', _('Thành phần Windows'), slKeep, wCore);
-  Add(Result, 'microsoft.net.*', _('Thành phần Windows'), slKeep, wCore);
-  Add(Result, 'microsoft.services.store.engagement', _('Thành phần Windows'), slKeep, wCore);
-  Add(Result, 'ncsiuwpapp', _('Thành phần Windows'), slKeep, wCore);   {noi18n}
+  if (GCat <> nil) and (GCatLang = CurLang) then
+    Exit(GCat);
+  GCat := nil;
+  GCatLang := CurLang;
+  vi := IsVi;
+  try
+    j := GetJSON(CatalogJson);
+  except
+    j := nil;
+  end;
+  if j = nil then
+    Exit(GCat);
+  try
+    if (j.JSONType = jtObject) and (TJSONObject(j).Find('apps', arr)) then
+      for i := 0 to arr.Count - 1 do
+      begin
+        if arr[i].JSONType <> jtObject then
+          Continue;
+        o := TJSONObject(arr[i]);
+        if not o.Find('match', m) then
+          Continue;
+        for k := 0 to m.Count - 1 do
+        begin
+          n := Length(GCat);
+          SetLength(GCat, n + 1);
+          GCat[n].Id := o.Get('id', '');
+          GCat[n].Pattern := LowerCase(m[k].AsString);
+          GCat[n].Name := IfThen(vi, o.Get('vi', ''), o.Get('en', o.Get('vi', '')));
+          GCat[n].Level := LevelOf(o.Get('level', ''));
+          GCat[n].Why := IfThen(vi, o.Get('why_vi', ''), o.Get('why_en', o.Get('why_vi', '')));
+        end;
+      end;
+  finally
+    j.Free;
+  end;
+  Result := GCat;
 end;
 
 function SysLevelName(L: TSysLevel): string;
@@ -269,6 +204,7 @@ begin
     if WildMatch(n, Cat[i].Pattern) then
     begin
       A.InCatalog := True;
+      A.Id := Cat[i].Id;
       A.Level := Cat[i].Level;
       A.Why := Cat[i].Why;
       A.Name := Cat[i].Name;

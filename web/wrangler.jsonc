@@ -1,0 +1,16 @@
+// tCleanKit – bản web (cùng khung bản web tFolderAudit / tNetKit). Triển khai: Cloudflare Workers Builds nối repo tinsoftware/tCleanKit,
+// thư mục gốc web/, lệnh triển khai "npx wrangler deploy" (mỗi lần đẩy lên main). Tên Worker phải trùng Worker đã tạo trên Cloudflare.
+// Không cần khoá bí mật hay binding. Dữ liệu (bộ quy tắc, danh mục ứng dụng cài sẵn) nằm sẵn trong src/data.js – node scripts/sync-data.mjs.
+{
+  "$schema": "https://unpkg.com/wrangler/config-schema.json",
+  "name": "tcleankit",
+  "main": "src/worker.js",
+  "compatibility_date": "2025-11-01",
+  "routes": [{ "pattern": "tcleankit.tinsoftware.net", "custom_domain": true }],
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": ["/", "/en", "/en/*", "/don-dep/*", "/co-nen-go/*", "/api/*", "/privacy", "/terms", "/robots.txt", "/sitemap.xml", "/ads.txt", "/llms.txt"]
+  },
+  "observability": { "enabled": true }
+}

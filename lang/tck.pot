@@ -1518,7 +1518,7 @@ msgstr ""
 msgid "Bản mới"
 msgstr ""
 
-#: src/tck_main.pas:1167 src/tck_sysapps.pas:667
+#: src/tck_main.pas:1167 src/tck_sysapps.pas:603
 msgid "Hệ thống"
 msgstr ""
 
@@ -2750,19 +2750,19 @@ msgstr ""
 msgid "Mục này ghi ở %s."
 msgstr ""
 
-#: src/tck_main.pas:4778 src/tck_main.pas:4779 src/tck_main.pas:4780 src/tck_sysapps.pas:652
+#: src/tck_main.pas:4778 src/tck_main.pas:4779 src/tck_main.pas:4780 src/tck_sysapps.pas:588
 msgid "Tài khoản này (Run)"
 msgstr ""
 
-#: src/tck_main.pas:4781 src/tck_sysapps.pas:654
+#: src/tck_main.pas:4781 src/tck_sysapps.pas:590
 msgid "Mọi tài khoản (Run, 32 bit)"
 msgstr ""
 
-#: src/tck_main.pas:4782 src/tck_main.pas:4783 src/tck_sysapps.pas:653
+#: src/tck_main.pas:4782 src/tck_main.pas:4783 src/tck_sysapps.pas:589
 msgid "Mọi tài khoản (Run)"
 msgstr ""
 
-#: src/tck_main.pas:4784 src/tck_sysapps.pas:656
+#: src/tck_main.pas:4784 src/tck_sysapps.pas:592
 msgid "Thư mục Startup (tài khoản này)"
 msgstr ""
 
@@ -3322,7 +3322,7 @@ msgstr ""
 msgid "An toàn"
 msgstr ""
 
-#: src/tck_rules.pas:393 src/tck_sysapps.pas:235
+#: src/tck_rules.pas:393 src/tck_sysapps.pas:170
 msgid "Cân nhắc"
 msgstr ""
 
@@ -3486,315 +3486,63 @@ msgstr ""
 msgid "Không ghi được mục khởi động cùng máy: "
 msgstr ""
 
-#: src/tck_sysapps.pas:87
-msgid "Lấy tin từ Internet, hay chạy nền và hiện thông báo – xem trên trình duyệt cũng được."
-msgstr ""
-
-#: src/tck_sysapps.pas:88
-msgid "Ứng dụng quảng cáo cài sẵn theo máy – gỡ nếu không dùng; muốn dùng lại thì cài từ Microsoft Store."
-msgstr ""
-
-#: src/tck_sysapps.pas:89
-msgid "Có thể được cài sẵn để quảng cáo, cũng có thể bạn tự cài – gỡ thì mất đăng nhập và tệp tải về trong ứng dụng."
-msgstr ""
-
-#: src/tck_sysapps.pas:90
-msgid "Bản dùng thử cài sẵn theo máy. Windows đã có Bảo mật Windows (Microsoft Defender); chỉ nên dùng một phần mềm diệt virus. Bản đầy đủ gỡ ở Phần mềm › Đã cài đặt."
-msgstr ""
-
-#: src/tck_sysapps.pas:91
-msgid "Công cụ của hãng máy: cập nhật driver / BIOS, chế độ pin, bảo hành – trên laptop nên giữ, trừ khi bạn chắc không dùng."
-msgstr ""
-
-#: src/tck_sysapps.pas:92
-msgid "Bảng điều khiển đi kèm driver (âm thanh, đồ hoạ, bàn di chuột) – gỡ có thể mất tuỳ chỉnh âm thanh / màn hình."
-msgstr ""
-
-#: src/tck_sysapps.pas:93
-msgid "Bộ giải mã ảnh / video (HEIF, HEVC, WebP, AV1…) – gỡ thì Ảnh, trình phát, trình duyệt không mở được loại tệp đó."
-msgstr ""
-
-#: src/tck_sysapps.pas:94
-msgid "Thành phần của Windows – gỡ có thể làm hỏng tính năng khác."
-msgstr ""
-
-#: src/tck_sysapps.pas:95
-msgid "Cần cho game từ Microsoft Store / Game Pass và ghi hình màn hình (Win+G). Không chơi game thì gỡ được."
-msgstr ""
-
-#: src/tck_sysapps.pas:96
-msgid "Đăng nhập Xbox cho game Microsoft Store / Game Pass – gỡ làm các game đó không chạy."
-msgstr ""
-
-#: src/tck_sysapps.pas:97
-msgid "Công cụ nhỏ của Windows, chiếm ít chỗ – chỉ gỡ nếu chắc chắn không dùng."
-msgstr ""
-
-#: src/tck_sysapps.pas:98
-msgid "Microsoft đã ngừng ứng dụng này – gỡ không ảnh hưởng gì."
-msgstr ""
-
-#: src/tck_sysapps.pas:101
-msgid "Cần để cài, cập nhật ứng dụng – và để cài lại ứng dụng đã gỡ."
-msgstr ""
-
-#: src/tck_sysapps.pas:103
-msgid "Trình cài ứng dụng (App Installer, winget)"
-msgstr ""
-
-#: src/tck_sysapps.pas:104
-msgid "Chứa winget – thẻ Phần mềm › Cập nhật và việc cài .msix cần tới."
-msgstr ""
-
-#: src/tck_sysapps.pas:105
-msgid "Bảo mật Windows"
-msgstr ""
-
-#: src/tck_sysapps.pas:105
-msgid "Giao diện của Microsoft Defender – không gỡ."
-msgstr ""
-
-#: src/tck_sysapps.pas:108
-msgid "Bộ giải mã ảnh / video"
-msgstr ""
-
-#: src/tck_sysapps.pas:110
-msgid "Gói ngôn ngữ Windows"
-msgstr ""
-
-#: src/tck_sysapps.pas:110
-msgid "Ngôn ngữ hiển thị của Windows – gỡ thì mất ngôn ngữ đó."
-msgstr ""
-
-#: src/tck_sysapps.pas:115
-msgid "Chạy Linux trong Windows – gỡ thì mất các bản Linux đã cài trong đó."
-msgstr ""
-
-#: src/tck_sysapps.pas:116 src/tck_sysapps.pas:117
-msgid "Bảng điều khiển âm thanh Realtek"
-msgstr ""
-
-#: src/tck_sysapps.pas:122
-msgid "Công cụ Intel"
-msgstr ""
-
-#: src/tck_sysapps.pas:124
-msgid "Bàn di chuột Synaptics"
-msgstr ""
-
-#: src/tck_sysapps.pas:125
-msgid "Bàn di chuột ELAN"
-msgstr ""
-
-#: src/tck_sysapps.pas:128
-msgid "Trình dựng video cài sẵn – dùng trình dựng khác thì gỡ được."
-msgstr ""
-
-#: src/tck_sysapps.pas:135
-msgid "Trò chơi bài cài sẵn, có quảng cáo."
-msgstr ""
-
-#: src/tck_sysapps.pas:136
-msgid "Giới thiệu tính năng Windows – gỡ không ảnh hưởng gì."
-msgstr ""
-
-#: src/tck_sysapps.pas:137
-msgid "Hỏi đáp hỗ trợ của Microsoft – xem trên web cũng được."
-msgstr ""
-
-#: src/tck_sysapps.pas:138
-msgid "Gửi góp ý cho Microsoft – người dùng thường không cần."
-msgstr ""
-
-#: src/tck_sysapps.pas:139
-msgid "Microsoft Teams (cá nhân)"
-msgstr ""
-
-#: src/tck_sysapps.pas:140
-msgid "Teams bản cá nhân đi kèm Windows 11 – không phải Teams cơ quan / trường học."
-msgstr ""
-
-#: src/tck_sysapps.pas:141
-msgid "Microsoft 365 (lối vào)"
-msgstr ""
-
-#: src/tck_sysapps.pas:142
-msgid "Chỉ là lối vào / quảng cáo Microsoft 365 – không phải Word, Excel đã cài."
-msgstr ""
-
-#: src/tck_sysapps.pas:152
-msgid "Mua gói dữ liệu di động – máy không có SIM thì không cần."
-msgstr ""
-
-#: src/tck_sysapps.pas:153
-msgid "Danh bạ đồng bộ tài khoản Microsoft – gỡ không mất danh bạ."
-msgstr ""
-
-#: src/tck_sysapps.pas:154
-msgid "Bản đồ ngoại tuyến – dùng bản đồ trên web thì gỡ được."
-msgstr ""
-
-#: src/tck_sysapps.pas:155
-msgid "Trình xem phim cũ – Windows có Media Player thay thế."
-msgstr ""
-
-#: src/tck_sysapps.pas:156
-msgid "Tự động hoá thao tác – không dùng thì gỡ được."
-msgstr ""
-
-#: src/tck_sysapps.pas:168
-msgid "Microsoft Teams (mới)"
-msgstr ""
-
-#: src/tck_sysapps.pas:168
-msgid "Có thể đang dùng cho cơ quan / trường học – hỏi người quản trị trước khi gỡ."
-msgstr ""
-
-#: src/tck_sysapps.pas:171
-msgid "Xbox (thành phần)"
-msgstr ""
-
-#: src/tck_sysapps.pas:172 src/tck_sysapps.pas:173
-msgid "Trợ lý AI của Microsoft – không dùng thì gỡ được; phím Copilot trên bàn phím sẽ không mở gì."
-msgstr ""
-
-#: src/tck_sysapps.pas:174
-msgid "Outlook (mới)"
-msgstr ""
-
-#: src/tck_sysapps.pas:175
-msgid "Thư lưu trên máy chủ, gỡ không mất thư – nhưng nếu đây là ứng dụng thư bạn đang dùng thì giữ."
-msgstr ""
-
-#: src/tck_sysapps.pas:176
-msgid "Thư & Lịch (cũ)"
-msgstr ""
-
-#: src/tck_sysapps.pas:177
-msgid "Microsoft đã ngừng – nếu còn dùng để đọc thư thì chuyển sang Outlook trước khi gỡ."
-msgstr ""
-
-#: src/tck_sysapps.pas:178
-msgid "Nối điện thoại để nhắn tin, xem ảnh trên máy tính – không dùng thì gỡ được."
-msgstr ""
-
-#: src/tck_sysapps.pas:179
-msgid "Việc cần làm lưu trên tài khoản Microsoft – gỡ không mất dữ liệu."
-msgstr ""
-
-#: src/tck_sysapps.pas:180
-msgid "Ghi chú đồng bộ tài khoản Microsoft – kiểm tra đã đồng bộ trước khi gỡ."
-msgstr ""
-
-#: src/tck_sysapps.pas:181
-msgid "Gỡ thì tệp không còn đồng bộ lên đám mây – tệp \"chỉ trên mạng\" phải tải về máy trước."
-msgstr ""
-
-#: src/tck_sysapps.pas:183
-msgid "Bảng tin tức, thời tiết (Win+W), chạy nền – gỡ thì nút Tiện ích trên thanh tác vụ không còn."
-msgstr ""
-
-#: src/tck_sysapps.pas:184
-msgid "Trình phát nhạc / video mặc định – gỡ thì cần trình phát khác (VD VLC)."
-msgstr ""
-
-#: src/tck_sysapps.pas:185
-msgid "Trình xem ảnh mặc định – gỡ thì cần trình xem ảnh khác."
-msgstr ""
-
-#: src/tck_sysapps.pas:195
-msgid "Để người khác hỗ trợ từ xa – nên giữ nếu có người hay giúp bạn sửa máy."
-msgstr ""
-
-#: src/tck_sysapps.pas:197
-msgid "Quản lý thời gian dùng máy của trẻ – giữ nếu gia đình đang dùng."
-msgstr ""
-
-#: src/tck_sysapps.pas:205
-msgid "Công cụ Dell"
-msgstr ""
-
-#: src/tck_sysapps.pas:206
-msgid "Công cụ HP"
-msgstr ""
-
-#: src/tck_sysapps.pas:207
-msgid "Công cụ Lenovo"
-msgstr ""
-
-#: src/tck_sysapps.pas:208
-msgid "Công cụ ASUS"
-msgstr ""
-
-#: src/tck_sysapps.pas:209
-msgid "Công cụ Acer"
-msgstr ""
-
-#: src/tck_sysapps.pas:210
-msgid "Công cụ MSI"
-msgstr ""
-
-#: src/tck_sysapps.pas:213 src/tck_sysapps.pas:214 src/tck_sysapps.pas:215 src/tck_sysapps.pas:216
-msgid "Thành phần Windows"
-msgstr ""
-
-#: src/tck_sysapps.pas:234
+#: src/tck_sysapps.pas:169
 msgid "Gỡ được"
 msgstr ""
 
-#: src/tck_sysapps.pas:236
+#: src/tck_sysapps.pas:171
 msgid "Nên giữ"
 msgstr ""
 
-#: src/tck_sysapps.pas:238
+#: src/tck_sysapps.pas:173
 msgid "Ngoài danh mục"
 msgstr ""
 
-#: src/tck_sysapps.pas:286
+#: src/tck_sysapps.pas:222
 msgid "Ứng dụng hệ thống ngoài danh mục của tCleanKit – giữ nguyên."
 msgstr ""
 
-#: src/tck_sysapps.pas:291
+#: src/tck_sysapps.pas:227
 msgid "Ngoài danh mục của tCleanKit – có thể do bạn hoặc hãng máy cài; tra cứu tên gói trước khi gỡ."
 msgstr ""
 
-#: src/tck_sysapps.pas:297
+#: src/tck_sysapps.pas:233
 msgid "Windows đánh dấu không gỡ được."
 msgstr ""
 
-#: src/tck_sysapps.pas:329
+#: src/tck_sysapps.pas:265
 msgid "Không tìm thấy PowerShell."
 msgstr ""
 
-#: src/tck_sysapps.pas:400
+#: src/tck_sysapps.pas:336
 msgid "PowerShell không đọc được danh sách ứng dụng."
 msgstr ""
 
-#: src/tck_sysapps.pas:471
+#: src/tck_sysapps.pas:407
 msgid "Ứng dụng này không nên gỡ."
 msgstr ""
 
-#: src/tck_sysapps.pas:476
+#: src/tck_sysapps.pas:412
 msgid "Tên gói không hợp lệ."
 msgstr ""
 
-#: src/tck_sysapps.pas:486
+#: src/tck_sysapps.pas:422
 msgid "Remove-AppxPackage trả mã %d."
 msgstr ""
 
-#: src/tck_sysapps.pas:493
+#: src/tck_sysapps.pas:429
 msgid "%s vẫn còn – Windows không cho gỡ ứng dụng này."
 msgstr ""
 
-#: src/tck_sysapps.pas:658
+#: src/tck_sysapps.pas:594
 msgid "Thư mục Startup (mọi tài khoản)"
 msgstr ""
 
-#: src/tck_sysapps.pas:666 src/tck_sysapps.pas:673
+#: src/tck_sysapps.pas:602 src/tck_sysapps.pas:609
 msgid "Tài khoản này"
 msgstr ""
 
-#: src/tck_sysapps.pas:674
+#: src/tck_sysapps.pas:610
 msgid "Mọi tài khoản"
 msgstr ""
 

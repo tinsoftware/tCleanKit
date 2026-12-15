@@ -74,7 +74,11 @@ jobs:
       - name: Hướng dẫn trong app khớp docs/*.md
         run: python3 scripts/gen_guide.py --check
       - name: Bộ quy tắc hợp lệ (data/rules.json)
-        run: python3 -c "import json; d=json.load(open('data/rules.json')); ids=[r['id'] for r in d['rules']]; assert len(ids)==len(set(ids)), 'trùng id'; print(len(ids), 'quy tắc')"
+        run: python3 -c "import json; d=json.load(open('data/rules.json')); ids=[r['id'] for r in d['rules']]; assert len(ids)==len(set(ids)), 'trùng id'; print(len(ids), 'quy tắc'); a=json.load(open('data/sysapps.json'))['apps']; assert len({x['id'] for x in a})==len(a), 'trùng id ứng dụng'; print(len(a), 'ứng dụng cài sẵn')"
+      - name: Bản web – dữ liệu khớp data/*.json + kiểm thử
+        run: |
+          node web/scripts/sync-data.mjs --check
+          npm --prefix web test
       - name: Build
         run: |
           lazbuild --ws=gtk2 tck.lpi

@@ -1517,7 +1517,7 @@ msgstr "Installed"
 msgid "Bản mới"
 msgstr "Available"
 
-#: src/tck_main.pas:1167 src/tck_sysapps.pas:667
+#: src/tck_main.pas:1167 src/tck_sysapps.pas:603
 msgid "Hệ thống"
 msgstr "System"
 
@@ -2749,19 +2749,19 @@ msgstr "Startup apps: %d, %d turned on."
 msgid "Mục này ghi ở %s."
 msgstr "This item is registered in %s."
 
-#: src/tck_main.pas:4778 src/tck_main.pas:4779 src/tck_main.pas:4780 src/tck_sysapps.pas:652
+#: src/tck_main.pas:4778 src/tck_main.pas:4779 src/tck_main.pas:4780 src/tck_sysapps.pas:588
 msgid "Tài khoản này (Run)"
 msgstr "This account (Run)"
 
-#: src/tck_main.pas:4781 src/tck_sysapps.pas:654
+#: src/tck_main.pas:4781 src/tck_sysapps.pas:590
 msgid "Mọi tài khoản (Run, 32 bit)"
 msgstr "All accounts (Run, 32-bit)"
 
-#: src/tck_main.pas:4782 src/tck_main.pas:4783 src/tck_sysapps.pas:653
+#: src/tck_main.pas:4782 src/tck_main.pas:4783 src/tck_sysapps.pas:589
 msgid "Mọi tài khoản (Run)"
 msgstr "All accounts (Run)"
 
-#: src/tck_main.pas:4784 src/tck_sysapps.pas:656
+#: src/tck_main.pas:4784 src/tck_sysapps.pas:592
 msgid "Thư mục Startup (tài khoản này)"
 msgstr "Startup folder (this account)"
 
@@ -3321,7 +3321,7 @@ msgstr "Could not rename – the junction was kept."
 msgid "An toàn"
 msgstr "Safe"
 
-#: src/tck_rules.pas:393 src/tck_sysapps.pas:235
+#: src/tck_rules.pas:393 src/tck_sysapps.pas:170
 msgid "Cân nhắc"
 msgstr "Review"
 
@@ -3485,315 +3485,63 @@ msgstr "Executable not found: "
 msgid "Không ghi được mục khởi động cùng máy: "
 msgstr "Cannot write the startup entry: "
 
-#: src/tck_sysapps.pas:87
-msgid "Lấy tin từ Internet, hay chạy nền và hiện thông báo – xem trên trình duyệt cũng được."
-msgstr "Pulls content from the Internet, often runs in the background and shows notifications – a browser works just as well."
-
-#: src/tck_sysapps.pas:88
-msgid "Ứng dụng quảng cáo cài sẵn theo máy – gỡ nếu không dùng; muốn dùng lại thì cài từ Microsoft Store."
-msgstr "Promotional app preinstalled on the PC – remove it if you don't use it; reinstall from Microsoft Store if needed."
-
-#: src/tck_sysapps.pas:89
-msgid "Có thể được cài sẵn để quảng cáo, cũng có thể bạn tự cài – gỡ thì mất đăng nhập và tệp tải về trong ứng dụng."
-msgstr "May be a preinstalled promo or something you installed yourself – removing it signs you out and deletes files downloaded inside the app."
-
-#: src/tck_sysapps.pas:90
-msgid "Bản dùng thử cài sẵn theo máy. Windows đã có Bảo mật Windows (Microsoft Defender); chỉ nên dùng một phần mềm diệt virus. Bản đầy đủ gỡ ở Phần mềm › Đã cài đặt."
-msgstr "Trial preinstalled on the PC. Windows already has Windows Security (Microsoft Defender); use only one antivirus. The full version is removed in Software › Installed."
-
-#: src/tck_sysapps.pas:91
-msgid "Công cụ của hãng máy: cập nhật driver / BIOS, chế độ pin, bảo hành – trên laptop nên giữ, trừ khi bạn chắc không dùng."
-msgstr "PC maker tool: driver / BIOS updates, battery modes, warranty – keep it on laptops unless you're sure you don't use it."
-
-#: src/tck_sysapps.pas:92
-msgid "Bảng điều khiển đi kèm driver (âm thanh, đồ hoạ, bàn di chuột) – gỡ có thể mất tuỳ chỉnh âm thanh / màn hình."
-msgstr "Control panel that comes with a driver (audio, graphics, touchpad) – removing it may lose audio / display settings."
-
-#: src/tck_sysapps.pas:93
-msgid "Bộ giải mã ảnh / video (HEIF, HEVC, WebP, AV1…) – gỡ thì Ảnh, trình phát, trình duyệt không mở được loại tệp đó."
-msgstr "Image / video codec (HEIF, HEVC, WebP, AV1…) – without it Photos, players and browsers can't open those files."
-
-#: src/tck_sysapps.pas:94
-msgid "Thành phần của Windows – gỡ có thể làm hỏng tính năng khác."
-msgstr "Part of Windows – removing it can break other features."
-
-#: src/tck_sysapps.pas:95
-msgid "Cần cho game từ Microsoft Store / Game Pass và ghi hình màn hình (Win+G). Không chơi game thì gỡ được."
-msgstr "Needed for Microsoft Store / Game Pass games and screen recording (Win+G). Removable if you don't play games."
-
-#: src/tck_sysapps.pas:96
-msgid "Đăng nhập Xbox cho game Microsoft Store / Game Pass – gỡ làm các game đó không chạy."
-msgstr "Xbox sign-in for Microsoft Store / Game Pass games – removing it stops those games from running."
-
-#: src/tck_sysapps.pas:97
-msgid "Công cụ nhỏ của Windows, chiếm ít chỗ – chỉ gỡ nếu chắc chắn không dùng."
-msgstr "Small Windows tool that takes little space – only remove it if you're sure you don't use it."
-
-#: src/tck_sysapps.pas:98
-msgid "Microsoft đã ngừng ứng dụng này – gỡ không ảnh hưởng gì."
-msgstr "Microsoft has retired this app – removing it has no side effects."
-
-#: src/tck_sysapps.pas:101
-msgid "Cần để cài, cập nhật ứng dụng – và để cài lại ứng dụng đã gỡ."
-msgstr "Needed to install and update apps – and to reinstall removed apps."
-
-#: src/tck_sysapps.pas:103
-msgid "Trình cài ứng dụng (App Installer, winget)"
-msgstr "App Installer (winget)"
-
-#: src/tck_sysapps.pas:104
-msgid "Chứa winget – thẻ Phần mềm › Cập nhật và việc cài .msix cần tới."
-msgstr "Contains winget – needed by Software › Updates and for installing .msix files."
-
-#: src/tck_sysapps.pas:105
-msgid "Bảo mật Windows"
-msgstr "Windows Security"
-
-#: src/tck_sysapps.pas:105
-msgid "Giao diện của Microsoft Defender – không gỡ."
-msgstr "The Microsoft Defender interface – do not remove."
-
-#: src/tck_sysapps.pas:108
-msgid "Bộ giải mã ảnh / video"
-msgstr "Image / video codec"
-
-#: src/tck_sysapps.pas:110
-msgid "Gói ngôn ngữ Windows"
-msgstr "Windows language pack"
-
-#: src/tck_sysapps.pas:110
-msgid "Ngôn ngữ hiển thị của Windows – gỡ thì mất ngôn ngữ đó."
-msgstr "Windows display language – removing it removes that language."
-
-#: src/tck_sysapps.pas:115
-msgid "Chạy Linux trong Windows – gỡ thì mất các bản Linux đã cài trong đó."
-msgstr "Runs Linux inside Windows – removing it loses the Linux distributions installed in it."
-
-#: src/tck_sysapps.pas:116 src/tck_sysapps.pas:117
-msgid "Bảng điều khiển âm thanh Realtek"
-msgstr "Realtek Audio Console"
-
-#: src/tck_sysapps.pas:122
-msgid "Công cụ Intel"
-msgstr "Intel tool"
-
-#: src/tck_sysapps.pas:124
-msgid "Bàn di chuột Synaptics"
-msgstr "Synaptics touchpad"
-
-#: src/tck_sysapps.pas:125
-msgid "Bàn di chuột ELAN"
-msgstr "ELAN touchpad"
-
-#: src/tck_sysapps.pas:128
-msgid "Trình dựng video cài sẵn – dùng trình dựng khác thì gỡ được."
-msgstr "Preinstalled video editor – removable if you use another editor."
-
-#: src/tck_sysapps.pas:135
-msgid "Trò chơi bài cài sẵn, có quảng cáo."
-msgstr "Preinstalled card games with ads."
-
-#: src/tck_sysapps.pas:136
-msgid "Giới thiệu tính năng Windows – gỡ không ảnh hưởng gì."
-msgstr "Introduces Windows features – removing it has no side effects."
-
-#: src/tck_sysapps.pas:137
-msgid "Hỏi đáp hỗ trợ của Microsoft – xem trên web cũng được."
-msgstr "Microsoft support Q&A – the website works just as well."
-
-#: src/tck_sysapps.pas:138
-msgid "Gửi góp ý cho Microsoft – người dùng thường không cần."
-msgstr "Sends feedback to Microsoft – most people don't need it."
-
-#: src/tck_sysapps.pas:139
-msgid "Microsoft Teams (cá nhân)"
-msgstr "Microsoft Teams (personal)"
-
-#: src/tck_sysapps.pas:140
-msgid "Teams bản cá nhân đi kèm Windows 11 – không phải Teams cơ quan / trường học."
-msgstr "The personal Teams that ships with Windows 11 – not Teams for work / school."
-
-#: src/tck_sysapps.pas:141
-msgid "Microsoft 365 (lối vào)"
-msgstr "Microsoft 365 (launcher)"
-
-#: src/tck_sysapps.pas:142
-msgid "Chỉ là lối vào / quảng cáo Microsoft 365 – không phải Word, Excel đã cài."
-msgstr "Just a launcher / ad for Microsoft 365 – not your installed Word or Excel."
-
-#: src/tck_sysapps.pas:152
-msgid "Mua gói dữ liệu di động – máy không có SIM thì không cần."
-msgstr "Buys mobile data plans – not needed on PCs without a SIM."
-
-#: src/tck_sysapps.pas:153
-msgid "Danh bạ đồng bộ tài khoản Microsoft – gỡ không mất danh bạ."
-msgstr "Contacts synced with your Microsoft account – removing it doesn't lose contacts."
-
-#: src/tck_sysapps.pas:154
-msgid "Bản đồ ngoại tuyến – dùng bản đồ trên web thì gỡ được."
-msgstr "Offline maps – removable if you use web maps."
-
-#: src/tck_sysapps.pas:155
-msgid "Trình xem phim cũ – Windows có Media Player thay thế."
-msgstr "Old video player – Windows has Media Player instead."
-
-#: src/tck_sysapps.pas:156
-msgid "Tự động hoá thao tác – không dùng thì gỡ được."
-msgstr "Task automation – removable if you don't use it."
-
-#: src/tck_sysapps.pas:168
-msgid "Microsoft Teams (mới)"
-msgstr "Microsoft Teams (new)"
-
-#: src/tck_sysapps.pas:168
-msgid "Có thể đang dùng cho cơ quan / trường học – hỏi người quản trị trước khi gỡ."
-msgstr "May be in use for work / school – ask your administrator before removing it."
-
-#: src/tck_sysapps.pas:171
-msgid "Xbox (thành phần)"
-msgstr "Xbox (component)"
-
-#: src/tck_sysapps.pas:172 src/tck_sysapps.pas:173
-msgid "Trợ lý AI của Microsoft – không dùng thì gỡ được; phím Copilot trên bàn phím sẽ không mở gì."
-msgstr "Microsoft's AI assistant – removable if you don't use it; the Copilot key on the keyboard will open nothing."
-
-#: src/tck_sysapps.pas:174
-msgid "Outlook (mới)"
-msgstr "Outlook (new)"
-
-#: src/tck_sysapps.pas:175
-msgid "Thư lưu trên máy chủ, gỡ không mất thư – nhưng nếu đây là ứng dụng thư bạn đang dùng thì giữ."
-msgstr "Mail is stored on the server, so removing it loses no mail – but keep it if it's the mail app you use."
-
-#: src/tck_sysapps.pas:176
-msgid "Thư & Lịch (cũ)"
-msgstr "Mail & Calendar (old)"
-
-#: src/tck_sysapps.pas:177
-msgid "Microsoft đã ngừng – nếu còn dùng để đọc thư thì chuyển sang Outlook trước khi gỡ."
-msgstr "Retired by Microsoft – if you still read mail with it, switch to Outlook before removing it."
-
-#: src/tck_sysapps.pas:178
-msgid "Nối điện thoại để nhắn tin, xem ảnh trên máy tính – không dùng thì gỡ được."
-msgstr "Connects your phone to text and see photos on the PC – removable if you don't use it."
-
-#: src/tck_sysapps.pas:179
-msgid "Việc cần làm lưu trên tài khoản Microsoft – gỡ không mất dữ liệu."
-msgstr "Tasks are stored in your Microsoft account – removing it loses no data."
-
-#: src/tck_sysapps.pas:180
-msgid "Ghi chú đồng bộ tài khoản Microsoft – kiểm tra đã đồng bộ trước khi gỡ."
-msgstr "Notes synced with your Microsoft account – check they are synced before removing it."
-
-#: src/tck_sysapps.pas:181
-msgid "Gỡ thì tệp không còn đồng bộ lên đám mây – tệp \"chỉ trên mạng\" phải tải về máy trước."
-msgstr "Removing it stops syncing files to the cloud – download \"online-only\" files first."
-
-#: src/tck_sysapps.pas:183
-msgid "Bảng tin tức, thời tiết (Win+W), chạy nền – gỡ thì nút Tiện ích trên thanh tác vụ không còn."
-msgstr "News and weather board (Win+W) that runs in the background – removing it removes the Widgets button from the taskbar."
-
-#: src/tck_sysapps.pas:184
-msgid "Trình phát nhạc / video mặc định – gỡ thì cần trình phát khác (VD VLC)."
-msgstr "Default music / video player – you'll need another player (e.g. VLC)."
-
-#: src/tck_sysapps.pas:185
-msgid "Trình xem ảnh mặc định – gỡ thì cần trình xem ảnh khác."
-msgstr "Default photo viewer – you'll need another viewer."
-
-#: src/tck_sysapps.pas:195
-msgid "Để người khác hỗ trợ từ xa – nên giữ nếu có người hay giúp bạn sửa máy."
-msgstr "Lets someone help you remotely – keep it if someone often fixes your PC."
-
-#: src/tck_sysapps.pas:197
-msgid "Quản lý thời gian dùng máy của trẻ – giữ nếu gia đình đang dùng."
-msgstr "Manages children's screen time – keep it if your family uses it."
-
-#: src/tck_sysapps.pas:205
-msgid "Công cụ Dell"
-msgstr "Dell tool"
-
-#: src/tck_sysapps.pas:206
-msgid "Công cụ HP"
-msgstr "HP tool"
-
-#: src/tck_sysapps.pas:207
-msgid "Công cụ Lenovo"
-msgstr "Lenovo tool"
-
-#: src/tck_sysapps.pas:208
-msgid "Công cụ ASUS"
-msgstr "ASUS tool"
-
-#: src/tck_sysapps.pas:209
-msgid "Công cụ Acer"
-msgstr "Acer tool"
-
-#: src/tck_sysapps.pas:210
-msgid "Công cụ MSI"
-msgstr "MSI tool"
-
-#: src/tck_sysapps.pas:213 src/tck_sysapps.pas:214 src/tck_sysapps.pas:215 src/tck_sysapps.pas:216
-msgid "Thành phần Windows"
-msgstr "Windows component"
-
-#: src/tck_sysapps.pas:234
+#: src/tck_sysapps.pas:169
 msgid "Gỡ được"
 msgstr "Removable"
 
-#: src/tck_sysapps.pas:236
+#: src/tck_sysapps.pas:171
 msgid "Nên giữ"
 msgstr "Keep"
 
-#: src/tck_sysapps.pas:238
+#: src/tck_sysapps.pas:173
 msgid "Ngoài danh mục"
 msgstr "Not in catalog"
 
-#: src/tck_sysapps.pas:286
+#: src/tck_sysapps.pas:222
 msgid "Ứng dụng hệ thống ngoài danh mục của tCleanKit – giữ nguyên."
 msgstr "System app not in tCleanKit's catalog – leave it alone."
 
-#: src/tck_sysapps.pas:291
+#: src/tck_sysapps.pas:227
 msgid "Ngoài danh mục của tCleanKit – có thể do bạn hoặc hãng máy cài; tra cứu tên gói trước khi gỡ."
 msgstr "Not in tCleanKit's catalog – installed by you or the PC maker; look up the package name before removing it."
 
-#: src/tck_sysapps.pas:297
+#: src/tck_sysapps.pas:233
 msgid "Windows đánh dấu không gỡ được."
 msgstr "Windows marks it as non-removable."
 
-#: src/tck_sysapps.pas:329
+#: src/tck_sysapps.pas:265
 msgid "Không tìm thấy PowerShell."
 msgstr "PowerShell not found."
 
-#: src/tck_sysapps.pas:400
+#: src/tck_sysapps.pas:336
 msgid "PowerShell không đọc được danh sách ứng dụng."
 msgstr "PowerShell couldn't read the app list."
 
-#: src/tck_sysapps.pas:471
+#: src/tck_sysapps.pas:407
 msgid "Ứng dụng này không nên gỡ."
 msgstr "This app shouldn't be removed."
 
-#: src/tck_sysapps.pas:476
+#: src/tck_sysapps.pas:412
 msgid "Tên gói không hợp lệ."
 msgstr "Invalid package name."
 
-#: src/tck_sysapps.pas:486
+#: src/tck_sysapps.pas:422
 msgid "Remove-AppxPackage trả mã %d."
 msgstr "Remove-AppxPackage returned code %d."
 
-#: src/tck_sysapps.pas:493
+#: src/tck_sysapps.pas:429
 msgid "%s vẫn còn – Windows không cho gỡ ứng dụng này."
 msgstr "%s is still there – Windows doesn't allow removing this app."
 
-#: src/tck_sysapps.pas:658
+#: src/tck_sysapps.pas:594
 msgid "Thư mục Startup (mọi tài khoản)"
 msgstr "Startup folder (all accounts)"
 
-#: src/tck_sysapps.pas:666 src/tck_sysapps.pas:673
+#: src/tck_sysapps.pas:602 src/tck_sysapps.pas:609
 msgid "Tài khoản này"
 msgstr "This account"
 
-#: src/tck_sysapps.pas:674
+#: src/tck_sysapps.pas:610
 msgid "Mọi tài khoản"
 msgstr "All accounts"
 
@@ -3993,6 +3741,36 @@ msgstr "Another tinsoftware app – click to open it if installed, otherwise its
 msgid "tCleanKit đang chạy."
 msgstr "tCleanKit is already running."
 
+#~ msgid "Bàn di chuột ELAN"
+#~ msgstr "ELAN touchpad"
+
+#~ msgid "Bàn di chuột Synaptics"
+#~ msgstr "Synaptics touchpad"
+
+#~ msgid "Bản dùng thử cài sẵn theo máy. Windows đã có Bảo mật Windows (Microsoft Defender); chỉ nên dùng một phần mềm diệt virus. Bản đầy đủ gỡ ở Phần mềm › Đã cài đặt."
+#~ msgstr "Trial preinstalled on the PC. Windows already has Windows Security (Microsoft Defender); use only one antivirus. The full version is removed in Software › Installed."
+
+#~ msgid "Bản đồ ngoại tuyến – dùng bản đồ trên web thì gỡ được."
+#~ msgstr "Offline maps – removable if you use web maps."
+
+#~ msgid "Bảng tin tức, thời tiết (Win+W), chạy nền – gỡ thì nút Tiện ích trên thanh tác vụ không còn."
+#~ msgstr "News and weather board (Win+W) that runs in the background – removing it removes the Widgets button from the taskbar."
+
+#~ msgid "Bảng điều khiển âm thanh Realtek"
+#~ msgstr "Realtek Audio Console"
+
+#~ msgid "Bảng điều khiển đi kèm driver (âm thanh, đồ hoạ, bàn di chuột) – gỡ có thể mất tuỳ chỉnh âm thanh / màn hình."
+#~ msgstr "Control panel that comes with a driver (audio, graphics, touchpad) – removing it may lose audio / display settings."
+
+#~ msgid "Bảo mật Windows"
+#~ msgstr "Windows Security"
+
+#~ msgid "Bộ giải mã ảnh / video"
+#~ msgstr "Image / video codec"
+
+#~ msgid "Bộ giải mã ảnh / video (HEIF, HEVC, WebP, AV1…) – gỡ thì Ảnh, trình phát, trình duyệt không mở được loại tệp đó."
+#~ msgstr "Image / video codec (HEIF, HEVC, WebP, AV1…) – without it Photos, players and browsers can't open those files."
+
 #~ msgid "Bộ nhớ đệm của Telegram, Discord, Microsoft Teams, Spotify, Steam, VS Code, Adobe, CapCut, Office… Dữ liệu tài khoản, tin nhắn và tệp bạn lưu không bị đụng tới."
 #~ msgstr "Caches of Telegram, Discord, Microsoft Teams, Spotify, Steam, VS Code, Adobe, CapCut, Office… Your account data, messages and saved files are not touched."
 
@@ -4002,30 +3780,189 @@ msgstr "tCleanKit is already running."
 #~ msgid "Chưa quét – bấm Quét để xem dung lượng từng mục"
 #~ msgstr "Not scanned – press Scan to see the size of each item"
 
+#~ msgid "Chạy Linux trong Windows – gỡ thì mất các bản Linux đã cài trong đó."
+#~ msgstr "Runs Linux inside Windows – removing it loses the Linux distributions installed in it."
+
+#~ msgid "Chỉ là lối vào / quảng cáo Microsoft 365 – không phải Word, Excel đã cài."
+#~ msgstr "Just a launcher / ad for Microsoft 365 – not your installed Word or Excel."
+
+#~ msgid "Chứa winget – thẻ Phần mềm › Cập nhật và việc cài .msix cần tới."
+#~ msgstr "Contains winget – needed by Software › Updates and for installing .msix files."
+
+#~ msgid "Có thể đang dùng cho cơ quan / trường học – hỏi người quản trị trước khi gỡ."
+#~ msgstr "May be in use for work / school – ask your administrator before removing it."
+
+#~ msgid "Có thể được cài sẵn để quảng cáo, cũng có thể bạn tự cài – gỡ thì mất đăng nhập và tệp tải về trong ứng dụng."
+#~ msgstr "May be a preinstalled promo or something you installed yourself – removing it signs you out and deletes files downloaded inside the app."
+
+#~ msgid "Công cụ ASUS"
+#~ msgstr "ASUS tool"
+
+#~ msgid "Công cụ Acer"
+#~ msgstr "Acer tool"
+
+#~ msgid "Công cụ Dell"
+#~ msgstr "Dell tool"
+
+#~ msgid "Công cụ HP"
+#~ msgstr "HP tool"
+
+#~ msgid "Công cụ Intel"
+#~ msgstr "Intel tool"
+
+#~ msgid "Công cụ Lenovo"
+#~ msgstr "Lenovo tool"
+
+#~ msgid "Công cụ MSI"
+#~ msgstr "MSI tool"
+
+#~ msgid "Công cụ của hãng máy: cập nhật driver / BIOS, chế độ pin, bảo hành – trên laptop nên giữ, trừ khi bạn chắc không dùng."
+#~ msgstr "PC maker tool: driver / BIOS updates, battery modes, warranty – keep it on laptops unless you're sure you don't use it."
+
+#~ msgid "Công cụ nhỏ của Windows, chiếm ít chỗ – chỉ gỡ nếu chắc chắn không dùng."
+#~ msgstr "Small Windows tool that takes little space – only remove it if you're sure you don't use it."
+
 #~ msgid "Cấu hình mẫu (claude_desktop_config.json)"
 #~ msgstr "Sample config (claude_desktop_config.json)"
+
+#~ msgid "Cần cho game từ Microsoft Store / Game Pass và ghi hình màn hình (Win+G). Không chơi game thì gỡ được."
+#~ msgstr "Needed for Microsoft Store / Game Pass games and screen recording (Win+G). Removable if you don't play games."
+
+#~ msgid "Cần để cài, cập nhật ứng dụng – và để cài lại ứng dụng đã gỡ."
+#~ msgstr "Needed to install and update apps – and to reinstall removed apps."
+
+#~ msgid "Danh bạ đồng bộ tài khoản Microsoft – gỡ không mất danh bạ."
+#~ msgstr "Contacts synced with your Microsoft account – removing it doesn't lose contacts."
 
 #~ msgid "Dọn rác hệ thống, trình duyệt, Zalo, cache AI & lập trình an toàn – xem trước, cách ly, hoàn tác."
 #~ msgstr "Safely cleans system, browser, Zalo, AI & developer caches – preview, quarantine, undo."
 
+#~ msgid "Ghi chú đồng bộ tài khoản Microsoft – kiểm tra đã đồng bộ trước khi gỡ."
+#~ msgstr "Notes synced with your Microsoft account – check they are synced before removing it."
+
+#~ msgid "Giao diện của Microsoft Defender – không gỡ."
+#~ msgstr "The Microsoft Defender interface – do not remove."
+
+#~ msgid "Giới thiệu tính năng Windows – gỡ không ảnh hưởng gì."
+#~ msgstr "Introduces Windows features – removing it has no side effects."
+
+#~ msgid "Gói ngôn ngữ Windows"
+#~ msgstr "Windows language pack"
+
+#~ msgid "Gỡ thì tệp không còn đồng bộ lên đám mây – tệp \"chỉ trên mạng\" phải tải về máy trước."
+#~ msgstr "Removing it stops syncing files to the cloud – download \"online-only\" files first."
+
+#~ msgid "Gửi góp ý cho Microsoft – người dùng thường không cần."
+#~ msgstr "Sends feedback to Microsoft – most people don't need it."
+
 #~ msgid "Hãy thoát hẳn Zalo (cả biểu tượng ở khay hệ thống) rồi thử lại."
 #~ msgstr "Quit Zalo completely (including the tray icon) and try again."
+
+#~ msgid "Hỏi đáp hỗ trợ của Microsoft – xem trên web cũng được."
+#~ msgstr "Microsoft support Q&A – the website works just as well."
 
 #~ msgid "Luôn 2 bước: trợ lý lập kế hoạch kèm mã xác nhận, bạn đồng ý thì mới dọn. Tắt = trợ lý chỉ xem."
 #~ msgstr "Always 2 steps: the assistant makes a plan with a confirmation code, and cleans only after you agree. Off = the assistant can only look."
 
+#~ msgid "Lấy tin từ Internet, hay chạy nền và hiện thông báo – xem trên trình duyệt cũng được."
+#~ msgstr "Pulls content from the Internet, often runs in the background and shows notifications – a browser works just as well."
+
+#~ msgid "Microsoft 365 (lối vào)"
+#~ msgstr "Microsoft 365 (launcher)"
+
+#~ msgid "Microsoft Teams (cá nhân)"
+#~ msgstr "Microsoft Teams (personal)"
+
+#~ msgid "Microsoft Teams (mới)"
+#~ msgstr "Microsoft Teams (new)"
+
+#~ msgid "Microsoft đã ngừng ứng dụng này – gỡ không ảnh hưởng gì."
+#~ msgstr "Microsoft has retired this app – removing it has no side effects."
+
+#~ msgid "Microsoft đã ngừng – nếu còn dùng để đọc thư thì chuyển sang Outlook trước khi gỡ."
+#~ msgstr "Retired by Microsoft – if you still read mail with it, switch to Outlook before removing it."
+
+#~ msgid "Mua gói dữ liệu di động – máy không có SIM thì không cần."
+#~ msgstr "Buys mobile data plans – not needed on PCs without a SIM."
+
+#~ msgid "Ngôn ngữ hiển thị của Windows – gỡ thì mất ngôn ngữ đó."
+#~ msgstr "Windows display language – removing it removes that language."
+
 #~ msgid "Nén thư mục bằng nén trong suốt của Windows (như lệnh compact /exe): tệp vẫn mở như thường, không mất gì. Hợp với game, chương trình, SDK – thư mục ít ghi. Tệp ảnh, video, zip đã nén sẵn thì bỏ qua. Chương trình đang chạy thì tệp của nó được bỏ qua."
 #~ msgstr "Compress folders with Windows transparent compression (like compact /exe): files open as usual, nothing is lost. Suits games, programs, SDKs – folders that are rarely written. Already-compressed photos, videos and zips are skipped, as are files of running programs."
+
+#~ msgid "Nối điện thoại để nhắn tin, xem ảnh trên máy tính – không dùng thì gỡ được."
+#~ msgstr "Connects your phone to text and see photos on the PC – removable if you don't use it."
+
+#~ msgid "Outlook (mới)"
+#~ msgstr "Outlook (new)"
+
+#~ msgid "Quản lý thời gian dùng máy của trẻ – giữ nếu gia đình đang dùng."
+#~ msgstr "Manages children's screen time – keep it if your family uses it."
+
+#~ msgid "Teams bản cá nhân đi kèm Windows 11 – không phải Teams cơ quan / trường học."
+#~ msgstr "The personal Teams that ships with Windows 11 – not Teams for work / school."
+
+#~ msgid "Thành phần Windows"
+#~ msgstr "Windows component"
+
+#~ msgid "Thành phần của Windows – gỡ có thể làm hỏng tính năng khác."
+#~ msgstr "Part of Windows – removing it can break other features."
+
+#~ msgid "Thư & Lịch (cũ)"
+#~ msgstr "Mail & Calendar (old)"
+
+#~ msgid "Thư lưu trên máy chủ, gỡ không mất thư – nhưng nếu đây là ứng dụng thư bạn đang dùng thì giữ."
+#~ msgstr "Mail is stored on the server, so removing it loses no mail – but keep it if it's the mail app you use."
 
 #~ msgid "Thư mục Zalo đang bị khoá (Zalo hoặc phần mềm khác đang mở) – đã huỷ."
 #~ msgstr "The Zalo folder is locked (Zalo or another program has it open) – cancelled."
 
+#~ msgid "Trình cài ứng dụng (App Installer, winget)"
+#~ msgstr "App Installer (winget)"
+
+#~ msgid "Trình dựng video cài sẵn – dùng trình dựng khác thì gỡ được."
+#~ msgstr "Preinstalled video editor – removable if you use another editor."
+
+#~ msgid "Trình phát nhạc / video mặc định – gỡ thì cần trình phát khác (VD VLC)."
+#~ msgstr "Default music / video player – you'll need another player (e.g. VLC)."
+
+#~ msgid "Trình xem phim cũ – Windows có Media Player thay thế."
+#~ msgstr "Old video player – Windows has Media Player instead."
+
+#~ msgid "Trình xem ảnh mặc định – gỡ thì cần trình xem ảnh khác."
+#~ msgstr "Default photo viewer – you'll need another viewer."
+
+#~ msgid "Trò chơi bài cài sẵn, có quảng cáo."
+#~ msgstr "Preinstalled card games with ads."
+
+#~ msgid "Trợ lý AI của Microsoft – không dùng thì gỡ được; phím Copilot trên bàn phím sẽ không mở gì."
+#~ msgstr "Microsoft's AI assistant – removable if you don't use it; the Copilot key on the keyboard will open nothing."
+
+#~ msgid "Tự động hoá thao tác – không dùng thì gỡ được."
+#~ msgstr "Task automation – removable if you don't use it."
+
+#~ msgid "Việc cần làm lưu trên tài khoản Microsoft – gỡ không mất dữ liệu."
+#~ msgstr "Tasks are stored in your Microsoft account – removing it loses no data."
+
+#~ msgid "Xbox (thành phần)"
+#~ msgstr "Xbox (component)"
+
 #~ msgid "tCleanKit có máy chủ MCP (Model Context Protocol): Claude Desktop, VS Code, Cursor… xem ổ đĩa, quét rác, giải thích quy tắc, kho model AI, lịch sử dọn ngay trong cuộc trò chuyện."
 #~ msgstr "tCleanKit has an MCP server (Model Context Protocol): Claude Desktop, VS Code, Cursor… can check drives, scan for junk, explain rules, list AI model stores and clean history right in the chat."
+
+#~ msgid "Đăng nhập Xbox cho game Microsoft Store / Game Pass – gỡ làm các game đó không chạy."
+#~ msgstr "Xbox sign-in for Microsoft Store / Game Pass games – removing it stops those games from running."
+
+#~ msgid "Để người khác hỗ trợ từ xa – nên giữ nếu có người hay giúp bạn sửa máy."
+#~ msgstr "Lets someone help you remotely – keep it if someone often fixes your PC."
 
 #~ msgid "Ổ %s · trống %s / %s"
 #~ msgstr "Drive %s · free %s / %s"
 
 #~ msgid "Ứng dụng khác"
 #~ msgstr "Other apps"
+
+#~ msgid "Ứng dụng quảng cáo cài sẵn theo máy – gỡ nếu không dùng; muốn dùng lại thì cài từ Microsoft Store."
+#~ msgstr "Promotional app preinstalled on the PC – remove it if you don't use it; reinstall from Microsoft Store if needed."
 

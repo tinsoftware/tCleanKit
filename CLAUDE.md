@@ -52,7 +52,7 @@ Free / Pro như tKit: Pro = lịch tự động, gói máy chủ, gộp model tr
 | `tck_appsize` | Ứng dụng › Dung lượng ứng dụng: `AppCatalog` (ứng dụng phổ biến theo loại chat / media / games / browser / security / cloud / dev, mỗi mục có `Tip` = cách giảm đúng của ứng dụng, `Filter` lọc thẻ Chi tiết, `Reloc` mã Chuyển sang ổ khác) + tự phát hiện thư mục ≥ 300 MB trong AppData / ProgramData / `~/.config`… (gộp theo tên, trừ phần thuộc danh mục, `PrettyPackageName`); `AppSizeScan` chỉ đọc, dừng được; CLI `--apps` | không |
 | `tck_ai` | `AiStores`, `AiModelFiles` (≥ 50 MB, tên Ollama / HF), `AiFindDuplicates` (băm 4 MB đầu + cuối), `AiDedupGroup` (SHA-256 toàn tệp, cùng ổ, hard link, tự hoàn lại khi lỗi) | không |
 | `tck_installed` | Phần mềm › Đã cài đặt: `ListInstalled` (Windows: registry Uninstall HKLM 64/32 + HKCU, chỉ đọc, bỏ SystemComponent / bản cập nhật; Linux: dpkg / rpm + Flatpak + Snap, `IsApp` = gói có `.desktop`; macOS: /Applications), `EstimatedSize` hoặc đo thư mục cài đặt; `RunUninstaller` (`ShellExecuteExW` UninstallString, MSI `/X`, chờ khoá Uninstall biến mất ≤ 30 phút); `FindLeftovers` (thư mục cài đặt, trùng tên / nhà phát hành › tên, lối tắt; bỏ tên phần mềm khác còn cài; registry chỉ báo); `LeftoversToResult` → quy tắc nội bộ `tck.leftovers` (`LEFTOVER_RULE`, mức 1, `KillBase`) qua `tck_clean` cách ly; CLI `--installed`, `--leftovers` | không |
-| `tck_sysapps` | Hệ thống: `SysAppCatalog` (mẫu tên gói Appx → tên, mức `slRemove / slConsider / slKeep`, lời khuyên; mục đầu khớp thắng – mẫu chung `microsoft.windows.*` để cuối), `ListSysApps` (PowerShell `Get-AppxPackage`, bỏ framework / gói tài nguyên, ngoài danh mục: chữ ký System → Nên giữ, còn lại `slOther`; đo thư mục cài + `%LOCALAPPDATA%\Packages\<họ gói>`), `RemoveSysApp` (`Remove-AppxPackage` **chỉ tài khoản hiện tại** – không `-AllUsers`, không gỡ gói provisioned; tên gói kiểm ký tự), `StoreLink` (cài lại); `ListStartup` chỉ đọc (Run HKCU / HKLM 64 / 32, thư mục Startup, `StartupApproved` byte lẻ = đã tắt; Linux autostart; macOS LaunchAgents); CLI `--system-apps [--name]`, `--startup-apps` | không |
+| `tck_sysapps` | Hệ thống: `SysAppCatalog` (**dữ liệu `data/sysapps.json`** – nhúng `SYSAPPS_JSON`, bản `DataDir/sysapps.json` ưu tiên; mẫu tên gói Appx viết thường → tên / lời khuyên vi+en, mức `remove / consider / keep`; mục đầu khớp thắng – mục chung `generic` để cuối), `ListSysApps` (PowerShell `Get-AppxPackage`, bỏ framework / gói tài nguyên, ngoài danh mục: chữ ký System → Nên giữ, còn lại `slOther`; đo thư mục cài + `%LOCALAPPDATA%\Packages\<họ gói>`), `RemoveSysApp` (`Remove-AppxPackage` **chỉ tài khoản hiện tại** – không `-AllUsers`, không gỡ gói provisioned; tên gói kiểm ký tự), `StoreLink` (cài lại); `ListStartup` chỉ đọc (Run HKCU / HKLM 64 / 32, thư mục Startup, `StartupApproved` byte lẻ = đã tắt; Linux autostart; macOS LaunchAgents); CLI `--system-apps [--name]`, `--startup-apps` | không |
 | `tck_soft` | `ListOutdated` / `UpgradeOne` (winget / apt / brew; `ParseWinget` theo vị trí cột) | không |
 | `tck_sched` | lịch dọn tự động: Task Scheduler (`tinsoftware\tCleanKit-auto`, XML) / systemd user timer / launchd → `tCleanKit-cli --auto` | không |
 | `tck_mcp` | máy chủ MCP stdio: 8 công cụ chỉ đọc + `clean_confirm` / `undo_run` (cần `McpWrite` + Pro); dọn luôn qua `plan_clean` (mã xác nhận) | không |
@@ -78,8 +78,18 @@ Free / Pro như tKit: Pro = lịch tự động, gói máy chủ, gộp model tr
 - Sửa `data/rules.json` (id duy nhất `<hđh|nhóm>.<tên>`; có đủ `vi` / `en` / `dvi` / `den` / `how_vi` / `how_en`; đường dẫn dùng biến
   `%LOCALAPPDATA%`, `~`, `*` cho hồ sơ). Mức: 0 An toàn (cache tự tạo lại) · 1 Cân nhắc (mất tiện lợi / tải lại) · 2 Chuyên gia.
   **Không** thêm quy tắc xoá dữ liệu người dùng, registry, `WinSxS` / `Installer` xoá tay. Rồi `bash scripts/build-assets.sh` (kiểm tra
-  JSON, dựng `tck_data.res`) – commit cả `.res`. Bản phát hành bộ quy tắc: CI đăng `data/rules.json` thành `tCleanKit-rules.json` trong mỗi Release; `RulesUrl` = `releases/latest/download/tCleanKit-rules.json` của tCleanKit-releases (Cài đặt › Tải bộ quy tắc mới, `--update-rules`).
+  JSON, dựng `tck_data.res`) + `node web/scripts/sync-data.mjs` – commit cả `.res` và `web/src/data.js`. Bản phát hành bộ quy tắc: CI đăng `data/rules.json` thành `tCleanKit-rules.json` trong mỗi Release; `RulesUrl` = `releases/latest/download/tCleanKit-rules.json` của tCleanKit-releases (Cài đặt › Tải bộ quy tắc mới, `--update-rules`).
 - Đường dẫn ứng dụng chưa thử trên máy thật (VD Zalo các bản mới) ghi rõ trong mô tả / hướng dẫn, chờ phản hồi người dùng.
+
+## Bản web (`web/`)
+
+- **https://tcleankit.tinsoftware.net** – Cloudflare Worker cùng khung bản web tNetKit / tFolderAudit (xem `web/README.md`): Cẩm nang tự dọn
+  (`/don-dep/<slug>` · `/en/clean/<slug>`, slug = id quy tắc `.` → `-`) + Có nên gỡ ứng dụng cài sẵn (`/co-nen-go/<id>` · `/en/should-i-remove/<id>`).
+  Chỉ hướng dẫn – trình duyệt không dọn được gì; nút tải bản máy tính.
+- Dữ liệu **dùng chung** với bản máy tính: sửa `data/rules.json` / `data/sysapps.json` → `bash scripts/build-assets.sh` **và**
+  `node web/scripts/sync-data.mjs` (CI `--check`). Chữ giao diện web trong `T` (`web/src/page.js`), vi / en đủ khoá như nhau.
+- `PUBLIC = false` (page.js) → noindex cho tới khi người dùng đồng ý công khai. Cấu hình quản trị: tVietCalendar `api/site?id=tck`.
+- Kiểm thử: `cd web && npm test`. Ảnh chia sẻ: `python3 web/scripts/og.py`.
 
 ## Quy ước mã
 

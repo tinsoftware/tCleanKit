@@ -1,0 +1,1060 @@
+{
+ "version": 1,
+ "date": "2026-12-15",
+ "note": "Danh mục ứng dụng Windows cài sẵn (Appx) – mục đầu tiên có mẫu khớp tên gói (chữ thường, * ) thắng. level: remove · consider · keep. Dùng chung: app (tck_sysapps, nhúng SYSAPPS_JSON) và bản web (web/src/data.js – node web/scripts/sync-data.mjs).",
+ "apps": [
+  {
+   "id": "microsoft-store",
+   "match": [
+    "microsoft.windowsstore"
+   ],
+   "vi": "Microsoft Store",
+   "en": "Microsoft Store",
+   "level": "keep",
+   "why_vi": "Cần để cài, cập nhật ứng dụng – và để cài lại ứng dụng đã gỡ.",
+   "why_en": "Needed to install and update apps – and to reinstall removed apps."
+  },
+  {
+   "id": "store-purchase-app",
+   "match": [
+    "microsoft.storepurchaseapp"
+   ],
+   "vi": "Store Purchase App",
+   "en": "Store Purchase App",
+   "level": "keep",
+   "why_vi": "Thành phần của Windows – gỡ có thể làm hỏng tính năng khác.",
+   "why_en": "Part of Windows – removing it can break other features."
+  },
+  {
+   "id": "app-installer-winget",
+   "match": [
+    "microsoft.desktopappinstaller"
+   ],
+   "vi": "Trình cài ứng dụng (App Installer, winget)",
+   "en": "App Installer (winget)",
+   "level": "keep",
+   "why_vi": "Chứa winget – thẻ Phần mềm › Cập nhật và việc cài .msix cần tới.",
+   "why_en": "Contains winget – needed by Software › Updates and for installing .msix files."
+  },
+  {
+   "id": "windows-security",
+   "match": [
+    "microsoft.sechealthui"
+   ],
+   "vi": "Bảo mật Windows",
+   "en": "Windows Security",
+   "level": "keep",
+   "why_vi": "Giao diện của Microsoft Defender – không gỡ.",
+   "why_en": "The Microsoft Defender interface – do not remove."
+  },
+  {
+   "id": "xbox-identity-provider",
+   "match": [
+    "microsoft.xboxidentityprovider"
+   ],
+   "vi": "Xbox Identity Provider",
+   "en": "Xbox Identity Provider",
+   "level": "keep",
+   "why_vi": "Đăng nhập Xbox cho game Microsoft Store / Game Pass – gỡ làm các game đó không chạy.",
+   "why_en": "Xbox sign-in for Microsoft Store / Game Pass games – removing it stops those games from running."
+  },
+  {
+   "id": "gaming-services",
+   "match": [
+    "microsoft.gamingservices"
+   ],
+   "vi": "Gaming Services",
+   "en": "Gaming Services",
+   "level": "keep",
+   "why_vi": "Đăng nhập Xbox cho game Microsoft Store / Game Pass – gỡ làm các game đó không chạy.",
+   "why_en": "Xbox sign-in for Microsoft Store / Game Pass games – removing it stops those games from running."
+  },
+  {
+   "id": "image-video-codec",
+   "match": [
+    "microsoft.*extension*"
+   ],
+   "vi": "Bộ giải mã ảnh / video",
+   "en": "Image / video codec",
+   "level": "keep",
+   "why_vi": "Bộ giải mã ảnh / video (HEIF, HEVC, WebP, AV1…) – gỡ thì Ảnh, trình phát, trình duyệt không mở được loại tệp đó.",
+   "why_en": "Image / video codec (HEIF, HEVC, WebP, AV1…) – without it Photos, players and browsers can't open those files."
+  },
+  {
+   "id": "winget-source",
+   "match": [
+    "microsoft.winget.source"
+   ],
+   "vi": "winget source",
+   "en": "winget source",
+   "level": "keep",
+   "why_vi": "Thành phần của Windows – gỡ có thể làm hỏng tính năng khác.",
+   "why_en": "Part of Windows – removing it can break other features."
+  },
+  {
+   "id": "windows-language-pack",
+   "match": [
+    "microsoft.languageexperiencepack*"
+   ],
+   "vi": "Gói ngôn ngữ Windows",
+   "en": "Windows language pack",
+   "level": "keep",
+   "why_vi": "Ngôn ngữ hiển thị của Windows – gỡ thì mất ngôn ngữ đó.",
+   "why_en": "Windows display language – removing it removes that language."
+  },
+  {
+   "id": "microsoft-edge",
+   "match": [
+    "microsoft.microsoftedge*"
+   ],
+   "vi": "Microsoft Edge",
+   "en": "Microsoft Edge",
+   "level": "keep",
+   "why_vi": "Thành phần của Windows – gỡ có thể làm hỏng tính năng khác.",
+   "why_en": "Part of Windows – removing it can break other features."
+  },
+  {
+   "id": "windows-app-runtime",
+   "match": [
+    "microsoft.windowsappruntime*"
+   ],
+   "vi": "Windows App Runtime",
+   "en": "Windows App Runtime",
+   "level": "keep",
+   "why_vi": "Thành phần của Windows – gỡ có thể làm hỏng tính năng khác.",
+   "why_en": "Part of Windows – removing it can break other features."
+  },
+  {
+   "id": "application-compatibility-enhancements",
+   "match": [
+    "microsoft.applicationcompatibilityenhancements"
+   ],
+   "vi": "Application Compatibility Enhancements",
+   "en": "Application Compatibility Enhancements",
+   "level": "keep",
+   "why_vi": "Thành phần của Windows – gỡ có thể làm hỏng tính năng khác.",
+   "why_en": "Part of Windows – removing it can break other features."
+  },
+  {
+   "id": "windows-subsystem-for-linux",
+   "match": [
+    "microsoftcorporationii.windowssubsystemforlinux"
+   ],
+   "vi": "Windows Subsystem for Linux",
+   "en": "Windows Subsystem for Linux",
+   "level": "keep",
+   "why_vi": "Chạy Linux trong Windows – gỡ thì mất các bản Linux đã cài trong đó.",
+   "why_en": "Runs Linux inside Windows – removing it loses the Linux distributions installed in it."
+  },
+  {
+   "id": "realtek-audio-console",
+   "match": [
+    "realtek*",
+    "*realtekaudio*"
+   ],
+   "vi": "Bảng điều khiển âm thanh Realtek",
+   "en": "Realtek Audio Console",
+   "level": "keep",
+   "why_vi": "Bảng điều khiển đi kèm driver (âm thanh, đồ hoạ, bàn di chuột) – gỡ có thể mất tuỳ chỉnh âm thanh / màn hình.",
+   "why_en": "Control panel that comes with a driver (audio, graphics, touchpad) – removing it may lose audio / display settings."
+  },
+  {
+   "id": "dolby-audio",
+   "match": [
+    "dolbylaboratories.*"
+   ],
+   "vi": "Dolby Audio",
+   "en": "Dolby Audio",
+   "level": "keep",
+   "why_vi": "Bảng điều khiển đi kèm driver (âm thanh, đồ hoạ, bàn di chuột) – gỡ có thể mất tuỳ chỉnh âm thanh / màn hình.",
+   "why_en": "Control panel that comes with a driver (audio, graphics, touchpad) – removing it may lose audio / display settings."
+  },
+  {
+   "id": "waves-maxxaudio",
+   "match": [
+    "*wavesaudio*"
+   ],
+   "vi": "Waves MaxxAudio",
+   "en": "Waves MaxxAudio",
+   "level": "keep",
+   "why_vi": "Bảng điều khiển đi kèm driver (âm thanh, đồ hoạ, bàn di chuột) – gỡ có thể mất tuỳ chỉnh âm thanh / màn hình.",
+   "why_en": "Control panel that comes with a driver (audio, graphics, touchpad) – removing it may lose audio / display settings."
+  },
+  {
+   "id": "nvidia-control-panel",
+   "match": [
+    "nvidiacorp.*"
+   ],
+   "vi": "NVIDIA Control Panel",
+   "en": "NVIDIA Control Panel",
+   "level": "keep",
+   "why_vi": "Bảng điều khiển đi kèm driver (âm thanh, đồ hoạ, bàn di chuột) – gỡ có thể mất tuỳ chỉnh âm thanh / màn hình.",
+   "why_en": "Control panel that comes with a driver (audio, graphics, touchpad) – removing it may lose audio / display settings."
+  },
+  {
+   "id": "intel-graphics-command-center",
+   "match": [
+    "appup.intelgraphicsexperience"
+   ],
+   "vi": "Intel Graphics Command Center",
+   "en": "Intel Graphics Command Center",
+   "level": "keep",
+   "why_vi": "Bảng điều khiển đi kèm driver (âm thanh, đồ hoạ, bàn di chuột) – gỡ có thể mất tuỳ chỉnh âm thanh / màn hình.",
+   "why_en": "Control panel that comes with a driver (audio, graphics, touchpad) – removing it may lose audio / display settings."
+  },
+  {
+   "id": "intel-tool",
+   "match": [
+    "appup.intel*"
+   ],
+   "vi": "Công cụ Intel",
+   "en": "Intel tool",
+   "level": "keep",
+   "why_vi": "Bảng điều khiển đi kèm driver (âm thanh, đồ hoạ, bàn di chuột) – gỡ có thể mất tuỳ chỉnh âm thanh / màn hình.",
+   "why_en": "Control panel that comes with a driver (audio, graphics, touchpad) – removing it may lose audio / display settings."
+  },
+  {
+   "id": "amd-radeon-software",
+   "match": [
+    "advancedmicrodevicesinc*"
+   ],
+   "vi": "AMD Radeon Software",
+   "en": "AMD Radeon Software",
+   "level": "keep",
+   "why_vi": "Bảng điều khiển đi kèm driver (âm thanh, đồ hoạ, bàn di chuột) – gỡ có thể mất tuỳ chỉnh âm thanh / màn hình.",
+   "why_en": "Control panel that comes with a driver (audio, graphics, touchpad) – removing it may lose audio / display settings."
+  },
+  {
+   "id": "synaptics-touchpad",
+   "match": [
+    "*synaptics*"
+   ],
+   "vi": "Bàn di chuột Synaptics",
+   "en": "Synaptics touchpad",
+   "level": "keep",
+   "why_vi": "Bảng điều khiển đi kèm driver (âm thanh, đồ hoạ, bàn di chuột) – gỡ có thể mất tuỳ chỉnh âm thanh / màn hình.",
+   "why_en": "Control panel that comes with a driver (audio, graphics, touchpad) – removing it may lose audio / display settings."
+  },
+  {
+   "id": "elan-touchpad",
+   "match": [
+    "*elantech*"
+   ],
+   "vi": "Bàn di chuột ELAN",
+   "en": "ELAN touchpad",
+   "level": "keep",
+   "why_vi": "Bảng điều khiển đi kèm driver (âm thanh, đồ hoạ, bàn di chuột) – gỡ có thể mất tuỳ chỉnh âm thanh / màn hình.",
+   "why_en": "Control panel that comes with a driver (audio, graphics, touchpad) – removing it may lose audio / display settings."
+  },
+  {
+   "id": "clipchamp",
+   "match": [
+    "clipchamp.clipchamp"
+   ],
+   "vi": "Clipchamp",
+   "en": "Clipchamp",
+   "level": "remove",
+   "why_vi": "Trình dựng video cài sẵn – dùng trình dựng khác thì gỡ được.",
+   "why_en": "Preinstalled video editor – removable if you use another editor."
+  },
+  {
+   "id": "microsoft-news",
+   "match": [
+    "microsoft.bingnews"
+   ],
+   "vi": "Microsoft News",
+   "en": "Microsoft News",
+   "level": "remove",
+   "why_vi": "Lấy tin từ Internet, hay chạy nền và hiện thông báo – xem trên trình duyệt cũng được.",
+   "why_en": "Pulls content from the Internet, often runs in the background and shows notifications – a browser works just as well."
+  },
+  {
+   "id": "msn-weather",
+   "match": [
+    "microsoft.bingweather"
+   ],
+   "vi": "MSN Weather",
+   "en": "MSN Weather",
+   "level": "remove",
+   "why_vi": "Lấy tin từ Internet, hay chạy nền và hiện thông báo – xem trên trình duyệt cũng được.",
+   "why_en": "Pulls content from the Internet, often runs in the background and shows notifications – a browser works just as well."
+  },
+  {
+   "id": "msn-money",
+   "match": [
+    "microsoft.bingfinance"
+   ],
+   "vi": "MSN Money",
+   "en": "MSN Money",
+   "level": "remove",
+   "why_vi": "Lấy tin từ Internet, hay chạy nền và hiện thông báo – xem trên trình duyệt cũng được.",
+   "why_en": "Pulls content from the Internet, often runs in the background and shows notifications – a browser works just as well."
+  },
+  {
+   "id": "msn-sports",
+   "match": [
+    "microsoft.bingsports"
+   ],
+   "vi": "MSN Sports",
+   "en": "MSN Sports",
+   "level": "remove",
+   "why_vi": "Lấy tin từ Internet, hay chạy nền và hiện thông báo – xem trên trình duyệt cũng được.",
+   "why_en": "Pulls content from the Internet, often runs in the background and shows notifications – a browser works just as well."
+  },
+  {
+   "id": "bing-search",
+   "match": [
+    "microsoft.bingsearch"
+   ],
+   "vi": "Bing Search",
+   "en": "Bing Search",
+   "level": "remove",
+   "why_vi": "Lấy tin từ Internet, hay chạy nền và hiện thông báo – xem trên trình duyệt cũng được.",
+   "why_en": "Pulls content from the Internet, often runs in the background and shows notifications – a browser works just as well."
+  },
+  {
+   "id": "microsoft-solitaire-collection",
+   "match": [
+    "microsoft.microsoftsolitairecollection"
+   ],
+   "vi": "Microsoft Solitaire Collection",
+   "en": "Microsoft Solitaire Collection",
+   "level": "remove",
+   "why_vi": "Trò chơi bài cài sẵn, có quảng cáo.",
+   "why_en": "Preinstalled card games with ads."
+  },
+  {
+   "id": "tips",
+   "match": [
+    "microsoft.getstarted"
+   ],
+   "vi": "Tips",
+   "en": "Tips",
+   "level": "remove",
+   "why_vi": "Giới thiệu tính năng Windows – gỡ không ảnh hưởng gì.",
+   "why_en": "Introduces Windows features – removing it has no side effects."
+  },
+  {
+   "id": "get-help",
+   "match": [
+    "microsoft.gethelp"
+   ],
+   "vi": "Get Help",
+   "en": "Get Help",
+   "level": "remove",
+   "why_vi": "Hỏi đáp hỗ trợ của Microsoft – xem trên web cũng được.",
+   "why_en": "Microsoft support Q&A – the website works just as well."
+  },
+  {
+   "id": "feedback-hub",
+   "match": [
+    "microsoft.windowsfeedbackhub"
+   ],
+   "vi": "Feedback Hub",
+   "en": "Feedback Hub",
+   "level": "remove",
+   "why_vi": "Gửi góp ý cho Microsoft – người dùng thường không cần.",
+   "why_en": "Sends feedback to Microsoft – most people don't need it."
+  },
+  {
+   "id": "microsoft-teams-personal",
+   "match": [
+    "microsoftteams"
+   ],
+   "vi": "Microsoft Teams (cá nhân)",
+   "en": "Microsoft Teams (personal)",
+   "level": "remove",
+   "why_vi": "Teams bản cá nhân đi kèm Windows 11 – không phải Teams cơ quan / trường học.",
+   "why_en": "The personal Teams that ships with Windows 11 – not Teams for work / school."
+  },
+  {
+   "id": "microsoft-365-launcher",
+   "match": [
+    "microsoft.microsoftofficehub"
+   ],
+   "vi": "Microsoft 365 (lối vào)",
+   "en": "Microsoft 365 (launcher)",
+   "level": "remove",
+   "why_vi": "Chỉ là lối vào / quảng cáo Microsoft 365 – không phải Word, Excel đã cài.",
+   "why_en": "Just a launcher / ad for Microsoft 365 – not your installed Word or Excel."
+  },
+  {
+   "id": "skype",
+   "match": [
+    "microsoft.skypeapp"
+   ],
+   "vi": "Skype",
+   "en": "Skype",
+   "level": "remove",
+   "why_vi": "Microsoft đã ngừng ứng dụng này – gỡ không ảnh hưởng gì.",
+   "why_en": "Microsoft has retired this app – removing it has no side effects."
+  },
+  {
+   "id": "cortana",
+   "match": [
+    "microsoft.549981c3f5f10"
+   ],
+   "vi": "Cortana",
+   "en": "Cortana",
+   "level": "remove",
+   "why_vi": "Microsoft đã ngừng ứng dụng này – gỡ không ảnh hưởng gì.",
+   "why_en": "Microsoft has retired this app – removing it has no side effects."
+  },
+  {
+   "id": "paint-3d",
+   "match": [
+    "microsoft.mspaint"
+   ],
+   "vi": "Paint 3D",
+   "en": "Paint 3D",
+   "level": "remove",
+   "why_vi": "Microsoft đã ngừng ứng dụng này – gỡ không ảnh hưởng gì.",
+   "why_en": "Microsoft has retired this app – removing it has no side effects."
+  },
+  {
+   "id": "3d-viewer",
+   "match": [
+    "microsoft.microsoft3dviewer"
+   ],
+   "vi": "3D Viewer",
+   "en": "3D Viewer",
+   "level": "remove",
+   "why_vi": "Microsoft đã ngừng ứng dụng này – gỡ không ảnh hưởng gì.",
+   "why_en": "Microsoft has retired this app – removing it has no side effects."
+  },
+  {
+   "id": "print-3d",
+   "match": [
+    "microsoft.print3d"
+   ],
+   "vi": "Print 3D",
+   "en": "Print 3D",
+   "level": "remove",
+   "why_vi": "Microsoft đã ngừng ứng dụng này – gỡ không ảnh hưởng gì.",
+   "why_en": "Microsoft has retired this app – removing it has no side effects."
+  },
+  {
+   "id": "3d-builder",
+   "match": [
+    "microsoft.3dbuilder"
+   ],
+   "vi": "3D Builder",
+   "en": "3D Builder",
+   "level": "remove",
+   "why_vi": "Microsoft đã ngừng ứng dụng này – gỡ không ảnh hưởng gì.",
+   "why_en": "Microsoft has retired this app – removing it has no side effects."
+  },
+  {
+   "id": "mixed-reality-portal",
+   "match": [
+    "microsoft.mixedreality.portal"
+   ],
+   "vi": "Mixed Reality Portal",
+   "en": "Mixed Reality Portal",
+   "level": "remove",
+   "why_vi": "Microsoft đã ngừng ứng dụng này – gỡ không ảnh hưởng gì.",
+   "why_en": "Microsoft has retired this app – removing it has no side effects."
+  },
+  {
+   "id": "dev-home",
+   "match": [
+    "microsoft.windows.devhome"
+   ],
+   "vi": "Dev Home",
+   "en": "Dev Home",
+   "level": "remove",
+   "why_vi": "Microsoft đã ngừng ứng dụng này – gỡ không ảnh hưởng gì.",
+   "why_en": "Microsoft has retired this app – removing it has no side effects."
+  },
+  {
+   "id": "messaging",
+   "match": [
+    "microsoft.messaging"
+   ],
+   "vi": "Messaging",
+   "en": "Messaging",
+   "level": "remove",
+   "why_vi": "Microsoft đã ngừng ứng dụng này – gỡ không ảnh hưởng gì.",
+   "why_en": "Microsoft has retired this app – removing it has no side effects."
+  },
+  {
+   "id": "mobile-plans",
+   "match": [
+    "microsoft.oneconnect"
+   ],
+   "vi": "Mobile Plans",
+   "en": "Mobile Plans",
+   "level": "remove",
+   "why_vi": "Mua gói dữ liệu di động – máy không có SIM thì không cần.",
+   "why_en": "Buys mobile data plans – not needed on PCs without a SIM."
+  },
+  {
+   "id": "people",
+   "match": [
+    "microsoft.people"
+   ],
+   "vi": "People",
+   "en": "People",
+   "level": "remove",
+   "why_vi": "Danh bạ đồng bộ tài khoản Microsoft – gỡ không mất danh bạ.",
+   "why_en": "Contacts synced with your Microsoft account – removing it doesn't lose contacts."
+  },
+  {
+   "id": "maps",
+   "match": [
+    "microsoft.windowsmaps"
+   ],
+   "vi": "Maps",
+   "en": "Maps",
+   "level": "remove",
+   "why_vi": "Bản đồ ngoại tuyến – dùng bản đồ trên web thì gỡ được.",
+   "why_en": "Offline maps – removable if you use web maps."
+  },
+  {
+   "id": "movies-tv",
+   "match": [
+    "microsoft.zunevideo"
+   ],
+   "vi": "Movies & TV",
+   "en": "Movies & TV",
+   "level": "remove",
+   "why_vi": "Trình xem phim cũ – Windows có Media Player thay thế.",
+   "why_en": "Old video player – Windows has Media Player instead."
+  },
+  {
+   "id": "power-automate",
+   "match": [
+    "microsoft.powerautomatedesktop"
+   ],
+   "vi": "Power Automate",
+   "en": "Power Automate",
+   "level": "remove",
+   "why_vi": "Tự động hoá thao tác – không dùng thì gỡ được.",
+   "why_en": "Task automation – removable if you don't use it."
+  },
+  {
+   "id": "candy-crush",
+   "match": [
+    "king.com.*",
+    "*candycrush*"
+   ],
+   "vi": "Candy Crush / King",
+   "en": "Candy Crush / King",
+   "level": "remove",
+   "why_vi": "Ứng dụng quảng cáo cài sẵn theo máy – gỡ nếu không dùng; muốn dùng lại thì cài từ Microsoft Store.",
+   "why_en": "Promotional app preinstalled on the PC – remove it if you don't use it; reinstall from Microsoft Store if needed."
+  },
+  {
+   "id": "disney",
+   "match": [
+    "*.disney*"
+   ],
+   "vi": "Disney+",
+   "en": "Disney+",
+   "level": "remove",
+   "why_vi": "Ứng dụng quảng cáo cài sẵn theo máy – gỡ nếu không dùng; muốn dùng lại thì cài từ Microsoft Store.",
+   "why_en": "Promotional app preinstalled on the PC – remove it if you don't use it; reinstall from Microsoft Store if needed."
+  },
+  {
+   "id": "prime-video",
+   "match": [
+    "amazonvideo.primevideo"
+   ],
+   "vi": "Prime Video",
+   "en": "Prime Video",
+   "level": "remove",
+   "why_vi": "Ứng dụng quảng cáo cài sẵn theo máy – gỡ nếu không dùng; muốn dùng lại thì cài từ Microsoft Store.",
+   "why_en": "Promotional app preinstalled on the PC – remove it if you don't use it; reinstall from Microsoft Store if needed."
+  },
+  {
+   "id": "photoshop-express",
+   "match": [
+    "*.adobephotoshopexpress"
+   ],
+   "vi": "Photoshop Express",
+   "en": "Photoshop Express",
+   "level": "remove",
+   "why_vi": "Ứng dụng quảng cáo cài sẵn theo máy – gỡ nếu không dùng; muốn dùng lại thì cài từ Microsoft Store.",
+   "why_en": "Promotional app preinstalled on the PC – remove it if you don't use it; reinstall from Microsoft Store if needed."
+  },
+  {
+   "id": "picsart",
+   "match": [
+    "*.picsart*"
+   ],
+   "vi": "Picsart",
+   "en": "Picsart",
+   "level": "remove",
+   "why_vi": "Ứng dụng quảng cáo cài sẵn theo máy – gỡ nếu không dùng; muốn dùng lại thì cài từ Microsoft Store.",
+   "why_en": "Promotional app preinstalled on the PC – remove it if you don't use it; reinstall from Microsoft Store if needed."
+  },
+  {
+   "id": "hulu",
+   "match": [
+    "*hulu*"
+   ],
+   "vi": "Hulu",
+   "en": "Hulu",
+   "level": "remove",
+   "why_vi": "Ứng dụng quảng cáo cài sẵn theo máy – gỡ nếu không dùng; muốn dùng lại thì cài từ Microsoft Store.",
+   "why_en": "Promotional app preinstalled on the PC – remove it if you don't use it; reinstall from Microsoft Store if needed."
+  },
+  {
+   "id": "mcafee",
+   "match": [
+    "*mcafee*"
+   ],
+   "vi": "McAfee",
+   "en": "McAfee",
+   "level": "remove",
+   "why_vi": "Bản dùng thử cài sẵn theo máy. Windows đã có Bảo mật Windows (Microsoft Defender); chỉ nên dùng một phần mềm diệt virus. Bản đầy đủ gỡ ở Phần mềm › Đã cài đặt.",
+   "why_en": "Trial preinstalled on the PC. Windows already has Windows Security (Microsoft Defender); use only one antivirus. The full version is removed in Software › Installed."
+  },
+  {
+   "id": "norton",
+   "match": [
+    "*norton*"
+   ],
+   "vi": "Norton",
+   "en": "Norton",
+   "level": "remove",
+   "why_vi": "Bản dùng thử cài sẵn theo máy. Windows đã có Bảo mật Windows (Microsoft Defender); chỉ nên dùng một phần mềm diệt virus. Bản đầy đủ gỡ ở Phần mềm › Đã cài đặt.",
+   "why_en": "Trial preinstalled on the PC. Windows already has Windows Security (Microsoft Defender); use only one antivirus. The full version is removed in Software › Installed."
+  },
+  {
+   "id": "microsoft-teams-new",
+   "match": [
+    "mstteams"
+   ],
+   "vi": "Microsoft Teams (mới)",
+   "en": "Microsoft Teams (new)",
+   "level": "consider",
+   "why_vi": "Có thể đang dùng cho cơ quan / trường học – hỏi người quản trị trước khi gỡ.",
+   "why_en": "May be in use for work / school – ask your administrator before removing it."
+  },
+  {
+   "id": "xbox",
+   "match": [
+    "microsoft.gamingapp"
+   ],
+   "vi": "Xbox",
+   "en": "Xbox",
+   "level": "consider",
+   "why_vi": "Cần cho game từ Microsoft Store / Game Pass và ghi hình màn hình (Win+G). Không chơi game thì gỡ được.",
+   "why_en": "Needed for Microsoft Store / Game Pass games and screen recording (Win+G). Removable if you don't play games."
+  },
+  {
+   "id": "xbox-game-bar",
+   "match": [
+    "microsoft.xboxgamingoverlay"
+   ],
+   "vi": "Xbox Game Bar",
+   "en": "Xbox Game Bar",
+   "level": "consider",
+   "why_vi": "Cần cho game từ Microsoft Store / Game Pass và ghi hình màn hình (Win+G). Không chơi game thì gỡ được.",
+   "why_en": "Needed for Microsoft Store / Game Pass games and screen recording (Win+G). Removable if you don't play games."
+  },
+  {
+   "id": "xbox-component",
+   "match": [
+    "microsoft.xbox*"
+   ],
+   "vi": "Xbox (thành phần)",
+   "en": "Xbox (component)",
+   "level": "consider",
+   "why_vi": "Cần cho game từ Microsoft Store / Game Pass và ghi hình màn hình (Win+G). Không chơi game thì gỡ được.",
+   "why_en": "Needed for Microsoft Store / Game Pass games and screen recording (Win+G). Removable if you don't play games."
+  },
+  {
+   "id": "copilot",
+   "match": [
+    "microsoft.copilot",
+    "microsoft.windows.ai.copilot*"
+   ],
+   "vi": "Copilot",
+   "en": "Copilot",
+   "level": "consider",
+   "why_vi": "Trợ lý AI của Microsoft – không dùng thì gỡ được; phím Copilot trên bàn phím sẽ không mở gì.",
+   "why_en": "Microsoft's AI assistant – removable if you don't use it; the Copilot key on the keyboard will open nothing."
+  },
+  {
+   "id": "outlook-new",
+   "match": [
+    "microsoft.outlookforwindows"
+   ],
+   "vi": "Outlook (mới)",
+   "en": "Outlook (new)",
+   "level": "consider",
+   "why_vi": "Thư lưu trên máy chủ, gỡ không mất thư – nhưng nếu đây là ứng dụng thư bạn đang dùng thì giữ.",
+   "why_en": "Mail is stored on the server, so removing it loses no mail – but keep it if it's the mail app you use."
+  },
+  {
+   "id": "mail-calendar-old",
+   "match": [
+    "microsoft.windowscommunicationsapps"
+   ],
+   "vi": "Thư & Lịch (cũ)",
+   "en": "Mail & Calendar (old)",
+   "level": "consider",
+   "why_vi": "Microsoft đã ngừng – nếu còn dùng để đọc thư thì chuyển sang Outlook trước khi gỡ.",
+   "why_en": "Retired by Microsoft – if you still read mail with it, switch to Outlook before removing it."
+  },
+  {
+   "id": "phone-link",
+   "match": [
+    "microsoft.yourphone"
+   ],
+   "vi": "Phone Link",
+   "en": "Phone Link",
+   "level": "consider",
+   "why_vi": "Nối điện thoại để nhắn tin, xem ảnh trên máy tính – không dùng thì gỡ được.",
+   "why_en": "Connects your phone to text and see photos on the PC – removable if you don't use it."
+  },
+  {
+   "id": "microsoft-to-do",
+   "match": [
+    "microsoft.todos"
+   ],
+   "vi": "Microsoft To Do",
+   "en": "Microsoft To Do",
+   "level": "consider",
+   "why_vi": "Việc cần làm lưu trên tài khoản Microsoft – gỡ không mất dữ liệu.",
+   "why_en": "Tasks are stored in your Microsoft account – removing it loses no data."
+  },
+  {
+   "id": "sticky-notes",
+   "match": [
+    "microsoft.microsoftstickynotes"
+   ],
+   "vi": "Sticky Notes",
+   "en": "Sticky Notes",
+   "level": "consider",
+   "why_vi": "Ghi chú đồng bộ tài khoản Microsoft – kiểm tra đã đồng bộ trước khi gỡ.",
+   "why_en": "Notes synced with your Microsoft account – check they are synced before removing it."
+  },
+  {
+   "id": "onedrive",
+   "match": [
+    "microsoft.onedrivesync"
+   ],
+   "vi": "OneDrive",
+   "en": "OneDrive",
+   "level": "consider",
+   "why_vi": "Gỡ thì tệp không còn đồng bộ lên đám mây – tệp \"chỉ trên mạng\" phải tải về máy trước.",
+   "why_en": "Removing it stops syncing files to the cloud – download \"online-only\" files first."
+  },
+  {
+   "id": "widgets",
+   "match": [
+    "microsoftwindows.client.webexperience"
+   ],
+   "vi": "Widgets",
+   "en": "Widgets",
+   "level": "consider",
+   "why_vi": "Bảng tin tức, thời tiết (Win+W), chạy nền – gỡ thì nút Tiện ích trên thanh tác vụ không còn.",
+   "why_en": "News and weather board (Win+W) that runs in the background – removing it removes the Widgets button from the taskbar."
+  },
+  {
+   "id": "media-player",
+   "match": [
+    "microsoft.zunemusic"
+   ],
+   "vi": "Media Player",
+   "en": "Media Player",
+   "level": "consider",
+   "why_vi": "Trình phát nhạc / video mặc định – gỡ thì cần trình phát khác (VD VLC).",
+   "why_en": "Default music / video player – you'll need another player (e.g. VLC)."
+  },
+  {
+   "id": "photos",
+   "match": [
+    "microsoft.windows.photos"
+   ],
+   "vi": "Photos",
+   "en": "Photos",
+   "level": "consider",
+   "why_vi": "Trình xem ảnh mặc định – gỡ thì cần trình xem ảnh khác.",
+   "why_en": "Default photo viewer – you'll need another viewer."
+  },
+  {
+   "id": "camera",
+   "match": [
+    "microsoft.windowscamera"
+   ],
+   "vi": "Camera",
+   "en": "Camera",
+   "level": "consider",
+   "why_vi": "Công cụ nhỏ của Windows, chiếm ít chỗ – chỉ gỡ nếu chắc chắn không dùng.",
+   "why_en": "Small Windows tool that takes little space – only remove it if you're sure you don't use it."
+  },
+  {
+   "id": "clock",
+   "match": [
+    "microsoft.windowsalarms"
+   ],
+   "vi": "Clock",
+   "en": "Clock",
+   "level": "consider",
+   "why_vi": "Công cụ nhỏ của Windows, chiếm ít chỗ – chỉ gỡ nếu chắc chắn không dùng.",
+   "why_en": "Small Windows tool that takes little space – only remove it if you're sure you don't use it."
+  },
+  {
+   "id": "sound-recorder",
+   "match": [
+    "microsoft.windowssoundrecorder"
+   ],
+   "vi": "Sound Recorder",
+   "en": "Sound Recorder",
+   "level": "consider",
+   "why_vi": "Công cụ nhỏ của Windows, chiếm ít chỗ – chỉ gỡ nếu chắc chắn không dùng.",
+   "why_en": "Small Windows tool that takes little space – only remove it if you're sure you don't use it."
+  },
+  {
+   "id": "calculator",
+   "match": [
+    "microsoft.windowscalculator"
+   ],
+   "vi": "Calculator",
+   "en": "Calculator",
+   "level": "consider",
+   "why_vi": "Công cụ nhỏ của Windows, chiếm ít chỗ – chỉ gỡ nếu chắc chắn không dùng.",
+   "why_en": "Small Windows tool that takes little space – only remove it if you're sure you don't use it."
+  },
+  {
+   "id": "notepad",
+   "match": [
+    "microsoft.windowsnotepad"
+   ],
+   "vi": "Notepad",
+   "en": "Notepad",
+   "level": "consider",
+   "why_vi": "Công cụ nhỏ của Windows, chiếm ít chỗ – chỉ gỡ nếu chắc chắn không dùng.",
+   "why_en": "Small Windows tool that takes little space – only remove it if you're sure you don't use it."
+  },
+  {
+   "id": "paint",
+   "match": [
+    "microsoft.paint"
+   ],
+   "vi": "Paint",
+   "en": "Paint",
+   "level": "consider",
+   "why_vi": "Công cụ nhỏ của Windows, chiếm ít chỗ – chỉ gỡ nếu chắc chắn không dùng.",
+   "why_en": "Small Windows tool that takes little space – only remove it if you're sure you don't use it."
+  },
+  {
+   "id": "snipping-tool",
+   "match": [
+    "microsoft.screensketch"
+   ],
+   "vi": "Snipping Tool",
+   "en": "Snipping Tool",
+   "level": "consider",
+   "why_vi": "Công cụ nhỏ của Windows, chiếm ít chỗ – chỉ gỡ nếu chắc chắn không dùng.",
+   "why_en": "Small Windows tool that takes little space – only remove it if you're sure you don't use it."
+  },
+  {
+   "id": "terminal",
+   "match": [
+    "microsoft.windowsterminal"
+   ],
+   "vi": "Terminal",
+   "en": "Terminal",
+   "level": "consider",
+   "why_vi": "Công cụ nhỏ của Windows, chiếm ít chỗ – chỉ gỡ nếu chắc chắn không dùng.",
+   "why_en": "Small Windows tool that takes little space – only remove it if you're sure you don't use it."
+  },
+  {
+   "id": "quick-assist",
+   "match": [
+    "microsoftcorporationii.quickassist"
+   ],
+   "vi": "Quick Assist",
+   "en": "Quick Assist",
+   "level": "consider",
+   "why_vi": "Để người khác hỗ trợ từ xa – nên giữ nếu có người hay giúp bạn sửa máy.",
+   "why_en": "Lets someone help you remotely – keep it if someone often fixes your PC."
+  },
+  {
+   "id": "microsoft-family",
+   "match": [
+    "microsoftcorporationii.microsoftfamily"
+   ],
+   "vi": "Microsoft Family",
+   "en": "Microsoft Family",
+   "level": "consider",
+   "why_vi": "Quản lý thời gian dùng máy của trẻ – giữ nếu gia đình đang dùng.",
+   "why_en": "Manages children's screen time – keep it if your family uses it."
+  },
+  {
+   "id": "spotify",
+   "match": [
+    "spotifyab.spotifymusic"
+   ],
+   "vi": "Spotify",
+   "en": "Spotify",
+   "level": "consider",
+   "why_vi": "Có thể được cài sẵn để quảng cáo, cũng có thể bạn tự cài – gỡ thì mất đăng nhập và tệp tải về trong ứng dụng.",
+   "why_en": "May be a preinstalled promo or something you installed yourself – removing it signs you out and deletes files downloaded inside the app."
+  },
+  {
+   "id": "netflix",
+   "match": [
+    "4df9e0f8.netflix"
+   ],
+   "vi": "Netflix",
+   "en": "Netflix",
+   "level": "consider",
+   "why_vi": "Có thể được cài sẵn để quảng cáo, cũng có thể bạn tự cài – gỡ thì mất đăng nhập và tệp tải về trong ứng dụng.",
+   "why_en": "May be a preinstalled promo or something you installed yourself – removing it signs you out and deletes files downloaded inside the app."
+  },
+  {
+   "id": "tiktok",
+   "match": [
+    "*tiktok*"
+   ],
+   "vi": "TikTok",
+   "en": "TikTok",
+   "level": "consider",
+   "why_vi": "Có thể được cài sẵn để quảng cáo, cũng có thể bạn tự cài – gỡ thì mất đăng nhập và tệp tải về trong ứng dụng.",
+   "why_en": "May be a preinstalled promo or something you installed yourself – removing it signs you out and deletes files downloaded inside the app."
+  },
+  {
+   "id": "facebook-messenger",
+   "match": [
+    "facebook.*"
+   ],
+   "vi": "Facebook / Messenger",
+   "en": "Facebook / Messenger",
+   "level": "consider",
+   "why_vi": "Có thể được cài sẵn để quảng cáo, cũng có thể bạn tự cài – gỡ thì mất đăng nhập và tệp tải về trong ứng dụng.",
+   "why_en": "May be a preinstalled promo or something you installed yourself – removing it signs you out and deletes files downloaded inside the app."
+  },
+  {
+   "id": "instagram",
+   "match": [
+    "*instagram*"
+   ],
+   "vi": "Instagram",
+   "en": "Instagram",
+   "level": "consider",
+   "why_vi": "Có thể được cài sẵn để quảng cáo, cũng có thể bạn tự cài – gỡ thì mất đăng nhập và tệp tải về trong ứng dụng.",
+   "why_en": "May be a preinstalled promo or something you installed yourself – removing it signs you out and deletes files downloaded inside the app."
+  },
+  {
+   "id": "whatsapp",
+   "match": [
+    "*whatsapp*"
+   ],
+   "vi": "WhatsApp",
+   "en": "WhatsApp",
+   "level": "consider",
+   "why_vi": "Có thể được cài sẵn để quảng cáo, cũng có thể bạn tự cài – gỡ thì mất đăng nhập và tệp tải về trong ứng dụng.",
+   "why_en": "May be a preinstalled promo or something you installed yourself – removing it signs you out and deletes files downloaded inside the app."
+  },
+  {
+   "id": "linkedin",
+   "match": [
+    "7ee7776c.linkedinforwindows"
+   ],
+   "vi": "LinkedIn",
+   "en": "LinkedIn",
+   "level": "consider",
+   "why_vi": "Có thể được cài sẵn để quảng cáo, cũng có thể bạn tự cài – gỡ thì mất đăng nhập và tệp tải về trong ứng dụng.",
+   "why_en": "May be a preinstalled promo or something you installed yourself – removing it signs you out and deletes files downloaded inside the app."
+  },
+  {
+   "id": "dell-tool",
+   "match": [
+    "dellinc.*"
+   ],
+   "vi": "Công cụ Dell",
+   "en": "Dell tool",
+   "level": "consider",
+   "why_vi": "Công cụ của hãng máy: cập nhật driver / BIOS, chế độ pin, bảo hành – trên laptop nên giữ, trừ khi bạn chắc không dùng.",
+   "why_en": "PC maker tool: driver / BIOS updates, battery modes, warranty – keep it on laptops unless you're sure you don't use it."
+  },
+  {
+   "id": "hp-tool",
+   "match": [
+    "ad2f1837.*"
+   ],
+   "vi": "Công cụ HP",
+   "en": "HP tool",
+   "level": "consider",
+   "why_vi": "Công cụ của hãng máy: cập nhật driver / BIOS, chế độ pin, bảo hành – trên laptop nên giữ, trừ khi bạn chắc không dùng.",
+   "why_en": "PC maker tool: driver / BIOS updates, battery modes, warranty – keep it on laptops unless you're sure you don't use it."
+  },
+  {
+   "id": "lenovo-tool",
+   "match": [
+    "e046963f.*"
+   ],
+   "vi": "Công cụ Lenovo",
+   "en": "Lenovo tool",
+   "level": "consider",
+   "why_vi": "Công cụ của hãng máy: cập nhật driver / BIOS, chế độ pin, bảo hành – trên laptop nên giữ, trừ khi bạn chắc không dùng.",
+   "why_en": "PC maker tool: driver / BIOS updates, battery modes, warranty – keep it on laptops unless you're sure you don't use it."
+  },
+  {
+   "id": "asus-tool",
+   "match": [
+    "b9eced6f.*"
+   ],
+   "vi": "Công cụ ASUS",
+   "en": "ASUS tool",
+   "level": "consider",
+   "why_vi": "Công cụ của hãng máy: cập nhật driver / BIOS, chế độ pin, bảo hành – trên laptop nên giữ, trừ khi bạn chắc không dùng.",
+   "why_en": "PC maker tool: driver / BIOS updates, battery modes, warranty – keep it on laptops unless you're sure you don't use it."
+  },
+  {
+   "id": "acer-tool",
+   "match": [
+    "acerincorporated.*"
+   ],
+   "vi": "Công cụ Acer",
+   "en": "Acer tool",
+   "level": "consider",
+   "why_vi": "Công cụ của hãng máy: cập nhật driver / BIOS, chế độ pin, bảo hành – trên laptop nên giữ, trừ khi bạn chắc không dùng.",
+   "why_en": "PC maker tool: driver / BIOS updates, battery modes, warranty – keep it on laptops unless you're sure you don't use it."
+  },
+  {
+   "id": "msi-tool",
+   "match": [
+    "*msi.*"
+   ],
+   "vi": "Công cụ MSI",
+   "en": "MSI tool",
+   "level": "consider",
+   "why_vi": "Công cụ của hãng máy: cập nhật driver / BIOS, chế độ pin, bảo hành – trên laptop nên giữ, trừ khi bạn chắc không dùng.",
+   "why_en": "PC maker tool: driver / BIOS updates, battery modes, warranty – keep it on laptops unless you're sure you don't use it."
+  },
+  {
+   "id": "windows-component",
+   "match": [
+    "microsoft.windows.*",
+    "microsoftwindows.*",
+    "windows.*",
+    "microsoft.aad.*",
+    "microsoft.accountscontrol",
+    "microsoft.ecapp",
+    "microsoft.lockapp",
+    "microsoft.creddialoghost",
+    "microsoft.asynctextservice",
+    "microsoft.bioenrollment",
+    "microsoft.win32webviewhost",
+    "microsoft.ui.xaml*",
+    "microsoft.vclibs*",
+    "microsoft.net.*",
+    "microsoft.services.store.engagement",
+    "ncsiuwpapp"
+   ],
+   "vi": "Thành phần Windows",
+   "en": "Windows component",
+   "level": "keep",
+   "why_vi": "Thành phần của Windows – gỡ có thể làm hỏng tính năng khác.",
+   "why_en": "Part of Windows – removing it can break other features.",
+   "generic": true
+  }
+ ]
+}

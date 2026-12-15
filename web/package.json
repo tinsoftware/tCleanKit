@@ -1,0 +1,12 @@
+{
+  "name": "tcleankit-web",
+  "private": true,
+  "description": "tCleanKit – bản web (Cloudflare Worker): tcleankit.tinsoftware.net – cẩm nang tự dọn máy tính và lời khuyên gỡ ứng dụng Windows cài sẵn, dữ liệu dùng chung với bản máy tính",
+  "type": "module",
+  "scripts": {
+    "dev": "npx wrangler dev",
+    "deploy": "npx wrangler deploy",
+    "sync": "node scripts/sync-data.mjs",
+    "test": "node --test test/*.test.js"
+  }
+}
