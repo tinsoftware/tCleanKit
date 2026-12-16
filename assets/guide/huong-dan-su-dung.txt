@@ -10,7 +10,7 @@ LI	**macOS:** giải nén rồi mở `tCleanKit.app`.
 P	Lần đầu mở, thẻ **Dọn dẹp** hiện một **màn hình máy tính lớn** với nút cam **QUÉT RÁC**. Bấm nút (hoặc **F5**) – quét chỉ **xem**, chưa xoá gì.
 H2	2-màn-hình-chính	2. Màn hình chính
 LI	**Thanh đầu** (góc phải): Ngôn ngữ · Cỡ chữ · Hướng dẫn (F1) · Giới thiệu · Cài đặt. Khi có bản mới, nút **Có bản mới** hiện ở đầu dãy nút.
-LI	**Hàng thẻ:** Dọn dẹp · Chi tiết · Dung lượng · AI & Lập trình · Ứng dụng · Phần mềm · Lịch sử & cách ly · Cài đặt.
+LI	**Hàng thẻ:** Dọn dẹp · Chi tiết · Dung lượng · AI & Lập trình · Ứng dụng · Phần mềm · Hệ thống · Lịch sử & cách ly · Cài đặt.
 LI	**Thanh trạng thái** (dưới cùng): việc đang làm, kết quả lần quét / dọn.
 P	Phím tắt: **F5** quét · **Ctrl+Enter** dọn mục đã chọn · **Esc** dừng quét · **Ctrl+F** lọc mục · **F1** hướng dẫn đúng mục của thẻ đang xem · **Ctrl+,** cài đặt.
 H2	3-dọn-dẹp	3. Dọn dẹp
@@ -23,7 +23,7 @@ P	Dải trên cùng thẻ có **hình từng ổ đĩa**: phần trăm đã dùn
 P	Hai bên màn hình lớn là **các app tKit khác** của tinsoftware (lục giác): bên trái **tFolderAudit**, **tNetKit**; bên phải **tBox**, **tVideoAuto**. Bấm: app đã có trên máy (chấm xanh) thì **mở app**, chưa có thì mở **trang giới thiệu**; tBox mở kho tiện ích trên trình duyệt. Cửa sổ hẹp thì các lục giác tự ẩn.
 Q	i	💡 Hiệu ứng chỉ là cách thể hiện – số liệu là thật, đo từ ổ đĩa. Máy yếu hoặc muốn giao diện tĩnh thì tắt ở Cài đặt › Chung › **Hiệu ứng thẻ Dọn dẹp**.
 H2	4-chi-tiết--chọn-từng-mục	4. Chi tiết – chọn từng mục
-P	Bảng các **quy tắc dọn** chia theo nhóm: **Hệ thống · Trình duyệt · Ứng dụng & Zalo · Rác AI · Lập trình · Máy chủ**. Chỉ hiện quy tắc hợp với hệ điều hành đang chạy.
+P	Bảng các **quy tắc dọn** chia theo nhóm: **Hệ thống · Trình duyệt · Ứng dụng liên lạc · Đa phương tiện · Trò chơi · Ứng dụng khác · Rác AI · Lập trình · Máy chủ**. Chỉ hiện quy tắc hợp với hệ điều hành đang chạy.
 LI	Cột **Mức**: **An toàn** (xanh) · **Cân nhắc** (cam) · **Chuyên gia** (đỏ) – xem mục 12.
 LI	Cột **Dung lượng / Tệp**: sau khi quét. "chưa rõ" = mục chạy lệnh dọn của hệ thống (DISM, journalctl…) – hệ thống tự tính.
 LI	Cột **Ghi chú**: "cần quyền quản trị", "đóng Chrome trước"…
@@ -151,4 +151,4 @@ LI	**Dọn rác có làm máy nhanh hơn?** Chủ yếu là **lấy lại dung l
 LI	**Có dọn registry không?** Không, và không nên dùng công cụ nào làm việc đó – mục 12.
 LI	**Có cần tắt tCleanKit chạy nền?** tCleanKit không chạy nền. Lịch tự động do hệ điều hành gọi bản dòng lệnh rồi thoát.
 H2	18-bản-quyền-pro	18. Bản quyền Pro
-P	Miễn phí mãi mãi: quét & dọn tay mọi nhóm rác (trừ nhóm Máy chủ), cách ly & hoàn tác, Zalo, phần mềm cũ, MCP chỉ xem, bản dòng lệnh. **Pro** (dùng thử 30 ngày): lịch dọn tự động, gói máy chủ (RDS, IIS, SQL Server, WSUS, Exchange), gộp model AI trùng, cho trợ lý AI dọn & hoàn tác, báo cáo dọn. Bản quyền tKit dùng chung giữa các app tinsoftware. Kích hoạt ở Cài đặt › Chung › **Kích hoạt Pro** hoặc `tCleanKit-cli --activate <mã>`.
+P	Miễn phí mãi mãi: quét & dọn tay mọi nhóm rác (trừ nhóm Máy chủ), cách ly & hoàn tác, Zalo, phần mềm cũ, MCP chỉ xem, bản dòng lệnh. **Pro** (dùng thử 30 ngày): lịch dọn tự động, gói máy chủ (RDS, IIS, SQL Server, WSUS, Exchange), gộp model AI trùng, cho trợ lý AI dọn & hoàn tác, báo cáo dọn. Bản quyền tKit dùng chung giữa các app tinsoftware. Kích hoạt ở Cài đặt › Bản quyền & cập nhật › **Kích hoạt Pro…** hoặc `tCleanKit-cli --activate <mã>`.

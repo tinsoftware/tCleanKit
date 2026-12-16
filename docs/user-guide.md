@@ -55,7 +55,7 @@ only **looks**, it deletes nothing.
 
 - **Header** (top right): Language · Text size · Guide (F1) · About · Settings. When an update is available, an **Update** button
   appears first.
-- **Tabs:** Clean up · Details · Storage · AI & Developer · Apps · Software · History & quarantine · Settings.
+- **Tabs:** Clean up · Details · Storage · AI & Developer · Apps · Software · System · History & quarantine · Settings.
 - **Status bar:** what is happening, result of the last scan / clean.
 
 Shortcuts: **F5** scan · **Ctrl+Enter** clean selected · **Esc** stop scan · **Ctrl+F** filter · **F1** guide for the current tab ·
@@ -89,7 +89,7 @@ left; **tBox**, **tVideoAuto** on the right. Click one: if the app is on this PC
 
 ## 4. Details – pick each item
 
-The list of **cleaning rules** in groups: **System · Browsers · Apps & Zalo · AI junk · Developer · Server**. Only rules for the
+The list of **cleaning rules** in groups: **System · Browsers · Communication apps · Media · Games · Other apps · AI junk · Developer · Server**. Only rules for the
 running OS are shown.
 
 - **Level**: **Safe** (green) · **Review** (orange) · **Expert** (red) – see section 12.
@@ -385,4 +385,4 @@ tCleanKit-cli --undo 20261215-093000
 Free forever: scan & clean every junk group manually (except Server), quarantine & undo, Zalo, outdated software, read-only MCP,
 command line. **Pro** (30-day trial): scheduled cleaning, server pack (RDS, IIS, SQL Server, WSUS, Exchange), merging duplicate AI
 models, letting the AI assistant clean & undo, cleaning reports. The tKit license is shared between tinsoftware apps. Activate in
-Settings › General › **Activate Pro** or `tCleanKit-cli --activate <key>`.
+Settings › License & updates › **Activate Pro…** or `tCleanKit-cli --activate <key>`.

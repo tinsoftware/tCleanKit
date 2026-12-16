@@ -88,7 +88,7 @@ footer{margin-top:48px;padding-top:14px;border-top:1px solid var(--line);color:v
 <h2 id="2-main-window">2. Main window</h2>
 <ul>
 <li><strong>Header</strong> (top right): Language · Text size · Guide (F1) · About · Settings. When an update is available, an <strong>Update</strong> button appears first.</li>
-<li><strong>Tabs:</strong> Clean up · Details · Storage · AI &amp; Developer · Apps · Software · History &amp; quarantine · Settings.</li>
+<li><strong>Tabs:</strong> Clean up · Details · Storage · AI &amp; Developer · Apps · Software · System · History &amp; quarantine · Settings.</li>
 <li><strong>Status bar:</strong> what is happening, result of the last scan / clean.</li>
 </ul>
 <p>Shortcuts: <strong>F5</strong> scan · <strong>Ctrl+Enter</strong> clean selected · <strong>Esc</strong> stop scan · <strong>Ctrl+F</strong> filter · <strong>F1</strong> guide for the current tab · <strong>Ctrl+,</strong> settings.</p>
@@ -104,7 +104,7 @@ footer{margin-top:48px;padding-top:14px;border-top:1px solid var(--line);color:v
 <p>On both sides of the big screen are the <strong>other tKit apps</strong> from tinsoftware (hexagons): <strong>tFolderAudit</strong>, <strong>tNetKit</strong> on the left; <strong>tBox</strong>, <strong>tVideoAuto</strong> on the right. Click one: if the app is on this PC (green dot) it <strong>opens</strong>, otherwise its <strong>introduction page</strong> opens; tBox opens the tool box in your browser. In a narrow window the hexagons hide.</p>
 <blockquote><p>💡 The animation is just presentation – the numbers are real, measured on disk. On a slow PC, or if you prefer a static view, turn it off in Settings › General › <strong>Clean-up animation</strong>.</p></blockquote>
 <h2 id="4-details--pick-each-item">4. Details – pick each item</h2>
-<p>The list of <strong>cleaning rules</strong> in groups: <strong>System · Browsers · Apps &amp; Zalo · AI junk · Developer · Server</strong>. Only rules for the running OS are shown.</p>
+<p>The list of <strong>cleaning rules</strong> in groups: <strong>System · Browsers · Communication apps · Media · Games · Other apps · AI junk · Developer · Server</strong>. Only rules for the running OS are shown.</p>
 <ul>
 <li><strong>Level</strong>: <strong>Safe</strong> (green) · <strong>Review</strong> (orange) · <strong>Expert</strong> (red) – see section 12.</li>
 <li><strong>Size / Files</strong>: after a scan. "unknown" = the item runs a system cleanup command (DISM, journalctl…) that measures itself.</li>
@@ -253,7 +253,7 @@ tCleanKit-cli --undo 20261215-093000</code></pre>
 <li><strong>Does tCleanKit run in the background?</strong> No. Scheduled cleaning is the OS starting the command-line edition, which then exits.</li>
 </ul>
 <h2 id="18-pro-license">18. Pro license</h2>
-<p>Free forever: scan &amp; clean every junk group manually (except Server), quarantine &amp; undo, Zalo, outdated software, read-only MCP, command line. <strong>Pro</strong> (30-day trial): scheduled cleaning, server pack (RDS, IIS, SQL Server, WSUS, Exchange), merging duplicate AI models, letting the AI assistant clean &amp; undo, cleaning reports. The tKit license is shared between tinsoftware apps. Activate in Settings › General › <strong>Activate Pro</strong> or <code>tCleanKit-cli --activate &lt;key&gt;</code>.</p>
+<p>Free forever: scan &amp; clean every junk group manually (except Server), quarantine &amp; undo, Zalo, outdated software, read-only MCP, command line. <strong>Pro</strong> (30-day trial): scheduled cleaning, server pack (RDS, IIS, SQL Server, WSUS, Exchange), merging duplicate AI models, letting the AI assistant clean &amp; undo, cleaning reports. The tKit license is shared between tinsoftware apps. Activate in Settings › License &amp; updates › <strong>Activate Pro…</strong> or <code>tCleanKit-cli --activate &lt;key&gt;</code>.</p>
 <footer>Developed by <b><span class="tin">tin</span><span class="sw">software</span></b> ·
 <a href="https://tinsoftware.net" class="ext" target="_blank">tinsoftware.net</a> · tinsoftware89@gmail.com</footer>
 </main></div><button class="top" title="↑">↑</button>

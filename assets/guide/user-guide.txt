@@ -10,7 +10,7 @@ LI	**macOS:** unzip and open `tCleanKit.app`.
 P	On first run the **Clean up** tab shows a **big computer screen** with an orange **SCAN** button. Press it (or **F5**) – scanning only **looks**, it deletes nothing.
 H2	2-main-window	2. Main window
 LI	**Header** (top right): Language · Text size · Guide (F1) · About · Settings. When an update is available, an **Update** button appears first.
-LI	**Tabs:** Clean up · Details · Storage · AI & Developer · Apps · Software · History & quarantine · Settings.
+LI	**Tabs:** Clean up · Details · Storage · AI & Developer · Apps · Software · System · History & quarantine · Settings.
 LI	**Status bar:** what is happening, result of the last scan / clean.
 P	Shortcuts: **F5** scan · **Ctrl+Enter** clean selected · **Esc** stop scan · **Ctrl+F** filter · **F1** guide for the current tab · **Ctrl+,** settings.
 H2	3-clean-up	3. Clean up
@@ -23,7 +23,7 @@ P	The strip at the top shows **a drive picture per drive**: percent used, a usag
 P	On both sides of the big screen are the **other tKit apps** from tinsoftware (hexagons): **tFolderAudit**, **tNetKit** on the left; **tBox**, **tVideoAuto** on the right. Click one: if the app is on this PC (green dot) it **opens**, otherwise its **introduction page** opens; tBox opens the tool box in your browser. In a narrow window the hexagons hide.
 Q	i	💡 The animation is just presentation – the numbers are real, measured on disk. On a slow PC, or if you prefer a static view, turn it off in Settings › General › **Clean-up animation**.
 H2	4-details--pick-each-item	4. Details – pick each item
-P	The list of **cleaning rules** in groups: **System · Browsers · Apps & Zalo · AI junk · Developer · Server**. Only rules for the running OS are shown.
+P	The list of **cleaning rules** in groups: **System · Browsers · Communication apps · Media · Games · Other apps · AI junk · Developer · Server**. Only rules for the running OS are shown.
 LI	**Level**: **Safe** (green) · **Review** (orange) · **Expert** (red) – see section 12.
 LI	**Size / Files**: after a scan. "unknown" = the item runs a system cleanup command (DISM, journalctl…) that measures itself.
 LI	**Note**: "needs admin", "close Chrome first"…
@@ -149,4 +149,4 @@ LI	**Will it make my PC faster?** Mostly it **reclaims space**. A PC gets notice
 LI	**Does it clean the registry?** No, and you shouldn't use any tool that does – section 12.
 LI	**Does tCleanKit run in the background?** No. Scheduled cleaning is the OS starting the command-line edition, which then exits.
 H2	18-pro-license	18. Pro license
-P	Free forever: scan & clean every junk group manually (except Server), quarantine & undo, Zalo, outdated software, read-only MCP, command line. **Pro** (30-day trial): scheduled cleaning, server pack (RDS, IIS, SQL Server, WSUS, Exchange), merging duplicate AI models, letting the AI assistant clean & undo, cleaning reports. The tKit license is shared between tinsoftware apps. Activate in Settings › General › **Activate Pro** or `tCleanKit-cli --activate <key>`.
+P	Free forever: scan & clean every junk group manually (except Server), quarantine & undo, Zalo, outdated software, read-only MCP, command line. **Pro** (30-day trial): scheduled cleaning, server pack (RDS, IIS, SQL Server, WSUS, Exchange), merging duplicate AI models, letting the AI assistant clean & undo, cleaning reports. The tKit license is shared between tinsoftware apps. Activate in Settings › License & updates › **Activate Pro…** or `tCleanKit-cli --activate <key>`.

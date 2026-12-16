@@ -54,7 +54,7 @@ Lần đầu mở, thẻ **Dọn dẹp** hiện một **màn hình máy tính l�
 
 - **Thanh đầu** (góc phải): Ngôn ngữ · Cỡ chữ · Hướng dẫn (F1) · Giới thiệu · Cài đặt. Khi có bản mới, nút **Có bản mới** hiện
   ở đầu dãy nút.
-- **Hàng thẻ:** Dọn dẹp · Chi tiết · Dung lượng · AI & Lập trình · Ứng dụng · Phần mềm · Lịch sử & cách ly · Cài đặt.
+- **Hàng thẻ:** Dọn dẹp · Chi tiết · Dung lượng · AI & Lập trình · Ứng dụng · Phần mềm · Hệ thống · Lịch sử & cách ly · Cài đặt.
 - **Thanh trạng thái** (dưới cùng): việc đang làm, kết quả lần quét / dọn.
 
 Phím tắt: **F5** quét · **Ctrl+Enter** dọn mục đã chọn · **Esc** dừng quét · **Ctrl+F** lọc mục · **F1** hướng dẫn đúng mục
@@ -88,7 +88,7 @@ kho tiện ích trên trình duyệt. Cửa sổ hẹp thì các lục giác t�
 
 ## 4. Chi tiết – chọn từng mục
 
-Bảng các **quy tắc dọn** chia theo nhóm: **Hệ thống · Trình duyệt · Ứng dụng & Zalo · Rác AI · Lập trình · Máy chủ**. Chỉ hiện
+Bảng các **quy tắc dọn** chia theo nhóm: **Hệ thống · Trình duyệt · Ứng dụng liên lạc · Đa phương tiện · Trò chơi · Ứng dụng khác · Rác AI · Lập trình · Máy chủ**. Chỉ hiện
 quy tắc hợp với hệ điều hành đang chạy.
 
 - Cột **Mức**: **An toàn** (xanh) · **Cân nhắc** (cam) · **Chuyên gia** (đỏ) – xem mục 12.
@@ -385,5 +385,5 @@ tCleanKit-cli --undo 20261215-093000
 
 Miễn phí mãi mãi: quét & dọn tay mọi nhóm rác (trừ nhóm Máy chủ), cách ly & hoàn tác, Zalo, phần mềm cũ, MCP chỉ xem, bản dòng
 lệnh. **Pro** (dùng thử 30 ngày): lịch dọn tự động, gói máy chủ (RDS, IIS, SQL Server, WSUS, Exchange), gộp model AI trùng, cho
-trợ lý AI dọn & hoàn tác, báo cáo dọn. Bản quyền tKit dùng chung giữa các app tinsoftware. Kích hoạt ở Cài đặt › Chung › **Kích
-hoạt Pro** hoặc `tCleanKit-cli --activate <mã>`.
+trợ lý AI dọn & hoàn tác, báo cáo dọn. Bản quyền tKit dùng chung giữa các app tinsoftware. Kích hoạt ở Cài đặt › Bản quyền & cập nhật › **Kích
+hoạt Pro…** hoặc `tCleanKit-cli --activate <mã>`.
