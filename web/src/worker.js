@@ -3,9 +3,9 @@
 // Cấu hình quản trị: tVietCalendar › Quản trị › tCleanKit › Thiết lập (SEO, mã chèn, khu vực chèn, ads.txt) – đọc
 // GET https://tvietcalendar.tinsoftware.net/api/site?id=tck (nhớ đệm 60 giây; lỗi mạng / chưa có mục → mặc định).
 // Chưa công khai: PUBLIC = false trong page.js → luôn noindex.
-// Đường dẫn: / · /en · /don-dep/<slug> · /co-nen-go/<id> · /en/clean/<slug> · /en/should-i-remove/<id> · /robots.txt · /sitemap.xml
+// Đường dẫn: / · /en · /quet · /en/scan · /don-dep/<slug> · /co-nen-go/<id> · /en/clean/<slug> · /en/should-i-remove/<id> · /robots.txt · /sitemap.xml
 // · /ads.txt · /llms.txt · /api/v1/status · /privacy /terms → trang tCleanKit trên tinsoftware.net.
-import { renderHome, renderRule, renderApp, robotsTxt, sitemapXml, llmsTxt, cspFor, noindexOf, ruleBySlug, appById, INTRO_URL, VERSION } from './page.js';
+import { renderHome, renderScan, renderRule, renderApp, robotsTxt, sitemapXml, llmsTxt, cspFor, noindexOf, ruleBySlug, appById, INTRO_URL, VERSION } from './page.js';
 import { DATA } from './data.js';
 
 const SEC = {
@@ -42,6 +42,8 @@ async function admin(env) {
 export function route(p) {
   if (p === '/') return { lang: 'vi', kind: 'home' };
   if (p === '/en') return { lang: 'en', kind: 'home' };
+  if (p === '/quet') return { lang: 'vi', kind: 'scan' };
+  if (p === '/en/scan') return { lang: 'en', kind: 'scan' };
   let m;
   if ((m = /^\/don-dep\/([a-z0-9-]+)$/.exec(p))) return { lang: 'vi', kind: 'rule', item: ruleBySlug(m[1]) };
   if ((m = /^\/en\/clean\/([a-z0-9-]+)$/.exec(p))) return { lang: 'en', kind: 'rule', item: ruleBySlug(m[1]) };
@@ -71,11 +73,11 @@ export default {
     if (r) {
       if (req.method !== 'GET' && req.method !== 'HEAD') return new Response('Method not allowed', { status: 405 });
       // mục không còn (đổi tên / bỏ khỏi bộ quy tắc) → về trang chủ cùng ngôn ngữ
-      if (r.kind !== 'home' && !r.item) return Response.redirect(url.origin + (r.lang === 'en' ? '/en' : '/'), 302);
+      if ((r.kind === 'rule' || r.kind === 'app') && !r.item) return Response.redirect(url.origin + (r.lang === 'en' ? '/en' : '/'), 302);
       const { basic, zones } = await admin(env);
       const h = { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=300', 'Content-Security-Policy': cspFor(basic, zones), ...SEC };
       if (noindexOf(basic)) h['X-Robots-Tag'] = 'noindex, nofollow';
-      const html = r.kind === 'home' ? renderHome(r.lang, basic, zones)
+      const html = r.kind === 'home' ? renderHome(r.lang, basic, zones) : r.kind === 'scan' ? renderScan(r.lang, basic, zones)
         : r.kind === 'rule' ? renderRule(r.lang, r.item, basic, zones) : renderApp(r.lang, r.item, basic, zones);
       return new Response(html, { headers: h });
     }

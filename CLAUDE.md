@@ -85,7 +85,10 @@ Free / Pro như tKit: Pro = lịch tự động, gói máy chủ, gộp model tr
 
 - **https://tcleankit.tinsoftware.net** – Cloudflare Worker cùng khung bản web tNetKit / tFolderAudit (xem `web/README.md`): Cẩm nang tự dọn
   (`/don-dep/<slug>` · `/en/clean/<slug>`, slug = id quy tắc `.` → `-`) + Có nên gỡ ứng dụng cài sẵn (`/co-nen-go/<id>` · `/en/should-i-remove/<id>`).
-  Chỉ hướng dẫn – trình duyệt không dọn được gì; nút tải bản máy tính.
+  + **Quét thư mục** (`/quet` · `/en/scan`, `public/scan.js` + lõi `public/junk.js` – `DIR_RULES` cần tệp đánh dấu bên cạnh, `FILE_RULES`, `analyze`):
+  rác dự án lập trình, dự án ít dùng, bộ cài, tải dở, tệp nén đã giải nén… – **chỉ đọc** tên / cỡ / ngày sửa, không xoá (trình duyệt không cách ly được),
+  không lặp tFolderAudit web (dung lượng, tệp lớn, tệp trùng). Khi bản máy tính làm Đợt 2 mục 6 / 8 thì chuyển bộ quy tắc sang `data/*.json` dùng chung.
+  Trình duyệt không dọn được gì ngoài đó; nút tải bản máy tính.
 - Dữ liệu **dùng chung** với bản máy tính: sửa `data/rules.json` / `data/sysapps.json` → `bash scripts/build-assets.sh` **và**
   `node web/scripts/sync-data.mjs` (CI `--check`). Chữ giao diện web trong `T` (`web/src/page.js`), vi / en đủ khoá như nhau.
 - `PUBLIC = false` (page.js) → noindex cho tới khi người dùng đồng ý công khai. Cấu hình quản trị: tVietCalendar `api/site?id=tck`.

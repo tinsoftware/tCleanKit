@@ -58,3 +58,33 @@ pre.code{position:relative;background:#0f172a;color:#e2e8f0;border-radius:10px;p
 .plat{margin:12px 0 0}.zone{margin:16px 0}
 footer{max-width:1080px;margin:0 auto;padding:16px;border-top:1px solid var(--line);color:var(--muted);font-size:13px;text-align:center}footer a{color:var(--muted)}footer small{font-size:12px}
 @media (max-width:560px){h1{font-size:24px}.brand{font-size:19px}.part>h2{font-size:20px}.box{padding:12px}.items{grid-template-columns:1fr}.find{position:static}.seg{width:100%}.seg button{flex:1;padding:9px 6px}}
+/* thanh chuyển trang: Cẩm nang · Quét thư mục */
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 0}.tabs a{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:7px 14px;font:600 14px "Exo 2",sans-serif;text-decoration:none}
+.tabs a .ic{color:var(--c)}.tabs a:hover{border-color:var(--c)}.tabs a.on{background:var(--btn);border-color:var(--btn);color:#fff}.tabs a.on .ic{color:#fff}
+/* Quét thư mục */
+.scan .row{margin-top:0}.priv{display:flex;gap:8px;align-items:flex-start;flex:1 1 320px;margin:0}.priv .ic{color:var(--ok);margin-top:2px}
+.btn.sm{padding:7px 12px;font-size:13px;text-transform:none;font-weight:600}.btn:disabled{opacity:.5;cursor:default}
+.grow{flex:1}.rname{display:inline-flex;gap:8px;align-items:center;word-break:break-all}.rname .ic{color:var(--c)}
+#res{margin-top:14px}#res:empty{display:none}
+.prog{display:flex;gap:12px;align-items:center;flex-wrap:wrap;color:var(--muted)}.prog .ic{color:var(--c);width:22px;height:22px}
+.spin{animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px;margin:12px 0}
+.stats>div{background:var(--soft);border-radius:10px;padding:8px 12px}.stats small{display:block;color:var(--muted);font-size:12px}.stats b{font:600 18px "Chakra Petch",sans-serif}
+.stats .ok b{color:var(--ok)}.stats .warn b{color:var(--warn)}
+.res-part{margin-top:16px}.res-part h3{display:flex;gap:8px;align-items:center;font-size:18px;margin:0 0 4px}.res-part h3 .ic{color:var(--c)}.res-part h3 small{font:600 13px "Exo 2",sans-serif;color:var(--muted);background:var(--soft);border-radius:99px;padding:1px 9px}
+.res-part select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:4px 8px;margin-left:4px}
+details.jp,details.jg{border:1px solid var(--line);border-radius:12px;margin:8px 0;background:var(--card)}details.jp.stale{border-color:color-mix(in srgb,var(--warn) 45%,var(--line))}
+details.jp>summary,details.jg>summary{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 14px;cursor:pointer;list-style:none}
+details>summary::-webkit-details-marker{display:none}
+.jp-h{display:flex;gap:8px;align-items:center;flex-wrap:wrap;min-width:0}.jp-h .ic{color:var(--c)}.jp-h small{color:var(--muted);font-size:12px}
+.jp-s{display:flex;flex-direction:column;align-items:flex-end;flex:none}.jp-s b{font:600 16px "Chakra Petch",sans-serif}.jp-s small{color:var(--muted);font-size:12px;white-space:nowrap}
+.path{word-break:break-all;font-weight:600}td.path{font-weight:400;font-size:13px}
+.arts{list-style:none;margin:0;padding:0 14px 10px}.arts li{border-top:1px dashed var(--line);padding:8px 0}.arts .note{margin:4px 0 0}
+details.jg>.note{margin:0 14px 8px}details.jg>.note+.scroll,details.jg .scroll{padding:0 14px 10px}details.jg>p.note:last-child{padding-bottom:10px}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:5px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{color:var(--muted);font-weight:600}td.r,th.r{text-align:right;white-space:nowrap}
+.tidy{display:flex;gap:8px;align-items:center;color:var(--ok);font-size:17px}.del{display:flex;gap:8px;align-items:flex-start;margin-top:14px}.del .ic{margin-top:2px}
+.rules{list-style:none;padding:0;margin:0 0 8px;display:grid;gap:8px}.rules li{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.part h3{display:flex;gap:8px;align-items:center;font-size:18px;margin:18px 0 4px}.part h3 .ic{color:var(--c)}
+@media (max-width:560px){details.jp>summary,details.jg>summary{flex-direction:column;align-items:flex-start}.jp-s{align-items:flex-start}}
+:root[data-theme=dark] pre.code{border:1px solid var(--line)}
+@media (max-width:560px){.stats{grid-template-columns:1fr 1fr}}

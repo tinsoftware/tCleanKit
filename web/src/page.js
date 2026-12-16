@@ -4,6 +4,7 @@
 //   vi: /  · /don-dep/<slug> · /co-nen-go/<id>        en: /en · /en/clean/<slug> · /en/should-i-remove/<id>
 import { ic } from '../public/icons.js';
 import { DATA } from './data.js';
+import { DIR_RULES, FILE_RULES } from '../public/junk.js';
 
 export const INTRO_URL = 'https://tinsoftware.net/app/tcleankit';
 export const INTRO_URL_EN = 'https://tinsoftware.net/en/app/tcleankit';
@@ -17,8 +18,8 @@ export const LEVELS = ['remove', 'consider', 'keep'];
 const LEVEL_ICON = { remove: 'circle-check', consider: 'circle-alert', keep: 'lock' };
 const RISK_ICON = ['shield-check', 'triangle-alert', 'shield-alert'];
 export const PATHS = {
-  vi: { rule: '/don-dep/', app: '/co-nen-go/', home: '/' },
-  en: { rule: '/en/clean/', app: '/en/should-i-remove/', home: '/en' },
+  vi: { rule: '/don-dep/', app: '/co-nen-go/', home: '/', scan: '/quet' },
+  en: { rule: '/en/clean/', app: '/en/should-i-remove/', home: '/en', scan: '/en/scan' },
 };
 
 export const T = {
@@ -83,7 +84,31 @@ export const T = {
     privacy: 'Chính sách riêng tư', terms: 'Điều khoản',
     credit: 'Biểu tượng: Lucide (ISC) · Dữ liệu dùng chung với bản máy tính tCleanKit',
     updated: 'Cập nhật bộ quy tắc: {d}',
-    app: { noHit: 'Không tìm thấy mục nào – thử từ khác.', copy: 'Chép', copied: 'Đã chép' },
+    navGuide: 'Cẩm nang', navScan: 'Quét thư mục',
+    scanTitle: 'Quét thư mục tìm rác: node_modules, dự án cũ, bộ cài, tệp tải dở | tCleanKit',
+    scanDesc: 'Chọn thư mục Tải về, thư mục dự án hay ổ USB – tìm rác dựng lại được của dự án lập trình (node_modules, target, build, .venv…), dự án lâu không đụng tới, bộ cài cũ, tệp tải dở, tệp nén đã giải nén. Chạy ngay trên trình duyệt, không tải tệp lên.',
+    scanKw: 'xoá node_modules, dọn dự án lập trình, tìm file cài đặt cũ, dọn thư mục tải về, tệp tải dở crdownload, dọn ổ USB, tCleanKit',
+    scanH1: 'Quét thư mục tìm rác',
+    scanLead: 'Chọn thư mục Tải về, thư mục chứa dự án hay ổ USB: tìm rác dựng lại được của dự án lập trình, dự án đã lâu không đụng tới, bộ cài cũ, tệp tải dở, tệp nén đã giải nén.',
+    scanPriv: 'Chạy hoàn toàn trên trình duyệt – tên và nội dung tệp không gửi đi đâu. Chỉ đọc tên, cỡ, ngày sửa; không mở tệp, không xoá gì.',
+    scanTfa: 'Muốn xem thư mục nào chiếm nhiều chỗ, tệp lớn nhất, tệp trùng: dùng',
+    scanWhatH: 'Tìm những gì', scanDirsH: 'Rác dựng lại được của dự án lập trình', scanFilesH: 'Tệp rác',
+    scanDirsNote: 'Chỉ nhận khi có tệp đánh dấu bên cạnh (VD node_modules cạnh package.json, target cạnh Cargo.toml) – thư mục tên "build" của bạn không bị nhận nhầm.',
+    scanFaq: [
+      ['Trang này có xoá tệp của tôi không?', 'Không. Trang chỉ đọc tên, cỡ và ngày sửa để phân loại – không mở nội dung, không xoá, không gửi gì lên máy chủ. Xoá là việc của bạn, theo đường dẫn hoặc lệnh dọn chính thức kèm theo.'],
+      ['Xoá node_modules có sao không?', 'Không mất mã nguồn – chỉ là thư viện tải về. Khi làm lại dự án chạy npm install (yarn / pnpm install) để tải lại. Với dự án đã lâu không đụng tới, đây thường là chỗ lấy lại nhiều dung lượng nhất.'],
+      ['Trình duyệt nào dùng được?', 'Chrome, Edge, Opera trên máy tính chọn thư mục nhanh nhất. Firefox, Safari dùng ô chọn thư mục kiểu tải lên (vẫn không gửi tệp đi). Điện thoại chưa hỗ trợ chọn thư mục.'],
+    ],
+    app: { noHit: 'Không tìm thấy mục nào – thử từ khác.', copy: 'Chép', copied: 'Đã chép',
+      pick: 'CHỌN THƯ MỤC', rescan: 'Quét lại', stop: 'Dừng', reading: 'Đang đọc', nFiles: '{n} tệp', nFile: '{n} tệp', stopped: 'Đã dừng – kết quả mới một phần.',
+      stFiles: 'Đã đọc', stSize: 'Tổng dung lượng', stSafe: 'Rác an toàn', stConsider: 'Cần cân nhắc', unread: '{n} mục không đọc được',
+      projH: 'Dự án lập trình', projLead: 'Thư mục dựng lại được, gộp theo dự án. "Ít dùng" = không sửa tệp nào (ngoài các thư mục đó) quá thời gian bạn chọn – thường là chỗ lấy lại nhiều nhất.',
+      staleSel: 'Ít dùng nếu không sửa từ', months: '{n} tháng', stale: 'Ít dùng', lastEdit: 'Sửa lần cuối', never: 'không rõ',
+      colPath: 'Đường dẫn', colSize: 'Dung lượng', colDate: 'Ngày sửa', colKind: 'Loại', more: '… và {n} mục khác (có đủ trong CSV)',
+      noJunk: 'Không thấy rác theo các quy tắc – thư mục gọn gàng!', csv: 'Tải CSV',
+      delNote: 'Trang web không xoá tệp. Xoá bằng Explorer / Finder theo đường dẫn, hoặc chạy lệnh dọn chính thức trong thư mục dự án. Dọn rác hệ thống & ứng dụng có cách ly, hoàn tác: bản máy tính tCleanKit.',
+      noPick: 'Trình duyệt này không chọn được thư mục (thường gặp trên điện thoại). Hãy dùng Chrome / Edge / Firefox trên máy tính.',
+      risk: ['An toàn', 'Cân nhắc'], root: 'thư mục gốc' },
   },
   en: {
     lang: 'en',
@@ -146,7 +171,31 @@ export const T = {
     privacy: 'Privacy policy', terms: 'Terms',
     credit: 'Icons: Lucide (ISC) · Data shared with the tCleanKit desktop app',
     updated: 'Rules updated: {d}',
-    app: { noHit: 'Nothing found – try another word.', copy: 'Copy', copied: 'Copied' },
+    navGuide: 'Guide', navScan: 'Scan a folder',
+    scanTitle: 'Scan a folder for junk: node_modules, old projects, installers, partial downloads | tCleanKit',
+    scanDesc: 'Pick your Downloads, projects folder or a USB drive – find rebuildable project junk (node_modules, target, build, .venv…), projects you have not touched in months, old installers, unfinished downloads and archives you already extracted. Runs in your browser, nothing is uploaded.',
+    scanKw: 'delete node_modules, clean dev projects, find old installers, clean downloads folder, crdownload partial files, clean USB drive, tCleanKit',
+    scanH1: 'Scan a folder for junk',
+    scanLead: 'Pick your Downloads, the folder with your projects or a USB drive: find rebuildable project junk, projects you have not touched in a while, old installers, unfinished downloads and archives you already extracted.',
+    scanPriv: 'Runs entirely in your browser – file names and contents are never sent anywhere. Only names, sizes and dates are read; no file is opened or deleted.',
+    scanTfa: 'To see which folders take the most space, the largest files or duplicates, use',
+    scanWhatH: 'What it finds', scanDirsH: 'Rebuildable project junk', scanFilesH: 'Junk files',
+    scanDirsNote: 'Only counted when a marker file sits next to it (e.g. node_modules next to package.json, target next to Cargo.toml) – your own folder named "build" is not mistaken for junk.',
+    scanFaq: [
+      ['Does this page delete my files?', 'No. It only reads names, sizes and dates to classify them – it does not open contents, delete anything or upload anything. Deleting is up to you, using the paths or the official clean commands shown.'],
+      ['Is deleting node_modules safe?', 'Your source code is untouched – it only holds downloaded packages. Run npm install (yarn / pnpm install) when you work on the project again. For projects you have not touched in months it is usually the biggest win.'],
+      ['Which browsers work?', 'Chrome, Edge and Opera on desktop pick folders fastest. Firefox and Safari use an upload-style folder picker (files are still not sent). Phones cannot pick folders yet.'],
+    ],
+    app: { noHit: 'Nothing found – try another word.', copy: 'Copy', copied: 'Copied',
+      pick: 'PICK A FOLDER', rescan: 'Rescan', stop: 'Stop', reading: 'Reading', nFiles: '{n} files', nFile: '{n} file', stopped: 'Stopped – results are partial.',
+      stFiles: 'Files read', stSize: 'Total size', stSafe: 'Safe junk', stConsider: 'Review first', unread: '{n} items could not be read',
+      projH: 'Dev projects', projLead: 'Rebuildable folders grouped by project. "Stale" = no file (outside those folders) changed for longer than you choose – usually the biggest win.',
+      staleSel: 'Stale if untouched for', months: '{n} months', stale: 'Stale', lastEdit: 'Last edited', never: 'unknown',
+      colPath: 'Path', colSize: 'Size', colDate: 'Modified', colKind: 'Kind', more: '… and {n} more (all in the CSV)',
+      noJunk: 'No junk found by these rules – this folder is tidy!', csv: 'Download CSV',
+      delNote: 'This page never deletes files. Delete them in Explorer / Finder using the paths, or run the official clean command in the project folder. For system & app junk with quarantine and undo: the tCleanKit desktop app.',
+      noPick: 'This browser cannot pick folders (common on phones). Use Chrome / Edge / Firefox on a computer.',
+      risk: ['Safe', 'Review'], root: 'top folder' },
   },
 };
 
@@ -199,7 +248,7 @@ function crumbsLd(lang, items) {
 const ldScript = (g) => `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': g }).replace(/</g, '\\u003c')}</script>`;
 
 /** khung trang chung: <head>, thanh đầu, khối bản máy tính, chân trang */
-function shell({ lang, basic, zones, title, desc, kw, canon, alt, ld, body, faq }) {
+function shell({ lang, basic, zones, title, desc, kw, canon, alt, ld, body, faq, nav = 'guide' }) {
   const t = T[lang], vi = lang === 'vi';
   const intro = vi ? INTRO_URL : INTRO_URL_EN;
   const noindex = noindexOf(basic);
@@ -219,7 +268,7 @@ ${ldScript([ORG, ...ld])}
 <script src="/theme.js"></script>${zones && zones.css ? `<style>${zones.css}</style>` : ''}${basic.headCode || ''}</head><body>${basic.bodyCode || ''}
 <header><a class="brand" href="${PATHS[lang].home}"><img src="/favicon.svg" alt="" width="38" height="38"><span><b>t</b><i>CleanKit</i><small>${esc(t.sub)}</small></span></a>
 <nav class="eco-ics"><a class="eco-ic" href="${alt[vi ? 'en' : 'vi']}" hreflang="${vi ? 'en' : 'vi'}" title="${esc(t.langBtn)}" aria-label="${esc(t.langBtn)}">${ic('languages')}</a><button class="eco-ic" id="th" type="button" title="${esc(t.theme)}" aria-label="${esc(t.theme)}">${ic('sun')}</button><a class="eco-ic" href="${intro}" title="${esc(t.about)}" aria-label="${esc(t.about)}">${ic('info')}</a></nav></header>
-<main>${body}${z('mid')}
+<main><nav class="tabs"><a href="${PATHS[lang].home}"${nav === 'guide' ? ' class="on" aria-current="page"' : ''}>${ic('brush-cleaning')}${esc(t.navGuide)}</a><a href="${PATHS[lang].scan}"${nav === 'scan' ? ' class="on" aria-current="page"' : ''}>${ic('folder-search')}${esc(t.navScan)}</a></nav>${body}${z('mid')}
 <section class="box desk"><h2>${ic('laptop')}${esc(t.deskH)}</h2><ul>${t.desk.map((x) => '<li>' + esc(x) + '</li>').join('')}</ul>
 <div class="row"><a class="btn pri" href="${intro}">${ic('download')}<span>${esc(t.deskBtn)}</span></a><span class="note">${esc(t.deskNote)}</span></div>
 <p class="note plat">${esc(t.plat)}: <a href="${intro}#plat">Windows</a> · <a href="${intro}#plat">macOS</a> · <a href="${intro}#plat">Linux</a> · <a href="${SITE}${PATHS[lang].home}">Web</a></p></section>
@@ -335,9 +384,32 @@ ${rel.length ? `<section class="part"><h2>${ic(LEVEL_ICON[a.level])}${esc(t.same
   return shell({ lang, basic, zones, title, desc, canon, alt: { vi: SITE + appUrl(a, 'vi'), en: SITE + appUrl(a, 'en') }, ld, body });
 }
 
+/** Quét thư mục: /quet · /en/scan – trang dựng sẵn phần giới thiệu + danh sách quy tắc (SEO); public/scan.js chạy phần quét */
+export function renderScan(lang, basic = {}, zones = null) {
+  const t = T[lang] || T.vi, vi = t.lang === 'vi';
+  const canon = SITE + PATHS[lang].scan, tfa = 'https://tfolderaudit.tinsoftware.net' + (vi ? '/' : '/en');
+  const nm = (r) => (vi ? r.vi : r.en), hw = (r) => (vi ? r.how_vi : r.how_en);
+  const li = (r, extra = '') => `<li><span class="badge r${r.risk}">${ic(RISK_ICON[r.risk])}${esc(t.risk[r.risk])}</span> <b>${esc(nm(r))}</b>${extra} – <span class="note">${esc(hw(r))}</span></li>`;
+  const body = `<h1>${esc(t.scanH1)}</h1><p class="lead">${esc(t.scanLead)}</p>${zones && zones.top ? `<div class="zone zone-top">${zones.top}</div>` : ''}
+<section class="box scan" id="scan"><div class="row"><button type="button" class="btn pri" id="pick" disabled>${ic('folder-open')}<span>${esc(t.app.pick)}</span></button>
+<input type="file" id="inp" webkitdirectory multiple hidden><p class="note priv">${ic('shield-check')}<span>${esc(t.scanPriv)}</span></p></div>
+<p class="note">${esc(t.scanTfa)} <a href="${tfa}">tFolderAudit</a>.</p><div id="res"></div></section>
+<section class="part"><h2>${ic('list-checks')}${esc(t.scanWhatH)}</h2>
+<h3>${ic('code')}${esc(t.scanDirsH)}</h3><p class="note">${esc(t.scanDirsNote)}</p><ul class="rules">${DIR_RULES.map((r) => li(r, ` <span class="tag">${esc(r.type)}</span>`)).join('')}</ul>
+<h3>${ic('file-text')}${esc(t.scanFilesH)}</h3><ul class="rules">${FILE_RULES.map((r) => li(r)).join('')}</ul></section>`;
+  const faq = `<section class="faq" id="hoi-dap"><h2>${esc(t.faqH)}</h2>${t.scanFaq.map(([q, a]) => `<details class="box"><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</section>`;
+  const ld = [
+    { '@type': 'WebApplication', '@id': canon + '#app', name: t.scanH1 + ' – tCleanKit', url: canon, description: t.scanDesc, inLanguage: lang, applicationCategory: 'UtilitiesApplication',
+      operatingSystem: 'Any (Chrome, Edge, Firefox, Safari)', offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }, publisher: { '@id': ORG['@id'] } },
+    { '@type': 'FAQPage', '@id': canon + '#faq', mainEntity: t.scanFaq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
+    crumbsLd(lang, [{ name: t.navScan, item: canon }]),
+  ];
+  return shell({ lang, basic, zones, title: t.scanTitle, desc: t.scanDesc, kw: t.scanKw, canon, alt: { vi: SITE + PATHS.vi.scan, en: SITE + PATHS.en.scan }, ld, body, faq, nav: 'scan' });
+}
+
 /** mọi đường dẫn trang (cặp vi / en) – cho sitemap & kiểm thử */
 export function allPages() {
-  const out = [{ vi: '/', en: '/en', pri: '1.0' }];
+  const out = [{ vi: '/', en: '/en', pri: '1.0' }, { vi: PATHS.vi.scan, en: PATHS.en.scan, pri: '0.9' }];
   for (const r of DATA.rules) out.push({ vi: ruleUrl(r, 'vi'), en: ruleUrl(r, 'en'), pri: '0.7' });
   for (const a of DATA.apps) if (!a.generic) out.push({ vi: appUrl(a, 'vi'), en: appUrl(a, 'en'), pri: '0.6' });
   return out;
@@ -363,5 +435,5 @@ export function llmsTxt() {
   const t = T.vi;
   const rules = DATA.rules.map((r) => `- ${r.vi} / ${r.en} (${osList(r, t)}, ${t.risk[r.risk || 0]}): ${SITE}${ruleUrl(r, 'vi')}`).join('\n');
   const apps = DATA.apps.filter((a) => !a.generic).map((a) => `- ${a.vi} – ${t.level[a.level]}: ${SITE}${appUrl(a, 'vi')}`).join('\n');
-  return `# tCleanKit – cẩm nang tự dọn máy tính (bản web)\n\n> ${t.desc}\n\n- Trang (tiếng Việt): ${SITE}/\n- Page (English): ${SITE}/en\n- Trang giới thiệu & tải bản máy tính: ${INTRO_URL}\n\n## Cẩm nang dọn dẹp\n\n${rules}\n\n## Có nên gỡ ứng dụng Windows cài sẵn\n\n${apps}\n`;
+  return `# tCleanKit – cẩm nang tự dọn máy tính (bản web)\n\n> ${t.desc}\n\n- Trang (tiếng Việt): ${SITE}/\n- Page (English): ${SITE}/en\n- Trang giới thiệu & tải bản máy tính: ${INTRO_URL}\n- Quét thư mục tìm rác (chạy trên trình duyệt, chỉ đọc): ${SITE}${PATHS.vi.scan} · ${SITE}${PATHS.en.scan}\n\n## Cẩm nang dọn dẹp\n\n${rules}\n\n## Có nên gỡ ứng dụng Windows cài sẵn\n\n${apps}\n`;
 }

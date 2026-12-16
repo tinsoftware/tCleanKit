@@ -2,11 +2,12 @@
 
 **https://tcleankit.tinsoftware.net** (vi `/`, en `/en`) – Cẩm nang tự dọn máy tính + "Có nên gỡ" ứng dụng Windows cài sẵn.
 Cloudflare Worker, mọi trang dựng sẵn trên Worker (tốt cho SEO), trình duyệt chỉ chạy `public/app.js` (tìm nhanh bỏ dấu, lọc hệ điều hành,
-sáng / tối, nút chép lệnh). Dọn thật (quét, cách ly, hoàn tác, gỡ ứng dụng): bản máy tính – https://tinsoftware.net/app/tcleankit.
+sáng / tối, nút chép lệnh; trang Quét thư mục nạp thêm `public/scan.js`). Dọn thật (quét, cách ly, hoàn tác, gỡ ứng dụng): bản máy tính – https://tinsoftware.net/app/tcleankit.
 
 | Đường dẫn (vi · en) | Trang |
 |---|---|
 | `/` · `/en` | Trang chủ: tìm nhanh, mọi quy tắc theo nhóm, ứng dụng cài sẵn theo lời khuyên, hỏi đáp |
+| `/quet` · `/en/scan` | **Quét thư mục** người dùng chọn – chỉ đọc tên / cỡ / ngày sửa trên trình duyệt (`public/scan.js`, lõi `public/junk.js`): rác dựng lại được của dự án lập trình (cần tệp đánh dấu bên cạnh), dự án ít dùng, bộ cài & ảnh đĩa, tải dở, tệp nén đã giải nén, kết xuất khi lỗi, rác hệ thống, nhật ký lớn; CSV. Không xoá gì; không lặp tFolderAudit web (dung lượng, tệp lớn, tệp trùng) |
 | `/don-dep/<slug>` · `/en/clean/<slug>` | Một loại rác: nằm ở đâu, mức an toàn, cách tự dọn bằng tay, lưu ý (slug = id quy tắc, `.` → `-`) |
 | `/co-nen-go/<id>` · `/en/should-i-remove/<id>` | Một ứng dụng cài sẵn: Gỡ được / Cân nhắc / Nên giữ, vì sao, cách gỡ (Cài đặt, tCleanKit, PowerShell – **chỉ tài khoản hiện tại**, không `-AllUsers`) |
 | `/robots.txt`, `/sitemap.xml`, `/llms.txt`, `/ads.txt`, `/api/v1/status` | – |

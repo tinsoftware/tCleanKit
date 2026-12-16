@@ -7,6 +7,7 @@ import worker, { route } from '../src/worker.js';
 import { T, PUBLIC, allPages, fold, noindexOf, cspFor } from '../src/page.js';
 import { DATA } from '../src/data.js';
 import { ICONS } from '../public/icons.js';
+import { FILE_RULES } from '../public/junk.js';
 
 const BASE = { basic: {}, zones: null };
 const ORIGIN = 'https://tcleankit.tinsoftware.net';
@@ -33,9 +34,10 @@ test('chữ giao diện: vi / en đủ khoá như nhau', () => {
 });
 
 test('biểu tượng: mọi tên dùng trong page.js / app.js / nhóm đều có', () => {
-  const src = readFileSync(new URL('../src/page.js', import.meta.url), 'utf8') + readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  const src = ['../src/page.js', '../public/app.js', '../public/scan.js'].map((f) => readFileSync(new URL(f, import.meta.url), 'utf8')).join('\n');
   const used = new Set([...src.matchAll(/ic\('([a-z-]+)'/g)].map((m) => m[1]));
   for (const g of DATA.groups) used.add(g.icon);
+  for (const r of FILE_RULES) used.add(r.icon);
   for (const n of ['circle-check', 'circle-alert', 'lock', 'shield-check', 'triangle-alert', 'shield-alert']) used.add(n);
   for (const n of used) assert.ok(ICONS[n], 'thiếu biểu tượng ' + n);
 });
@@ -67,7 +69,7 @@ test('mọi trang trong allPages: 200, canonical + hreflang đúng', async () =>
       const h = await r.text();
       assert.ok(h.includes(`<link rel="canonical" href="${ORIGIN}${pg[lang]}">`), 'canonical ' + pg[lang]);
       assert.ok(h.includes(`hreflang="vi" href="${ORIGIN}${pg.vi}"`) && h.includes(`hreflang="en" href="${ORIGIN}${pg.en}"`), 'hreflang ' + pg[lang]);
-      assert.ok(!/undefined|NaN|\{name\}|\{n\}/.test(h.replace(/<script type="application\/ld\+json">.*?<\/script>/s, '')), 'chữ thừa ở ' + pg[lang]);
+      assert.ok(!/undefined|NaN|\{name\}|\{n\}/.test(h.replace(/<script type="application\/(ld\+)?json"[^>]*>.*?<\/script>/gs, '')), 'chữ thừa ở ' + pg[lang]);
     }
   }
 });
@@ -97,6 +99,20 @@ test('đường dẫn lạ: mục không có → về trang chủ; /en/... lạ 
   assert.equal((await get('/api/x')).status, 404);
   assert.equal((await get('/', { method: 'POST' })).status, 405);
   assert.equal(route('/don-dep/../x'), null);
+});
+
+test('trang Quét thư mục: vi / en, nút chọn thư mục, danh sách quy tắc, JSON-LD', async () => {
+  for (const [p, lang] of [['/quet', 'vi'], ['/en/scan', 'en']]) {
+    const r = await get(p);
+    assert.equal(r.status, 200);
+    const h = await r.text();
+    assert.match(h, new RegExp(`<html lang="${lang}">`));
+    assert.match(h, /id="scan"/); assert.match(h, /id="pick"/); assert.match(h, /webkitdirectory/);
+    assert.match(h, /class="on" aria-current="page"[^>]*>.*?(Quét thư mục|Scan a folder)/);
+    assert.ok(h.includes('node_modules') && h.includes('tfolderaudit.tinsoftware.net'));
+    const ld = JSON.parse(/<script type="application\/ld\+json">(.*?)<\/script>/s.exec(h)[1]);
+    assert.ok(ld['@graph'].some((x) => x['@type'] === 'WebApplication'));
+  }
 });
 
 test('robots / sitemap / llms / ads / status / privacy', async () => {

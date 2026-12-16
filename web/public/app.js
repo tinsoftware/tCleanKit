@@ -1,5 +1,6 @@
 // tCleanKit web – phần chạy trên trình duyệt: sáng / tối, tìm nhanh + lọc hệ điều hành ở trang chủ, nút chép lệnh.
 // Trang dựng sẵn trên Worker (src/page.js); chữ lấy từ <script type="application/json" id="cfg">.
+// Trang Quét thư mục (/quet · /en/scan) nạp thêm ./scan.js.
 import { ic } from './icons.js';
 
 const C = JSON.parse(document.getElementById('cfg').textContent);
@@ -64,3 +65,6 @@ for (const pre of $$('pre.code')) {
   };
   pre.appendChild(b);
 }
+
+// ── trang Quét thư mục ──
+if (document.getElementById('scan')) import('./scan.js');
