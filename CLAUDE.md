@@ -119,7 +119,7 @@ Free / Pro như tKit: Pro = lịch tự động, gói máy chủ, gộp model tr
 - Ảnh giao diện: `TCK_DATA=<thư mục tạm> TCK_DEMO=1 TCK_STATIC=1 xvfb-run ./bin/tCleanKit` với `TCK_STAGE=idle|scan|messy|clean|done`,
   `TCK_TAB=0..8` (Dọn dẹp · Chi tiết · Dung lượng · AI & Lập trình · Ứng dụng · Phần mềm · Hệ thống · Lịch sử & cách ly · Cài đặt),
   `TCK_STOPAGE=0..1` (Chuyển sang ổ khác · Nén), `TCK_AIPAGE=0..1`,
-  `TCK_APPPAGE=0..2` (Dung lượng ứng dụng · Zalo · Rác ứng dụng), `TCK_SETPAGE=0..4` (Chung · Dọn dẹp & an toàn · Lịch tự động · Trợ lý AI (MCP) · Ứng dụng liên kết),
+  `TCK_APPPAGE=0..2` (Dung lượng ứng dụng · Zalo · Rác ứng dụng), `TCK_SETPAGE=0..5` (Chung · Dọn dẹp & an toàn · Lịch tự động · Trợ lý AI (MCP) · Ứng dụng liên kết · Bản quyền & cập nhật – giống tFA),
   `TCK_SOFTPAGE=0..1` (Đã cài đặt · Cập nhật), `TCK_SYSPAGE=0..1` (Ứng dụng cài sẵn · Khởi động cùng máy), `TCK_LEFT=1` (bảng tệp còn sót mẫu), `TCK_SOFT=1` (danh sách cập nhật mẫu), `TCK_DLG=about|pro|confirm|text|update|restart`, `TCK_ADMIN=1|warn` (hiện nút Chạy quyền quản trị ngoài Windows; `warn` = giả chưa có quyền). `TCK_DATA` cũng tắt tự kiểm tra cập nhật.
 - Tự cập nhật: `UpdateRepo` (`tinsoftware/tCleanKit-releases`) → `UpdateRepo2` (`tinsoftware/tCleanKit`) → `UpdateJsonUrl`; cách làm như tNetKit.
 - Phát hành: Actions › Run workflow › tích *Phát hành bản mới* – số tự tăng `VERSION` + `.n`; ghi chú tự sinh từ lịch sử git

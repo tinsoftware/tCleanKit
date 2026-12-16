@@ -270,6 +270,7 @@ type
     procedure ShowRuleInfo(Idx: Integer);
     procedure InfoOpenClick(Sender: TObject);
     procedure SetStageKits;
+    procedure SBuyClick(Sender: TObject);
     procedure StageKit(Sender: TObject; Index: Integer);
     procedure InfoCleanClick(Sender: TObject);
     function CanCleanOne(Idx: Integer): Boolean;
@@ -1643,24 +1644,6 @@ begin
   XAnim := Cb(_('Hiệu ứng thẻ Dọn dẹp (màn hình bừa bộn, robot dọn rác)'),
     _('Tắt nếu máy yếu hoặc bạn muốn giao diện tĩnh – số liệu vẫn y nguyên.'));
   XPromo := Cb(_('Hiện ô giới thiệu app tinsoftware ở thanh trạng thái'));
-  Sec(_('Cập nhật tCleanKit'));
-  XAutoUpd := Cb(_('Tự kiểm tra bản mới khi mở app'), _('Cách lần kiểm tra trước ít nhất 6 giờ.'));
-  XAutoInst := Cb(_('Tự tải & cài bản mới'),
-    _('Tải ở nền; khi không quét / dọn sẽ đếm ngược 10 giây rồi tCleanKit tự mở lại bản mới (bấm Để sau thì cài khi thoát app).'));
-  Note(Format(_('Đang dùng bản %s. Bản mới lấy từ trang phát hành chính thức (GitHub Releases), kiểm tra mã SHA-256 trước khi cài.'), [AppVersion]));
-  UpdRow(_('Kiểm tra cập nhật'), 'cloud-download', @SCheckUpdate, LblUpd);
-  UpdRow(_('Dọn dẹp bản cũ'), 'trash-2', @SCleanUpdates, LblClean);
-  ShowLeftovers;
-  EProxy := Ed(_('Proxy (khi kiểm tra bản mới)'), _('VD http://proxy.congty.vn:3128 – để trống nếu không dùng.'));
-  Sec(_('Bộ quy tắc dọn'));
-  XRulesUpd := Cb(_('Tự tải bộ quy tắc mới (đường dẫn rác của ứng dụng mới / bản mới)'),
-    _('Bộ quy tắc là dữ liệu (JSON), không phải chương trình – tải từ tinsoftware.net, kiểm tra hợp lệ trước khi dùng.'));
-  UpdRow(_('Tải bộ quy tắc mới'), 'cloud-download', @RulesUpdateClick, LblRules);
-  Sec(_('Bản quyền Pro'));
-  Note(_('Quét & dọn tay mọi nhóm rác, cách ly & hoàn tác, Zalo, phần mềm cũ, MCP chỉ đọc, dòng lệnh luôn miễn phí. Pro: lịch dọn tự động, gói máy chủ, gộp model AI trùng, cho trợ lý AI dọn, báo cáo sạch.'));
-  UpdRow(_('Kích hoạt Pro'), 'key', @SProActivate, LblPro);
-  LblPro.Caption := ProStatusText;
-  LblPro.Font.Color := ProStateColor;
 
   Page(_('Dọn dẹp & an toàn'), 'shield-check');
   Sec(_('Cách dọn'));
@@ -1799,6 +1782,51 @@ begin
     Inc(y, S(44));
   end;
   RefreshKitApps;
+
+  { Bản quyền & cập nhật – bố cục giống tFolderAudit (trang cuối của Cài đặt) }
+  Page(_('Bản quyền & cập nhật'), 'badge-check');
+  Sec(_('Bản quyền Pro'));
+  LblPro := KitNote(ProStatusText, 22);
+  LblPro.Font.Color := ProStateColor;
+  b := MkBtnAt(box, _('Kích hoạt Pro…'), 'key', bkPrimary, @SProActivate, lx, y);
+  MkBtnAt(box, _('Mua bản quyền'), 'shopping-cart', bkLight, @SBuyClick, b.Left + b.Width + S(10), y);
+  Inc(y, S(46));
+  KitNote(_('Máy không có Internet: Kích hoạt Pro hiện "Mã máy này" – lấy mã cho máy đó ở tbox.tinsoftware.net/activate bằng điện thoại hoặc máy khác.'), 40);
+  KitNote(_('Quét & dọn tay mọi nhóm rác, cách ly & hoàn tác, Zalo, phần mềm cũ, MCP chỉ đọc, dòng lệnh luôn miễn phí. Pro: lịch dọn tự động, gói máy chủ, gộp model AI trùng, cho trợ lý AI dọn, báo cáo sạch.'), 40);
+  Sec(_('Cập nhật'));
+  XAutoUpd := TCheckBox.Create(Self);
+  XAutoUpd.Parent := box;
+  XAutoUpd.Caption := _('Tự kiểm tra bản mới khi mở app');
+  XAutoUpd.ShowHint := True;
+  XAutoUpd.Hint := _('Hỏi GitHub có bản mới khi mở app (cách nhau ≥ 6 giờ) – không gửi dữ liệu');
+  XAutoUpd.SetBounds(lx, y, S(760), S(24));
+  Inc(y, S(30));
+  XAutoInst := TCheckBox.Create(Self);
+  XAutoInst.Parent := box;
+  XAutoInst.Caption := _('Tự cập nhật: tự tải bản mới và khởi động lại');
+  XAutoInst.SetBounds(lx, y, S(760), S(24));
+  Inc(y, S(30));
+  KitNote(_('Tải ở nền; khi không quét / dọn sẽ đếm ngược 10 giây rồi tCleanKit tự mở lại bản mới (bấm Để sau thì cài khi thoát app).'), 22);
+  b := MkBtnAt(box, _('Kiểm tra bản mới'), 'refresh-cw', bkLight, @SCheckUpdate, lx, y);
+  LblUpd := TLabel.Create(Self);
+  LblUpd.Parent := box;
+  LblUpd.ShowAccelChar := False;
+  LblUpd.AutoSize := False;
+  LblUpd.WordWrap := True;
+  LblUpd.Font.Size := FS(8);
+  LblUpd.Font.Color := ClrMuted;
+  LblUpd.SetBounds(b.Left + b.Width + S(12), y, S(500), S(34));
+  Inc(y, S(44));
+  KitNote(AppName + ' ' + AppVersion + ' · ' +
+    _('Bản mới lấy từ trang phát hành chính thức (GitHub Releases), kiểm tra mã SHA-256 trước khi cài.'), 22);
+  Sec(_('Nâng cao'));
+  UpdRow(_('Dọn dẹp bản cũ'), 'trash-2', @SCleanUpdates, LblClean);
+  ShowLeftovers;
+  EProxy := Ed(_('Proxy (khi kiểm tra bản mới)'), _('VD http://proxy.congty.vn:3128 – để trống nếu không dùng.'));
+  Sec(_('Bộ quy tắc dọn'));
+  XRulesUpd := Cb(_('Tự tải bộ quy tắc mới (đường dẫn rác của ứng dụng mới / bản mới)'),
+    _('Bộ quy tắc là dữ liệu (JSON), không phải chương trình – tải từ tinsoftware.net, kiểm tra hợp lệ trước khi dùng.'));
+  UpdRow(_('Tải bộ quy tắc mới'), 'cloud-download', @RulesUpdateClick, LblRules);
   Page('', '');
 end;
 
@@ -5698,6 +5726,11 @@ begin
   ShowProActivate(Self);
   LblPro.Caption := ProStatusText;
   LblPro.Font.Color := ProStateColor;
+end;
+
+procedure TMainForm.SBuyClick(Sender: TObject);
+begin
+  OpenURL(LICENSE_BUY_URL);
 end;
 
 procedure TMainForm.SCheckUpdate(Sender: TObject);

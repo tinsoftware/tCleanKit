@@ -279,13 +279,16 @@ files, skipped. The lower pane shows the run's **CSV log** (each file: action, s
 
 ## 11. Settings
 
-- **General:** language, text size, clean-up animation, tinsoftware app promo, tCleanKit updates (auto check / auto install,
-  proxy), **cleaning rules** (auto-download new rules – paths for new apps without updating tCleanKit), Pro license.
+- **General:** language, text size, clean-up animation, tinsoftware app promo.
 - **Cleaning & safety:** **clean mode** – *By safety level* (recommended: Safe deleted, Review / Expert quarantined) · *Always
   quarantine* · *To the Recycle Bin* · *Delete*; quarantine days; **exclusions** (never scanned / cleaned); extra AI model folders;
   data folder.
 - **Schedule** (Pro): section 13. **AI assistant (MCP):** section 14.
 - **Linked apps:** find & open other tinsoftware apps (tFolderAudit, tNetKit, tVideoAuto) – identical in every tKit app.
+- **License & updates** (same in every tKit app): Pro status, **Activate Pro…**, **Buy a license** (offline computer: Activate Pro
+  shows "This computer's machine ID" – get a key at tbox.tinsoftware.net/activate from your phone or another computer);
+  **updates** – auto check, auto download & restart, **Check for updates**, current version; **Advanced**: clean old versions,
+  proxy; **cleaning rules** (auto-download new rules – paths for new apps without updating tCleanKit).
 
 ## 12. Safety levels & what is never touched
 

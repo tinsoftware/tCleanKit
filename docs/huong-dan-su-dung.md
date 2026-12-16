@@ -282,14 +282,17 @@ cách ly, số tệp, số mục bỏ qua. Khung dưới hiện **nhật ký CSV
 
 ## 11. Cài đặt
 
-- **Chung:** ngôn ngữ, cỡ chữ, hiệu ứng thẻ Dọn dẹp, ô giới thiệu app tinsoftware, cập nhật tCleanKit (tự kiểm tra / tự tải &
-  cài, proxy), **bộ quy tắc dọn** (tự tải bộ mới – thêm đường dẫn rác của ứng dụng mới mà không cần cập nhật app), bản quyền Pro.
+- **Chung:** ngôn ngữ, cỡ chữ, hiệu ứng thẻ Dọn dẹp, ô giới thiệu app tinsoftware.
 - **Dọn dẹp & an toàn:** **cách dọn** – *Theo mức an toàn* (khuyên dùng: An toàn xoá hẳn, Cân nhắc / Chuyên gia vào cách ly) ·
   *Luôn cách ly trước* · *Vào Thùng rác* · *Xoá hẳn*; số ngày giữ cách ly; **danh sách loại trừ** (không bao giờ quét / dọn – VD
   thư mục dự án); thư mục model AI tự thêm; thư mục dữ liệu.
 - **Lịch tự động** (Pro): mục 13.
 - **Trợ lý AI (MCP):** mục 14.
 - **Ứng dụng liên kết:** tìm & mở các app tinsoftware khác trên máy (tFolderAudit, tNetKit, tVideoAuto) – giống hệt ở mọi app tKit.
+- **Bản quyền & cập nhật** (giống mọi app tKit): trạng thái Pro, **Kích hoạt Pro…**, **Mua bản quyền** (máy không có Internet:
+  Kích hoạt Pro hiện "Mã máy này" – lấy mã ở tbox.tinsoftware.net/activate bằng điện thoại hoặc máy khác); **cập nhật** – tự kiểm
+  tra bản mới, tự tải & khởi động lại, **Kiểm tra bản mới**, số bản đang dùng; **Nâng cao**: dọn bản cũ, proxy; **bộ quy tắc dọn**
+  (tự tải bộ mới – thêm đường dẫn rác của ứng dụng mới mà không cần cập nhật app).
 
 ## 12. Mức an toàn & những gì không đụng tới
 
