@@ -169,15 +169,31 @@ type
   { TTableHead – tiêu đề cột tự vẽ cho TListView (ShowColumnHeaders = False): kéo mép cột để đổi độ rộng,
     theo cuộn ngang của bảng }
 
+  { dòng của bảng nhớ chỉ số lúc thêm (Row) – bảng sắp xếp lại vẫn tra đúng dữ liệu: dùng ListRow(Item), không dùng Item.Index }
+  TTckListItem = class(TListItem)
+  public
+    Row: Integer;
+  end;
+
+  { sắp xếp riêng (bảng có nhóm…) – Col = -1: bỏ sắp xếp }
+  TListSortEvent = procedure(Lv: TListView; Col: Integer; Desc: Boolean) of object;
+
   TTableHead = class(TCustomControl)
   private
     FLv: TListView;
     FSig: string;
     FTimer: TTimer;
-    FDrag, FStartX, FStartW, FHoverEdge: Integer;
+    FDrag, FStartX, FStartW, FHoverEdge, FDownCol: Integer;
+    FSortCol: Integer;
+    FSortDesc, FQueued: Boolean;
+    FOnSort: TListSortEvent;
     function Sig: string;
     function EdgeAt(X: Integer): Integer;
+    function ColAt(X: Integer): Integer;
     procedure Tick(Sender: TObject);
+    procedure LvItemClass(Sender: TCustomListView; var ItemClass: TListItemClass);
+    procedure LvInsert(Sender: TObject; Item: TListItem);
+    procedure AsyncSort(Data: PtrInt);
   protected
     procedure Paint; override;
     procedure MouseDown(Button: TMouseButton; Shift: TShiftState; X, Y: Integer); override;
@@ -185,7 +201,24 @@ type
     procedure MouseUp(Button: TMouseButton; Shift: TShiftState; X, Y: Integer); override;
   public
     constructor Create(AOwner: TComponent; ALv: TListView); reintroduce;
+    destructor Destroy; override;
+    { sắp xếp lại theo cột đang chọn (bảng sắp xếp chung) }
+    procedure ApplySort;
+    property SortCol: Integer read FSortCol;
+    property SortDesc: Boolean read FSortDesc;
+    property OnSort: TListSortEvent read FOnSort write FOnSort;
   end;
+
+{ chỉ số dữ liệu của dòng (lúc thêm vào bảng) – không đổi khi người dùng bấm tiêu đề cột để sắp xếp }
+function ListRow(It: TListItem): Integer;
+{ dòng đang hiện của chỉ số dữ liệu Row; nil nếu không có }
+function ListItemOfRow(Lv: TListView; Row: Integer): TListItem;
+{ tiêu đề cột tự vẽ của bảng (nil nếu bảng không bọc bằng WrapBox) }
+function ListHead(Lv: TListView): TTableHead;
+{ so hai ô: dung lượng (3,4 GB), số, ngày dd/mm/yyyy, phần trăm theo giá trị; còn lại theo chữ; ô trống / "–" xếp cuối }
+function CompareCells(const A, B: string): Integer;
+{ loại ô: 0 trống · 1 số (dung lượng / số / ngày / %) · 2 chữ – V là giá trị số }
+function CellKeyOf(const T: string; out V: Double): Integer;
 
 { bọc C (đã đặt Parent + Align / tọa độ) trong khung bo tròn; TListView thì thêm tiêu đề cột tự vẽ. Trả về khung. }
 function WrapBox(C: TWinControl): TFieldBox;
@@ -1127,12 +1160,257 @@ end;
 
 { ===== TTableHead ===== }
 
+{ ---- sắp xếp ---- }
+
+function ListRow(It: TListItem): Integer;
+begin
+  if It = nil then
+    Exit(-1);
+  if It is TTckListItem then
+    Result := TTckListItem(It).Row
+  else
+    Result := It.Index;
+end;
+
+function ListItemOfRow(Lv: TListView; Row: Integer): TListItem;
+var
+  i: Integer;
+begin
+  Result := nil;
+  for i := 0 to Lv.Items.Count - 1 do
+    if ListRow(Lv.Items[i]) = Row then
+      Exit(Lv.Items[i]);
+end;
+
+function ListHead(Lv: TListView): TTableHead;
+var
+  i: Integer;
+begin
+  Result := nil;
+  if (Lv = nil) or (Lv.Parent = nil) then
+    Exit;
+  for i := 0 to Lv.Parent.ControlCount - 1 do
+    if (Lv.Parent.Controls[i] is TTableHead) and (TTableHead(Lv.Parent.Controls[i]).FLv = Lv) then
+      Exit(TTableHead(Lv.Parent.Controls[i]));
+end;
+
+{ 0 trống · 1 số (dung lượng / số / ngày / %) · 2 chữ }
+function CellKey(const T: string; out V: Double): Integer;
+var
+  t0, num, rest: string;
+  i, d, m, y, hh, nn: Integer;
+  mult: Double;
+  dt: TDateTime;
+begin
+  V := 0;
+  t0 := Trim(T);
+  if (t0 = '') or (t0 = '–') or (t0 = '-') then   {noi18n}
+    Exit(0);
+  // ngày dd/mm/yyyy [hh:nn]
+  if (Length(t0) >= 10) and (t0[3] = '/') and (t0[6] = '/') and
+    TryStrToInt(Copy(t0, 1, 2), d) and TryStrToInt(Copy(t0, 4, 2), m) and TryStrToInt(Copy(t0, 7, 4), y) and
+    TryEncodeDate(y, m, d, dt) then
+  begin
+    V := dt;
+    if (Length(t0) >= 16) and TryStrToInt(Copy(t0, 12, 2), hh) and TryStrToInt(Copy(t0, 15, 2), nn) then
+      V := V + (hh * 60 + nn) / 1440;
+    Exit(1);
+  end;
+  // ngày yyyy-mm-dd
+  if (Length(t0) >= 10) and (t0[5] = '-') and (t0[8] = '-') and
+    TryStrToInt(Copy(t0, 1, 4), y) and TryStrToInt(Copy(t0, 6, 2), m) and TryStrToInt(Copy(t0, 9, 2), d) and
+    TryEncodeDate(y, m, d, dt) then
+  begin
+    V := dt;
+    Exit(1);
+  end;
+  i := 1;
+  num := '';
+  while (i <= Length(t0)) and (t0[i] in ['0'..'9', '.', ',']) do
+  begin
+    num := num + t0[i];
+    Inc(i);
+  end;
+  if (num = '') or not (num[1] in ['0'..'9']) then
+    Exit(2);
+  rest := LowerCase(Trim(Copy(t0, i, MaxInt)));
+  mult := -1;
+  if rest = '' then
+    mult := 1
+  else if rest[1] = '%' then
+    mult := 1
+  else if (Copy(rest, 1, 2) = 'tb') then mult := 1099511627776.0
+  else if (Copy(rest, 1, 2) = 'gb') then mult := 1073741824.0
+  else if (Copy(rest, 1, 2) = 'mb') then mult := 1048576.0
+  else if (Copy(rest, 1, 2) = 'kb') then mult := 1024.0
+  else if (rest[1] = 'b') and ((Length(rest) = 1) or not (rest[2] in ['a'..'z'])) then mult := 1;
+  if mult < 0 then
+    Exit(2);
+  // dung lượng / phần trăm: một dấu , hoặc . là phần thập phân; số đếm: bỏ dấu ngăn nghìn
+  if (mult > 1) or ((rest <> '') and (rest[1] = '%')) then
+    num := StringReplace(num, ',', '.', [rfReplaceAll])
+  else if (Pos(',', num) > 0) and (Pos('.', num) = 0) and (Length(num) - Pos(',', num) <> 3) then
+    num := StringReplace(num, ',', '.', [])
+  else
+    num := StringReplace(StringReplace(num, ',', '', [rfReplaceAll]), '.', '', [rfReplaceAll]);
+  if not TryStrToFloat(num, V, DefaultFormatSettings) then
+  begin
+    num := StringReplace(num, '.', DefaultFormatSettings.DecimalSeparator, []);
+    if not TryStrToFloat(num, V) then
+      Exit(2);
+  end;
+  V := V * mult;
+  Result := 1;
+end;
+
+function CellKeyOf(const T: string; out V: Double): Integer;
+begin
+  Result := CellKey(T, V);
+end;
+
+{ số phiên bản 17.12.3 – chỉ chữ số và dấu chấm, ít nhất một dấu chấm }
+function IsVer(const T: string): Boolean;
+var
+  c: Char;
+begin
+  Result := (Pos('.', T) > 1) and (T[Length(T)] <> '.');
+  if Result then
+    for c in T do
+      if not (c in ['0'..'9', '.']) then
+        Exit(False);
+end;
+
+function CompareVer(const A, B: string): Integer;
+var
+  pa, pb: TStringArray;
+  i, x, y: Integer;
+begin
+  pa := A.Split('.');
+  pb := B.Split('.');
+  for i := 0 to Max(High(pa), High(pb)) do
+  begin
+    x := 0;
+    y := 0;
+    if i <= High(pa) then x := StrToIntDef(pa[i], 0);
+    if i <= High(pb) then y := StrToIntDef(pb[i], 0);
+    if x <> y then
+      Exit(CompareValue(x, y));
+  end;
+  Result := 0;
+end;
+
+function CompareCells(const A, B: string): Integer;
+var
+  ka, kb: Integer;
+  va, vb: Double;
+begin
+  if IsVer(Trim(A)) and IsVer(Trim(B)) then
+    Exit(CompareVer(Trim(A), Trim(B)));
+  ka := CellKey(A, va);
+  kb := CellKey(B, vb);
+  if (ka = 0) or (kb = 0) then
+    Exit(Ord(ka = 0) - Ord(kb = 0));   // ô trống xếp cuối (cả khi giảm dần – xử lý ở ListCompare)
+  if (ka = 1) and (kb = 1) then
+    Exit(CompareValue(va, vb));
+  if ka <> kb then
+    Exit(ka - kb);
+  Result := AnsiCompareText(A, B);
+end;
+
+function CellOf(It: TListItem; Col: Integer): string;
+begin
+  if Col <= 0 then
+    Result := It.Caption
+  else if Col - 1 < It.SubItems.Count then
+    Result := It.SubItems[Col - 1]
+  else
+    Result := '';
+end;
+
+function ListCompare(Item1, Item2: TListItem; P: PtrInt): Integer; stdcall;
+var
+  hd: TTableHead;
+  a, b: string;
+  dummy: Double;
+begin
+  hd := TTableHead(P);
+  a := CellOf(Item1, hd.FSortCol);
+  b := CellOf(Item2, hd.FSortCol);
+  // khác loại (ô trống, chữ "chưa rõ" giữa các dung lượng…) luôn xếp sau, không đảo theo chiều
+  if CellKey(a, dummy) <> CellKey(b, dummy) then
+    Result := CompareCells(a, b)
+  else
+  begin
+    Result := CompareCells(a, b);
+    if hd.FSortDesc then
+      Result := -Result;
+  end;
+  if Result = 0 then
+    Result := ListRow(Item1) - ListRow(Item2);
+end;
+
+procedure TTableHead.LvItemClass(Sender: TCustomListView; var ItemClass: TListItemClass);
+begin
+  ItemClass := TTckListItem;
+end;
+
+procedure TTableHead.LvInsert(Sender: TObject; Item: TListItem);
+begin
+  if Item is TTckListItem then
+    TTckListItem(Item).Row := FLv.Items.Count - 1;
+  // bảng vừa nạp lại → sắp xếp lại theo cột đã chọn khi xong (sau vòng nạp)
+  if (FSortCol >= 0) and not Assigned(FOnSort) and not FQueued then
+  begin
+    FQueued := True;
+    Application.QueueAsyncCall(@AsyncSort, 0);
+  end;
+end;
+
+procedure TTableHead.AsyncSort(Data: PtrInt);
+begin
+  FQueued := False;
+  ApplySort;
+end;
+
+procedure TTableHead.ApplySort;
+begin
+  if (FSortCol < 0) or Assigned(FOnSort) or (FLv.Items.Count < 2) then
+    Exit;
+  FLv.CustomSort(@ListCompare, PtrInt(Self));
+end;
+
+destructor TTableHead.Destroy;
+begin
+  Application.RemoveAsyncCalls(Self);
+  inherited Destroy;
+end;
+
+function TTableHead.ColAt(X: Integer): Integer;
+var
+  i, x0: Integer;
+begin
+  Result := -1;
+  x0 := 0;
+  if FLv.HandleAllocated then
+    x0 := -FLv.ViewOrigin.X;
+  for i := 0 to FLv.Columns.Count - 1 do
+  begin
+    if (X >= x0) and (X < x0 + FLv.Columns[i].Width) then
+      Exit(i);
+    Inc(x0, FLv.Columns[i].Width);
+  end;
+end;
+
 constructor TTableHead.Create(AOwner: TComponent; ALv: TListView);
 begin
   inherited Create(AOwner);
   FLv := ALv;
   FDrag := -1;
+  FDownCol := -1;
+  FSortCol := -1;
   FHoverEdge := -1;
+  FLv.OnCreateItemClass := @LvItemClass;
+  FLv.OnInsert := @LvInsert;
   ControlStyle := ControlStyle + [csOpaque];
   Height := S(34);
   FTimer := TTimer.Create(Self);
@@ -1149,6 +1427,7 @@ begin
     Result := IntToStr(FLv.ViewOrigin.X);
   for i := 0 to FLv.Columns.Count - 1 do
     Result := Result + '|' + IntToStr(FLv.Columns[i].Width) + FLv.Columns[i].Caption;
+  Result := Result + '#' + IntToStr(FSortCol) + BoolToStr(FSortDesc, '-', '+');
 end;
 
 procedure TTableHead.Tick(Sender: TObject);
@@ -1185,7 +1464,7 @@ end;
 procedure TTableHead.Paint;
 var
   cv: TCanvas;
-  i, x0, w: Integer;
+  i, x0, w, tw, ax, ay: Integer;
   ts: TTextStyle;
 begin
   cv := Canvas;
@@ -1209,7 +1488,27 @@ begin
     w := FLv.Columns[i].Width;
     if w > 0 then
     begin
-      cv.TextRect(Rect(x0 + S(6), 0, x0 + w - S(4), ClientHeight - 1), x0 + S(6), 0, FLv.Columns[i].Caption, ts);
+      if i = FSortCol then
+        cv.Font.Color := ClrInk
+      else
+        cv.Font.Color := ClrMuted;
+      cv.TextRect(Rect(x0 + S(6), 0, x0 + w - S(4) - IfThen(i = FSortCol, S(14), 0), ClientHeight - 1), x0 + S(6), 0,
+        FLv.Columns[i].Caption, ts);
+      if i = FSortCol then
+      begin
+        // mũi tên tam giác vẽ tay (không dùng ký tự – tránh ô vuông khi thiếu phông)
+        tw := Min(cv.TextWidth(FLv.Columns[i].Caption), w - S(28));
+        ax := x0 + S(6) + tw + S(8);
+        ay := ClientHeight div 2;
+        cv.Brush.Style := bsSolid;
+        cv.Brush.Color := ClrPrimary;
+        cv.Pen.Color := ClrPrimary;
+        if FSortDesc then
+          cv.Polygon([Point(ax - S(4), ay - S(2)), Point(ax + S(4), ay - S(2)), Point(ax, ay + S(3))])
+        else
+          cv.Polygon([Point(ax - S(4), ay + S(3)), Point(ax + S(4), ay + S(3)), Point(ax, ay - S(2))]);
+        cv.Brush.Style := bsClear;
+      end;
       if (i = FHoverEdge) or (i = FDrag) then
       begin
         cv.Pen.Color := ClrPrimary;
@@ -1239,7 +1538,9 @@ begin
     begin
       FStartX := X;
       FStartW := FLv.Columns[FDrag].Width;
-    end;
+    end
+    else
+      FDownCol := ColAt(X);
   end;
 end;
 
@@ -1262,19 +1563,41 @@ begin
     if e >= 0 then
       Cursor := crHSplit
     else
-      Cursor := crDefault;
+      Cursor := crHandPoint;
     Invalidate;
   end;
 end;
 
 procedure TTableHead.MouseUp(Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
+var
+  v: Double;
 begin
   inherited MouseUp(Button, Shift, X, Y);
   if FDrag >= 0 then
   begin
     FDrag := -1;
     Invalidate;
+    Exit;
   end;
+  // bấm tiêu đề cột: sắp xếp theo cột; bấm lại: đổi chiều. Cột số / dung lượng / ngày: lần đầu giảm dần
+  if (Button = mbLeft) and (FDownCol >= 0) and (ColAt(X) = FDownCol) then
+  begin
+    if FDownCol = FSortCol then
+      FSortDesc := not FSortDesc
+    else
+    begin
+      FSortCol := FDownCol;
+      FSortDesc := (FLv.Items.Count > 0) and (CellKey(CellOf(FLv.Items[0], FSortCol), v) = 1);
+      if not FSortDesc and (FLv.Items.Count > 1) then
+        FSortDesc := CellKey(CellOf(FLv.Items[FLv.Items.Count - 1], FSortCol), v) = 1;
+    end;
+    if Assigned(FOnSort) then
+      FOnSort(FLv, FSortCol, FSortDesc)
+    else
+      ApplySort;
+    Invalidate;
+  end;
+  FDownCol := -1;
 end;
 
 end.

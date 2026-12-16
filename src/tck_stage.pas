@@ -19,7 +19,17 @@ uses
 
 type
   TStageState = (ssIdle, ssScanning, ssMessy, ssCleaning, ssSpotless);
-  TStageHit = (shNone, shMain, shDetails, shUndo, shRescan);
+  TStageHit = (shNone, shMain, shDetails, shUndo, shRescan, shKit);
+
+  { lục giác app tKit hai bên màn hình lớn (giới thiệu – bấm mở app / trang) }
+  TStageKit = record
+    Key: string;          // tài nguyên ST_KIT_<KEY> (logo assets/brand/apps/<key>.svg)
+    Name, Tag: string;    // tên thật (chữ t đỏ), câu giới thiệu ngắn
+    Right: Boolean;       // bên phải màn hình
+    Installed: Boolean;   // có trên máy (chấm xanh – bấm mở app)
+    R: TRect;             // vùng bấm (tính khi vẽ)
+  end;
+  TStageKitEvent = procedure(Sender: TObject; Index: Integer) of object;
 
   TStageGroup = record
     Name, Icon: string;
@@ -71,6 +81,11 @@ type
     FGroups: array of TStageGroup;
     FCleanDone: Boolean;
     FDoneAt: Double;
+    FKits: array of TStageKit;
+    FHotKit, FDownKit: Integer;
+    function KitAt(X, Y: Integer): Integer;
+    function KitSide: Integer;
+    procedure DrawKits(Cv: TCanvas);
     function Rnd: Double;
     function Spr(const AName: string; W, H: Integer): TRasterImage;
     procedure DrawSpr(Cv: TCanvas; const AName: string; CX, CY, W, H: Integer);
@@ -101,6 +116,9 @@ type
     procedure MouseLeave; override;
   public
     OnMain, OnDetails, OnUndo, OnRescan: TNotifyEvent;
+    OnKit: TStageKitEvent;
+    { app tKit hai bên màn hình (trái: Right = False) – rỗng thì không vẽ }
+    procedure SetKits(const Kits: array of TStageKit);
     constructor Create(AOwner: TComponent); override;
     destructor Destroy; override;
     procedure SetState(S: TStageState);
@@ -205,6 +223,8 @@ constructor TStage.Create(AOwner: TComponent);
 begin
   inherited Create(AOwner);
   ControlStyle := ControlStyle + [csOpaque];
+  FHotKit := -1;
+  FDownKit := -1;
   FBuf := TBitmap.Create;
   // 24 bit = đục hẳn: bản 32 bit trên Windows bị LCL coi là có alpha sau khi vẽ sprite PNG → nền gradient
   // (alpha 0) trong suốt, khung cũ lúc phóng to / thu nhỏ hiện chồng lên (bóng ma)
@@ -326,11 +346,33 @@ begin
     Cv.Draw(CX - W div 2, CY - H div 2, b);
 end;
 
+{ bề rộng dành cho mỗi bên (lục giác app) – 0 nếu cửa sổ hẹp quá, không vẽ }
+function TStage.KitSide: Integer;
+begin
+  Result := 0;
+  if Length(FKits) = 0 then
+    Exit;
+  Result := S(150);
+  if ClientWidth - 2 * Result < S(560) then
+    Result := 0;
+end;
+
+procedure TStage.SetKits(const Kits: array of TStageKit);
+var
+  i: Integer;
+begin
+  SetLength(FKits, Length(Kits));
+  for i := 0 to High(Kits) do
+    FKits[i] := Kits[i];
+  Layout;
+  Invalidate;
+end;
+
 procedure TStage.Layout;
 var
   aw, ah, mw, mh: Integer;
 begin
-  aw := ClientWidth - S(32);
+  aw := ClientWidth - S(32) - 2 * KitSide;
   ah := ClientHeight - S(24);
   mw := aw;
   mh := Round(mw * MON_H / MON_W);
@@ -1129,11 +1171,108 @@ begin
   DrawRobot(cv);
   DrawParticles(cv);
   DrawOverlay(cv);
+  DrawKits(cv);
   // khung màn hình (bezel) vẽ sau cùng: che phần rác / hạt tràn ra ngoài màn hình
   b := Spr('monitor', FMon.Width, FMon.Height);
   if b <> nil then
     cv.Draw(FMon.Left, FMon.Top, b);
   Canvas.Draw(0, 0, FBuf);
+end;
+
+procedure TStage.DrawKits(Cv: TCanvas);
+var
+  i, side, n, k, cx, cy, sz, gap, y0, colH, tw, x, lh: Integer;
+  ts: TTextStyle;
+  rest: string;
+begin
+  for i := 0 to High(FKits) do
+    FKits[i].R := Rect(0, 0, 0, 0);
+  side := KitSide;
+  if side = 0 then
+    Exit;
+  sz := EnsureRange(Min(side - S(56), FMon.Height div 5), S(48), S(84));
+  lh := S(62);    // tên + câu giới thiệu (2 dòng) dưới logo
+  gap := S(26);
+  for k := 0 to 1 do
+  begin
+    n := 0;
+    for i := 0 to High(FKits) do
+      if FKits[i].Right = (k = 1) then
+        Inc(n);
+    if n = 0 then
+      Continue;
+    colH := n * (sz + lh) + (n - 1) * gap;
+    y0 := FMon.Top + (FMon.Height - colH) div 2;
+    if k = 0 then
+      cx := (FMon.Left) div 2 + S(4)
+    else
+      cx := FMon.Right + (ClientWidth - FMon.Right) div 2 - S(4);
+    for i := 0 to High(FKits) do
+    begin
+      if FKits[i].Right <> (k = 1) then
+        Continue;
+      cy := y0 + sz div 2;
+      FKits[i].R := Rect(cx - side div 2 + S(6), y0 - S(6), cx + side div 2 - S(6), y0 + sz + lh);
+      if (i = FHotKit) then
+      begin
+        // nền nổi khi rê chuột
+        Cv.Pen.Style := psClear;
+        Cv.Brush.Style := bsSolid;
+        Cv.Brush.Color := clWhite;
+        Cv.RoundRect(FKits[i].R, S(14), S(14));
+        Cv.Pen.Style := psSolid;
+        DrawSpr(Cv, 'kit_' + LowerCase(FKits[i].Key), cx, cy - S(2), sz + S(6), sz + S(6));
+      end
+      else
+        DrawSpr(Cv, 'kit_' + LowerCase(FKits[i].Key), cx, cy, sz, sz);
+      // tên: chữ t đỏ + phần còn lại xanh (thương hiệu)
+      Cv.Brush.Style := bsClear;
+      Cv.Font.Name := UIFontHead;
+      Cv.Font.Style := [fsBold];
+      Cv.Font.Size := FS(11);
+      rest := Copy(FKits[i].Name, 2, MaxInt);
+      tw := Cv.TextWidth(FKits[i].Name);
+      x := cx - tw div 2;
+      Cv.Font.Color := HexToColor('#F87171');
+      Cv.TextOut(x, y0 + sz + S(4), Copy(FKits[i].Name, 1, 1));
+      Inc(x, Cv.TextWidth(Copy(FKits[i].Name, 1, 1)));
+      Cv.Font.Color := HexToColor('#3D9BFF');
+      Cv.TextOut(x, y0 + sz + S(4), rest);
+      if FKits[i].Installed then
+      begin
+        Cv.Brush.Style := bsSolid;
+        Cv.Brush.Color := HexToColor('#22C55E');
+        Cv.Pen.Color := clWhite;
+        Cv.Ellipse(cx + sz div 2 - S(12), y0 + S(2), cx + sz div 2, y0 + S(14));
+        Cv.Brush.Style := bsClear;
+      end;
+      Cv.Font.Name := UIFontBody;
+      Cv.Font.Style := [];
+      Cv.Font.Size := FS(8);
+      Cv.Font.Color := HexToColor('#64748B');
+      ts := Cv.TextStyle;
+      ts.Alignment := taCenter;
+      ts.Layout := tlTop;
+      ts.WordBreak := True;
+      ts.SingleLine := False;
+      ts.Clipping := True;
+      ts.EndEllipsis := False;
+      Cv.TextRect(Rect(cx - side div 2 + S(10), y0 + sz + S(26), cx + side div 2 - S(10), y0 + sz + lh),
+        cx - side div 2 + S(10), y0 + sz + S(26), FKits[i].Tag, ts);
+      Cv.Brush.Style := bsSolid;
+      Inc(y0, sz + lh + gap);
+    end;
+  end;
+end;
+
+function TStage.KitAt(X, Y: Integer): Integer;
+var
+  i: Integer;
+begin
+  Result := -1;
+  for i := 0 to High(FKits) do
+    if PtInRect(FKits[i].R, Point(X, Y)) then
+      Exit(i);
 end;
 
 { ---------- chuột ---------- }
@@ -1155,13 +1294,30 @@ end;
 procedure TStage.MouseMove(Shift: TShiftState; X, Y: Integer);
 var
   h: TStageHit;
+  k: Integer;
 begin
   inherited MouseMove(Shift, X, Y);
   h := HitAt(X, Y);
-  if h <> FHot then
+  k := KitAt(X, Y);
+  if k <> FHotKit then
+  begin
+    FHotKit := k;
+    Application.CancelHint;
+    if k >= 0 then
+    begin
+      Hint := FKits[k].Name + ' – ' + FKits[k].Tag + LineEnding +
+        IfThen(FKits[k].Installed, _('Bấm để mở'), _('Bấm để xem giới thiệu'));
+      ShowHint := True;
+    end
+    else
+      ShowHint := False;
+    if h = shNone then
+      Invalidate;
+  end;
+  if (h <> FHot) or ((h = shNone) and (k >= 0) <> (Cursor = crHandPoint)) then
   begin
     FHot := h;
-    if h = shNone then
+    if (h = shNone) and (k < 0) then
       Cursor := crDefault
     else
       Cursor := crHandPoint;
@@ -1175,6 +1331,7 @@ begin
   if Button = mbLeft then
   begin
     FDown := HitAt(X, Y);
+    FDownKit := KitAt(X, Y);
     Invalidate;
   end;
 end;
@@ -1189,6 +1346,14 @@ begin
   Invalidate;
   if Button <> mbLeft then
     Exit;
+  if (d = shNone) and (FDownKit >= 0) and (KitAt(X, Y) = FDownKit) then
+  begin
+    FDownKit := -1;
+    if Assigned(OnKit) then
+      OnKit(Self, KitAt(X, Y));
+    Exit;
+  end;
+  FDownKit := -1;
   h := HitAt(X, Y);
   if (h = shNone) or (h <> d) then
     Exit;
@@ -1203,9 +1368,10 @@ end;
 procedure TStage.MouseLeave;
 begin
   inherited MouseLeave;
-  if FHot <> shNone then
+  if (FHot <> shNone) or (FHotKit >= 0) then
   begin
     FHot := shNone;
+    FHotKit := -1;
     Cursor := crDefault;
     Invalidate;
   end;

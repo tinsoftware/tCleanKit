@@ -71,6 +71,8 @@ type
     // Chi tiết
     LvRules: TListView;
     FRowRule: array of Integer;     // mỗi dòng: chỉ số quy tắc · -1 - chỉ số nhóm (dòng tiêu đề nhóm)
+    FRuleSortCol: Integer;          // Chi tiết: cột đang xếp (-1: thứ tự quy tắc) – xếp trong từng nhóm
+    FRuleSortDesc: Boolean;
     FCollapsed: TStringList;        // Chi tiết dạng cây: nhóm đang thu gọn (id nhóm)
     ILRules: TImageList;
     EFilter: TEdit;
@@ -79,7 +81,9 @@ type
     InfoBox: TScrollBox;
     LblInfoTitle, LblInfoRisk, LblInfoDesc, LblInfoHow, LblInfoState: TLabel;
     MInfoPaths: TMemo;
-    BtnInfoOpen: TTckButton;
+    BtnInfoOpen, BtnInfoClean: TTckButton;
+    FOneRes: TRuleResult;           // Chi tiết › Dọn mục này: mục đang dọn riêng (nil: dọn mục đã chọn)
+    FOneSel: Boolean;
     FInfoRule: Integer;
     FUpdating: Boolean;
     // Dung lượng
@@ -240,6 +244,13 @@ type
     function DemoResults: TRuleResults;
     // Chi tiết
     procedure RefreshRules;
+    function GroupOrder: TIntegerArray;
+    procedure RulesSort(Lv: TListView; Col: Integer; Desc: Boolean);
+    procedure SortRuleKids(var Kids: TIntegerArray);
+    function RuleSizeCell(i: Integer): string;
+    function RuleNoteCell(i: Integer): string;
+    procedure RulesDrawPost(Sender: TCustomListView; Item: TListItem; State: TCustomDrawState;
+      AStage: TCustomDrawStage; var DefaultDraw: Boolean);
     function GroupKids(GI: Integer): TIntegerArray;
     procedure ToggleGroup(GI: Integer);
     procedure ToggleGroupAsync(Data: PtrInt);
@@ -258,6 +269,10 @@ type
     procedure SelNoneClick(Sender: TObject);
     procedure ShowRuleInfo(Idx: Integer);
     procedure InfoOpenClick(Sender: TObject);
+    procedure SetStageKits;
+    procedure StageKit(Sender: TObject; Index: Integer);
+    procedure InfoCleanClick(Sender: TObject);
+    function CanCleanOne(Idx: Integer): Boolean;
     procedure InfoResize(Sender: TObject);
     procedure UpdateSelLabel;
     // Dung lượng
@@ -755,6 +770,70 @@ begin
   Stage.OnDetails := @StageDetails;
   Stage.OnUndo := @StageUndo;
   Stage.OnRescan := @StageRescan;
+  Stage.OnKit := @StageKit;
+  SetStageKits;
+end;
+
+const
+  TBOX_URL = 'https://tbox.tinsoftware.net';   {noi18n}
+
+{ lục giác app tKit hai bên màn hình lớn: trái tFolderAudit, tNetKit · phải tBox, tVideoAuto }
+procedure TMainForm.SetStageKits;
+const
+  KEYS: array[0..3] of string = ('TFOLDERAUDIT', 'TNETKIT', 'TBOX', 'TVIDEOAUTO');   {noi18n}
+  LINK: array[0..3] of string = ('tfa', 'tnk', '', 'tva');   {noi18n}
+var
+  k: array[0..3] of TStageKit;
+  i, j: Integer;
+begin
+  for i := 0 to 3 do
+  begin
+    k[i] := Default(TStageKit);
+    k[i].Key := KEYS[i];
+    k[i].Right := i >= 2;
+    if KEYS[i] = 'TBOX' then   {noi18n}
+    begin
+      k[i].Name := 'tBox';   {noi18n}
+      k[i].Tag := _('Kho hơn 100 tiện ích trên trình duyệt');
+      Continue;
+    end;
+    for j := 0 to High(SISTER_APPS) do
+      if SISTER_APPS[j].Key = KEYS[i] then
+      begin
+        k[i].Name := SISTER_APPS[j].Name;
+        if CurLang = 'en' then   {noi18n}
+          k[i].Tag := SISTER_APPS[j].TagEn
+        else
+          k[i].Tag := SISTER_APPS[j].TagVi;
+      end;
+    k[i].Installed := not FDemo and KitFind(LINK[i]).Ok;
+  end;
+  if FDemo then
+    k[0].Installed := True;   // ảnh mẫu: một app đã cài (chấm xanh)
+  Stage.SetKits(k);
+end;
+
+procedure TMainForm.StageKit(Sender: TObject; Index: Integer);
+const
+  KEYS: array[0..3] of string = ('TFOLDERAUDIT', 'TNETKIT', 'TBOX', 'TVIDEOAUTO');   {noi18n}
+var
+  j: Integer;
+begin
+  if (Index < 0) or (Index > 3) then
+    Exit;
+  if KEYS[Index] = 'TBOX' then   {noi18n}
+  begin
+    OpenURL(TBOX_URL);
+    Exit;
+  end;
+  for j := 0 to High(SISTER_APPS) do
+    if SISTER_APPS[j].Key = KEYS[Index] then
+    begin
+      // app đã có trên máy (tKit Link) → mở app; chưa có → trang giới thiệu
+      if not KitLaunchIfInstalled(SISTER_APPS[j].Name) then
+        OpenURL(SISTER_APPS[j].Url);
+      Exit;
+    end;
 end;
 
 procedure TMainForm.BuildRulesTab;
@@ -860,6 +939,14 @@ begin
   BtnInfoOpen.Icon := 'folder-open';
   BtnInfoOpen.Caption := _('Mở thư mục');
   BtnInfoOpen.OnClick := @InfoOpenClick;
+  BtnInfoClean := TTckButton.Create(Self);
+  BtnInfoClean.Parent := InfoBox;
+  BtnInfoClean.Kind := bkPrimary;
+  BtnInfoClean.Icon := 'brush-cleaning';
+  BtnInfoClean.Caption := _('Dọn mục này');
+  BtnInfoClean.Hint := _('Chỉ dọn riêng mục đang xem (không đụng các mục khác đã chọn)');
+  BtnInfoClean.ShowHint := True;
+  BtnInfoClean.OnClick := @InfoCleanClick;
   LblInfoHow := TLabel.Create(Self);
   LblInfoHow.Parent := InfoBox;
   LblInfoHow.ShowAccelChar := False;
@@ -872,6 +959,10 @@ begin
   LvRules.OnSelectItem := @RulesSelect;
   LvRules.OnCustomDrawSubItem := @RulesDraw;
   LvRules.OnCustomDrawItem := @RulesDrawItem;
+  // vẽ tùy biến của bảng chỉ nhận màu chữ, không nhận chữ đậm (Windows, GTK) → vẽ đè tên nhóm đậm sau khi bảng vẽ xong dòng
+  LvRules.OnAdvancedCustomDrawItem := @RulesDrawPost;
+  FRuleSortCol := -1;
+  ListHead(LvRules).OnSort := @RulesSort;
   // dạng cây: dòng nhóm có mũi tên mở / thu gọn (bấm mũi tên, bấm đúp, phím ← →)
   FCollapsed := TStringList.Create;
   FCollapsed.Sorted := True;
@@ -2060,10 +2151,101 @@ begin
   FCleanTh := TCleanThread.Create(FResults, 'gui');
 end;
 
+{ Chi tiết › Dọn mục này: mục đã quét, có rác (hoặc lệnh dọn), không phải mục chỉ báo }
+function TMainForm.CanCleanOne(Idx: Integer): Boolean;
+var
+  res: TRuleResult;
+begin
+  Result := False;
+  if (Idx < 0) or not FScanned or (FScanTh <> nil) or (FCleanTh <> nil) then
+    Exit;
+  res := ResultOf(Idx);
+  Result := (res <> nil) and res.Available and (Rules[Idx].Kind <> rkReport) and
+    ((res.Bytes > 0) or (Rules[Idx].Kind = rkCommand));
+end;
+
+procedure TMainForm.InfoCleanClick(Sender: TObject);
+var
+  res: TRuleResult;
+  act, txt: string;
+  one: TRuleResults;
+begin
+  if (FScanTh <> nil) or (FCleanTh <> nil) or (FDemoMode <> 0) or not CanCleanOne(FInfoRule) then
+    Exit;
+  res := ResultOf(FInfoRule);
+  if res.NeedAdmin then
+  begin
+    AskAdmin(Format(_('Mục "%s" cần quyền quản trị.'), [RuleName(Rules[FInfoRule])]));
+    Exit;
+  end;
+  act := ActionFor(Rules[FInfoRule], Store.Settings.CleanMode);
+  if res.Bytes > 0 then
+    txt := Format(_('Chỉ dọn riêng mục "%s" – %s (%d tệp)?'), [RuleName(Rules[FInfoRule]), HumanBytes(res.Bytes), res.Count])
+  else
+    txt := Format(_('Chỉ dọn riêng mục "%s"?'), [RuleName(Rules[FInfoRule])]);
+  txt := txt + LineEnding + LineEnding + '• ';
+  if act = 'quarantine' then
+    txt := txt + Format(_('Cách ly %d ngày – hoàn tác được ở thẻ Lịch sử & cách ly'), [Store.Settings.QuarantineDays])
+  else if act = 'recycle' then
+    txt := txt + _('Chuyển vào Thùng rác')
+  else if act = 'command' then
+    txt := txt + _('Chạy lệnh dọn của hệ thống / công cụ')
+  else
+    txt := txt + _('Xoá hẳn (bộ nhớ đệm, tệp tạm – ứng dụng tự tạo lại khi cần)');
+  if res.Running <> '' then
+    txt := txt + LineEnding + LineEnding + Format(_('Đang mở: %s – mục này sẽ được bỏ qua. Đóng ứng dụng rồi quét lại.'), [res.Running]);
+  txt := txt + LineEnding + _('Các mục khác không bị đụng tới.');
+  if not AskConfirm(Self, _('Dọn mục này'), txt, _('Dọn ngay'), 'brush-cleaning') then
+    Exit;
+  if FDemo then
+  begin
+    SetStatus(_('Bản mẫu: không dọn thật.'));
+    Exit;
+  end;
+  FOneRes := res;
+  FOneSel := res.Selected;
+  res.Selected := True;      // TCleanJob chỉ dọn mục được chọn – mảng chỉ có mục này
+  one := nil;
+  SetLength(one, 1);
+  one[0] := res;
+  BtnInfoClean.Enabled := False;
+  SetStatus(Format(_('Đang dọn %s…'), [RuleName(Rules[FInfoRule])]));
+  FCleanTh := TCleanThread.Create(one, 'gui');
+end;
+
 procedure TMainForm.CleanFinished;
 var
   i: Integer;
 begin
+  if FOneRes <> nil then
+  begin
+    // dọn riêng một mục: giữ kết quả quét các mục khác, mục này coi như đã sạch
+    FCleanTh.WaitFor;
+    FLastRun := FCleanTh.Job.Run;
+    FreeAndNil(FCleanTh);
+    FOneRes.Selected := FOneSel;
+    FOneRes.Files.Clear;
+    FOneRes.Sizes := nil;
+    FOneRes.Bytes := 0;
+    FOneRes.Count := 0;
+    FOneRes.Note := _('đã dọn');
+    FOneRes := nil;
+    BtnInfoClean.Enabled := True;
+    if not FDemo then
+      Store.LoadRuns;
+    RefreshRules;
+    RefreshGroupList(LvDev, ['ai', 'dev']);
+    RefreshGroupList(LvApps, ['chat', 'media', 'games', 'apps']);
+    RefreshHistory;
+    RefreshDisks;
+    ShowRuleInfo(FInfoRule);
+    if Stage.State = ssMessy then
+      PushFound;
+    SetStatus(Format(_('Đã dọn %s (%d tệp). Đang cách ly %s.'), [HumanBytes(FLastRun.Bytes), FLastRun.Files,
+      HumanBytes(FLastRun.Quarantined)]) + IfThen(FLastRun.Failed > 0, ' ' + Format(_('%d mục đang dùng nên bỏ qua.'),
+      [FLastRun.Failed]), ''));
+    Exit;
+  end;
   if FCleanTh <> nil then
   begin
     FCleanTh.WaitFor;
@@ -2236,6 +2418,194 @@ begin
   end;
 end;
 
+function TMainForm.RuleSizeCell(i: Integer): string;
+var
+  res: TRuleResult;
+begin
+  res := ResultOf(i);
+  if res = nil then
+    Result := IfThen(FScanned, '–', '')
+  else if Rules[i].Kind = rkReport then
+    Result := HumanBytes(res.Bytes) + ' · ' + _('chỉ báo')
+  else if res.Bytes < 0 then
+    Result := _('chưa rõ')
+  else if not res.Available then
+    Result := '–'
+  else
+    Result := HumanBytes(res.Bytes);
+end;
+
+function TMainForm.RuleNoteCell(i: Integer): string;
+var
+  res: TRuleResult;
+begin
+  res := ResultOf(i);
+  if res = nil then
+    Result := ''
+  else if res.NeedAdmin then
+    Result := _('cần quyền quản trị')
+  else if res.Running <> '' then
+    Result := Format(_('đóng %s trước'), [res.Running])
+  else
+    Result := res.Note;
+end;
+
+function RuleGroupBytes(F: TMainForm; GI: Integer): Int64; forward;
+
+{ Chi tiết: xếp mục trong nhóm theo cột người dùng bấm (Mức theo mức an toàn, Dung lượng / Tệp theo số) }
+procedure TMainForm.SortRuleKids(var Kids: TIntegerArray);
+  function Cmp(a, b: Integer): Integer;
+  var
+    ra, rb: TRuleResult;
+    ca, cb: Int64;
+    dummy: Double;
+    sa, sb: string;
+  begin
+    case FRuleSortCol of
+      0: Result := AnsiCompareText(RuleName(Rules[a]), RuleName(Rules[b]));
+      1: Result := Rules[a].Risk - Rules[b].Risk;
+      3:
+      begin
+        ra := ResultOf(a);
+        rb := ResultOf(b);
+        ca := -1;
+        cb := -1;
+        if ra <> nil then ca := ra.Count;
+        if rb <> nil then cb := rb.Count;
+        Result := CompareValue(ca, cb);
+      end;
+    else
+      begin
+        if FRuleSortCol = 2 then
+        begin
+          sa := RuleSizeCell(a);
+          sb := RuleSizeCell(b);
+        end
+        else
+        begin
+          sa := RuleNoteCell(a);
+          sb := RuleNoteCell(b);
+        end;
+        // khác loại (trống / "chưa rõ" / dung lượng) – không đảo theo chiều, chỗ trống luôn cuối
+        if CellKeyOf(sa, dummy) <> CellKeyOf(sb, dummy) then
+          Exit(CompareCells(sa, sb));
+        Result := CompareCells(sa, sb);
+      end;
+    end;
+    if FRuleSortDesc then
+      Result := -Result;
+    if Result = 0 then
+      Result := a - b;
+  end;
+var
+  i, j, t: Integer;
+begin
+  if FRuleSortCol < 0 then
+    Exit;
+  for i := 1 to High(Kids) do
+  begin
+    t := Kids[i];
+    j := i - 1;
+    while (j >= 0) and (Cmp(t, Kids[j]) < 0) do
+    begin
+      Kids[j + 1] := Kids[j];
+      Dec(j);
+    end;
+    Kids[j + 1] := t;
+  end;
+end;
+
+function RuleGroupBytes(F: TMainForm; GI: Integer): Int64;
+var
+  i: Integer;
+  res: TRuleResult;
+begin
+  Result := 0;
+  for i in F.GroupKids(GI) do
+  begin
+    res := F.ResultOf(i);
+    if (res <> nil) and (res.Bytes > 0) and (Rules[i].Kind <> rkReport) then
+      Inc(Result, res.Bytes);
+  end;
+end;
+
+{ thứ tự nhóm: mặc định như bộ quy tắc; xếp theo Dung lượng thì nhóm cũng theo tổng dung lượng }
+function TMainForm.GroupOrder: TIntegerArray;
+var
+  i, j, t: Integer;
+  b: array of Int64;
+begin
+  SetLength(Result, Length(Groups));
+  SetLength(b, Length(Groups));
+  for i := 0 to High(Groups) do
+  begin
+    Result[i] := i;
+    if FRuleSortCol = 2 then
+      b[i] := RuleGroupBytes(Self, i);
+  end;
+  if FRuleSortCol <> 2 then
+    Exit;
+  for i := 1 to High(Result) do
+  begin
+    t := Result[i];
+    j := i - 1;
+    while (j >= 0) and ((FRuleSortDesc and (b[t] > b[Result[j]])) or (not FRuleSortDesc and (b[t] < b[Result[j]]))) do
+    begin
+      Result[j + 1] := Result[j];
+      Dec(j);
+    end;
+    Result[j + 1] := t;
+  end;
+end;
+
+procedure TMainForm.RulesSort(Lv: TListView; Col: Integer; Desc: Boolean);
+begin
+  FRuleSortCol := Col;
+  FRuleSortDesc := Desc;
+  RefreshRules;
+end;
+
+procedure TMainForm.RulesDrawPost(Sender: TCustomListView; Item: TListItem; State: TCustomDrawState;
+  AStage: TCustomDrawStage; var DefaultDraw: Boolean);
+var
+  rc: TRect;
+  cv: TCanvas;
+begin
+  DefaultDraw := True;
+  if (AStage <> cdPostPaint) or (Item = nil) or (Item.Index > High(FRowRule)) or (FRowRule[Item.Index] >= 0) then
+    Exit;
+  rc := Item.DisplayRect(drLabel);
+  {$IFDEF LCLGTK2}
+  // GTK2 trả vùng chữ chưa tính ô tích (≈ 22px) – dời cho khớp chỗ bảng vẽ chữ
+  if Sender.Checkboxes then
+    OffsetRect(rc, 22, 0);
+  {$ENDIF}
+  rc.Right := Min(rc.Right, Sender.Column[0].Width - Sender.ViewOrigin.X);
+  if rc.Right <= rc.Left then
+    Exit;
+  cv := Sender.Canvas;
+  if Item.Selected then
+  begin
+    if Sender.Focused then
+      cv.Brush.Color := clHighlight
+    else
+      cv.Brush.Color := clBtnFace;
+  end
+  else
+    cv.Brush.Color := Sender.Color;
+  cv.FillRect(rc);
+  cv.Font.Assign(Sender.Font);
+  cv.Font.Style := [fsBold];
+  if Item.Selected and Sender.Focused then
+    cv.Font.Color := clHighlightText
+  else
+    cv.Font.Color := ClrInk;
+  cv.Brush.Style := bsClear;
+  cv.TextOut(rc.Left + {$IFDEF LCLGTK2}0{$ELSE}S(2){$ENDIF}, rc.Top + (rc.Bottom - rc.Top - cv.TextHeight('Ag')) div 2,
+    Item.Caption);   {noi18n}
+  cv.Brush.Style := bsSolid;
+end;
+
 procedure TMainForm.RefreshRules;
 var
   gi, i, k, sel, topIx: Integer;
@@ -2257,11 +2627,12 @@ begin
   try
     LvRules.Items.Clear;
     FRowRule := nil;
-    for gi := 0 to High(Groups) do
+    for gi in GroupOrder do
     begin
       kids := GroupKids(gi);
       if Length(kids) = 0 then
         Continue;
+      SortRuleKids(kids);
       gb := 0;
       all := True;
       for i in kids do
@@ -2293,28 +2664,12 @@ begin
         it.ImageIndex := -1;
         it.Caption := '    ' + RuleName(r) + IfThen(r.Pro, ' · PRO', '');   {noi18n}
         it.SubItems.Add(RiskName(r.Risk));
-        if res = nil then
-          it.SubItems.Add(IfThen(FScanned, '–', ''))
-        else if r.Kind = rkReport then
-          it.SubItems.Add(HumanBytes(res.Bytes) + ' · ' + _('chỉ báo'))
-        else if res.Bytes < 0 then
-          it.SubItems.Add(_('chưa rõ'))
-        else if not res.Available then
-          it.SubItems.Add('–')
-        else
-          it.SubItems.Add(HumanBytes(res.Bytes));
+        it.SubItems.Add(RuleSizeCell(i));
         if (res <> nil) and (res.Count > 0) then
           it.SubItems.Add(IntToStr(res.Count))
         else
           it.SubItems.Add('');
-        if res = nil then
-          it.SubItems.Add('')
-        else if res.NeedAdmin then
-          it.SubItems.Add(_('cần quyền quản trị'))
-        else if res.Running <> '' then
-          it.SubItems.Add(Format(_('đóng %s trước'), [res.Running]))
-        else
-          it.SubItems.Add(res.Note);
+        it.SubItems.Add(RuleNoteCell(i));
         it.Checked := Store.RuleSelected(r.Id, r.DefaultOn);
         SetLength(FRowRule, Length(FRowRule) + 1);
         FRowRule[High(FRowRule)] := i;
@@ -2644,6 +2999,7 @@ begin
     LblInfoState.Caption := '';
     MInfoPaths.Visible := False;
     BtnInfoOpen.Visible := False;
+    BtnInfoClean.Visible := False;
     LblInfoHow.Caption := '';
   end
   else
@@ -2677,6 +3033,11 @@ begin
       MInfoPaths.Lines.Add(_('Mẫu tên tệp:') + ' ' + r.Masks);
     MInfoPaths.Visible := MInfoPaths.Lines.Count > 0;
     BtnInfoOpen.Visible := Length(paths) > 0;
+    BtnInfoClean.Visible := CanCleanOne(Idx);
+    if BtnInfoClean.Visible and (res <> nil) and (res.Bytes > 0) then
+      BtnInfoClean.Caption := _('Dọn mục này') + ' · ' + HumanBytes(res.Bytes)   {noi18n}
+    else
+      BtnInfoClean.Caption := _('Dọn mục này');
     LblInfoHow.Caption := _('Cách tự dọn bằng tay:') + LineEnding + RuleHow(r);
   end;
   // xếp dọc theo chiều cao chữ thật
@@ -2703,11 +3064,28 @@ begin
     MInfoPaths.SetBounds(S(16), y, w, h);
     Inc(y, h + S(10));
   end;
-  if BtnInfoOpen.Visible then
+  if BtnInfoOpen.Visible or BtnInfoClean.Visible then
   begin
-    BtnInfoOpen.Height := S(32);
-    BtnInfoOpen.FitWidth;
-    BtnInfoOpen.SetBounds(S(16), y, BtnInfoOpen.Width, S(32));
+    // [Dọn mục này] [Mở thư mục] cùng một hàng
+    h := S(16);
+    if BtnInfoClean.Visible then
+    begin
+      BtnInfoClean.Height := S(32);
+      BtnInfoClean.FitWidth;
+      BtnInfoClean.SetBounds(h, y, BtnInfoClean.Width, S(32));
+      Inc(h, BtnInfoClean.Width + S(8));
+    end;
+    if BtnInfoOpen.Visible then
+    begin
+      BtnInfoOpen.Height := S(32);
+      BtnInfoOpen.FitWidth;
+      if (h > S(16)) and (h + BtnInfoOpen.Width > S(16) + w) then
+      begin
+        h := S(16);
+        Inc(y, S(40));
+      end;
+      BtnInfoOpen.SetBounds(h, y, BtnInfoOpen.Width, S(32));
+    end;
     Inc(y, S(42));
   end;
   h := WrapH(LblInfoHow.Caption, LblInfoHow.Font, w) + S(16);
@@ -2982,8 +3360,8 @@ end;
 function TMainForm.SelInst: Integer;
 begin
   Result := -1;
-  if (LvInst.Selected <> nil) and (LvInst.Selected.Index <= High(FInstView)) then
-    Result := FInstView[LvInst.Selected.Index];
+  if (LvInst.Selected <> nil) and (ListRow(LvInst.Selected) <= High(FInstView)) then
+    Result := FInstView[ListRow(LvInst.Selected)];
 end;
 
 procedure TMainForm.InstFilterChange(Sender: TObject);
@@ -3194,10 +3572,10 @@ end;
 
 procedure TMainForm.LeftChecked(Sender: TObject; Item: TListItem);
 begin
-  if FUpdating or (Item = nil) or (Item.Index > High(FLeft)) then
+  if FUpdating or (Item = nil) or (ListRow(Item) > High(FLeft)) then
     Exit;
   // registry: chỉ báo – không cho tích
-  if (FLeft[Item.Index].Kind = lkRegistry) and Item.Checked then
+  if (FLeft[ListRow(Item)].Kind = lkRegistry) and Item.Checked then
   begin
     FUpdating := True;
     Item.Checked := False;
@@ -3240,8 +3618,12 @@ begin
   tot := 0;
   SetLength(FLeftSel, Length(FLeft));
   for i := 0 to High(FLeft) do
+    FLeftSel[i] := False;
+  for i := 0 to LvLeft.Items.Count - 1 do
+    if (ListRow(LvLeft.Items[i]) <= High(FLeft)) and LvLeft.Items[i].Checked then
+      FLeftSel[ListRow(LvLeft.Items[i])] := FLeft[ListRow(LvLeft.Items[i])].Kind <> lkRegistry;
+  for i := 0 to High(FLeft) do
   begin
-    FLeftSel[i] := (i < LvLeft.Items.Count) and LvLeft.Items[i].Checked and (FLeft[i].Kind <> lkRegistry);
     if FLeftSel[i] then
     begin
       Inc(n);
@@ -3354,8 +3736,8 @@ end;
 function TMainForm.SelAppUse: Integer;
 begin
   Result := -1;
-  if (LvAppSize.Selected <> nil) and (LvAppSize.Selected.Index <= High(FAppUse)) then
-    Result := LvAppSize.Selected.Index;
+  if (LvAppSize.Selected <> nil) and (ListRow(LvAppSize.Selected) <= High(FAppUse)) then
+    Result := ListRow(LvAppSize.Selected);
 end;
 
 function KindImg(const Kind: string): Integer;
@@ -3761,8 +4143,11 @@ begin
     for k := 0 to High(FReloc) do
       if FReloc[k].Item.Id = FRelWant then
       begin
-        LvReloc.Items[k].Selected := True;
-        LvReloc.Items[k].MakeVisible(False);
+        if ListItemOfRow(LvReloc, k) <> nil then
+        begin
+          ListItemOfRow(LvReloc, k).Selected := True;
+          ListItemOfRow(LvReloc, k).MakeVisible(False);
+        end;
       end;
     FRelWant := '';
   end;
@@ -3777,8 +4162,8 @@ end;
 function TMainForm.SelReloc: Integer;
 begin
   Result := -1;
-  if (LvReloc.Selected <> nil) and (LvReloc.Selected.Index <= High(FReloc)) then
-    Result := LvReloc.Selected.Index;
+  if (LvReloc.Selected <> nil) and (ListRow(LvReloc.Selected) <= High(FReloc)) then
+    Result := ListRow(LvReloc.Selected);
 end;
 
 procedure TMainForm.RelOpenClick(Sender: TObject);
@@ -3956,8 +4341,8 @@ end;
 function TMainForm.SelComp: Integer;
 begin
   Result := -1;
-  if (LvComp.Selected <> nil) and (LvComp.Selected.Index <= High(FComp)) then
-    Result := LvComp.Selected.Index;
+  if (LvComp.Selected <> nil) and (ListRow(LvComp.Selected) <= High(FComp)) then
+    Result := ListRow(LvComp.Selected);
 end;
 
 procedure TMainForm.CompAddClick(Sender: TObject);
@@ -4156,8 +4541,8 @@ procedure TMainForm.ZaloOpenClick(Sender: TObject);
 begin
   if LvZAcc.Selected <> nil then
   begin
-    if LvZAcc.Selected.Index <= High(FZalo.Accounts) then
-      OpenDocument(FZalo.Accounts[LvZAcc.Selected.Index].Dir);
+    if ListRow(LvZAcc.Selected) <= High(FZalo.Accounts) then
+      OpenDocument(FZalo.Accounts[ListRow(LvZAcc.Selected)].Dir);
   end
   else if LvZPlaces.Selected <> nil then
     OpenDocument(LvZPlaces.Selected.SubItems[2]);
@@ -4184,7 +4569,7 @@ begin
   {$ENDIF}
   k := -1;
   if LvZPlaces.Selected <> nil then
-    k := LvZPlaces.Selected.Index;
+    k := ListRow(LvZPlaces.Selected);
   if (k < 0) or (k > High(FZalo.Places)) then
   begin
     SetStatus(_('Chọn một dòng ở bảng trên (VD Dữ liệu Zalo) rồi bấm lại.'));
@@ -4215,7 +4600,7 @@ var
 begin
   k := -1;
   if LvZPlaces.Selected <> nil then
-    k := LvZPlaces.Selected.Index;
+    k := ListRow(LvZPlaces.Selected);
   if (k < 0) or (k > High(FZalo.Places)) or not FZalo.Places[k].IsJunction then
   begin
     SetStatus(_('Chọn dòng đã chuyển sang ổ khác rồi bấm lại.'));
@@ -4233,12 +4618,12 @@ var
   k: Integer;
   v: string;
 begin
-  if (LvZAcc.Selected = nil) or (LvZAcc.Selected.Index > High(FZalo.Accounts)) then
+  if (LvZAcc.Selected = nil) or (ListRow(LvZAcc.Selected) > High(FZalo.Accounts)) then
   begin
     SetStatus(_('Chọn một tài khoản ở bảng dưới rồi bấm lại.'));
     Exit;
   end;
-  k := LvZAcc.Selected.Index;
+  k := ListRow(LvZAcc.Selected);
   v := Store.ZaloName(FZalo.Accounts[k].Id);
   if not AskText(Self, _('Đặt tên gợi nhớ'), _('Tên dễ nhớ cho tài khoản Zalo này (VD Zalo công ty, Zalo cá nhân). Chỉ lưu trên máy này.'),
     v, True) then
@@ -4532,8 +4917,8 @@ end;
 function TMainForm.SelSys: Integer;
 begin
   Result := -1;
-  if (LvSys.Selected <> nil) and (LvSys.Selected.Index <= High(FSysView)) then
-    Result := FSysView[LvSys.Selected.Index];
+  if (LvSys.Selected <> nil) and (ListRow(LvSys.Selected) <= High(FSysView)) then
+    Result := FSysView[ListRow(LvSys.Selected)];
 end;
 
 procedure TMainForm.ShowSys;
@@ -4730,7 +5115,7 @@ begin
     SetStatus(_('Chọn một ứng dụng trong danh sách trước.'));
     Exit;
   end;
-  k := LvStart.Selected.Index;
+  k := ListRow(LvStart.Selected);
   d := FStart[k].Path;
   if FileExists(d) then
     d := ExtractFileDir(d);

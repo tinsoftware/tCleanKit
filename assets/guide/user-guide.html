@@ -101,6 +101,7 @@ footer{margin-top:48px;padding-top:14px;border-top:1px solid var(--line);color:v
 <li><strong>Spotless screen</strong> – confetti and sparkles, <strong>space freed</strong>, file count, amount in quarantine. Buttons <strong>Undo</strong> (restore the quarantined files) and <strong>Scan again</strong>.</li>
 </ol>
 <p>The strip at the top shows <strong>a drive picture per drive</strong>: percent used, a usage bar and free space (the drive light is green · orange when nearly full · red above 90% used). Hover a drive for a large percentage and used / free / total. On the right is the current <strong>clean mode</strong>.</p>
+<p>On both sides of the big screen are the <strong>other tKit apps</strong> from tinsoftware (hexagons): <strong>tFolderAudit</strong>, <strong>tNetKit</strong> on the left; <strong>tBox</strong>, <strong>tVideoAuto</strong> on the right. Click one: if the app is on this PC (green dot) it <strong>opens</strong>, otherwise its <strong>introduction page</strong> opens; tBox opens the tool box in your browser. In a narrow window the hexagons hide.</p>
 <blockquote><p>💡 The animation is just presentation – the numbers are real, measured on disk. On a slow PC, or if you prefer a static view, turn it off in Settings › General › <strong>Clean-up animation</strong>.</p></blockquote>
 <h2 id="4-details--pick-each-item">4. Details – pick each item</h2>
 <p>The list of <strong>cleaning rules</strong> in groups: <strong>System · Browsers · Apps &amp; Zalo · AI junk · Developer · Server</strong>. Only rules for the running OS are shown.</p>
@@ -108,9 +109,10 @@ footer{margin-top:48px;padding-top:14px;border-top:1px solid var(--line);color:v
 <li><strong>Level</strong>: <strong>Safe</strong> (green) · <strong>Review</strong> (orange) · <strong>Expert</strong> (red) – see section 12.</li>
 <li><strong>Size / Files</strong>: after a scan. "unknown" = the item runs a system cleanup command (DISM, journalctl…) that measures itself.</li>
 <li><strong>Note</strong>: "needs admin", "close Chrome first"…</li>
-<li><strong>Tree view</strong>: one row per group (with its item count); click the arrow, double-click or press ← → to <strong>expand or collapse</strong>; the two arrow buttons on the toolbar <strong>expand all / collapse all</strong>.</li>
+<li><strong>Sorting</strong>: click a <strong>column header</strong> to sort by it (items are sorted within each group; by Size, groups follow their totals too), click again to reverse. Every table in tCleanKit sorts the same way.</li>
+<li><strong>Tree view</strong>: one bold row per group (with its item count); click the arrow, double-click or press ← → to <strong>expand or collapse</strong>; the two arrow buttons on the toolbar <strong>expand all / collapse all</strong>.</li>
 <li><strong>Checkbox</strong>: select to clean. Ticking a group row selects / clears the whole group (also when it is collapsed). By default only <strong>Safe</strong> items are selected; <strong>Default selection</strong> restores that, <strong>Select none</strong> starts from scratch. Your choice is remembered, also for scheduled cleaning.</li>
-<li><strong>Right panel</strong>: <strong>what</strong> the item deletes, the <strong>real paths</strong> on this PC (<strong>Open folder</strong>), file masks, minimum age, apps to close first, and <strong>How to clean by hand</strong> – you can always do it yourself without tCleanKit.</li>
+<li><strong>Right panel</strong>: <strong>what</strong> the item deletes, the <strong>real paths</strong> on this PC (<strong>Open folder</strong>), file masks, minimum age, apps to close first, and <strong>How to clean by hand</strong> – you can always do it yourself without tCleanKit. After a scan, <strong>Clean this item</strong> cleans only the item shown (asks first; other selected items are left alone).</li>
 <li><strong>Filter</strong> (Ctrl+F): type an app name (<code>zalo</code>, <code>chrome</code>, <code>docker</code>).</li>
 </ul>
 <div class="tbl"><table><thead><tr><th>Item</th><th>Level</th><th>Note</th></tr></thead><tbody>

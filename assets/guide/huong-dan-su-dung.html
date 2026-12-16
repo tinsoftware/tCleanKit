@@ -101,6 +101,7 @@ footer{margin-top:48px;padding-top:14px;border-top:1px solid var(--line);color:v
 <li><strong>Màn hình sạch bong</strong> – pháo giấy, lấp lánh, ghi <strong>đã giải phóng bao nhiêu</strong>, số tệp, phần đang cách ly. Có nút <strong>Hoàn tác</strong> (trả các tệp đang cách ly về chỗ cũ) và <strong>Quét lại</strong>.</li>
 </ol>
 <p>Dải trên cùng thẻ có <strong>hình từng ổ đĩa</strong>: phần trăm đã dùng, thanh dung lượng, còn trống bao nhiêu (đèn trên ổ xanh lá · cam khi sắp đầy · đỏ khi đầy trên 90%). Rê chuột vào ổ để xem số phần trăm lớn và chi tiết đã dùng / trống / tổng. Bên phải là <strong>cách dọn</strong> đang dùng.</p>
+<p>Hai bên màn hình lớn là <strong>các app tKit khác</strong> của tinsoftware (lục giác): bên trái <strong>tFolderAudit</strong>, <strong>tNetKit</strong>; bên phải <strong>tBox</strong>, <strong>tVideoAuto</strong>. Bấm: app đã có trên máy (chấm xanh) thì <strong>mở app</strong>, chưa có thì mở <strong>trang giới thiệu</strong>; tBox mở kho tiện ích trên trình duyệt. Cửa sổ hẹp thì các lục giác tự ẩn.</p>
 <blockquote><p>💡 Hiệu ứng chỉ là cách thể hiện – số liệu là thật, đo từ ổ đĩa. Máy yếu hoặc muốn giao diện tĩnh thì tắt ở Cài đặt › Chung › <strong>Hiệu ứng thẻ Dọn dẹp</strong>.</p></blockquote>
 <h2 id="4-chi-tiết--chọn-từng-mục">4. Chi tiết – chọn từng mục</h2>
 <p>Bảng các <strong>quy tắc dọn</strong> chia theo nhóm: <strong>Hệ thống · Trình duyệt · Ứng dụng &amp; Zalo · Rác AI · Lập trình · Máy chủ</strong>. Chỉ hiện quy tắc hợp với hệ điều hành đang chạy.</p>
@@ -108,9 +109,10 @@ footer{margin-top:48px;padding-top:14px;border-top:1px solid var(--line);color:v
 <li>Cột <strong>Mức</strong>: <strong>An toàn</strong> (xanh) · <strong>Cân nhắc</strong> (cam) · <strong>Chuyên gia</strong> (đỏ) – xem mục 12.</li>
 <li>Cột <strong>Dung lượng / Tệp</strong>: sau khi quét. "chưa rõ" = mục chạy lệnh dọn của hệ thống (DISM, journalctl…) – hệ thống tự tính.</li>
 <li>Cột <strong>Ghi chú</strong>: "cần quyền quản trị", "đóng Chrome trước"…</li>
-<li><strong>Dạng cây</strong>: mỗi nhóm một dòng (kèm số mục), bấm mũi tên / bấm đúp / phím ← → để <strong>mở hoặc thu gọn</strong>; hai nút mũi tên trên thanh công cụ <strong>mở hết / thu gọn hết</strong>.</li>
+<li><strong>Sắp xếp</strong>: bấm <strong>tiêu đề cột</strong> để xếp theo cột đó (mục xếp trong từng nhóm; theo Dung lượng thì nhóm cũng xếp theo tổng), bấm lại để đổi chiều. Mọi bảng trong tCleanKit đều xếp được như vậy.</li>
+<li><strong>Dạng cây</strong>: mỗi nhóm một dòng chữ đậm (kèm số mục), bấm mũi tên / bấm đúp / phím ← → để <strong>mở hoặc thu gọn</strong>; hai nút mũi tên trên thanh công cụ <strong>mở hết / thu gọn hết</strong>.</li>
 <li><strong>Ô tích</strong>: chọn mục để dọn. Tích dòng tên nhóm = chọn / bỏ cả nhóm (kể cả khi nhóm đang thu gọn). Mặc định chỉ chọn mục <strong>An toàn</strong>; <strong>Chọn mặc định</strong> đưa về như cũ, <strong>Bỏ chọn hết</strong> để tự chọn từ đầu. Lựa chọn được nhớ cho lần sau và cho lịch dọn tự động.</li>
-<li><strong>Khung bên phải</strong>: mục đang chọn <strong>xoá gì</strong>, <strong>đường dẫn thật</strong> trên máy này (nút <strong>Mở thư mục</strong>), <strong>mẫu tên tệp</strong>, tuổi tệp tối thiểu, ứng dụng nên đóng trước, và <strong>Cách tự dọn bằng tay</strong> – muốn tự làm không cần tCleanKit cũng được.</li>
+<li><strong>Khung bên phải</strong>: mục đang chọn <strong>xoá gì</strong>, <strong>đường dẫn thật</strong> trên máy này (nút <strong>Mở thư mục</strong>), <strong>mẫu tên tệp</strong>, tuổi tệp tối thiểu, ứng dụng nên đóng trước, và <strong>Cách tự dọn bằng tay</strong> – muốn tự làm không cần tCleanKit cũng được. Sau khi quét, nút <strong>Dọn mục này</strong> chỉ dọn riêng mục đang xem (hỏi lại trước, các mục khác đã chọn không bị đụng tới).</li>
 <li>Ô <strong>Lọc</strong> (Ctrl+F): gõ tên ứng dụng (VD <code>zalo</code>, <code>chrome</code>, <code>docker</code>).</li>
 </ul>
 <p>Một vài mục tiêu biểu:</p>

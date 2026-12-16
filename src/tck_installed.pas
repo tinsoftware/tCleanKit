@@ -57,7 +57,7 @@ implementation
 
 uses
   {$IFDEF WINDOWS}Windows, ShellApi, Registry,{$ENDIF}
-  StrUtils, Math, tck_sys, tck_i18n, tck_rules, tck_relocate, tck_model;
+  StrUtils, Math, DateUtils, tck_sys, tck_i18n, tck_rules, tck_relocate, tck_model;
 
 function NormAppName(const N: string): string;
 var
@@ -118,6 +118,34 @@ end;
 const
   UNINST = 'SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall';
 
+// Đọc giá trị registry dạng chuỗi bất kể kiểu khai báo (một số trình cài ghi InstallDate / Publisher là DWORD,
+// nhị phân…) – ReadString báo lỗi "Invalid registry data type" làm hỏng cả danh sách.
+function RegText(r: TRegistry; const N: string): string;
+var
+  v: Int64;
+begin
+  Result := '';
+  try
+    if not r.ValueExists(N) then
+      Exit;
+    case r.GetDataType(N) of
+      rdString, rdExpandString:
+        Result := r.ReadString(N);
+      rdInteger:
+      begin
+        v := LongWord(r.ReadInteger(N));
+        // InstallDate DWORD: yyyymmdd hoặc giây Unix
+        if (v > 315532800) and (v < 4102444800) and (N = 'InstallDate') then   {noi18n}
+          Result := FormatDateTime('yyyymmdd', UnixToDateTime(v))   {noi18n}
+        else
+          Result := IntToStr(v);
+      end;
+    end;
+  except
+    Result := '';
+  end;
+end;
+
 procedure ReadHive(Root: HKEY; Access: LongWord; const Tag: string; var L: TInstalledApps; Seen: TStringList);
 var
   r: TRegistry;
@@ -140,7 +168,7 @@ begin
       try
         if not r.ValueExists('DisplayName') then
           Continue;
-        nm := Trim(r.ReadString('DisplayName'));
+        nm := Trim(RegText(r, 'DisplayName'));
         if nm = '' then
           Continue;
         // thành phần hệ thống, bản cập nhật, gói con – Windows ẩn khỏi Ứng dụng đã cài
@@ -149,7 +177,7 @@ begin
           Continue;
         if r.ValueExists('ParentKeyName') or r.ValueExists('ParentDisplayName') then
           Continue;
-        if r.ValueExists('ReleaseType') and AnsiMatchText(r.ReadString('ReleaseType'), ['Update', 'Hotfix', 'Security Update']) then
+        if r.ValueExists('ReleaseType') and AnsiMatchText(RegText(r, 'ReleaseType'), ['Update', 'Hotfix', 'Security Update']) then
           Continue;
         if not (r.ValueExists('UninstallString') or r.ValueExists('QuietUninstallString')) then
           Continue;
@@ -159,17 +187,17 @@ begin
         a.Source := 'registry';   {noi18n}
         a.IsApp := True;
         if r.ValueExists('Publisher') then
-          a.Publisher := Trim(r.ReadString('Publisher'));
+          a.Publisher := Trim(RegText(r, 'Publisher'));
         if r.ValueExists('DisplayVersion') then
-          a.Version := Trim(r.ReadString('DisplayVersion'));
+          a.Version := Trim(RegText(r, 'DisplayVersion'));
         if r.ValueExists('InstallDate') then
-          a.InstallDate := Trim(r.ReadString('InstallDate'));
+          a.InstallDate := Trim(RegText(r, 'InstallDate'));
         if r.ValueExists('InstallLocation') then
-          a.Location := ExcludeTrailingPathDelimiter(Trim(r.ReadString('InstallLocation').Replace('"', '')));
+          a.Location := ExcludeTrailingPathDelimiter(Trim(RegText(r, 'InstallLocation').Replace('"', '')));
         if r.ValueExists('UninstallString') then
-          a.Uninstall := Trim(r.ReadString('UninstallString'))
+          a.Uninstall := Trim(RegText(r, 'UninstallString'))
         else
-          a.Uninstall := Trim(r.ReadString('QuietUninstallString'));
+          a.Uninstall := Trim(RegText(r, 'QuietUninstallString'));
         a.Bytes := -1;
         if r.ValueExists('EstimatedSize') and (r.GetDataType('EstimatedSize') = rdInteger) then
         begin

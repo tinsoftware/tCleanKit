@@ -79,6 +79,10 @@ Dải trên cùng thẻ có **hình từng ổ đĩa**: phần trăm đã dùng,
 cam khi sắp đầy · đỏ khi đầy trên 90%). Rê chuột vào ổ để xem số phần trăm lớn và chi tiết đã dùng / trống / tổng. Bên phải
 là **cách dọn** đang dùng.
 
+Hai bên màn hình lớn là **các app tKit khác** của tinsoftware (lục giác): bên trái **tFolderAudit**, **tNetKit**; bên phải
+**tBox**, **tVideoAuto**. Bấm: app đã có trên máy (chấm xanh) thì **mở app**, chưa có thì mở **trang giới thiệu**; tBox mở
+kho tiện ích trên trình duyệt. Cửa sổ hẹp thì các lục giác tự ẩn.
+
 > 💡 Hiệu ứng chỉ là cách thể hiện – số liệu là thật, đo từ ổ đĩa. Máy yếu hoặc muốn giao diện tĩnh thì tắt ở
 > Cài đặt › Chung › **Hiệu ứng thẻ Dọn dẹp**.
 
@@ -90,12 +94,15 @@ quy tắc hợp với hệ điều hành đang chạy.
 - Cột **Mức**: **An toàn** (xanh) · **Cân nhắc** (cam) · **Chuyên gia** (đỏ) – xem mục 12.
 - Cột **Dung lượng / Tệp**: sau khi quét. "chưa rõ" = mục chạy lệnh dọn của hệ thống (DISM, journalctl…) – hệ thống tự tính.
 - Cột **Ghi chú**: "cần quyền quản trị", "đóng Chrome trước"…
-- **Dạng cây**: mỗi nhóm một dòng (kèm số mục), bấm mũi tên / bấm đúp / phím ← → để **mở hoặc thu gọn**; hai nút mũi tên
+- **Sắp xếp**: bấm **tiêu đề cột** để xếp theo cột đó (mục xếp trong từng nhóm; theo Dung lượng thì nhóm cũng xếp theo tổng),
+  bấm lại để đổi chiều. Mọi bảng trong tCleanKit đều xếp được như vậy.
+- **Dạng cây**: mỗi nhóm một dòng chữ đậm (kèm số mục), bấm mũi tên / bấm đúp / phím ← → để **mở hoặc thu gọn**; hai nút mũi tên
   trên thanh công cụ **mở hết / thu gọn hết**.
 - **Ô tích**: chọn mục để dọn. Tích dòng tên nhóm = chọn / bỏ cả nhóm (kể cả khi nhóm đang thu gọn). Mặc định chỉ chọn mục **An toàn**; **Chọn mặc định**
   đưa về như cũ, **Bỏ chọn hết** để tự chọn từ đầu. Lựa chọn được nhớ cho lần sau và cho lịch dọn tự động.
 - **Khung bên phải**: mục đang chọn **xoá gì**, **đường dẫn thật** trên máy này (nút **Mở thư mục**), **mẫu tên tệp**, tuổi tệp
-  tối thiểu, ứng dụng nên đóng trước, và **Cách tự dọn bằng tay** – muốn tự làm không cần tCleanKit cũng được.
+  tối thiểu, ứng dụng nên đóng trước, và **Cách tự dọn bằng tay** – muốn tự làm không cần tCleanKit cũng được. Sau khi quét,
+  nút **Dọn mục này** chỉ dọn riêng mục đang xem (hỏi lại trước, các mục khác đã chọn không bị đụng tới).
 - Ô **Lọc** (Ctrl+F): gõ tên ứng dụng (VD `zalo`, `chrome`, `docker`).
 
 Một vài mục tiêu biểu:

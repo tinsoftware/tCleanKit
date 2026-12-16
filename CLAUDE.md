@@ -61,7 +61,7 @@ Free / Pro như tKit: Pro = lịch tự động, gói máy chủ, gộp model tr
 | `tck_mcpclients` | tự thêm / gỡ máy chủ MCP `tcleankit` vào cấu hình trợ lý AI trên máy (skill tkit-link mục 7a – chép `tfa_mcpclients` của tFolderAudit): Claude Desktop (cả bản Store), Claude Code, Cursor, Windsurf, Antigravity, Gemini CLI, VS Code, Cline, Codex, LM Studio; sao lưu `.bak-tck-…`, `McpRepairJson` gộp nhiều khối `{ }`; Cài đặt › Trợ lý AI (`McpCliClick`, `McpCliRefresh`), CLI `--mcp-clients` / `--mcp-install` / `--mcp-uninstall`, e2e HOME giả | không |
 | `tck_cli` | bản dòng lệnh (xem `docs/huong-dan-dong-lenh.md`); mã thoát 0 / 1 / 2 / 3 cần `--yes` / 4 Pro | không |
 | `tck_drive` | `TDriveTile` – ô ổ đĩa trên cùng thẻ Dọn dẹp (hình ổ, % đã dùng, rê chuột phóng to số %) | có |
-| `tck_stage` | `TStage` – **màn hình máy tính lớn** thẻ Dọn dẹp: trạng thái `ssIdle / ssScanning / ssMessy / ssCleaning / ssSpotless`, ảnh SVG gốc tự vẽ `assets/stage/*.svg` → PNG `ST_*` (`gen_assets.py`), co giãn bằng `TLazCanvas` + Mitchell; tô gradient qua `Grad` (đặt lại `Pen.Style := psSolid` – `GradientFill` của LCL vẽ bằng bút, bút `psClear` sót lại làm Windows không tô → bóng ma) (ảnh 32 bit có alpha: `Init_BPP32_B8G8R8A8_BIO_TTB` gán qua biến – gán thẳng vào thuộc tính `DataDescription` bị mất), rác rải tránh cột giữa, robot đi zigzag hút rác, pháo giấy; `Anim` tắt hiệu ứng | có |
+| `tck_stage` | `TStage` – **màn hình máy tính lớn** thẻ Dọn dẹp: trạng thái `ssIdle / ssScanning / ssMessy / ssCleaning / ssSpotless`, ảnh SVG gốc tự vẽ `assets/stage/*.svg` → PNG `ST_*` (`gen_assets.py`), co giãn bằng `TLazCanvas` + Mitchell; tô gradient qua `Grad` (đặt lại `Pen.Style := psSolid` – `GradientFill` của LCL vẽ bằng bút, bút `psClear` sót lại làm Windows không tô → bóng ma) (ảnh 32 bit có alpha: `Init_BPP32_B8G8R8A8_BIO_TTB` gán qua biến – gán thẳng vào thuộc tính `DataDescription` bị mất), rác rải tránh cột giữa, robot đi zigzag hút rác, pháo giấy; `Anim` tắt hiệu ứng; hai bên màn hình: lục giác app tKit (`SetKits` – trái tFolderAudit, tNetKit · phải tBox, tVideoAuto; logo `assets/brand/apps/*.svg` → `ST_KIT_*`; bấm: app có trên máy thì mở, chưa có thì trang giới thiệu) | có |
 | `tck_main` | cửa sổ chính, 9 thẻ (thanh thẻ hẹp: thẻ không chọn chỉ còn biểu tượng – `TTabBar.Measure`), việc nền `TBgTask` (tiến độ chép / nén: `OnBgProg` ghi dưới `FProgLock`, đồng hồ đọc), cập nhật, bản mẫu `TCK_DEMO` | có |
 | `tck_dialogs` | Giới thiệu, `AskConfirm`, `AskText` (dữ liệu cá nhân xanh lá), Có bản mới, đếm ngược | có |
 | `tck_update`, `tck_license`, `tck_ed25519`, `tck_sha256`, `tck_pro`, `tck_proform` | tự cập nhật; mã kích hoạt tKit (`TCK-…` / `TCK1-…`), dùng thử 30 ngày | — |
@@ -105,6 +105,9 @@ Free / Pro như tKit: Pro = lịch tự động, gói máy chủ, gộp model tr
 - **i18n:** chuỗi hiển thị viết tiếng Việt trong `_('…')`, **không quá 255 byte**; sửa xong chạy `python3 scripts/i18n.py` rồi **dịch mục mới
   trong `lang/en.po`** theo `docs/thuat-ngu.md` (commit `.pot`, `.po`, `src/tck_lang_data.inc`). Chuỗi kỹ thuật: `{noi18n}` cuối dòng.
 - Ô chọn `TTckCombo`, ô số `TTckSpin`, menu `TTckPopup`, bảng: `WrapBox` sau khi đặt Parent + Align. Nút lề phải trong chân hộp thoại `Tag := 1`.
+- **Bảng nào cũng sắp xếp được** (bấm tiêu đề cột tự vẽ `TTableHead` – `CompareCells` so dung lượng / số / ngày / phiên bản):
+  dòng ↔ dữ liệu tra bằng `ListRow(Item)` / `ListItemOfRow(Lv, k)` (tck_field), **không dùng `Item.Index` / `Items[k]`**.
+  Bảng có nhóm tự xếp: `ListHead(Lv).OnSort` (Chi tiết – `RulesSort`, xếp trong từng nhóm).
 - Mọi thao tác xoá đi qua `tck_clean` (ghi nhật ký, cách ly theo mức) – không xoá trực tiếp ở giao diện / MCP / CLI.
 
 ## Kiểm tra

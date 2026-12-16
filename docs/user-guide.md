@@ -80,6 +80,10 @@ The strip at the top shows **a drive picture per drive**: percent used, a usage 
 orange when nearly full · red above 90% used). Hover a drive for a large percentage and used / free / total. On the right is
 the current **clean mode**.
 
+On both sides of the big screen are the **other tKit apps** from tinsoftware (hexagons): **tFolderAudit**, **tNetKit** on the
+left; **tBox**, **tVideoAuto** on the right. Click one: if the app is on this PC (green dot) it **opens**, otherwise its
+**introduction page** opens; tBox opens the tool box in your browser. In a narrow window the hexagons hide.
+
 > 💡 The animation is just presentation – the numbers are real, measured on disk. On a slow PC, or if you prefer a static view,
 > turn it off in Settings › General › **Clean-up animation**.
 
@@ -91,13 +95,16 @@ running OS are shown.
 - **Level**: **Safe** (green) · **Review** (orange) · **Expert** (red) – see section 12.
 - **Size / Files**: after a scan. "unknown" = the item runs a system cleanup command (DISM, journalctl…) that measures itself.
 - **Note**: "needs admin", "close Chrome first"…
-- **Tree view**: one row per group (with its item count); click the arrow, double-click or press ← → to **expand or
+- **Sorting**: click a **column header** to sort by it (items are sorted within each group; by Size, groups follow their
+  totals too), click again to reverse. Every table in tCleanKit sorts the same way.
+- **Tree view**: one bold row per group (with its item count); click the arrow, double-click or press ← → to **expand or
   collapse**; the two arrow buttons on the toolbar **expand all / collapse all**.
 - **Checkbox**: select to clean. Ticking a group row selects / clears the whole group (also when it is collapsed). By default only **Safe** items are
   selected; **Default selection** restores that, **Select none** starts from scratch. Your choice is remembered, also for
   scheduled cleaning.
 - **Right panel**: **what** the item deletes, the **real paths** on this PC (**Open folder**), file masks, minimum age, apps to
-  close first, and **How to clean by hand** – you can always do it yourself without tCleanKit.
+  close first, and **How to clean by hand** – you can always do it yourself without tCleanKit. After a scan, **Clean this
+  item** cleans only the item shown (asks first; other selected items are left alone).
 - **Filter** (Ctrl+F): type an app name (`zalo`, `chrome`, `docker`).
 
 | Item | Level | Note |

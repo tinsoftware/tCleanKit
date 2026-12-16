@@ -60,6 +60,10 @@ for f in sorted(os.listdir(APPS)):
             fn = os.path.join(OUT, 'app_%s_%d.png' % (key.lower(), s))
             cairosvg.svg2png(url=os.path.join(APPS, f), write_to=fn, output_width=s, output_height=s)
             entries.append((fn, 'APP_%s_%d' % (key, s)))
+        # lục giác app tKit hai bên màn hình lớn thẻ Dọn dẹp (tck_stage – tự thu phóng mượt)
+        fn = os.path.join(OUT, 'st_kit_%s.png' % key.lower())
+        cairosvg.svg2png(url=os.path.join(APPS, f), write_to=fn, output_width=192, output_height=192)
+        entries.append((fn, 'ST_KIT_%s' % key))
 # thẻ Dọn dẹp (tck_stage): hình tự vẽ assets/stage/*.svg → ST_<TÊN> (cỡ cố định, app tự thu phóng mượt)
 STAGE = os.path.join(ASSETS, 'stage')
 ST_SIZE = {'monitor': (1600, 1152), 'beam': (1024, 80), 'robot': (240, 240), 'bin': (192, 192), 'sparkle': (96, 96), 'puff': (96, 96)}
