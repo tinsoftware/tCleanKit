@@ -2970,7 +2970,8 @@ begin
   finally
     bmp.Free;
   end;
-  Result := n * (lh + 2) + S(22);
+  // + lề trong của khung bo tròn (TMemo lớp chèn) – thiếu thì Windows hiện thanh cuộn, dòng đầu bị đẩy khuất
+  Result := n * (lh + S(3)) + S(30);
 end;
 
 procedure TMainForm.ShowRuleInfo(Idx: Integer);
@@ -3032,6 +3033,7 @@ begin
     if r.Masks <> '' then
       MInfoPaths.Lines.Add(_('Mẫu tên tệp:') + ' ' + r.Masks);
     MInfoPaths.Visible := MInfoPaths.Lines.Count > 0;
+    MInfoPaths.SelStart := 0;   // về dòng đầu (Windows cuộn theo con trỏ ở cuối)
     BtnInfoOpen.Visible := Length(paths) > 0;
     BtnInfoClean.Visible := CanCleanOne(Idx);
     if BtnInfoClean.Visible and (res <> nil) and (res.Bytes > 0) then

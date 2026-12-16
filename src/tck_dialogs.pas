@@ -53,12 +53,12 @@ begin
   end;
 end;
 
-{ chiều cao thật của đoạn chữ khi ngắt dòng theo độ rộng W }
+{ chiều cao thật của đoạn chữ khi ngắt dòng theo độ rộng W – tính cả xuống dòng (LineEnding) và dòng trống }
 function WrapH(const Txt: string; AFont: TFont; W: Integer): Integer;
 var
   b: TBitmap;
-  words: TStringArray;
-  line, t: string;
+  words, paras: TStringArray;
+  line, t, para: string;
   i, n, lh: Integer;
 begin
   b := TBitmap.Create;
@@ -67,8 +67,12 @@ begin
     if b.Canvas.Font.Size = 0 then
       b.Canvas.Font.Size := FS(9);
     lh := b.Canvas.TextHeight('ÁgỹQ') + S(1);  {noi18n}
-    words := Txt.Split([' ']);
-    n := 1;
+    paras := StringReplace(Txt, #13#10, #10, [rfReplaceAll]).Split([#10]);
+    n := 0;
+    for para in paras do
+    begin
+    words := para.Split([' ']);
+    Inc(n);
     line := '';
     for i := 0 to High(words) do
     begin
@@ -84,7 +88,8 @@ begin
       else
         line := t;
     end;
-    Result := n * lh + S(2);
+    end;
+    Result := Max(1, n) * lh + S(2);
   finally
     b.Free;
   end;
