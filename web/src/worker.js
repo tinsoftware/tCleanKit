@@ -2,7 +2,7 @@
 // mọi trang dựng sẵn ở đây (src/page.js), dữ liệu src/data.js (tự sinh từ ../data/*.json – dùng chung với bản máy tính).
 // Cấu hình quản trị: tVietCalendar › Quản trị › tCleanKit › Thiết lập (SEO, mã chèn, khu vực chèn, ads.txt) – đọc
 // GET https://tvietcalendar.tinsoftware.net/api/site?id=tck (nhớ đệm 60 giây; lỗi mạng / chưa có mục → mặc định).
-// Chưa công khai: PUBLIC = false trong page.js → luôn noindex.
+// Công khai: PUBLIC = true trong page.js (noindex theo Quản trị).
 // Đường dẫn: / · /en · /quet · /en/scan · /don-dep/<slug> · /co-nen-go/<id> · /en/clean/<slug> · /en/should-i-remove/<id> · /robots.txt · /sitemap.xml
 // · /ads.txt · /llms.txt · /api/v1/status · /privacy /terms → trang tCleanKit trên tinsoftware.net.
 import { renderHome, renderScan, renderRule, renderApp, robotsTxt, sitemapXml, llmsTxt, cspFor, noindexOf, ruleBySlug, appById, INTRO_URL, VERSION } from './page.js';

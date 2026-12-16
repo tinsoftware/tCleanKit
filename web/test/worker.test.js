@@ -49,6 +49,7 @@ test('trang chủ vi / en: 200, CSP, noindex khi chưa công khai, JSON-LD, đ�
     assert.match(r.headers.get('content-type'), /text\/html/);
     assert.match(r.headers.get('content-security-policy'), /script-src 'self'/);
     if (!PUBLIC) assert.equal(r.headers.get('x-robots-tag'), 'noindex, nofollow');
+    else assert.equal(r.headers.get('x-robots-tag'), null);
     const h = await r.text();
     assert.match(h, new RegExp(`<html lang="${lang}">`));
     assert.match(h, /<script type="application\/ld\+json">/);
@@ -122,6 +123,11 @@ test('robots / sitemap / llms / ads / status / privacy', async () => {
   if (!PUBLIC) {
     assert.match(rb, /Disallow: \/\n/);
     assert.ok(!sm.includes('<url>'), 'sitemap trống khi chưa công khai');
+  } else {
+    assert.ok(!/Disallow: \/\n/.test(rb), 'robots không chặn hết khi công khai');
+    assert.match(rb, /Sitemap: https:\/\/tcleankit\.tinsoftware\.net\/sitemap\.xml/);
+    for (const u of ['/', '/en', '/quet', '/en/scan', '/don-dep/', '/co-nen-go/', '/en/clean/', '/en/should-i-remove/'])
+      assert.ok(sm.includes('<loc>https://tcleankit.tinsoftware.net' + u), 'sitemap thiếu ' + u);
   }
   const llm = await (await get('/llms.txt')).text();
   assert.ok(llm.includes('/don-dep/') && llm.includes('/co-nen-go/'));

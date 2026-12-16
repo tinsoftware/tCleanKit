@@ -93,7 +93,7 @@ Free / Pro như tKit: Pro = lịch tự động, gói máy chủ, gộp model tr
   Trình duyệt không dọn được gì ngoài đó; nút tải bản máy tính.
 - Dữ liệu **dùng chung** với bản máy tính: sửa `data/rules.json` / `data/sysapps.json` → `bash scripts/build-assets.sh` **và**
   `node web/scripts/sync-data.mjs` (CI `--check`). Chữ giao diện web trong `T` (`web/src/page.js`), vi / en đủ khoá như nhau.
-- `PUBLIC = false` (page.js) → noindex cho tới khi người dùng đồng ý công khai. Cấu hình quản trị: tVietCalendar `api/site?id=tck`.
+- **Đã công khai** – `PUBLIC = true` (page.js): index, sitemap đủ trang; noindex vẫn bật được từ Quản trị (`basic.noindex`). Cấu hình quản trị: tVietCalendar `api/site?id=tck`.
 - Kiểm thử: `cd web && npm test`. Ảnh chia sẻ: `python3 web/scripts/og.py`.
 
 ## Quy ước mã

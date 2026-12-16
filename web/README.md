@@ -43,8 +43,8 @@ npx wrangler dev      # http://localhost:8787
 3. Tên miền: `wrangler.jsonc` khai báo custom domain `tcleankit.tinsoftware.net` – lần triển khai đầu tự tạo bản ghi DNS & chứng chỉ.
 4. Cấu hình quản trị (SEO, noindex, ads.txt, mã chèn, khu vực chèn) đọc từ `GET https://tvietcalendar.tinsoftware.net/api/site?id=tck`
    (bên tVietCalendar cần thêm mục `tck`; chưa có thì dùng mặc định).
-5. **Chưa công khai:** `PUBLIC = false` trong `src/page.js` → mọi trang `noindex`, robots chặn hết, sitemap trống. Khi sẵn sàng: đổi
-   thành `true`, thêm trang vào sitemap / Search Console của tinsoftware.net.
+5. **Đã công khai:** `PUBLIC = true` trong `src/page.js` → trang index được, robots mở, sitemap đủ trang (noindex vẫn bật được từ
+   Quản trị). Đổi về `false` → mọi trang `noindex`, robots chặn hết, sitemap trống.
 
 An toàn: CSP chỉ `'self'` (mở thêm máy chủ khi mã chèn quản trị cần), không script nội tuyến (cấu hình cho `app.js` qua
 `<script type="application/json" id="cfg">`), không gọi API ngoài từ trình duyệt, không lưu gì ngoài cookie `ts_theme`.

@@ -10,8 +10,8 @@ export const INTRO_URL = 'https://tinsoftware.net/app/tcleankit';
 export const INTRO_URL_EN = 'https://tinsoftware.net/en/app/tcleankit';
 export const SITE = 'https://tcleankit.tinsoftware.net';
 export const VERSION = '0.1.0';
-// Chưa công khai: luôn noindex (kể cả khi Quản trị chưa có mục tck). Mở công khai → đổi thành true.
-export const PUBLIC = false;
+// Đã công khai: index theo cấu hình Quản trị (tVietCalendar api/site?id=tck – noindex vẫn tắt được từ đó). false → luôn noindex.
+export const PUBLIC = true;
 export const CSP = "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self'; script-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'";
 export const OS = ['win', 'mac', 'linux'];
 export const LEVELS = ['remove', 'consider', 'keep'];
