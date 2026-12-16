@@ -508,7 +508,7 @@ begin
       Copy(a.Name, 1, 36), a.PkgName]));   {noi18n}
     WriteLn('    ' + a.Why);   {noi18n}
   end;
-  WriteLn(_('Gỡ trong giao diện: thẻ Hệ thống › Ứng dụng cài sẵn (chỉ tài khoản hiện tại, cài lại được từ Microsoft Store).'));
+  WriteLn(_('Gỡ trong giao diện: thẻ Phần mềm › Ứng dụng cài sẵn (chỉ tài khoản hiện tại, cài lại được từ Microsoft Store).'));
 end;
 
 function CmdStartupApps: Integer;

@@ -63,4 +63,4 @@ LI	SQL Server: `EXEC sp_cycle_errorlog` để xoay ERRORLOG; số tệp giữ l�
 LI	WSUS: `Invoke-WsusServerCleanup -CleanupObsoleteUpdates -CleanupUnneededContentFiles -DeclineSupersededUpdates`.
 LI	Exchange: nhật ký giao dịch chỉ được cắt **sau sao lưu đầy đủ** bằng phần mềm sao lưu hỗ trợ Exchange – không xoá tay.
 H2	8-liên-quan-trong-tcleankit	8. Liên quan trong tCleanKit
-P	Mỗi quy tắc ở thẻ **Chi tiết** có khung **Cách tự dọn bằng tay** ứng với các mục trên. Lệnh `tCleanKit-cli --explain <mã>` in cùng nội dung ở dòng lệnh.
+P	Mỗi quy tắc ở thẻ **Dọn tuỳ chọn** có khung **Cách tự dọn bằng tay** ứng với các mục trên. Lệnh `tCleanKit-cli --explain <mã>` in cùng nội dung ở dòng lệnh.

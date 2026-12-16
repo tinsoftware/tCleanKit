@@ -58,7 +58,7 @@ type
     LangMenu, ZoomMenu: TTckPopup;
     Pages: TPageControl;
     TabBar: TTabBar;
-    TsClean, TsRules, TsStorage, TsAi, TsApps, TsSoft, TsSys, TsHist, TsSettings: TTabSheet;
+    TsClean, TsRules, TsStorage, TsAi, TsApps, TsSoft, TsHist, TsSettings: TTabSheet;
     StatusBar: TPanel;
     LblStatus: TLabel;
     Promo: TPromoSlot;
@@ -122,7 +122,7 @@ type
     FLeftSel: array of Boolean;
     BtnSoftCheck, BtnSoftUp: TTckButton;
     // Hệ thống
-    SysNav: TTckSubNav;
+    PgInst, PgSysApps, PgStart: TPanel;   // Phần mềm: Đã cài đặt · Ứng dụng cài sẵn · Khởi động cùng máy
     LvSys, LvStart: TListView;
     LblSys, LblStart: TLabel;
     ESysFilter: TEdit;
@@ -297,7 +297,8 @@ type
     procedure ShowLeft(const AppName: string);
     function SelInst: Integer;
     procedure DemoInst;
-    procedure BuildSysTab;
+    procedure BuildSysPages;
+    procedure SoftNavChange(Sender: TObject);
     procedure BgSysList;
     procedure BgSysRemove;
     procedure SysScanClick(Sender: TObject);
@@ -719,7 +720,7 @@ begin
   Pages.ShowTabs := False;   // hàng thẻ tự vẽ (TTabBar) ở trên
   Pages.OnChange := @PagesChange;
   TabBar := TTabBar.Create(Self, Pages);
-  TabBar.Icons := ['sparkles', 'list-checks', 'hard-drive', 'bot', 'message-circle', 'package', 'monitor-cog', 'history', 'settings'];
+  TabBar.Icons := ['sparkles', 'list-checks', 'hard-drive', 'bot', 'app-window', 'package', 'history', 'settings'];
   TabBar.Parent := Self;
   TabBar.Align := alTop;
   TabBar.Top := 10000;
@@ -732,7 +733,6 @@ begin
   BuildAiTab;
   BuildAppsTab;
   BuildSoftTab;
-  BuildSysTab;
   BuildHistTab;
   BuildSettingsTab;
   Pages.ActivePageIndex := 0;
@@ -844,7 +844,7 @@ var
   sp: TSplitter;
 begin
   TsRules := Pages.AddTabSheet;
-  TsRules.Caption := _('Chi tiết');
+  TsRules.Caption := _('Dọn tuỳ chọn');
   bar := MkBar(TsRules);
   BtnRScan := MkBtn(bar, _('Quét'), 'scan-search', bkLight, @ScanClick);
   BtnRClean := MkBtn(bar, _('Dọn mục đã chọn'), 'brush-cleaning', bkPrimary, @CleanClick);
@@ -1032,7 +1032,7 @@ begin
   pg := AiNav.AddPage(_('Bộ nhớ đệm AI & lập trình'), 'terminal');
   bar := MkBar(pg);
   b := MkBtn(bar, _('Quét'), 'scan-search', bkLight, @ScanClick);
-  b := MkBtn(bar, _('Chọn & dọn ở thẻ Chi tiết'), 'list-checks', bkPrimary, @GoDetailsGroup);
+  b := MkBtn(bar, _('Chọn & dọn ở thẻ Dọn tuỳ chọn'), 'list-checks', bkPrimary, @GoDetailsGroup);
   b.Tag := 1;
   MkNote(pg, _('Bộ nhớ đệm của pip / conda / PyTorch / Hugging Face, npm / yarn / pnpm, Gradle, NuGet, Go, Cargo, Docker… Tải lại được khi cần, nhưng lần build / cài đặt kế tiếp sẽ chậm hơn một chút.')).Font.Color := ClrText;
   bot := TPanel.Create(Self);
@@ -1052,7 +1052,7 @@ var
   sp: TSplitter;
 begin
   TsApps := Pages.AddTabSheet;
-  TsApps.Caption := _('Ứng dụng');
+  TsApps.Caption := _('Dữ liệu ứng dụng');
   AppNav := TTckSubNav.CreateNav(Self, TsApps, True);
   // Dung lượng ứng dụng: tự tìm ứng dụng chiếm nhiều chỗ (danh mục + tự phát hiện)
   pg := AppNav.AddPage(_('Dung lượng ứng dụng'), 'hard-drive');
@@ -1067,7 +1067,7 @@ begin
   BtnAppStop.ShowHint := True;
   BtnAppStop.Enabled := False;
   b := MkBtn(bar, _('Dọn rác của ứng dụng'), 'brush-cleaning', bkLight, @AppSizeCleanClick);
-  b.Hint := _('Mở thẻ Chi tiết, lọc sẵn các mục dọn của ứng dụng đang chọn');
+  b.Hint := _('Mở thẻ Dọn tuỳ chọn, lọc sẵn các mục dọn của ứng dụng đang chọn');
   b.ShowHint := True;
   MkBtn(bar, _('Chuyển sang ổ khác…'), 'folder-input', bkLight, @AppSizeMoveClick);
   b := MkBtn(bar, '', 'folder-open', bkLight, @AppSizeOpenClick);
@@ -1140,7 +1140,7 @@ begin
   pg := AppNav.AddPage(_('Rác ứng dụng'), 'brush-cleaning');
   bar := MkBar(pg);
   MkBtn(bar, _('Quét'), 'scan-search', bkLight, @ScanClick);
-  b := MkBtn(bar, _('Chọn & dọn ở thẻ Chi tiết'), 'list-checks', bkPrimary, @GoDetailsGroup);
+  b := MkBtn(bar, _('Chọn & dọn ở thẻ Dọn tuỳ chọn'), 'list-checks', bkPrimary, @GoDetailsGroup);
   b.Tag := 2;
   MkNote(pg, _('Bộ nhớ đệm ứng dụng liên lạc (Telegram, Discord, Teams), đa phương tiện (Spotify, Adobe, CapCut), trò chơi (Steam, Epic, shader) và Office. Tin nhắn, tài khoản, tệp bạn lưu không bị đụng tới.')).Font.Color := ClrText;
   bot := TPanel.Create(Self);
@@ -1163,6 +1163,7 @@ begin
   SoftNav := TTckSubNav.CreateNav(Self, TsSoft, True);
   // Đã cài đặt: dung lượng, gỡ bằng trình gỡ chính thức, tệp còn sót
   pg := SoftNav.AddPage(_('Đã cài đặt'), 'package');
+  PgInst := pg;
   bar := MkBar(pg);
   b := MkBtn(bar, _('Quét'), 'scan-search', bkPrimary, @InstScanClick);
   b.Upper := True;
@@ -1238,6 +1239,9 @@ begin
     [330, 200, 130, 110, 110, 100]);
   LvInst.OnColumnClick := @InstColumnClick;
 
+  // Ứng dụng cài sẵn · Khởi động cùng máy (trước đây là thẻ Hệ thống)
+  BuildSysPages;
+
   // Cập nhật (winget / apt / brew)
   pg := SoftNav.AddPage(_('Cập nhật'), 'download');
   bar := MkBar(pg);
@@ -1257,19 +1261,19 @@ begin
   bot.BorderSpacing.Around := S(10);
   LvSoft := MkList(bot, [_('Phần mềm'), _('Mã gói'), _('Đang dùng'), _('Bản mới'), _('Nguồn')], [300, 300, 140, 140, 100]);
   LvSoft.Checkboxes := True;
+  SoftNav.OnChange := @SoftNavChange;
 end;
 
-procedure TMainForm.BuildSysTab;
+{ Phần mềm › Ứng dụng cài sẵn, Khởi động cùng máy }
+procedure TMainForm.BuildSysPages;
 var
   pg, bar, bot: TPanel;
   b: TTckButton;
   v: string;
 begin
-  TsSys := Pages.AddTabSheet;
-  TsSys.Caption := _('Hệ thống');
-  SysNav := TTckSubNav.CreateNav(Self, TsSys, True);
   // Ứng dụng cài sẵn (Windows – Appx): lời khuyên từng mục, gỡ cho tài khoản hiện tại
-  pg := SysNav.AddPage(_('Ứng dụng cài sẵn'), 'package-minus');
+  pg := SoftNav.AddPage(_('Ứng dụng cài sẵn'), 'package-minus');
+  PgSysApps := pg;
   bar := MkBar(pg);
   b := MkBtn(bar, _('Quét'), 'scan-search', bkPrimary, @SysScanClick);
   b.Upper := True;
@@ -1322,7 +1326,8 @@ begin
   LvSys.OnSelectItem := @SysSelect;
 
   // Khởi động cùng máy (chỉ xem)
-  pg := SysNav.AddPage(_('Khởi động cùng máy'), 'rocket');
+  pg := SoftNav.AddPage(_('Khởi động cùng máy'), 'rocket');
+  PgStart := pg;
   bar := MkBar(pg);
   b := MkBtn(bar, _('Làm mới'), 'refresh-cw', bkPrimary, @StartRefreshClick);
   b.Upper := True;
@@ -2097,7 +2102,7 @@ begin
   if cancelled then
     SetStatus(Format(_('Đã dừng quét. Tìm thấy %s có thể dọn.'), [HumanBytes(SelBytes)]))
   else
-    SetStatus(Format(_('Quét xong: %s có thể dọn (%d tệp). Xem từng mục ở thẻ Chi tiết.'), [HumanBytes(SelBytes),
+    SetStatus(Format(_('Quét xong: %s có thể dọn (%d tệp). Xem từng mục ở thẻ Dọn tuỳ chọn.'), [HumanBytes(SelBytes),
       SelFiles]) + IfThen(NeedAdminCount > 0, ' ' + Format(_('%d mục cần quyền quản trị – bấm Chạy quyền quản trị trên thanh đầu nếu muốn dọn cả các mục đó.'),
       [NeedAdminCount]), ''));
 end;
@@ -3489,7 +3494,7 @@ begin
   LblInst.Caption := Format(_('%d phần mềm · Tổng dung lượng cài đặt: %s'), [nShown, HumanBytes(tot)]) +
     IfThen(nKnown < nShown, ' ' + Format(_('(%d phần mềm không khai báo dung lượng, không tính)'), [nShown - nKnown]), '') +
     ' · ' + _('bấm tiêu đề cột để xếp');
-  LblInst.Hint := _('Dung lượng cài đặt = phần mềm chiếm trên ổ đĩa (theo trình cài đặt khai báo hoặc đo thư mục cài đặt), chưa tính dữ liệu người dùng – xem Ứng dụng › Dung lượng ứng dụng.');
+  LblInst.Hint := _('Dung lượng cài đặt = phần mềm chiếm trên ổ đĩa (theo trình cài đặt khai báo hoặc đo thư mục cài đặt), chưa tính dữ liệu người dùng – xem Dữ liệu ứng dụng › Dung lượng ứng dụng.');
   LblInst.ShowHint := True;
 end;
 
@@ -3813,7 +3818,7 @@ begin
       else if u.Def < 0 then
         it.SubItems.Add(_('Thư mục dữ liệu lớn – mở xem là của ứng dụng nào; còn dùng thì giữ, đã gỡ ứng dụng thì có thể là tệp còn sót.'))
       else if u.Filter <> '' then
-        it.SubItems.Add(_('Bộ nhớ đệm dọn ở thẻ Chi tiết.'))
+        it.SubItems.Add(_('Bộ nhớ đệm dọn ở thẻ Dọn tuỳ chọn.'))
       else
         it.SubItems.Add('');
       it.SubItems.Add(dirs);
@@ -3998,7 +4003,7 @@ begin
   b.Hint := _('Mở thư mục đang chọn');
   b.ShowHint := True;
   LblReloc := MkNote(pg, _('Chuyển dữ liệu lớn của ứng dụng (kho model AI, bản sao lưu iPhone, SDK, bộ đệm gói…) sang ổ khác.') + ' ' +
-    _('Ở chỗ cũ tCleanKit đặt một liên kết thư mục nên ứng dụng vẫn chạy như thường. Không xoá gì – đưa về chỗ cũ được. Zalo: thẻ Ứng dụng › Zalo.'));
+    _('Ở chỗ cũ tCleanKit đặt một liên kết thư mục nên ứng dụng vẫn chạy như thường. Không xoá gì – đưa về chỗ cũ được. Zalo: thẻ Dữ liệu ứng dụng › Zalo.'));
   LblReloc.Font.Color := ClrText;
   LblReloc.BorderSpacing.Top := S(4);
   bot := TPanel.Create(Self);
@@ -5095,7 +5100,7 @@ begin
   finally
     LvStart.Items.EndUpdate;
   end;
-  if Pages.ActivePage = TsSys then
+  if (Pages.ActivePage = TsSoft) and (SoftNav.ActivePage = PgStart) then
     SetStatus(Format(_('Khởi động cùng máy: %d ứng dụng, %d đang bật.'), [Length(FStart), nOn]));
 end;
 
@@ -6049,18 +6054,27 @@ begin
     RelScanClick(nil);
   if (Pages.ActivePage = TsApps) and not FAppScanned and not FDemo and (FBg = nil) then
     AppSizeScanClick(nil);
-  if (Pages.ActivePage = TsSoft) and not FInstScanned and not FDemo and (FBg = nil) then
-    InstScanClick(nil);
-  if (Pages.ActivePage = TsSys) and not FDemo then
+  if Pages.ActivePage = TsSoft then
+    SoftNavChange(nil);
+end;
+
+{ Phần mềm: lần đầu mở từng trang thì tự đọc (chỉ đọc) }
+procedure TMainForm.SoftNavChange(Sender: TObject);
+begin
+  if (Pages.ActivePage <> TsSoft) or FDemo then
+    Exit;
+  if (SoftNav.ActivePage = PgInst) and not FInstScanned and (FBg = nil) then
+    InstScanClick(nil)
+  else if SoftNav.ActivePage = PgStart then
   begin
     if not FStartShown then
     begin
       FStart := ListStartup;
       ShowStartup;
     end;
-    if not FSysScanned and SysAppsSupported and (FBg = nil) then
-      SysScanClick(nil);
-  end;
+  end
+  else if (SoftNav.ActivePage = PgSysApps) and not FSysScanned and SysAppsSupported and (FBg = nil) then
+    SysScanClick(nil);
 end;
 
 procedure TMainForm.TimerTick(Sender: TObject);
@@ -6118,7 +6132,7 @@ end;
 { F1: mở Hướng dẫn đúng mục của thẻ đang xem (số mục giống nhau ở bản Việt / Anh) }
 procedure TMainForm.FormKey(Sender: TObject; var Key: Word; Shift: TShiftState);
 const
-  TabSec: array[0..8] of string = ('3', '4', '5', '6', '7', '8', '9', '10', '11');
+  TabSec: array[0..7] of string = ('3', '4', '5', '6', '7', '8', '9', '10');
 begin
   if (Key = VK_OEM_COMMA) and (Shift = [ssCtrl]) then
   begin
@@ -6128,7 +6142,7 @@ begin
   else if (Key = VK_F1) and (Shift = []) then
   begin
     Key := 0;
-    if Pages.ActivePageIndex in [0..8] then
+    if Pages.ActivePageIndex in [0..7] then
       ShowGuide(gkUser, TabSec[Pages.ActivePageIndex])
     else
       ShowGuide(gkUser);
@@ -6244,9 +6258,6 @@ begin
   v := EnvUtf8('TCK_SOFTPAGE');
   if v <> '' then
     SoftNav.ActivePage := SoftNav.PageAt(EnsureRange(StrToIntDef(v, 0), 0, SoftNav.Count - 1));
-  v := EnvUtf8('TCK_SYSPAGE');
-  if v <> '' then
-    SysNav.ActivePage := SysNav.PageAt(EnsureRange(StrToIntDef(v, 0), 0, SysNav.Count - 1));
   v := EnvUtf8('TCK_STOPAGE');
   if v <> '' then
     StoNav.ActivePage := StoNav.PageAt(EnsureRange(StrToIntDef(v, 0), 0, StoNav.Count - 1));
@@ -6486,7 +6497,7 @@ begin
     Result := True;
   end;
   {$ELSE}
-  SetStatus(Why + ' ' + _('Chạy tCleanKit bằng sudo hoặc dùng cách tự dọn trong thẻ Chi tiết.'));
+  SetStatus(Why + ' ' + _('Chạy tCleanKit bằng sudo hoặc dùng cách tự dọn trong thẻ Dọn tuỳ chọn.'));
   {$ENDIF}
 end;
 
@@ -6511,6 +6522,11 @@ begin
   for i := 0 to High(TCK_PAGES) do
     if TCK_PAGES[i] = Pg then
       Pages.ActivePageIndex := i;
+  if Pg = 'system' then   // thẻ Hệ thống cũ (đã gộp vào Phần mềm) {noi18n}
+  begin
+    Pages.ActivePage := TsSoft;
+    SoftNav.ActivePage := PgSysApps;
+  end;
   if Pg = 'scan' then   {noi18n}
     StartScan;
 end;

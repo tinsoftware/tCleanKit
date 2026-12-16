@@ -2,7 +2,7 @@
     ssIdle     màn hình nền xanh gọn gàng + nút tròn kiểu công trường QUÉT RÁC
     ssScanning tia quét chạy dọc màn hình, rác (giấy vụn, tệp TMP, cookie, hộp cache, khối model AI…) lần lượt hiện ra,
                nền xỉn dần theo dung lượng tìm thấy; nút thành DỪNG + vòng tiến độ
-    ssMessy    màn hình bừa bộn, rác nhấp nhô; bảng TÌM THẤY x GB + nhóm; nút xanh DỌN NGAY · Xem chi tiết
+    ssMessy    màn hình bừa bộn, rác nhấp nhô; bảng TÌM THẤY x GB + nhóm; nút xanh DỌN NGAY · Chọn từng mục
     ssCleaning robot hút bụi đội mũ bảo hộ chạy từng hàng, hút rác vào, để lại vệt sạch; số GB đã giải phóng tăng dần
     ssSpotless nền sáng, lấp lánh, hoa giấy; SẠCH BONG! + số liệu thật · Hoàn tác · Quét lại
   Hình là SVG tự vẽ (assets/stage) dựng sẵn thành PNG (ST_*), thu phóng mượt một lần mỗi cỡ rồi vẽ có kênh alpha.
@@ -1072,8 +1072,8 @@ begin
           Cv.Font.Name := UIFontHead;
           Cv.Font.Style := [fsBold];
           Cv.Font.Size := FS(10);
-          x := Cv.TextWidth(_('Xem chi tiết')) + S(18) + S(40);
-          DrawPill(Cv, FDetRect, FMainC.X + FMainR + S(30) + x div 2, FMainC.Y, _('Xem chi tiết'), 'list-checks',
+          x := Cv.TextWidth(_('Chọn từng mục')) + S(18) + S(40);
+          DrawPill(Cv, FDetRect, FMainC.X + FMainR + S(30) + x div 2, FMainC.Y, _('Chọn từng mục'), 'list-checks',
             FHot = shDetails, False);
           x := Cv.TextWidth(_('Quét lại')) + S(18) + S(40);
           DrawPill(Cv, FRescanRect, FMainC.X - FMainR - S(30) - x div 2, FMainC.Y, _('Quét lại'), 'refresh-cw',

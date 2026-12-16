@@ -26,6 +26,9 @@ của họ; tránh từ hù doạ ("lỗi", "nguy hiểm", "rác độc hại") 
 | tải dở | partial / incomplete download | |
 | model trùng · gộp bằng hard link | duplicate models · merge with hard links | |
 | liên kết thư mục (junction) | directory junction / directory link | `mklink /J`; Linux / macOS: symlink |
+| Dọn tuỳ chọn (thẻ) · Chọn từng mục | Custom clean (tab) · Pick items | bảng quy tắc dọn, tự chọn từng mục – không gọi "Chi tiết" |
+| Dữ liệu ứng dụng (thẻ) | App data (tab) | dung lượng dữ liệu, Zalo, bộ nhớ đệm của ứng dụng – khác **Phần mềm** (chương trình đã cài) |
+| Phần mềm (thẻ): Đã cài đặt · Ứng dụng cài sẵn · Khởi động cùng máy · Cập nhật | Software: Installed · Preinstalled apps · Startup apps · Updates | như Cài đặt › Ứng dụng của Windows 11 |
 | Dung lượng (thẻ) | Storage (tab) | i18n `@tab|Dung lượng` – cột "Dung lượng" vẫn là Size |
 | chuyển sang ổ khác · đưa về chỗ cũ | move to another drive · move back | không viết "chuyển nhà", "di dời" |
 | cách chính thức (của ứng dụng) | (app's) official way | biến môi trường / cài đặt của chính ứng dụng |

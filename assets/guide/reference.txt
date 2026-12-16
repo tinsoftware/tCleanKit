@@ -63,4 +63,4 @@ LI	SQL Server: `EXEC sp_cycle_errorlog`; set the number of kept logs in SSMS.
 LI	WSUS: `Invoke-WsusServerCleanup -CleanupObsoleteUpdates -CleanupUnneededContentFiles -DeclineSupersededUpdates`.
 LI	Exchange: transaction logs are truncated **only by a full, Exchange-aware backup** – never delete them by hand.
 H2	8-in-tcleankit	8. In tCleanKit
-P	Every rule in **Details** has a **How to clean by hand** panel matching these items. `tCleanKit-cli --explain <id>` prints the same at the command line.
+P	Every rule in **Custom clean** has a **How to clean by hand** panel matching these items. `tCleanKit-cli --explain <id>` prints the same at the command line.

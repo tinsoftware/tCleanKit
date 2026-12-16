@@ -100,5 +100,5 @@ the right way → what not to do**. Commands are the official ones from the OS /
 
 ## 8. In tCleanKit
 
-Every rule in **Details** has a **How to clean by hand** panel matching these items. `tCleanKit-cli --explain <id>` prints the
+Every rule in **Custom clean** has a **How to clean by hand** panel matching these items. `tCleanKit-cli --explain <id>` prints the
 same at the command line.

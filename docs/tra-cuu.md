@@ -101,5 +101,5 @@ Sổ tay cho kỹ thuật viên & người dùng muốn **tự dọn bằng tay*
 
 ## 8. Liên quan trong tCleanKit
 
-Mỗi quy tắc ở thẻ **Chi tiết** có khung **Cách tự dọn bằng tay** ứng với các mục trên. Lệnh `tCleanKit-cli --explain <mã>` in
+Mỗi quy tắc ở thẻ **Dọn tuỳ chọn** có khung **Cách tự dọn bằng tay** ứng với các mục trên. Lệnh `tCleanKit-cli --explain <mã>` in
 cùng nội dung ở dòng lệnh.

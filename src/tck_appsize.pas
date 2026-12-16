@@ -79,10 +79,10 @@ var
   tCache, tGame, tAv, tBrowser: string;
 begin
   Result := nil;
-  tCache := _('Bộ nhớ đệm tự tạo lại – dọn ở thẻ Chi tiết. Tin nhắn, tài khoản không bị đụng tới.');
+  tCache := _('Bộ nhớ đệm tự tạo lại – dọn ở thẻ Dọn tuỳ chọn. Tin nhắn, tài khoản không bị đụng tới.');
   tGame := _('Phần lớn là game đã cài: gỡ game không chơi nữa ngay trong trình chơi game, hoặc chuyển thư viện game sang ổ khác bằng tính năng của trình đó.');
   tAv := _('Dữ liệu nhận diện virus – không xoá. Chỉ nên dùng một phần mềm diệt virus: hai cái chạy song song tốn chỗ, làm máy chậm.');
-  tBrowser := _('Hồ sơ trình duyệt: bộ nhớ đệm dọn ở thẻ Chi tiết; mật khẩu, cookie, lịch sử, dấu trang không bị đụng tới.');
+  tBrowser := _('Hồ sơ trình duyệt: bộ nhớ đệm dọn ở thẻ Dọn tuỳ chọn; mật khẩu, cookie, lịch sử, dấu trang không bị đụng tới.');
   {$IFDEF WINDOWS}
   // liên lạc
   Add(Result, 'zalo', 'Zalo', 'chat', ['%APPDATA%\ZaloPC', '%LOCALAPPDATA%\ZaloPC', '%USERPROFILE%\ZaloReceivedFiles'], 'zalo', '',
@@ -197,7 +197,7 @@ begin
     tBrowser);
   Add(Result, 'edge', 'Microsoft Edge', 'browser', ['~/Library/Application Support/Microsoft Edge'], 'edge', '', tBrowser);
   Add(Result, 'xcode', 'Xcode', 'dev', ['~/Library/Developer'], 'xcode', '',
-    _('Xcode › Settings › Platforms: gỡ bản giả lập không dùng; DerivedData dọn ở thẻ Chi tiết.'));
+    _('Xcode › Settings › Platforms: gỡ bản giả lập không dùng; DerivedData dọn ở thẻ Dọn tuỳ chọn.'));
   Add(Result, 'docker', 'Docker Desktop', 'dev', ['~/Library/Containers/com.docker.docker'], 'docker', '',
     _('Ổ ảo của Docker: docker system prune xoá thứ không dùng; Docker Desktop › Troubleshoot › Clean / Purge data.'));
   Add(Result, 'ollama', 'Ollama', 'dev', ['~/.ollama/models'], 'ollama', 'ollama',

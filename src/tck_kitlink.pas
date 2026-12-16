@@ -16,7 +16,7 @@ const
     hợp đồng của skill tkit-link (bản gốc ở tFolderAudit) }
   TCK_CAPS = 'page,scan,mcp,mcp-clients,capabilities,find-app';   {noi18n}
   { giá trị --page tCleanKit hiểu (bản giao diện) }
-  TCK_PAGES: array[0..8] of string = ('clean', 'details', 'storage', 'ai', 'apps', 'software', 'system', 'history', 'settings');   {noi18n}
+  TCK_PAGES: array[0..7] of string = ('clean', 'details', 'storage', 'ai', 'apps', 'software', 'history', 'settings');   {noi18n}  // 'system' (thẻ cũ) → Phần mềm › Ứng dụng cài sẵn (GoPage)
 
 { gọi sớm lúc khởi động (giao diện & dòng lệnh) }
 procedure KitLinkInit;
