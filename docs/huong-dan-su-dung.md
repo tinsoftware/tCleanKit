@@ -75,8 +75,9 @@ Thẻ đầu tiên là một **màn hình máy tính lớn** – mọi việc ch
    **Hoàn tác** (trả các tệp đang cách ly về chỗ cũ) và **Quét lại**.
 
 Dải trên cùng thẻ có **hình từng ổ đĩa**: phần trăm đã dùng, thanh dung lượng, còn trống bao nhiêu (đèn trên ổ xanh lá ·
-cam khi sắp đầy · đỏ khi đầy trên 90%). Rê chuột vào ổ để xem số phần trăm lớn và chi tiết đã dùng / trống / tổng. Bên phải
-là **cách dọn** đang dùng.
+cam khi sắp đầy · đỏ khi đầy trên 90%). Rê chuột vào ổ để xem số phần trăm lớn và chi tiết đã dùng / trống / tổng. **Bấm vào ổ**: *Xem dung lượng ổ* (thư mục nào,
+tệp nào chiếm chỗ) hoặc *Sức khoẻ ổ cứng – S.M.A.R.T.* – hai việc này mở bằng **tFolderAudit** (app tKit chuyên về dung lượng &
+ổ đĩa; chưa có trên máy thì hỏi cài). Bên phải là **cách dọn** đang dùng.
 
 Hai bên màn hình lớn là **các app tKit khác** của tinsoftware (lục giác): bên trái **tFolderAudit**, **tNetKit**; bên phải
 **tBox**, **tVideoAuto**. Bấm: app đã có trên máy (chấm xanh) thì **mở app**, chưa có thì mở **trang giới thiệu**; tBox mở
@@ -101,7 +102,9 @@ quy tắc hợp với hệ điều hành đang chạy.
   đưa về như cũ, **Bỏ chọn hết** để tự chọn từ đầu. Lựa chọn được nhớ cho lần sau và cho lịch dọn tự động.
 - **Khung bên phải**: mục đang chọn **xoá gì**, **đường dẫn thật** trên máy này (nút **Mở thư mục**), **mẫu tên tệp**, tuổi tệp
   tối thiểu, ứng dụng nên đóng trước, và **Cách tự dọn bằng tay** – muốn tự làm không cần tCleanKit cũng được. Sau khi quét,
-  nút **Dọn mục này** chỉ dọn riêng mục đang xem (hỏi lại trước, các mục khác đã chọn không bị đụng tới).
+  nút **Dọn mục này** chỉ dọn riêng mục đang xem (hỏi lại trước, các mục khác đã chọn không bị đụng tới). Mục **Thùng rác** có
+  thêm nút **Xem từng mục bằng tFolderAudit** – liệt kê từng tệp trong Thùng rác (tên, ngày xoá, chỗ cũ), khôi phục hoặc xoá
+  riêng mục chọn (tCleanKit chỉ làm trống cả Thùng rác).
 - Ô **Lọc** (Ctrl+F): gõ tên ứng dụng (VD `zalo`, `chrome`, `docker`).
 
 Một vài mục tiêu biểu:
@@ -161,6 +164,8 @@ kho Hugging Face).
 - **Gộp bản trùng** (Pro): so lại **SHA-256 toàn tệp**, rồi thay các bản thừa bằng **hard link** – ổ đĩa chỉ giữ một bản, mọi
   ứng dụng vẫn thấy tệp ở chỗ cũ. Chỉ gộp được tệp trên **cùng một ổ**. Có lỗi giữa chừng thì tự trả lại như cũ.
 - tCleanKit **không tự xoá model** bạn đang dùng. Model không dùng nữa, xoá trong chính ứng dụng (VD `ollama rm <tên>`).
+- Nút cuối thanh (biểu tượng mở ra ngoài): tìm **tệp trùng bất kỳ** (bộ dữ liệu, ảnh, video, bộ cài…) trong kho đang chọn – hoặc
+  thư mục người dùng – bằng **tFolderAudit** (so nội dung, xem từng nhóm rồi mới xử lý).
 
 **Rác AI** an toàn để dọn (nhóm Rác AI ở thẻ Dọn tuỳ chọn): blob **mồ côi** của Ollama (không model nào trỏ tới) và tệp tải dở,
 tệp `.incomplete` của Hugging Face, bộ nhớ đệm pip / uv / conda. Checkpoint PyTorch Hub, model Whisper đã tải = **Cân nhắc**
@@ -188,7 +193,8 @@ Thẻ có 3 trang: **Dung lượng ứng dụng** · **Zalo** · **Rác ứng d�
   OneDrive *Tệp theo yêu cầu*, Outlook giảm thư giữ ngoại tuyến). Phần mềm diệt virus: dữ liệu nhận diện virus **không xoá** –
   chỉ nên dùng **một** phần mềm diệt virus.
 - **Dọn rác của ứng dụng**: mở thẻ Dọn tuỳ chọn lọc sẵn các mục dọn của ứng dụng đang chọn. **Chuyển sang ổ khác…**: mở thẻ
-  Dung lượng, chọn sẵn mục (nếu ứng dụng có trong danh mục). Dấu **+** sau dung lượng: có thư mục cần quyền quản trị mới đo hết.
+  Dung lượng, chọn sẵn mục (nếu ứng dụng có trong danh mục). Nút cuối thanh (biểu tượng mở ra ngoài): **xem trong tFolderAudit**
+  thư mục nào, tệp nào của ứng dụng chiếm chỗ. Dấu **+** sau dung lượng: có thư mục cần quyền quản trị mới đo hết.
 
 **Zalo PC** thường chiếm hàng chục GB vì lưu mọi ảnh, video, tệp đã nhận. Bấm **Quét Zalo**:
 

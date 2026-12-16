@@ -24,6 +24,7 @@ type
     procedure MouseEnter; override;
     procedure MouseLeave; override;
   public
+    Path: string;   // thư mục gốc ổ (VD "C:\\", "/") – mở trong tFolderAudit
     constructor Create(AOwner: TComponent); override;
     { ADrive = "C:" hoặc "/home"; AWarn = phần trăm đã dùng bắt đầu cảnh báo (đỏ) }
     procedure SetData(const ADrive: string; ATotal, AFree: Int64; AWarn: Integer);
@@ -54,7 +55,7 @@ begin
   FPct := EnsureRange(100 - AFree * 100 / Max(1, ATotal), 0, 100);
   FFree := Format(_('trống %s / %s'), [HumanBytes(AFree), HumanBytes(ATotal)]);
   Hint := Format(_('Ổ %s: đã dùng %d%% (%s) · trống %s · tổng %s'), [ADrive, Round(FPct), HumanBytes(ATotal - AFree),
-    HumanBytes(AFree), HumanBytes(ATotal)]);
+    HumanBytes(AFree), HumanBytes(ATotal)]) + LineEnding + _('Bấm: xem dung lượng / sức khoẻ ổ bằng tFolderAudit');
   Invalidate;
 end;
 

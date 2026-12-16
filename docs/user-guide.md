@@ -76,8 +76,9 @@ The first tab is a **big computer screen** – the main job takes **one button**
    quarantined files) and **Scan again**.
 
 The strip at the top shows **a drive picture per drive**: percent used, a usage bar and free space (the drive light is green ·
-orange when nearly full · red above 90% used). Hover a drive for a large percentage and used / free / total. On the right is
-the current **clean mode**.
+orange when nearly full · red above 90% used). Hover a drive for a large percentage and used / free / total. **Click a drive**: *View drive usage*
+(which folders and files take up space) or *Disk health – S.M.A.R.T.* – both open in **tFolderAudit** (the tKit app for storage &
+drives; if it isn't installed you're offered to install it). On the right is the current **clean mode**.
 
 On both sides of the big screen are the **other tKit apps** from tinsoftware (hexagons): **tFolderAudit**, **tNetKit** on the
 left; **tBox**, **tVideoAuto** on the right. Click one: if the app is on this PC (green dot) it **opens**, otherwise its
@@ -103,7 +104,9 @@ running OS are shown.
   scheduled cleaning.
 - **Right panel**: **what** the item deletes, the **real paths** on this PC (**Open folder**), file masks, minimum age, apps to
   close first, and **How to clean by hand** – you can always do it yourself without tCleanKit. After a scan, **Clean this
-  item** cleans only the item shown (asks first; other selected items are left alone).
+  item** cleans only the item shown (asks first; other selected items are left alone). The **Recycle Bin** item also has **View items in
+  tFolderAudit** – lists every file in the Recycle Bin (name, date deleted, original location) and restores or deletes only the
+  items you pick (tCleanKit only empties the whole bin).
 - **Filter** (Ctrl+F): type an app name (`zalo`, `chrome`, `docker`).
 
 | Item | Level | Note |
@@ -162,6 +165,8 @@ WebUI…). Top list: each store, size, model files. Bottom list: each model file
 - **Merge duplicates** (Pro): verifies the **full SHA-256**, then replaces the extra copies with **hard links** – the disk keeps
   one copy, every app still sees the file in its place. Same drive only. Any error rolls back.
 - tCleanKit **never deletes a model** you use. Remove unused models in the app itself (e.g. `ollama rm <name>`).
+- The last button on the bar (open-external icon): find **any duplicate files** (datasets, images, videos, installers…) in the
+  selected store – or your user folder – with **tFolderAudit** (by content; review each group before acting).
 
 **AI junk** safe to clean (AI junk group in Custom clean): **orphaned** Ollama blobs (no model points to them) and partial downloads,
 Hugging Face `.incomplete` files, pip / uv / conda caches. PyTorch Hub checkpoints and downloaded Whisper models are **Review**.
@@ -188,7 +193,8 @@ The tab has 3 pages: **App storage** · **Zalo** · **App junk**.
   OneDrive *Files On-Demand*, Outlook keep less mail offline). Antivirus: virus definitions are **not deleted** – use **one**
   antivirus only.
 - **Clean this app's junk**: opens Custom clean filtered to the selected app. **Move to another drive…**: opens Storage with the item
-  selected (if the app is in the catalog). A **+** after the size: some folders need admin rights to measure fully.
+  selected (if the app is in the catalog). The last button (open-external icon): **view in tFolderAudit** which of the app's folders
+  and files take up space. A **+** after the size: some folders need admin rights to measure fully.
 
 **Zalo PC** often takes tens of GB because it keeps every photo, video and file received. Press **Scan Zalo**:
 

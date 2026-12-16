@@ -55,7 +55,9 @@ type
     Header: TTckHeader;
     HdrBar: TPanel;
     BtnUpd, BtnAdmin, BtnLang, BtnZoom, BtnHelp, BtnAbout, BtnSettings: TTckButton;
-    LangMenu, ZoomMenu, RepMenu: TTckPopup;
+    LangMenu, ZoomMenu, RepMenu, DriveMenu: TTckPopup;
+    FDriveMenuPath: string;
+    BtnInfoTfa: TTckButton;
     BtnReport: TTckButton;
     Pages: TPageControl;
     TabBar: TTabBar;
@@ -353,6 +355,12 @@ type
     procedure AiDedupClick(Sender: TObject);
     procedure AiAddDirClick(Sender: TObject);
     procedure AiOpenClick(Sender: TObject);
+    procedure OpenInTfa(const Args: array of string; const Purpose: string);
+    procedure InfoTfaClick(Sender: TObject);
+    procedure AiTfaDupClick(Sender: TObject);
+    procedure AppSizeTfaClick(Sender: TObject);
+    procedure DriveClick(Sender: TObject);
+    procedure DrivePick(Sender: TObject);
     procedure BgAiScan;
     procedure BgAiDups;
     procedure BgAiDedup;
@@ -762,6 +770,8 @@ begin
     DiskBars[i].Parent := DiskBox;
     DiskBars[i].Color := clWhite;
     DiskBars[i].Visible := False;
+    DiskBars[i].Cursor := crHandPoint;
+    DiskBars[i].OnClick := @DriveClick;
   end;
   LblMode := TLabel.Create(Self);
   LblMode.Parent := DiskBox;
@@ -951,6 +961,14 @@ begin
   BtnInfoClean.Hint := _('Chỉ dọn riêng mục đang xem (không đụng các mục khác đã chọn)');
   BtnInfoClean.ShowHint := True;
   BtnInfoClean.OnClick := @InfoCleanClick;
+  BtnInfoTfa := TTckButton.Create(Self);
+  BtnInfoTfa.Parent := InfoBox;
+  BtnInfoTfa.Kind := bkLight;
+  BtnInfoTfa.Icon := 'external-link';
+  BtnInfoTfa.Caption := _('Xem từng mục bằng tFolderAudit');
+  BtnInfoTfa.Hint := _('tFolderAudit liệt kê từng mục trong Thùng rác (tên, ngày xoá, chỗ cũ), khôi phục hoặc xoá riêng mục chọn');
+  BtnInfoTfa.ShowHint := True;
+  BtnInfoTfa.OnClick := @InfoTfaClick;
   LblInfoHow := TLabel.Create(Self);
   LblInfoHow.Parent := InfoBox;
   LblInfoHow.ShowAccelChar := False;
@@ -1003,6 +1021,10 @@ begin
   b := MkBtn(bar, '', 'folder-open', bkLight, @AiOpenClick);
   b.IconOnly := True;
   b.Hint := _('Mở thư mục đang chọn');
+  b.ShowHint := True;
+  b := MkBtn(bar, '', 'external-link', bkLight, @AiTfaDupClick);
+  b.IconOnly := True;
+  b.Hint := _('Tìm tệp trùng bất kỳ (bộ dữ liệu, ảnh, video, bộ cài…) trong thư mục đang chọn – hoặc thư mục người dùng – bằng tFolderAudit');
   b.ShowHint := True;
   LblAi := MkNote(pg, _('Ollama, Hugging Face, LM Studio được tự tìm; thêm thư mục ComfyUI / Stable Diffusion… ở nút Thêm thư mục model. tCleanKit không tự xoá model – model nào không dùng nữa, bạn tự xoá trong ứng dụng AI đó.'));
   LblAi.Font.Color := ClrText;
@@ -1076,6 +1098,10 @@ begin
   b := MkBtn(bar, '', 'folder-open', bkLight, @AppSizeOpenClick);
   b.IconOnly := True;
   b.Hint := _('Mở thư mục đang chọn');
+  b.ShowHint := True;
+  b := MkBtn(bar, '', 'external-link', bkLight, @AppSizeTfaClick);
+  b.IconOnly := True;
+  b.Hint := _('Xem trong tFolderAudit: thư mục nào, tệp nào của ứng dụng chiếm chỗ (cây thư mục, tệp lớn nhất)');
   b.ShowHint := True;
   LblAppSize := MkNote(pg, _('tCleanKit tự tìm ứng dụng đang chiếm nhiều chỗ: ứng dụng phổ biến (liên lạc, trò chơi, trình duyệt, diệt virus…) và thư mục dữ liệu lớn khác.') + ' ' +
     _('Chỉ đo, không xoá gì. Chọn một dòng để xem cách giảm dung lượng đúng cách.'));
@@ -1954,6 +1980,7 @@ begin
     if i > High(d) then
       Continue;
     DiskBars[i].SetData(IfThen(d[i].Path = '/', '/', ExcludeTrailingPathDelimiter(d[i].Path)), d[i].Total, d[i].Free, 90);
+    DiskBars[i].Path := d[i].Path;
   end;
   case Store.Settings.CleanMode of
     CM_QUARANTINE: LblMode.Caption := _('Cách dọn: luôn cách ly trước');
@@ -3039,6 +3066,7 @@ begin
     MInfoPaths.Visible := False;
     BtnInfoOpen.Visible := False;
     BtnInfoClean.Visible := False;
+    BtnInfoTfa.Visible := False;
     LblInfoHow.Caption := '';
   end
   else
@@ -3074,6 +3102,7 @@ begin
     MInfoPaths.SelStart := 0;   // về dòng đầu (Windows cuộn theo con trỏ ở cuối)
     BtnInfoOpen.Visible := Length(paths) > 0;
     BtnInfoClean.Visible := CanCleanOne(Idx);
+    BtnInfoTfa.Visible := r.Kind = rkRecycleBin;
     if BtnInfoClean.Visible and (res <> nil) and (res.Bytes > 0) then
       BtnInfoClean.Caption := _('Dọn mục này') + ' · ' + HumanBytes(res.Bytes)   {noi18n}
     else
@@ -3126,6 +3155,13 @@ begin
       end;
       BtnInfoOpen.SetBounds(h, y, BtnInfoOpen.Width, S(32));
     end;
+    Inc(y, S(42));
+  end;
+  if BtnInfoTfa.Visible then
+  begin
+    BtnInfoTfa.Height := S(32);
+    BtnInfoTfa.FitWidth;
+    BtnInfoTfa.SetBounds(S(16), y, Min(w, BtnInfoTfa.Width), S(32));
     Inc(y, S(42));
   end;
   h := WrapH(LblInfoHow.Caption, LblInfoHow.Font, w) + S(16);
@@ -3295,6 +3331,90 @@ begin
     end;
   finally
     d.Free;
+  end;
+end;
+
+{ ---------- liên kết sang tFolderAudit (tKit Link): tCleanKit chỉ chỉ chỗ, việc xem sâu / tệp trùng / Thùng rác từng mục /
+  sức khoẻ ổ là của tFolderAudit – không làm lại ở đây ---------- }
+
+procedure TMainForm.OpenInTfa(const Args: array of string; const Purpose: string);
+begin
+  if FDemo then
+  begin
+    SetStatus(_('Bản mẫu: không mở ứng dụng khác.'));
+    Exit;
+  end;
+  KitOpenApp('tfa', Args, Purpose);   {noi18n}
+end;
+
+procedure TMainForm.InfoTfaClick(Sender: TObject);
+begin
+  OpenInTfa(['--page', 'recycle'], _('tFolderAudit liệt kê từng mục trong Thùng rác (tên, ngày xoá, chỗ cũ), khôi phục hoặc xoá riêng mục chọn'));   {noi18n}
+end;
+
+procedure TMainForm.AiTfaDupClick(Sender: TObject);
+var
+  dir: string;
+begin
+  dir := '';
+  if LvStores.Selected <> nil then
+    dir := LvStores.Selected.SubItems[0];
+  if (dir = '') or not DirectoryExists(dir) then
+    dir := GetUserDir;
+  OpenInTfa([KitQuote(ExcludeTrailingPathDelimiter(dir)), '--page', 'dup'], _('tFolderAudit tìm tệp trùng bất kỳ trong thư mục (so nội dung, không chỉ tên), xem từng nhóm rồi mới quyết định xử lý.'));   {noi18n}
+end;
+
+procedure TMainForm.AppSizeTfaClick(Sender: TObject);
+var
+  k: Integer;
+begin
+  k := SelAppUse;
+  if (k < 0) or (Length(FAppUse[k].Dirs) = 0) then
+  begin
+    SetStatus(_('Chọn một ứng dụng trong danh sách trước.'));
+    Exit;
+  end;
+  OpenInTfa([KitQuote(ExcludeTrailingPathDelimiter(FAppUse[k].Dirs[0])), '--page', 'tree'], _('tFolderAudit cho xem thư mục nào, tệp nào chiếm chỗ (cây thư mục, tệp lớn nhất, theo loại, theo tuổi).'));   {noi18n}
+end;
+
+{ bấm ô ổ đĩa: menu 0 dung lượng ổ (cây thư mục) · 1 sức khoẻ ổ cứng (S.M.A.R.T.) – đều trong tFolderAudit }
+procedure TMainForm.DriveClick(Sender: TObject);
+var
+  mi: TMenuItem;
+  i: Integer;
+  p: TPoint;
+  c: TControl;
+begin
+  c := TControl(Sender);
+  FDriveMenuPath := TDriveTile(Sender).Path;
+  if DriveMenu = nil then
+  begin
+    DriveMenu := TTckPopup.Create(Self);
+    for i := 0 to 1 do
+    begin
+      mi := TMenuItem.Create(DriveMenu);
+      mi.Tag := i;
+      mi.OnClick := @DrivePick;
+      DriveMenu.Items.Add(mi);
+    end;
+    DriveMenu.SetIcons(['hard-drive', 'gauge']);   {noi18n}
+  end;
+  DriveMenu.Items[0].Caption := Format(_('Xem dung lượng ổ %s (tFolderAudit)'), [IfThen(Length(FDriveMenuPath) > 1, ExcludeTrailingPathDelimiter(FDriveMenuPath), FDriveMenuPath)]);
+  DriveMenu.Items[1].Caption := _('Sức khoẻ ổ cứng – S.M.A.R.T. (tFolderAudit)');
+  p := c.ClientToScreen(Point(0, c.Height));
+  DriveMenu.PopUp(p.X, p.Y);
+end;
+
+procedure TMainForm.DrivePick(Sender: TObject);
+var
+  d: string;
+begin
+  d := FDriveMenuPath;
+  if d = '' then
+    Exit;
+  case TMenuItem(Sender).Tag of
+    0: OpenInTfa([KitQuote(d), '--page', 'tree'], _('tFolderAudit cho xem thư mục nào, tệp nào chiếm chỗ (cây thư mục, tệp lớn nhất, theo loại, theo tuổi).'));   {noi18n}
+    1: OpenInTfa(['--page', 'disk'], _('tFolderAudit đọc S.M.A.R.T. của ổ cứng (HDD, SSD, NVMe): Tốt / Cần chú ý / Nguy hiểm, tuổi thọ, dữ liệu đã ghi.'));   {noi18n}
   end;
 end;
 
