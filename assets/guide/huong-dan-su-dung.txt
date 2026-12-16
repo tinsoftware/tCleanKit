@@ -4,7 +4,7 @@ P	Chạy trên Windows 10/11, Windows Server 2016 trở lên, Linux và macOS. C
 P	Trang sản phẩm: https://tinsoftware.net/app/tcleankit · Hỗ trợ: tinsoftware89@gmail.com
 Q	i	✅ **Cam kết an toàn:** tCleanKit không dùng thủ thuật hù doạ ("phát hiện 3.000 lỗi"), không dọn registry, không tắt dịch vụ Windows, không đụng tài liệu / ảnh / tin nhắn của bạn. Chỉ dọn **mục bạn chọn**, xem trước được **từng tệp**, ghi **nhật ký** mỗi lần dọn. Xem mục 12.
 H2	1-cài-đặt--mở-lần-đầu	1. Cài đặt & mở lần đầu
-LI	**Windows:** giải nén file zip rồi chạy `tCleanKit.exe`. Không cần cài đặt. Dọn tệp của chính bạn **không cần quyền quản trị**; một số mục hệ thống (Windows Update, WinSxS, Prefetch, tệp tạm của Windows) cần **chạy với quyền quản trị** – tCleanKit ghi rõ "cần quyền quản trị" ở các mục đó và tự bỏ qua nếu không có quyền.
+LI	**Windows:** giải nén file zip rồi chạy `tCleanKit.exe`. Không cần cài đặt. Dọn tệp của chính bạn **không cần quyền quản trị**; một số mục hệ thống (Windows Update, WinSxS, Prefetch, tệp tạm của Windows) cần **quyền quản trị** – tCleanKit ghi rõ "cần quyền quản trị" ở các mục đó và tự bỏ qua nếu không có quyền. Khi cần, bấm nút cam **Chạy quyền quản trị** trên thanh đầu: tCleanKit mở lại chính nó qua hộp thoại UAC của Windows, ở đúng thẻ đang xem. tCleanKit **không bao giờ tự** nâng quyền – chỉ khi bạn bấm. Đang có quyền, nút chuyển xanh **Quyền quản trị**.
 LI	**Linux:** giải nén rồi chạy `tCleanKit`. Mục nhật ký hệ thống / gói apt cần `sudo` (chạy bản dòng lệnh bằng `sudo`).
 LI	**macOS:** giải nén rồi mở `tCleanKit.app`.
 P	Lần đầu mở, thẻ **Dọn dẹp** hiện một **màn hình máy tính lớn** với nút cam **QUÉT RÁC**. Bấm nút (hoặc **F5**) – quét chỉ **xem**, chưa xoá gì.
@@ -117,6 +117,7 @@ LI	dọn **registry** ("sửa lỗi registry" không làm máy nhanh hơn và c�
 LI	tắt dịch vụ, xoá điểm khôi phục, chỉnh driver; **tự gỡ** phần mềm – chỉ gỡ khi **bạn bấm Gỡ cài đặt**, và luôn bằng **trình gỡ chính thức** của phần mềm / Windows (mục 8); tệp còn sót dọn vào cách ly, registry còn sót chỉ báo; ứng dụng cài sẵn chỉ gỡ khi bạn bấm, bằng `Remove-AppxPackage` cho tài khoản hiện tại, cài lại được từ Microsoft Store (mục 9);
 LI	đụng **tài liệu, ảnh, tin nhắn, mật khẩu, cookie, lịch sử, dấu trang** trình duyệt;
 LI	xoá tệp đang mở, tệp mới hơn tuổi tối thiểu của quy tắc, tệp trong **danh sách loại trừ**, đi theo **liên kết thư mục** (symlink / junction) ra ngoài thư mục của quy tắc;
+LI	**tự chạy quyền quản trị** – chỉ nâng quyền khi bạn bấm **Chạy quyền quản trị** (qua hộp thoại UAC của Windows);
 LI	gửi kết quả quét về tinsoftware – mọi thứ chạy và lưu **trên máy này**.
 H2	13-lịch-dọn-tự-động--máy-chủ	13. Lịch dọn tự động & máy chủ
 P	**Lịch dọn tự động** (Pro) – Cài đặt › Lịch tự động: chọn hằng ngày / tuần / tháng, giờ chạy, chỉ khi máy rảnh, chỉ khi cắm sạc, chỉ khi ổ hệ thống còn dưới N% trống → **Đặt lịch**. Hệ điều hành tự chạy `tCleanKit-cli --auto` (Windows **Task Scheduler** – thư mục `tinsoftware`, Linux **systemd** user timer, macOS **launchd**) – không cần mở app. Lịch tự động **chỉ dọn mục An toàn đang chọn**, ghi lịch sử như lần dọn tay.
@@ -135,7 +136,7 @@ C	tCleanKit-cli --history
 C	tCleanKit-cli --undo 20261215-093000
 /C
 H2	16-xử-lý-sự-cố	16. Xử lý sự cố
-LI	**Mục ghi "cần quyền quản trị"**: Windows – chuột phải `tCleanKit.exe` › Run as administrator. Linux – `sudo tCleanKit-cli --clean …`.
+LI	**Mục ghi "cần quyền quản trị"**: Windows – bấm **Chạy quyền quản trị** trên thanh đầu (hoặc chuột phải `tCleanKit.exe` › Run as administrator). Linux – `sudo tCleanKit-cli --clean …`.
 LI	**Mục ghi "đóng … trước"**: ứng dụng đang mở giữ tệp – đóng ứng dụng (cả biểu tượng ở khay hệ thống) rồi **Quét lại**.
 LI	**Dọn xong ổ vẫn đầy**: phần vào **cách ly** chưa giải phóng chỗ cho tới khi xả (thẻ Lịch sử & cách ly › Xả cách ly). Xem thêm thẻ AI & Lập trình (model AI, ổ ảo WSL) và Zalo – thường là phần lớn nhất. Tìm tệp lớn theo thư mục: dùng **tFolderAudit**.
 LI	**Bỏ qua nhiều tệp**: tệp đang được dùng, hoặc bị khoá bởi phần mềm diệt virus – bình thường, lần sau dọn tiếp.

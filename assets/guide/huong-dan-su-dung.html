@@ -80,7 +80,7 @@ footer{margin-top:48px;padding-top:14px;border-top:1px solid var(--line);color:v
 <blockquote><p>✅ <strong>Cam kết an toàn:</strong> tCleanKit không dùng thủ thuật hù doạ ("phát hiện 3.000 lỗi"), không dọn registry, không tắt dịch vụ Windows, không đụng tài liệu / ảnh / tin nhắn của bạn. Chỉ dọn <strong>mục bạn chọn</strong>, xem trước được <strong>từng tệp</strong>, ghi <strong>nhật ký</strong> mỗi lần dọn. Xem mục 12.</p></blockquote>
 <h2 id="1-cài-đặt--mở-lần-đầu">1. Cài đặt &amp; mở lần đầu</h2>
 <ul>
-<li><strong>Windows:</strong> giải nén file zip rồi chạy <code>tCleanKit.exe</code>. Không cần cài đặt. Dọn tệp của chính bạn <strong>không cần quyền quản trị</strong>; một số mục hệ thống (Windows Update, WinSxS, Prefetch, tệp tạm của Windows) cần <strong>chạy với quyền quản trị</strong> – tCleanKit ghi rõ "cần quyền quản trị" ở các mục đó và tự bỏ qua nếu không có quyền.</li>
+<li><strong>Windows:</strong> giải nén file zip rồi chạy <code>tCleanKit.exe</code>. Không cần cài đặt. Dọn tệp của chính bạn <strong>không cần quyền quản trị</strong>; một số mục hệ thống (Windows Update, WinSxS, Prefetch, tệp tạm của Windows) cần <strong>quyền quản trị</strong> – tCleanKit ghi rõ "cần quyền quản trị" ở các mục đó và tự bỏ qua nếu không có quyền. Khi cần, bấm nút cam <strong>Chạy quyền quản trị</strong> trên thanh đầu: tCleanKit mở lại chính nó qua hộp thoại UAC của Windows, ở đúng thẻ đang xem. tCleanKit <strong>không bao giờ tự</strong> nâng quyền – chỉ khi bạn bấm. Đang có quyền, nút chuyển xanh <strong>Quyền quản trị</strong>.</li>
 <li><strong>Linux:</strong> giải nén rồi chạy <code>tCleanKit</code>. Mục nhật ký hệ thống / gói apt cần <code>sudo</code> (chạy bản dòng lệnh bằng <code>sudo</code>).</li>
 <li><strong>macOS:</strong> giải nén rồi mở <code>tCleanKit.app</code>.</li>
 </ul>
@@ -217,6 +217,7 @@ footer{margin-top:48px;padding-top:14px;border-top:1px solid var(--line);color:v
 <li>tắt dịch vụ, xoá điểm khôi phục, chỉnh driver; <strong>tự gỡ</strong> phần mềm – chỉ gỡ khi <strong>bạn bấm Gỡ cài đặt</strong>, và luôn bằng <strong>trình gỡ chính thức</strong> của phần mềm / Windows (mục 8); tệp còn sót dọn vào cách ly, registry còn sót chỉ báo; ứng dụng cài sẵn chỉ gỡ khi bạn bấm, bằng <code>Remove-AppxPackage</code> cho tài khoản hiện tại, cài lại được từ Microsoft Store (mục 9);</li>
 <li>đụng <strong>tài liệu, ảnh, tin nhắn, mật khẩu, cookie, lịch sử, dấu trang</strong> trình duyệt;</li>
 <li>xoá tệp đang mở, tệp mới hơn tuổi tối thiểu của quy tắc, tệp trong <strong>danh sách loại trừ</strong>, đi theo <strong>liên kết thư mục</strong> (symlink / junction) ra ngoài thư mục của quy tắc;</li>
+<li><strong>tự chạy quyền quản trị</strong> – chỉ nâng quyền khi bạn bấm <strong>Chạy quyền quản trị</strong> (qua hộp thoại UAC của Windows);</li>
 <li>gửi kết quả quét về tinsoftware – mọi thứ chạy và lưu <strong>trên máy này</strong>.</li>
 </ul>
 <h2 id="13-lịch-dọn-tự-động--máy-chủ">13. Lịch dọn tự động &amp; máy chủ</h2>
@@ -236,7 +237,7 @@ tCleanKit-cli --history
 tCleanKit-cli --undo 20261215-093000</code></pre>
 <h2 id="16-xử-lý-sự-cố">16. Xử lý sự cố</h2>
 <ul>
-<li><strong>Mục ghi "cần quyền quản trị"</strong>: Windows – chuột phải <code>tCleanKit.exe</code> › Run as administrator. Linux – <code>sudo tCleanKit-cli --clean …</code>.</li>
+<li><strong>Mục ghi "cần quyền quản trị"</strong>: Windows – bấm <strong>Chạy quyền quản trị</strong> trên thanh đầu (hoặc chuột phải <code>tCleanKit.exe</code> › Run as administrator). Linux – <code>sudo tCleanKit-cli --clean …</code>.</li>
 <li><strong>Mục ghi "đóng … trước"</strong>: ứng dụng đang mở giữ tệp – đóng ứng dụng (cả biểu tượng ở khay hệ thống) rồi <strong>Quét lại</strong>.</li>
 <li><strong>Dọn xong ổ vẫn đầy</strong>: phần vào <strong>cách ly</strong> chưa giải phóng chỗ cho tới khi xả (thẻ Lịch sử &amp; cách ly › Xả cách ly). Xem thêm thẻ AI &amp; Lập trình (model AI, ổ ảo WSL) và Zalo – thường là phần lớn nhất. Tìm tệp lớn theo thư mục: dùng <strong>tFolderAudit</strong>.</li>
 <li><strong>Bỏ qua nhiều tệp</strong>: tệp đang được dùng, hoặc bị khoá bởi phần mềm diệt virus – bình thường, lần sau dọn tiếp.</li>

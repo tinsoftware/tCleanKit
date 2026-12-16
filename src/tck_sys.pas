@@ -67,6 +67,9 @@ function AcquireInstanceLock: Boolean;
 procedure ReleaseInstanceLock;
 { chạy lại chính app (đổi ngôn ngữ / cỡ chữ / sau khi cập nhật) – phiên mới chờ phiên này thoát }
 procedure RelaunchSelf;
+{ Mở lại tCleanKit với quyền quản trị (Windows, hộp UAC) – CHỈ gọi khi người dùng bấm nút; app không bao giờ tự nâng quyền.
+  Nhả khoá một phiên trước (phiên mới chờ qua --relaunch); không mở được (huỷ UAC) → lấy lại khoá, trả False. }
+function RelaunchAsAdmin(const Params: string): Boolean;
 { dung lượng trống / tổng của ổ chứa Dir (byte); -1 nếu không đọc được }
 function DiskFreeOf(const Dir: string; out Total: Int64): Int64;
 { curl có sẵn (Windows 10+ / macOS / Linux) }
@@ -606,6 +609,23 @@ begin
   finally
     p.Free;
   end;
+end;
+
+function RelaunchAsAdmin(const Params: string): Boolean;
+{$IFDEF WINDOWS}
+var
+  exe, par: UnicodeString;
+{$ENDIF}
+begin
+  Result := False;
+  {$IFDEF WINDOWS}
+  ReleaseInstanceLock;
+  exe := UTF8Decode(ParamStr(0));
+  par := UTF8Decode(Trim('--relaunch ' + Params));   {noi18n}
+  Result := ShellExecuteW(0, 'runas', PWideChar(exe), PWideChar(par), nil, SW_SHOWNORMAL) > 32;   {noi18n}
+  if not Result then
+    AcquireInstanceLock;
+  {$ENDIF}
 end;
 
 procedure OpenInShell(const PathOrUrl: string);

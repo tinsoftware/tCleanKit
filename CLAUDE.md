@@ -22,6 +22,8 @@
   xoá điểm khôi phục, **không tự gỡ phần mềm** (chỉ gỡ khi người dùng bấm, luôn qua trình gỡ chính thức – UninstallString / msiexec /X,
   `Remove-AppxPackage` cho người dùng hiện tại; tệp còn sót dọn qua `tck_clean` vào cách ly; registry còn sót chỉ báo), không đụng tài liệu / ảnh / tin nhắn / mật khẩu / cookie / lịch sử trình duyệt. Chỉ dọn mục người dùng chọn;
   quét chỉ đọc; không đi theo symlink / junction; tôn trọng `MinAge`, danh sách loại trừ; mục của ứng dụng đang mở thì bỏ qua.
+  **Không bao giờ tự chạy quyền quản trị** – chỉ nút **Chạy quyền quản trị** trên thanh đầu (`BtnAdmin`, như tFA) khi người dùng bấm:
+  `RelaunchAsAdmin` (`tck_sys`, `ShellExecuteW 'runas'` + `--relaunch --page <thẻ>`) rồi đóng bản cũ; mục cần quyền chỉ hỏi (`AskAdmin`).
   Lời cam kết: `ScopeNote` / `PrivacyNote` (`tck_brand`), Hướng dẫn mục 12. Chuyển sang ổ khác / nén **không xoá dữ liệu**
   (chép → so → liên kết; nén trong suốt) nên không đi qua `tck_clean`, nhưng luôn có đường lui (Đưa về chỗ cũ / Giải nén).
 - Không đưa dữ liệu thật của người dùng (đường dẫn, tên tài khoản Zalo) vào repo / ảnh chụp – dùng bản mẫu `TCK_DEMO=1`.
@@ -115,7 +117,7 @@ Free / Pro như tKit: Pro = lịch tự động, gói máy chủ, gộp model tr
   `TCK_TAB=0..8` (Dọn dẹp · Chi tiết · Dung lượng · AI & Lập trình · Ứng dụng · Phần mềm · Hệ thống · Lịch sử & cách ly · Cài đặt),
   `TCK_STOPAGE=0..1` (Chuyển sang ổ khác · Nén), `TCK_AIPAGE=0..1`,
   `TCK_APPPAGE=0..2` (Dung lượng ứng dụng · Zalo · Rác ứng dụng), `TCK_SETPAGE=0..4` (Chung · Dọn dẹp & an toàn · Lịch tự động · Trợ lý AI (MCP) · Ứng dụng liên kết),
-  `TCK_SOFTPAGE=0..1` (Đã cài đặt · Cập nhật), `TCK_SYSPAGE=0..1` (Ứng dụng cài sẵn · Khởi động cùng máy), `TCK_LEFT=1` (bảng tệp còn sót mẫu), `TCK_SOFT=1` (danh sách cập nhật mẫu), `TCK_DLG=about|pro|confirm|text|update|restart`. `TCK_DATA` cũng tắt tự kiểm tra cập nhật.
+  `TCK_SOFTPAGE=0..1` (Đã cài đặt · Cập nhật), `TCK_SYSPAGE=0..1` (Ứng dụng cài sẵn · Khởi động cùng máy), `TCK_LEFT=1` (bảng tệp còn sót mẫu), `TCK_SOFT=1` (danh sách cập nhật mẫu), `TCK_DLG=about|pro|confirm|text|update|restart`, `TCK_ADMIN=1|warn` (hiện nút Chạy quyền quản trị ngoài Windows; `warn` = giả chưa có quyền). `TCK_DATA` cũng tắt tự kiểm tra cập nhật.
 - Tự cập nhật: `UpdateRepo` (`tinsoftware/tCleanKit-releases`) → `UpdateRepo2` (`tinsoftware/tCleanKit`) → `UpdateJsonUrl`; cách làm như tNetKit.
 - Phát hành: Actions › Run workflow › tích *Phát hành bản mới* – số tự tăng `VERSION` + `.n`; ghi chú tự sinh từ lịch sử git
   (`scripts/release-notes.sh`). Cần secret `RELEASES_TOKEN` để đăng lên `tCleanKit-releases`. CI đóng gói Windows (zip, tạo Release) · Linux `tCleanKit-linux-x86_64.tar.gz` (GTK2, build trên Ubuntu 24.04) · macOS `tCleanKit-macos.zip` (.app chưa ký, `continue-on-error`) – Linux / macOS chờ Release của Windows rồi thêm file + `.sha256` bằng `scripts/release-add.sh`. **Không** tự đổi `VERSION`.

@@ -80,7 +80,7 @@ footer{margin-top:48px;padding-top:14px;border-top:1px solid var(--line);color:v
 <blockquote><p>✅ <strong>Safety promise:</strong> no scare tactics ("3,000 problems found"), no registry cleaning, no disabling Windows services, never touches your documents / photos / messages. tCleanKit only cleans <strong>what you select</strong>, lets you preview <strong>every file</strong>, and logs every run. See section 12.</p></blockquote>
 <h2 id="1-install--first-run">1. Install &amp; first run</h2>
 <ul>
-<li><strong>Windows:</strong> unzip and run <code>tCleanKit.exe</code>. No installer. Cleaning your own files needs <strong>no admin rights</strong>; some system items (Windows Update, WinSxS, Prefetch, Windows temp) need <strong>Run as administrator</strong> – they are marked "needs admin" and skipped otherwise.</li>
+<li><strong>Windows:</strong> unzip and run <code>tCleanKit.exe</code>. No installer. Cleaning your own files needs <strong>no admin rights</strong>; some system items (Windows Update, WinSxS, Prefetch, Windows temp) need <strong>admin rights</strong> – they are marked "needs admin" and skipped otherwise. When needed, press the orange <strong>Run as administrator</strong> button in the header: tCleanKit reopens itself through the Windows UAC prompt, on the tab you were viewing. tCleanKit <strong>never</strong> elevates <strong>on its own</strong> – only when you press it. When elevated, the button turns green <strong>Administrator</strong>.</li>
 <li><strong>Linux:</strong> unzip and run <code>tCleanKit</code>. System logs / apt packages need <code>sudo</code> (run the command-line edition with <code>sudo</code>).</li>
 <li><strong>macOS:</strong> unzip and open <code>tCleanKit.app</code>.</li>
 </ul>
@@ -215,6 +215,7 @@ footer{margin-top:48px;padding-top:14px;border-top:1px solid var(--line);color:v
 <li>disables services, deletes restore points, touches drivers; uninstalls software <strong>on its own</strong> – only when <strong>you press Uninstall</strong>, and always with the program's / Windows' <strong>official uninstaller</strong> (section 8); leftovers go to quarantine, leftover registry keys are only reported; preinstalled apps are removed only when you press Remove, with <code>Remove-AppxPackage</code> for the current account, and can be reinstalled from Microsoft Store (section 9);</li>
 <li>touches <strong>documents, photos, messages, passwords, cookies, history, bookmarks</strong>;</li>
 <li>deletes open files, files newer than the rule's minimum age, <strong>excluded</strong> paths, or follows <strong>links</strong> (symlinks / junctions) out of a rule's folder;</li>
+<li><strong>runs as administrator on its own</strong> – it elevates only when you press <strong>Run as administrator</strong> (via the Windows UAC prompt);</li>
 <li>sends scan results to tinsoftware – everything runs and stays <strong>on this PC</strong>.</li>
 </ul>
 <h2 id="13-scheduled-cleaning--servers">13. Scheduled cleaning &amp; servers</h2>
@@ -234,7 +235,7 @@ tCleanKit-cli --history
 tCleanKit-cli --undo 20261215-093000</code></pre>
 <h2 id="16-troubleshooting">16. Troubleshooting</h2>
 <ul>
-<li><strong>"needs admin"</strong>: Windows – right-click <code>tCleanKit.exe</code> › Run as administrator. Linux – <code>sudo tCleanKit-cli --clean …</code>.</li>
+<li><strong>"needs admin"</strong>: Windows – press <strong>Run as administrator</strong> in the header (or right-click <code>tCleanKit.exe</code> › Run as administrator). Linux – <code>sudo tCleanKit-cli --clean …</code>.</li>
 <li><strong>"close … first"</strong>: the open app holds its files – close it (including the tray icon) and <strong>Scan again</strong>.</li>
 <li><strong>Drive still full after cleaning</strong>: quarantined files free space only when purged (History &amp; quarantine › Purge). Check AI &amp; Developer (models, WSL disks) and Zalo – usually the biggest. To find large files by folder, use <strong>tFolderAudit</strong>.</li>
 <li><strong>Many files skipped</strong>: files in use, or locked by antivirus – normal, they go next time.</li>

@@ -4,7 +4,7 @@ P	Runs on Windows 10/11, Windows Server 2016 and later, Linux and macOS. Include
 P	Product page: https://tinsoftware.net/app/tcleankit · Support: tinsoftware89@gmail.com
 Q	i	✅ **Safety promise:** no scare tactics ("3,000 problems found"), no registry cleaning, no disabling Windows services, never touches your documents / photos / messages. tCleanKit only cleans **what you select**, lets you preview **every file**, and logs every run. See section 12.
 H2	1-install--first-run	1. Install & first run
-LI	**Windows:** unzip and run `tCleanKit.exe`. No installer. Cleaning your own files needs **no admin rights**; some system items (Windows Update, WinSxS, Prefetch, Windows temp) need **Run as administrator** – they are marked "needs admin" and skipped otherwise.
+LI	**Windows:** unzip and run `tCleanKit.exe`. No installer. Cleaning your own files needs **no admin rights**; some system items (Windows Update, WinSxS, Prefetch, Windows temp) need **admin rights** – they are marked "needs admin" and skipped otherwise. When needed, press the orange **Run as administrator** button in the header: tCleanKit reopens itself through the Windows UAC prompt, on the tab you were viewing. tCleanKit **never** elevates **on its own** – only when you press it. When elevated, the button turns green **Administrator**.
 LI	**Linux:** unzip and run `tCleanKit`. System logs / apt packages need `sudo` (run the command-line edition with `sudo`).
 LI	**macOS:** unzip and open `tCleanKit.app`.
 P	On first run the **Clean up** tab shows a **big computer screen** with an orange **SCAN** button. Press it (or **F5**) – scanning only **looks**, it deletes nothing.
@@ -115,6 +115,7 @@ LI	cleans the **registry** ("registry fixing" doesn't make PCs faster and can br
 LI	disables services, deletes restore points, touches drivers; uninstalls software **on its own** – only when **you press Uninstall**, and always with the program's / Windows' **official uninstaller** (section 8); leftovers go to quarantine, leftover registry keys are only reported; preinstalled apps are removed only when you press Remove, with `Remove-AppxPackage` for the current account, and can be reinstalled from Microsoft Store (section 9);
 LI	touches **documents, photos, messages, passwords, cookies, history, bookmarks**;
 LI	deletes open files, files newer than the rule's minimum age, **excluded** paths, or follows **links** (symlinks / junctions) out of a rule's folder;
+LI	**runs as administrator on its own** – it elevates only when you press **Run as administrator** (via the Windows UAC prompt);
 LI	sends scan results to tinsoftware – everything runs and stays **on this PC**.
 H2	13-scheduled-cleaning--servers	13. Scheduled cleaning & servers
 P	**Scheduled cleaning** (Pro) – Settings › Schedule: daily / weekly / monthly, hour, only when idle, only on AC power, only when the system drive has less than N% free → **Schedule**. The OS runs `tCleanKit-cli --auto` (Windows **Task Scheduler** – folder `tinsoftware`, Linux **systemd** user timer, macOS **launchd**) – no need to open the app. Scheduled runs **only clean selected Safe items** and are logged like manual runs.
@@ -133,7 +134,7 @@ C	tCleanKit-cli --history
 C	tCleanKit-cli --undo 20261215-093000
 /C
 H2	16-troubleshooting	16. Troubleshooting
-LI	**"needs admin"**: Windows – right-click `tCleanKit.exe` › Run as administrator. Linux – `sudo tCleanKit-cli --clean …`.
+LI	**"needs admin"**: Windows – press **Run as administrator** in the header (or right-click `tCleanKit.exe` › Run as administrator). Linux – `sudo tCleanKit-cli --clean …`.
 LI	**"close … first"**: the open app holds its files – close it (including the tray icon) and **Scan again**.
 LI	**Drive still full after cleaning**: quarantined files free space only when purged (History & quarantine › Purge). Check AI & Developer (models, WSL disks) and Zalo – usually the biggest. To find large files by folder, use **tFolderAudit**.
 LI	**Many files skipped**: files in use, or locked by antivirus – normal, they go next time.

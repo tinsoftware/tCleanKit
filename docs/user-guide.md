@@ -41,8 +41,10 @@ Product page: https://tinsoftware.net/app/tcleankit · Support: tinsoftware89@gm
 ## 1. Install & first run
 
 - **Windows:** unzip and run `tCleanKit.exe`. No installer. Cleaning your own files needs **no admin rights**; some system items
-  (Windows Update, WinSxS, Prefetch, Windows temp) need **Run as administrator** – they are marked "needs admin" and skipped
-  otherwise.
+  (Windows Update, WinSxS, Prefetch, Windows temp) need **admin rights** – they are marked "needs admin" and skipped
+  otherwise. When needed, press the orange **Run as administrator** button in the header: tCleanKit reopens itself through the
+  Windows UAC prompt, on the tab you were viewing. tCleanKit **never** elevates **on its own** – only when you press it. When
+  elevated, the button turns green **Administrator**.
 - **Linux:** unzip and run `tCleanKit`. System logs / apt packages need `sudo` (run the command-line edition with `sudo`).
 - **macOS:** unzip and open `tCleanKit.app`.
 
@@ -296,6 +298,7 @@ tCleanKit **never**:
 - touches **documents, photos, messages, passwords, cookies, history, bookmarks**;
 - deletes open files, files newer than the rule's minimum age, **excluded** paths, or follows **links** (symlinks / junctions) out
   of a rule's folder;
+- **runs as administrator on its own** – it elevates only when you press **Run as administrator** (via the Windows UAC prompt);
 - sends scan results to tinsoftware – everything runs and stays **on this PC**.
 
 ## 13. Scheduled cleaning & servers
@@ -349,7 +352,7 @@ tCleanKit-cli --undo 20261215-093000
 
 ## 16. Troubleshooting
 
-- **"needs admin"**: Windows – right-click `tCleanKit.exe` › Run as administrator. Linux – `sudo tCleanKit-cli --clean …`.
+- **"needs admin"**: Windows – press **Run as administrator** in the header (or right-click `tCleanKit.exe` › Run as administrator). Linux – `sudo tCleanKit-cli --clean …`.
 - **"close … first"**: the open app holds its files – close it (including the tray icon) and **Scan again**.
 - **Drive still full after cleaning**: quarantined files free space only when purged (History & quarantine › Purge). Check AI &
   Developer (models, WSL disks) and Zalo – usually the biggest. To find large files by folder, use **tFolderAudit**.

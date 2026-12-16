@@ -54,7 +54,7 @@ type
   private
     Header: TTckHeader;
     HdrBar: TPanel;
-    BtnUpd, BtnLang, BtnZoom, BtnHelp, BtnAbout, BtnSettings: TTckButton;
+    BtnUpd, BtnAdmin, BtnLang, BtnZoom, BtnHelp, BtnAbout, BtnSettings: TTckButton;
     LangMenu, ZoomMenu: TTckPopup;
     Pages: TPageControl;
     TabBar: TTabBar;
@@ -214,6 +214,7 @@ type
     procedure BuildHistTab;
     procedure BuildSettingsTab;
     procedure LayoutHeader;
+    procedure HeaderResize(Sender: TObject);
     procedure StatusResize(Sender: TObject);
     procedure DiskResize(Sender: TObject);
     procedure SetStatus(const Msg: string);
@@ -402,6 +403,10 @@ type
     procedure UpdFinished;
     procedure UpdTick;
     procedure RestartToUpdate;
+    procedure UpdateAdminButton;
+    function NeedAdminCount: Integer;
+    procedure AdminClick(Sender: TObject);
+    function AskAdmin(const Why: string): Boolean;
     procedure UpdClick(Sender: TObject);
     procedure PromoHide(Sender: TObject);
     procedure PromoShowClick(Sender: TObject);
@@ -612,6 +617,7 @@ begin
   Header := TTckHeader.Create(Self);
   Header.Parent := Self;
   Header.Align := alTop;
+  Header.OnResize := @HeaderResize;
   HdrBar := TPanel.Create(Self);
   HdrBar.Parent := Header;
   HdrBar.Align := alRight;
@@ -620,6 +626,10 @@ begin
   // thanh đầu đồng bộ tGKIT: nút nền tối chỉ có biểu tượng – Ngôn ngữ · Cỡ chữ · Hướng dẫn · Giới thiệu · Cài đặt
   BtnUpd := MkBtn(HdrBar, '', 'cloud-download', bkWarn, @UpdClick);
   BtnUpd.Visible := False;
+  // Chạy quyền quản trị: app KHÔNG BAO GIỜ tự nâng quyền – chỉ mở lại qua UAC khi người dùng bấm nút này (như tFolderAudit)
+  BtnAdmin := MkBtn(HdrBar, '', 'shield-alert', bkWarn, @AdminClick);
+  BtnAdmin.ShowHint := True;
+  UpdateAdminButton;
   BtnLang := MkBtn(HdrBar, IfThen(IsVi, 'VI', 'EN'), 'languages', bkGhost, @LangClick);  {noi18n}
   BtnLang.Hint := 'Ngôn ngữ / Language';  {noi18n}
   BtnLang.ShowHint := True;
@@ -1705,7 +1715,7 @@ end;
 
 procedure TMainForm.LayoutHeader;
 var
-  x: Integer;
+  x, pass: Integer;
 
   procedure Put(B: TTckButton);
   begin
@@ -1718,14 +1728,32 @@ var
   end;
 
 begin
-  x := S(10);
-  Put(BtnUpd);
-  Put(BtnLang);
-  Put(BtnZoom);
-  Put(BtnHelp);
-  Put(BtnAbout);
-  Put(BtnSettings);
+  // nút Chạy quyền quản trị có chữ khi đủ chỗ (chừa S(440) cho logo + tên app), không thì chỉ biểu tượng (tên ở chú thích)
+  for pass := 0 to 1 do
+  begin
+    BtnAdmin.IconOnly := pass = 1;
+    x := S(10);
+    Put(BtnUpd);
+    if BtnAdmin.Visible then
+    begin
+      Put(BtnAdmin);
+      Inc(x, S(6));
+    end;
+    Put(BtnLang);
+    Put(BtnZoom);
+    Put(BtnHelp);
+    Put(BtnAbout);
+    Put(BtnSettings);
+    if not BtnAdmin.Visible or (x + S(2) <= Header.ClientWidth - S(440)) then
+      Break;
+  end;
   HdrBar.Width := x + S(2);
+end;
+
+procedure TMainForm.HeaderResize(Sender: TObject);
+begin
+  if BtnAdmin.Visible then
+    LayoutHeader;
 end;
 
 procedure TMainForm.StatusResize(Sender: TObject);
@@ -1951,7 +1979,18 @@ begin
     SetStatus(Format(_('Đã dừng quét. Tìm thấy %s có thể dọn.'), [HumanBytes(SelBytes)]))
   else
     SetStatus(Format(_('Quét xong: %s có thể dọn (%d tệp). Xem từng mục ở thẻ Chi tiết.'), [HumanBytes(SelBytes),
-      SelFiles]));
+      SelFiles]) + IfThen(NeedAdminCount > 0, ' ' + Format(_('%d mục cần quyền quản trị – bấm Chạy quyền quản trị trên thanh đầu nếu muốn dọn cả các mục đó.'),
+      [NeedAdminCount]), ''));
+end;
+
+function TMainForm.NeedAdminCount: Integer;
+var
+  r: TRuleResult;
+begin
+  Result := 0;
+  for r in FResults do
+    if r.Available and r.NeedAdmin and (r.Bytes > 0) then
+      Inc(Result);
 end;
 
 procedure TMainForm.StartClean;
@@ -3976,7 +4015,7 @@ begin
     LineEnding + LineEnding +
     _('Tệp vẫn mở như thường, không mất gì; đọc tệp tốn thêm chút CPU. Tệp được ghi lại sau này sẽ tự bỏ nén. Muốn trả lại như cũ: chọn thư mục và bấm Giải nén.') +
     IfThen(FComp[k].Admin and not IsElevated, LineEnding + LineEnding +
-    _('Thư mục này cần quyền quản trị – chạy tCleanKit bằng Run as administrator, nếu không nhiều tệp sẽ bị bỏ qua.'), ''),
+    _('Thư mục này cần quyền quản trị – bấm Chạy quyền quản trị trên thanh đầu trước, nếu không nhiều tệp sẽ bị bỏ qua.'), ''),
     _('Nén'), 'shrink') then
     Exit;
   FCompDir := FComp[k].Dir;
@@ -4032,7 +4071,7 @@ procedure TMainForm.OsOnClick(Sender: TObject);
 begin
   if not IsElevated then
   begin
-    SetStatus(_('Cần quyền quản trị: thoát rồi mở tCleanKit bằng Run as administrator.'));
+    AskAdmin(_('Bật / tắt nén hệ điều hành cần quyền quản trị.'));
     Exit;
   end;
   if not AskConfirm(Self, _('Bật nén hệ điều hành'), _('Windows sẽ nén các tệp hệ thống (compact /CompactOS:always). Mất 10–30 phút, đừng tắt máy. Tắt lại được bất cứ lúc nào.'),
@@ -4046,7 +4085,7 @@ procedure TMainForm.OsOffClick(Sender: TObject);
 begin
   if not IsElevated then
   begin
-    SetStatus(_('Cần quyền quản trị: thoát rồi mở tCleanKit bằng Run as administrator.'));
+    AskAdmin(_('Bật / tắt nén hệ điều hành cần quyền quản trị.'));
     Exit;
   end;
   if not AskConfirm(Self, _('Tắt nén hệ điều hành'), _('Windows sẽ giải nén các tệp hệ thống (compact /CompactOS:never), ổ C cần thêm khoảng 2 GB trống. Mất 10–30 phút.'),
@@ -5960,6 +5999,75 @@ begin
   FComp[3].St.Size := 31 * GB; FComp[3].St.OnDisk := 31 * GB;
   FOsState := 0;
   ShowComp;
+end;
+
+{ ---------- quyền quản trị (chỉ khi người dùng bấm) ---------- }
+
+procedure TMainForm.UpdateAdminButton;
+begin
+  if IsElevated and not (FDemo and (EnvUtf8('TCK_ADMIN') = 'warn')) then   {noi18n}
+  begin
+    BtnAdmin.Kind := bkOk;
+    BtnAdmin.Icon := 'shield-check';
+    BtnAdmin.Caption := _('Quyền quản trị');
+    BtnAdmin.Hint := _('Đang chạy với quyền quản trị – quét và dọn được cả mục hệ thống. Vẫn chỉ dọn mục bạn chọn, theo đúng mức an toàn.');
+    BtnAdmin.Cursor := crDefault;
+  end
+  else
+  begin
+    BtnAdmin.Kind := bkWarn;
+    BtnAdmin.Icon := 'shield-alert';
+    BtnAdmin.Caption := _('Chạy quyền quản trị');
+    BtnAdmin.Hint := _('Mở lại tCleanKit với quyền quản trị (Windows hỏi qua UAC) để dọn cả mục hệ thống: Windows Update, tệp tạm của Windows, nén hệ điều hành… tCleanKit không bao giờ tự nâng quyền.');
+  end;
+  {$IFDEF WINDOWS}
+  BtnAdmin.Visible := True;
+  {$ELSE}
+  // Linux / macOS: không mở lại bằng sudo – mục cần root có cách tự dọn bằng sudo; TCK_ADMIN=1 hiện nút ở bản mẫu để chụp ảnh
+  BtnAdmin.Visible := FDemo and (EnvUtf8('TCK_ADMIN') <> '');
+  {$ENDIF}
+end;
+
+procedure TMainForm.AdminClick(Sender: TObject);
+var
+  par: string;
+begin
+  if IsElevated then
+  begin
+    SetStatus(BtnAdmin.Hint);
+    Exit;
+  end;
+  if ((FScanTh <> nil) or (FCleanTh <> nil) or ((FBg <> nil) and not FBg.Done)) then
+  begin
+    SetStatus(_('Đang quét / dọn / chạy việc khác – chờ xong rồi mở lại với quyền quản trị.'));
+    Exit;
+  end;
+  par := '';
+  if (Pages.ActivePageIndex >= 0) and (Pages.ActivePageIndex <= High(TCK_PAGES)) then
+    par := '--page ' + TCK_PAGES[Pages.ActivePageIndex];   {noi18n}
+  if not FDemo then
+    Store.Save;
+  if RelaunchAsAdmin(par) then
+    Close
+  else
+    SetStatus(_('Không mở lại được với quyền quản trị (đã huỷ hoặc tài khoản không có quyền). tCleanKit vẫn chạy như cũ.'));
+end;
+
+{ Việc cần quyền quản trị mà app chưa có: hỏi có mở lại không – không tự nâng quyền }
+function TMainForm.AskAdmin(const Why: string): Boolean;
+begin
+  Result := False;
+  {$IFDEF WINDOWS}
+  if AskConfirm(Self, _('Cần quyền quản trị'), Why + LineEnding + LineEnding +
+    _('Mở lại tCleanKit với quyền quản trị? Windows sẽ hỏi xác nhận (UAC); tCleanKit mở lại đúng thẻ đang xem.'),
+    _('Chạy quyền quản trị'), 'shield-alert') then
+  begin
+    AdminClick(nil);
+    Result := True;
+  end;
+  {$ELSE}
+  SetStatus(Why + ' ' + _('Chạy tCleanKit bằng sudo hoặc dùng cách tự dọn trong thẻ Chi tiết.'));
+  {$ENDIF}
 end;
 
 procedure TMainForm.OpenPageArg;
