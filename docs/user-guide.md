@@ -72,7 +72,9 @@ The first tab is a **big computer screen** – the main job takes **one button**
 3. **CLEAN** → a confirmation shows how much will be **deleted**, how much goes to **quarantine**, which **system cleanup
    commands** run, and which apps are open (their items are skipped). Confirm and a **robot vacuum** sweeps the screen, sucking
    each piece of junk into the bin; the area behind it shines again.
-4. **Spotless screen** – confetti and sparkles, **space freed**, file count, amount in quarantine. Buttons **Undo** (restore the
+4. **Spotless screen** – confetti and sparkles, **space freed**, file count, amount in quarantine, and **what was cleaned per group**
+   (e.g. System 2.3 GB · Browsers 820 MB). The result **per item** is shown in Custom clean (Size says *cleaned …*, Notes lists items
+   skipped because the app was open / files were in use) until the next scan. Buttons **Undo** (restore the
    quarantined files) and **Scan again**.
 
 The strip at the top shows **a drive picture per drive**: percent used, a usage bar and free space (the drive light is green ·

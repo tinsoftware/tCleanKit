@@ -14,6 +14,19 @@ uses
 
 type
   TReportFmt = (rfHtml, rfCsv);
+  { tổng một mục (quy tắc) trong nhật ký dọn: Ok = có dòng thành công; Failed = tệp đang dùng / lệnh lỗi;
+    Skipped = bỏ qua vì ứng dụng đang mở }
+  TRuleSum = record
+    Id: string;
+    Files: Int64;
+    Bytes: Int64;
+    Failed, Skipped: Integer;
+    Ok: Boolean;
+  end;
+  TRuleSums = array of TRuleSum;
+
+{ đọc nhật ký CSV của một lần dọn (time,action,rule,path,size,result) → tổng từng mục, theo thứ tự gặp }
+function RuleSums(const LogFile: string): TRuleSums;
 
 { Ghi báo cáo các lần dọn Runs vào FileName. Clean = muốn báo cáo sạch (chỉ có hiệu lực khi Pro). Org = tên đơn vị (có thể trống). }
 function WriteCleanReport(const Runs: TRunArray; const FileName: string; Fmt: TReportFmt; Clean: Boolean;
@@ -32,13 +45,6 @@ implementation
 uses
   Classes, SysUtils, StrUtils, tck_sys, tck_i18n, tck_brand, tck_pro, tck_rules;
 
-type
-  TRuleSum = record
-    Id: string;
-    Files: Int64;
-    Bytes: Int64;
-  end;
-  TRuleSums = array of TRuleSum;
 
 function ReportFmtOf(const FileName: string): TReportFmt;
 begin
@@ -144,7 +150,7 @@ begin
     for i := 1 to sl.Count - 1 do
     begin
       f := SplitCsv(sl[i]);
-      if (Length(f) < 6) or (f[1] = 'skip') or (f[5] <> 'ok') then   {noi18n}
+      if (Length(f) < 6) or (f[2] = '') or (f[5] = 'gone') then   {noi18n}
         Continue;
       k := High(Result);
       while (k >= 0) and (Result[k].Id <> f[2]) do
@@ -156,10 +162,21 @@ begin
         Result[k].Id := f[2];
         Result[k].Files := 0;
         Result[k].Bytes := 0;
+        Result[k].Failed := 0;
+        Result[k].Skipped := 0;
+        Result[k].Ok := False;
       end;
-      if f[1] <> 'command' then   {noi18n}
-        Inc(Result[k].Files);
-      Inc(Result[k].Bytes, StrToInt64Def(f[4], 0));
+      if f[1] = 'skip' then   {noi18n}
+        Inc(Result[k].Skipped)
+      else if f[5] <> 'ok' then   {noi18n}
+        Inc(Result[k].Failed)
+      else
+      begin
+        Result[k].Ok := True;
+        if f[1] <> 'command' then   {noi18n}
+          Inc(Result[k].Files);
+        Inc(Result[k].Bytes, StrToInt64Def(f[4], 0));
+      end;
     end;
   finally
     sl.Free;
@@ -331,11 +348,12 @@ begin
         sb.Add('<table><tr><th>' + H(_('Nhóm')) + '</th><th>' + H(_('Mục dọn')) + '</th><th class="n">' + H(_('Tệp')) +   {noi18n}
           '</th><th class="n">' + H(_('Dung lượng')) + '</th></tr>');   {noi18n}
         for j := 0 to High(sums) do
-        begin
-          RuleLabel(sums[j].Id, g, nm);
-          sb.Add('<tr><td>' + H(g) + '</td><td>' + H(nm) + '</td><td class="n">' + IfThen(sums[j].Files > 0,   {noi18n}
-            IntToStr(sums[j].Files), '–') + '</td><td class="n">' + H(HumanBytes(sums[j].Bytes)) + '</td></tr>');   {noi18n}
-        end;
+          if sums[j].Ok then
+          begin
+            RuleLabel(sums[j].Id, g, nm);
+            sb.Add('<tr><td>' + H(g) + '</td><td>' + H(nm) + '</td><td class="n">' + IfThen(sums[j].Files > 0,   {noi18n}
+              IntToStr(sums[j].Files), '–') + '</td><td class="n">' + H(HumanBytes(sums[j].Bytes)) + '</td></tr>');   {noi18n}
+          end;
         sb.Add('</table>');   {noi18n}
       end;
       sb.Add('</div>');   {noi18n}
@@ -384,10 +402,11 @@ begin
         sb.Add(base + ',,,,' + IntToStr(Runs[i].Files) + ',' + IntToStr(Runs[i].Bytes))   {noi18n}
       else
         for j := 0 to High(sums) do
-        begin
-          RuleLabel(sums[j].Id, g, nm);
-          sb.Add(base + ',' + Q(g) + ',' + sums[j].Id + ',' + Q(nm) + ',' + IntToStr(sums[j].Files) + ',' + IntToStr(sums[j].Bytes));
-        end;
+          if sums[j].Ok then
+          begin
+            RuleLabel(sums[j].Id, g, nm);
+            sb.Add(base + ',' + Q(g) + ',' + sums[j].Id + ',' + Q(nm) + ',' + IntToStr(sums[j].Files) + ',' + IntToStr(sums[j].Bytes));
+          end;
     end;
     Result := sb.Text;
   finally

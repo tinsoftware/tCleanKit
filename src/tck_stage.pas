@@ -35,6 +35,7 @@ type
     Name, Icon: string;
     Bytes: Int64;
   end;
+  TStageGroups = array of TStageGroup;
 
   TJunk = record
     Kind: Integer;
@@ -79,6 +80,7 @@ type
     FFailed: Integer;
     FCur, FInfo, FInfo2: string;
     FGroups: array of TStageGroup;
+    FDoneGroups: array of TStageGroup;   // màn SẠCH BONG: đã dọn theo nhóm
     FCleanDone: Boolean;
     FDoneAt: Double;
     FKits: array of TStageKit;
@@ -128,6 +130,8 @@ type
     procedure SetFound(Bytes, Files: Int64; const Groups: array of TStageGroup);
     procedure SetCleanProgress(Pct: Double; Freed: Int64; const Cur: string);
     procedure SetCleanDone(Freed, Files, Quarantined: Int64; Failed: Integer);
+    { màn SẠCH BONG: đã dọn bao nhiêu theo từng nhóm (lớn trước, hiện tối đa 4) – gọi trước SetCleanDone }
+    procedure SetDoneGroups(const Groups: array of TStageGroup);
     property State: TStageState read FState;
     property Anim: Boolean read FAnim write SetAnim;
   end;
@@ -560,6 +564,16 @@ begin
   FCur := Cur;
   if not FAnim then
     Invalidate;
+end;
+
+procedure TStage.SetDoneGroups(const Groups: array of TStageGroup);
+var
+  i: Integer;
+begin
+  SetLength(FDoneGroups, Length(Groups));
+  for i := 0 to High(Groups) do
+    FDoneGroups[i] := Groups[i];
+  Invalidate;
 end;
 
 procedure TStage.SetCleanDone(Freed, Files, Quarantined: Int64; Failed: Integer);
@@ -1124,7 +1138,34 @@ begin
         if FQuar > 0 then
           TextC(Cv, Format(_('%s đang cách ly – hoàn tác được trong vài ngày'), [HumanBytes(FQuar)]), cx, y,
             HexToColor('#B45309'), False);
+        // đã dọn theo nhóm (tối đa 4 ô) dưới bảng
+        n := Min(4, Length(FDoneGroups));
         y := r.Bottom + S(36);
+        if n > 0 then
+        begin
+          Cv.Font.Name := UIFontBody;
+          Cv.Font.Style := [fsBold];
+          Cv.Font.Size := EnsureRange(ph div 14, 7, 11);
+          gw := 0;
+          for i := 0 to n - 1 do
+            Inc(gw, Cv.TextWidth(FDoneGroups[i].Name + '  ' + HumanBytes(FDoneGroups[i].Bytes)) + S(52));
+          x := cx - gw div 2;
+          y := r.Bottom + S(10);
+          for i := 0 to n - 1 do
+          begin
+            t := FDoneGroups[i].Name + '  ' + HumanBytes(FDoneGroups[i].Bytes);
+            Cv.Brush.Style := bsSolid;
+            Cv.Brush.Color := HexToColor('#F0FDF4');
+            Cv.Pen.Color := HexToColor('#86EFAC');
+            Cv.RoundRect(x, y, x + Cv.TextWidth(t) + S(44), y + S(30), S(30), S(30));
+            DrawIcon(Cv, FDoneGroups[i].Icon, 'D', x + S(12), y + (S(30) - S(16)) div 2, S(16));
+            Cv.Brush.Style := bsClear;
+            Cv.Font.Color := HexToColor('#166534');
+            Cv.TextOut(x + S(34), y + (S(30) - Cv.TextHeight(t)) div 2, t);
+            Inc(x, Cv.TextWidth(t) + S(52));
+          end;
+          y := r.Bottom + S(10) + S(30) + S(34);
+        end;
         if FQuar > 0 then
         begin
           DrawPill(Cv, FUndoRect, cx - S(110), y, _('Hoàn tác'), 'undo-2', FHot = shUndo, True);

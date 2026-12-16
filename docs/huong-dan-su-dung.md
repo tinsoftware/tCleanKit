@@ -71,7 +71,9 @@ Thẻ đầu tiên là một **màn hình máy tính lớn** – mọi việc ch
 3. **DỌN NGAY** → hộp thoại hỏi lại: bao nhiêu **xoá hẳn**, bao nhiêu vào **cách ly**, bao nhiêu chạy **lệnh dọn** của hệ thống,
    ứng dụng nào đang mở (mục của ứng dụng đó sẽ bỏ qua). Đồng ý thì **robot hút bụi** chạy dọc màn hình, hút từng món rác vào
    thùng, chỗ đã đi qua sáng sạch lại.
-4. **Màn hình sạch bong** – pháo giấy, lấp lánh, ghi **đã giải phóng bao nhiêu**, số tệp, phần đang cách ly. Có nút
+4. **Màn hình sạch bong** – pháo giấy, lấp lánh, ghi **đã giải phóng bao nhiêu**, số tệp, phần đang cách ly, và **đã dọn theo từng nhóm**
+   (VD Hệ thống 2.3 GB · Trình duyệt 820 MB). Kết quả **từng mục** xem ở thẻ Dọn tuỳ chọn (cột Dung lượng ghi *đã dọn …*, cột Ghi chú
+   ghi mục bỏ qua vì ứng dụng đang mở / tệp đang dùng) cho tới lần quét sau. Có nút
    **Hoàn tác** (trả các tệp đang cách ly về chỗ cũ) và **Quét lại**.
 
 Dải trên cùng thẻ có **hình từng ổ đĩa**: phần trăm đã dùng, thanh dung lượng, còn trống bao nhiêu (đèn trên ổ xanh lá ·

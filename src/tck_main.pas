@@ -58,6 +58,7 @@ type
     LangMenu, ZoomMenu, RepMenu, DriveMenu: TTckPopup;
     FDriveMenuPath: string;
     BtnInfoTfa: TTckButton;
+    FDoneNotes, FDoneSize: TStringList;   // kết quả lần dọn gần nhất theo mục (id quy tắc=chữ): cột Ghi chú / Dung lượng khi chưa quét lại
     BtnReport: TTckButton;
     Pages: TPageControl;
     TabBar: TTabBar;
@@ -237,6 +238,10 @@ type
     procedure StartClean;
     procedure CleanFinished;
     procedure PushFound;
+    function FoundGroups: TStageGroups;
+    function ApplyCleanLog(const LogFile: string): TStageGroups;
+    function DoneNote(i: Integer): string;
+    function DoneSize(i: Integer): string;
     procedure StageMain(Sender: TObject);
     procedure StageDetails(Sender: TObject);
     procedure StageUndo(Sender: TObject);
@@ -987,6 +992,8 @@ begin
   ListHead(LvRules).OnSort := @RulesSort;
   // dạng cây: dòng nhóm có mũi tên mở / thu gọn (bấm mũi tên, bấm đúp, phím ← →)
   FCollapsed := TStringList.Create;
+  FDoneNotes := TStringList.Create;
+  FDoneSize := TStringList.Create;
   FCollapsed.Sorted := True;
   ILRules := MakeImageList(Self, 16);
   AddIconToList(ILRules, 'chevron-right', 'M');
@@ -2037,6 +2044,8 @@ begin
   if (FScanTh <> nil) or (FCleanTh <> nil) or (FDemoMode <> 0) then
     Exit;
   FreeResults(FResults);
+  FDoneNotes.Clear;
+  FDoneSize.Clear;
   FScanned := False;
   Pages.ActivePage := TsClean;
   Stage.SetState(ssScanning);
@@ -2069,32 +2078,15 @@ begin
 end;
 
 procedure TMainForm.PushFound;
+begin
+  Stage.SetFound(SelBytes, SelFiles, FoundGroups);
+end;
+
+procedure SortStageGroups(var g: TStageGroups);
 var
-  g: array of TStageGroup;
   t: TStageGroup;
-  r: TRuleResult;
   i, k: Integer;
 begin
-  g := nil;
-  for r in FResults do
-  begin
-    if not r.Selected or (r.Bytes <= 0) or (r.Rule.Kind = rkReport) then
-      Continue;
-    k := -1;
-    for i := 0 to High(g) do
-      if g[i].Icon = GroupIcon(r.Rule.Group) then
-        k := i;
-    if k < 0 then
-    begin
-      SetLength(g, Length(g) + 1);
-      k := High(g);
-      g[k].Name := GroupName(r.Rule.Group);
-      g[k].Icon := GroupIcon(r.Rule.Group);
-      g[k].Bytes := 0;
-    end;
-    Inc(g[k].Bytes, r.Bytes);
-  end;
-  // nhóm lớn trước
   for i := 0 to High(g) - 1 do
     for k := i + 1 to High(g) do
       if g[k].Bytes > g[i].Bytes then
@@ -2103,7 +2095,95 @@ begin
         g[i] := g[k];
         g[k] := t;
       end;
-  Stage.SetFound(SelBytes, SelFiles, g);
+end;
+
+procedure AddStageGroup(var g: TStageGroups; const GroupId: string; B: Int64);
+var
+  i, k: Integer;
+begin
+  k := -1;
+  for i := 0 to High(g) do
+    if g[i].Icon = GroupIcon(GroupId) then
+      k := i;
+  if k < 0 then
+  begin
+    SetLength(g, Length(g) + 1);
+    k := High(g);
+    g[k].Name := GroupName(GroupId);
+    g[k].Icon := GroupIcon(GroupId);
+    g[k].Bytes := 0;
+  end;
+  Inc(g[k].Bytes, B);
+end;
+
+{ nhóm rác đã chọn (màn hình bừa bộn), lớn trước }
+function TMainForm.FoundGroups: TStageGroups;
+var
+  r: TRuleResult;
+begin
+  Result := nil;
+  for r in FResults do
+    if r.Selected and (r.Bytes > 0) and (r.Rule.Kind <> rkReport) then
+      AddStageGroup(Result, r.Rule.Group, r.Bytes);
+  SortStageGroups(Result);
+end;
+
+{ đọc nhật ký lần dọn vừa xong: ghi chú kết quả từng mục (FDoneNotes – cột Ghi chú ở Dọn tuỳ chọn / AI / Dữ liệu ứng dụng)
+  + đã dọn theo nhóm cho màn SẠCH BONG }
+function TMainForm.ApplyCleanLog(const LogFile: string): TStageGroups;
+var
+  sums: TRuleSums;
+  j, ri: Integer;
+  note, sz: string;
+begin
+  Result := nil;
+  sums := RuleSums(LogFile);
+  for j := 0 to High(sums) do
+  begin
+    with sums[j] do
+    begin
+      note := '';
+      if Ok and (Bytes > 0) then
+        sz := Format(_('đã dọn %s'), [HumanBytes(Bytes)])
+      else if Ok then
+        sz := _('đã dọn')
+      else
+      begin
+        sz := '–';   {noi18n}
+        if Skipped > 0 then
+          note := _('Bỏ qua – ứng dụng đang mở')
+        else
+          note := _('Không dọn được – xem Lịch sử');
+      end;
+      if Ok and (Failed > 0) then
+        note := Format(_('bỏ qua %d tệp đang dùng'), [Failed]);
+      FDoneSize.Values[Id] := sz;
+      FDoneNotes.Values[Id] := note;
+      if Ok and (Bytes > 0) then
+      begin
+        ri := RuleIndex(Id);
+        if ri >= 0 then
+          AddStageGroup(Result, Rules[ri].Group, Bytes)
+        else
+          AddStageGroup(Result, 'apps', Bytes);   {noi18n}
+      end;
+    end;
+  end;
+  SortStageGroups(Result);
+end;
+
+function TMainForm.DoneNote(i: Integer): string;
+begin
+  if (i < 0) or (i > High(Rules)) then
+    Exit('');
+  Result := FDoneNotes.Values[Rules[i].Id];
+end;
+
+function TMainForm.DoneSize(i: Integer): string;
+begin
+  if (i < 0) or (i > High(Rules)) then
+    Exit('');
+  Result := FDoneSize.Values[Rules[i].Id];
 end;
 
 procedure TMainForm.ScanFinished;
@@ -2288,12 +2368,15 @@ begin
     FCleanTh.WaitFor;
     FLastRun := FCleanTh.Job.Run;
     FreeAndNil(FCleanTh);
+    ApplyCleanLog(FLastRun.Log);
     FOneRes.Selected := FOneSel;
     FOneRes.Files.Clear;
     FOneRes.Sizes := nil;
     FOneRes.Bytes := 0;
     FOneRes.Count := 0;
-    FOneRes.Note := _('đã dọn');
+    FOneRes.Note := DoneSize(FOneRes.RuleIdx) + IfThen(DoneNote(FOneRes.RuleIdx) <> '', ' · ' + DoneNote(FOneRes.RuleIdx), '');
+    if FOneRes.Note = '' then
+      FOneRes.Note := _('đã dọn');
     FOneRes := nil;
     BtnInfoClean.Enabled := True;
     if not FDemo then
@@ -2317,6 +2400,9 @@ begin
     FLastRun := FCleanTh.Job.Run;
     FreeAndNil(FCleanTh);
   end;
+  FDoneNotes.Clear;
+  FDoneSize.Clear;
+  Stage.SetDoneGroups(ApplyCleanLog(FLastRun.Log));
   Stage.SetCleanDone(FLastRun.Bytes, FLastRun.Files, FLastRun.Quarantined, FLastRun.Failed);
   FreeResults(FResults);
   FScanned := False;
@@ -2488,7 +2574,9 @@ var
   res: TRuleResult;
 begin
   res := ResultOf(i);
-  if res = nil then
+  if (res = nil) and (DoneSize(i) <> '') then
+    Result := DoneSize(i)
+  else if res = nil then
     Result := IfThen(FScanned, '–', '')
   else if Rules[i].Kind = rkReport then
     Result := HumanBytes(res.Bytes) + ' · ' + _('chỉ báo')
@@ -2506,7 +2594,7 @@ var
 begin
   res := ResultOf(i);
   if res = nil then
-    Result := ''
+    Result := DoneNote(i)
   else if res.NeedAdmin then
     Result := _('cần quyền quản trị')
   else if res.Running <> '' then
@@ -2964,7 +3052,9 @@ begin
     Sender.Canvas.Font.Color := HexToColor(RiskHex(Rules[FRowRule[k]].Risk));
   end
   else if SubItem = 4 then
-    Sender.Canvas.Font.Color := ClrWarn;
+    Sender.Canvas.Font.Color := ClrWarn
+  else if (SubItem = 2) and (ResultOf(FRowRule[k]) = nil) and (DoneSize(FRowRule[k]) <> '') then
+    Sender.Canvas.Font.Color := HexToColor('#15803D');   // đã dọn (chưa quét lại)
 end;
 
 procedure TMainForm.FilterChange(Sender: TObject);
@@ -3451,7 +3541,9 @@ begin
       it := Lv.Items.Add;
       it.Caption := RuleName(Rules[i]);
       it.SubItems.Add(RiskName(Rules[i].Risk));
-      if res = nil then
+      if (res = nil) and (DoneSize(i) <> '') then
+        it.SubItems.Add(DoneSize(i))
+      else if res = nil then
         it.SubItems.Add(IfThen(FScanned, '–', _('chưa quét')))
       else if res.Bytes < 0 then
         it.SubItems.Add(_('chưa rõ'))
@@ -3464,7 +3556,7 @@ begin
       if res <> nil then
         it.SubItems.Add(IfThen(res.Running <> '', Format(_('đóng %s trước'), [res.Running]), res.Note))
       else
-        it.SubItems.Add('');
+        it.SubItems.Add(DoneNote(i));
     end;
   finally
     Lv.Items.EndUpdate;
@@ -6513,7 +6605,17 @@ begin
       else if v = 'done' then
       begin
         Stage.SetState(ssCleaning);
+        Stage.SetDoneGroups(FoundGroups);
         Stage.SetCleanDone(SelBytes, SelFiles, SelBytes div 9, 2);
+        // như sau một lần dọn thật: kết quả từng mục ở cột Ghi chú, chưa quét lại
+        for i := 0 to High(FResults) do
+          if FResults[i].Selected and (FResults[i].Bytes > 0) then
+            FDoneSize.Values[FResults[i].Rule.Id] := Format(_('đã dọn %s'), [HumanBytes(FResults[i].Bytes)]);
+        FreeResults(FResults);
+        FScanned := False;
+        RefreshRules;
+        RefreshGroupList(LvDev, ['ai', 'dev']);
+        RefreshGroupList(LvApps, ['chat', 'media', 'games', 'apps']);
         Stage.SetState(ssSpotless);
       end;
     end;

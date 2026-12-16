@@ -3,7 +3,7 @@
 const
   EMB_LANGS = 'en';
 
-  EMB_EN: array[0..2009] of string = (
+  EMB_EN: array[0..2017] of string = (
     '  (portable – cạnh file exe)',
     '  (portable – next to the exe file)',
     '%d kho · %d tệp model · %d nhóm model trùng – gộp lại lấy được %s.',
@@ -218,6 +218,8 @@ const
     'Skipped',
     'Bỏ qua bản này',
     'Skip this version',
+    'Bỏ qua – ứng dụng đang mở',
+    'Skipped – app was open',
     'Bỏ qua:',
     'Skipped:',
     'Bộ nhớ đệm AI & lập trình',
@@ -791,6 +793,8 @@ const
     'No such rule – use list_rules to see the IDs.',
     'Không có quy tắc này.',
     'No such rule.',
+    'Không dọn được – xem Lịch sử',
+    'Not cleaned – see History',
     'Không ghi được file mã kích hoạt: %s',
     'Cannot write the activation key file: %s',
     'Không ghi được mục khởi động cùng máy: ',
@@ -1572,6 +1576,8 @@ const
     'click a column header to sort',
     'bật',
     'on',
+    'bỏ qua %d tệp đang dùng',
+    'skipped %d files in use',
     'chuyển dữ liệu Zalo sang ổ khác (junction, Windows)',
     'move Zalo data to another drive (junction, Windows)',
     'chuyển sang ổ khác, để liên kết thư mục ở chỗ cũ',
@@ -1949,6 +1955,8 @@ const
     'used',
     'đã dọn',
     'cleaned',
+    'đã dọn %s',
+    'cleaned %s',
     'đã giải phóng / %s · đang dọn…',
     'freed / %s · cleaning…',
     'đã gỡ',
