@@ -14,7 +14,7 @@ uses
   Clipbrd, Math, StrUtils, tck_field, tck_ui, tck_combo, tck_menu, tck_subnav, tck_promo, tck_brand, tck_i18n, tck_sys,
   tck_rules, tck_scan, tck_clean, tck_model, tck_jobs, tck_zalo, tck_ai, tck_soft, tck_sched, tck_stage, tck_update,
   tck_guideform, tck_dialogs, tck_mcp, tck_license, tck_pro, tck_proform, tkit_link, tck_kitlink, tck_mcpclients,
-  tck_relocate, tck_compact, tck_drive, tck_appsize, tck_installed, tck_sysapps, tck_report, SyncObjs;
+  tck_relocate, tck_compact, tck_drive, tck_appsize, tck_installed, tck_sysapps, tck_report, tck_projscan, SyncObjs;
 
 type
   { Dung lượng › Nén: một dòng thư mục }
@@ -190,6 +190,14 @@ type
     ILKinds: TImageList;
     FAppUse: TAppUses;
     FAppCancel, FAppScanned: Boolean;
+    // AI & Lập trình › Dự án ít dùng
+    FProj: TProjects;
+    FProjRoot, FProjMsg: string;
+    FProjCancel: Boolean;
+    FProjSel: array of Boolean;
+    LvProj: TListView;
+    LblProjInfo: TLabel;
+    BtnProjStop, BtnProjClean: TTckButton;
     FComp: array of TCompRow;
     FCompExtra: TStringArray;
     FCompDir: string;
@@ -300,6 +308,16 @@ type
     procedure InstFilterChange(Sender: TObject);
     procedure InstColumnClick(Sender: TObject; Column: TListColumn);
     procedure LeftCleanClick(Sender: TObject);
+    procedure ProjScanClick(Sender: TObject);
+    procedure ProjStopClick(Sender: TObject);
+    procedure ProjCleanClick(Sender: TObject);
+    procedure ProjOpenClick(Sender: TObject);
+    procedure ProjSelect(Sender: TObject; Item: TListItem; Selected: Boolean);
+    procedure BgProjScan;
+    procedure BgProjClean;
+    procedure ShowProj;
+    procedure DemoProj;
+    function ProjAt(Row: Integer; out I, J: Integer): Boolean;
     procedure LeftChecked(Sender: TObject; Item: TListItem);
     procedure ShowInst;
     procedure ShowLeft(const AppName: string);
@@ -481,6 +499,8 @@ const
   BG_LEFTCLEAN = 18;
   BG_SYSLIST = 19;
   BG_SYSREMOVE = 20;
+  BG_PROJSCAN = 21;
+  BG_PROJCLEAN = 22;
 
 { ---------- TUpdTask ---------- }
 
@@ -1074,6 +1094,45 @@ begin
   bot.Color := clWhite;
   bot.BorderSpacing.Around := S(10);
   LvDev := MkList(bot, [_('Mục'), _('Mức'), _('Dung lượng'), _('Tệp'), _('Ghi chú')], [330, 100, 110, 80, 300]);
+
+  // Dự án ít dùng: thư mục dựng lại được (node_modules, .venv, target…) trong thư mục người dùng chọn – data/devjunk.json
+  pg := AiNav.AddPage(_('Dự án ít dùng'), 'folder-code');
+  bar := MkBar(pg);
+  b := MkBtn(bar, _('Quét thư mục…'), 'scan-search', bkPrimary, @ProjScanClick);
+  b.Upper := True;
+  b.FitWidth;
+  bar.Tag := b.Left + b.Width + S(6);
+  BtnProjStop := MkBtn(bar, '', 'x', bkLight, @ProjStopClick);
+  BtnProjStop.IconOnly := True;
+  BtnProjStop.Hint := _('Dừng');
+  BtnProjStop.ShowHint := True;
+  BtnProjStop.Enabled := False;
+  BtnProjClean := MkBtn(bar, _('Dọn mục đã chọn'), 'brush-cleaning', bkLight, @ProjCleanClick);
+  b := MkBtn(bar, '', 'folder-open', bkLight, @ProjOpenClick);
+  b.IconOnly := True;
+  b.Hint := _('Mở thư mục đang chọn');
+  b.ShowHint := True;
+  MkNote(pg, Format(_('Tìm node_modules, .venv, target, build, obj, Pods… cạnh tệp dự án (package.json, Cargo.toml…) trong thư mục bạn chọn.') + ' ' +
+    _('Dự án không sửa hơn %d ngày được chọn sẵn; dọn = vào cách ly, mã nguồn không bị đụng tới.'), [DevStaleDays])).Font.Color := ClrText;
+  bot := TPanel.Create(Self);
+  bot.Parent := pg;
+  bot.Align := alClient;
+  bot.BevelOuter := bvNone;
+  bot.Color := clWhite;
+  bot.BorderSpacing.Around := S(10);
+  LblProjInfo := TLabel.Create(Self);
+  LblProjInfo.Parent := bot;
+  LblProjInfo.Align := alBottom;
+  LblProjInfo.AutoSize := True;
+  LblProjInfo.WordWrap := True;
+  LblProjInfo.ShowAccelChar := False;
+  LblProjInfo.Font.Color := ClrText;
+  LblProjInfo.BorderSpacing.Top := S(8);
+  LblProjInfo.Caption := ' ';
+  LvProj := MkList(bot, [_('Dự án'), _('Thư mục'), _('Loại'), _('Dung lượng'), _('Sửa lần cuối'), _('Mức')],
+    [330, 130, 130, 100, 190, 90]);
+  LvProj.Checkboxes := True;
+  LvProj.OnSelectItem := @ProjSelect;
 end;
 
 procedure TMainForm.BuildAppsTab;
@@ -2162,7 +2221,9 @@ begin
       if Ok and (Bytes > 0) then
       begin
         ri := RuleIndex(Id);
-        if ri >= 0 then
+        if (ri >= 0) and (Id = DEVJUNK_RULE) then
+          AddStageGroup(Result, 'dev', Bytes)   {noi18n}
+        else if (ri >= 0) and (Rules[ri].Group <> 'internal') then   {noi18n}
           AddStageGroup(Result, Rules[ri].Group, Bytes)
         else
           AddStageGroup(Result, 'apps', Bytes);   {noi18n}
@@ -3968,6 +4029,227 @@ begin
   FAppUse := AppSizeScan(APP_MIN_AUTO, @FAppCancel, @AppScanCur);
 end;
 
+{ ---------- AI & Lập trình › Dự án ít dùng ---------- }
+
+procedure TMainForm.BgProjScan;
+begin
+  FProj := ProjScan(FProjRoot, 0, @FProjCancel, @AppScanCur);
+end;
+
+procedure TMainForm.ProjScanClick(Sender: TObject);
+var
+  d: TSelectDirectoryDialog;
+begin
+  if FDemo then
+  begin
+    DemoProj;
+    Exit;
+  end;
+  d := TSelectDirectoryDialog.Create(Self);
+  try
+    d.Title := _('Chọn thư mục chứa dự án');
+    d.InitialDir := IfThen(FProjRoot <> '', FProjRoot, GetUserDir);
+    if not d.Execute then
+      Exit;
+    FProjRoot := d.FileName;
+  finally
+    d.Free;
+  end;
+  FProjCancel := False;
+  if StartBg(@BgProjScan, BG_PROJSCAN, Format(_('Đang tìm dự án trong %s…'), [FProjRoot])) then
+    BtnProjStop.Enabled := True;
+end;
+
+procedure TMainForm.ProjStopClick(Sender: TObject);
+begin
+  FProjCancel := True;
+end;
+
+function TMainForm.ProjAt(Row: Integer; out I, J: Integer): Boolean;
+var
+  k, a, b: Integer;
+begin
+  k := 0;
+  for a := 0 to High(FProj) do
+    for b := 0 to High(FProj[a].Arts) do
+    begin
+      if k = Row then
+      begin
+        I := a;
+        J := b;
+        Exit(True);
+      end;
+      Inc(k);
+    end;
+  I := -1;
+  J := -1;
+  Result := False;
+end;
+
+procedure TMainForm.ShowProj;
+var
+  i, j: Integer;
+  it: TListItem;
+  tot, stale: Int64;
+  rules: TDevRules;
+begin
+  rules := DevRules;
+  tot := 0;
+  stale := 0;
+  LvProj.Items.BeginUpdate;
+  try
+    LvProj.Items.Clear;
+    for i := 0 to High(FProj) do
+    begin
+      for j := 0 to High(FProj[i].Arts) do
+      begin
+        it := LvProj.Items.Add;
+        it.Caption := FProj[i].Root;
+        it.SubItems.Add(ExtractFileName(FProj[i].Arts[j].Path));
+        it.SubItems.Add(rules[FProj[i].Arts[j].Rule].TypeName);
+        it.SubItems.Add(HumanBytes(FProj[i].Arts[j].Bytes));
+        if FProj[i].Last > 0 then
+          it.SubItems.Add(FormatDateTime('yyyy-mm-dd', FProj[i].Last) + IfThen(FProj[i].Stale, ' · ' + _('ít dùng'), ''))   {noi18n}
+        else
+          it.SubItems.Add('–');
+        it.SubItems.Add(RiskName(rules[FProj[i].Arts[j].Rule].Risk));
+        it.Checked := FProj[i].Stale;
+      end;
+      Inc(tot, FProj[i].Bytes);
+      if FProj[i].Stale then
+        Inc(stale, FProj[i].Bytes);
+    end;
+  finally
+    LvProj.Items.EndUpdate;
+  end;
+  if FProjRoot = '' then
+    LblProjInfo.Caption := ' '
+  else if Length(FProj) = 0 then
+    LblProjInfo.Caption := Format(_('Không thấy thư mục dựng lại được nào trong %s.'), [FProjRoot])
+  else
+    LblProjInfo.Caption := Format(_('%d dự án · thư mục dựng lại được %s · trong dự án ít dùng %s.'), [Length(FProj),
+      HumanBytes(tot), HumanBytes(stale)]);
+  SetStatus(LblProjInfo.Caption);
+end;
+
+procedure TMainForm.ProjSelect(Sender: TObject; Item: TListItem; Selected: Boolean);
+var
+  i, j: Integer;
+  r: TDevRule;
+begin
+  if not Selected or (Item = nil) or not ProjAt(ListRow(Item), i, j) then
+    Exit;
+  r := DevRules[FProj[i].Arts[j].Rule];
+  LblProjInfo.Caption := DevRuleName(r) + ' – ' + FProj[i].Arts[j].Path + LineEnding + DevRuleHow(r) +
+    IfThen(FProj[i].Arts[j].Files > 0, ' ' + Format(_('(%d tệp)'), [FProj[i].Arts[j].Files]), '');
+end;
+
+procedure TMainForm.ProjOpenClick(Sender: TObject);
+var
+  i, j: Integer;
+begin
+  if (LvProj.Selected <> nil) and ProjAt(ListRow(LvProj.Selected), i, j) then
+    OpenDocument(FProj[i].Arts[j].Path)
+  else if FProjRoot <> '' then
+    OpenDocument(FProjRoot);
+end;
+
+procedure TMainForm.BgProjClean;
+var
+  res: TRuleResult;
+  job: TCleanJob;
+begin
+  res := ProjToResult(FProj, FProjSel);
+  job := TCleanJob.Create('gui');   {noi18n}
+  try
+    job.Execute([res], CM_QUARANTINE);
+    FProjMsg := Format(_('Đã chuyển %s (%d tệp) vào cách ly – hoàn tác ở Lịch sử & cách ly.'),
+      [HumanBytes(job.Run.Quarantined), job.Run.Files]) +
+      IfThen(job.Run.Failed > 0, ' ' + Format(_('%d tệp đang dùng nên bỏ qua.'), [job.Run.Failed]), '');
+  finally
+    job.Free;
+    res.Free;
+  end;
+  // quét lại phần còn lại
+  FProjCancel := False;
+  FProj := ProjScan(FProjRoot, 0, @FProjCancel, nil);
+end;
+
+procedure TMainForm.ProjCleanClick(Sender: TObject);
+var
+  k, n, i, j: Integer;
+  tot: Int64;
+begin
+  SetLength(FProjSel, ProjArtCount(FProj));
+  n := 0;
+  tot := 0;
+  for k := 0 to High(FProjSel) do
+    FProjSel[k] := False;
+  for k := 0 to LvProj.Items.Count - 1 do
+    if LvProj.Items[k].Checked and ProjAt(ListRow(LvProj.Items[k]), i, j) then
+    begin
+      FProjSel[ListRow(LvProj.Items[k])] := True;
+      Inc(n);
+      Inc(tot, FProj[i].Arts[j].Bytes);
+    end;
+  if n = 0 then
+  begin
+    SetStatus(_('Tích ít nhất một thư mục để dọn.'));
+    Exit;
+  end;
+  if not AskConfirm(Self, _('Dọn thư mục dự án'), Format(_('Chuyển %d thư mục (%s) vào cách ly?'), [n, HumanBytes(tot)]) +
+    LineEnding + LineEnding + _('Mã nguồn không bị đụng tới – chỉ các thư mục dựng lại được (thư viện, môi trường ảo, kết quả dựng).') + ' ' +
+    _('Hoàn tác được ở Lịch sử & cách ly; làm lại dự án thì chạy lệnh cài / dựng (npm install, pip install…).'),
+    _('Dọn ngay'), 'brush-cleaning') then
+    Exit;
+  if FDemo then
+  begin
+    SetStatus(_('Bản mẫu: không dọn thật.'));
+    Exit;
+  end;
+  StartBg(@BgProjClean, BG_PROJCLEAN, _('Đang dọn thư mục dự án…'));
+end;
+
+procedure TMainForm.DemoProj;
+const
+  MB = Int64(1024) * 1024;
+  procedure P(const Root: string; DaysAgo: Integer; const Arts: array of string; const Rid: array of string; const Sz: array of Integer);
+  var
+    n, k, ri, x: Integer;
+    rules: TDevRules;
+  begin
+    rules := DevRules;
+    n := Length(FProj);
+    SetLength(FProj, n + 1);
+    FProj[n] := Default(TProject);
+    FProj[n].Root := Root;
+    FProj[n].Last := Now - DaysAgo;
+    FProj[n].Stale := DaysAgo > DevStaleDays;
+    for k := 0 to High(Arts) do
+    begin
+      ri := 0;
+      for x := 0 to High(rules) do
+        if rules[x].Id = Rid[k] then
+          ri := x;
+      SetLength(FProj[n].Arts, k + 1);
+      FProj[n].Arts[k].Path := IncludeTrailingPathDelimiter(Root) + Arts[k];
+      FProj[n].Arts[k].Rule := ri;
+      FProj[n].Arts[k].Bytes := Sz[k] * MB;
+      FProj[n].Arts[k].Files := Sz[k] * 37;
+      Inc(FProj[n].Bytes, Sz[k] * MB);
+    end;
+  end;
+begin
+  FProj := nil;
+  FProjRoot := 'D:\Projects';   {noi18n}
+  P('D:\Projects\shop-web-2024', 412, ['node_modules', '.next'], ['node_modules', 'js-build-cache'], [1240, 310]);   {noi18n}
+  P('D:\Projects\thesis-ml', 260, ['.venv'], ['py-venv'], [2890]);   {noi18n}
+  P('D:\Projects\android-demo', 190, ['build', '.gradle'], ['gradle-build', 'gradle-build'], [860, 140]);   {noi18n}
+  P('D:\Projects\api-server', 3, ['node_modules'], ['node_modules'], [530]);   {noi18n}
+  P('D:\Projects\tools-rs', 12, ['target'], ['rust-target'], [1720]);   {noi18n}
+  ShowProj;
+end;
+
 procedure TMainForm.AppSizeScanClick(Sender: TObject);
 begin
   if FDemo then
@@ -5683,6 +5965,20 @@ begin
         RefreshDisks;
         RefreshIdle;
       end;
+    BG_PROJSCAN:
+      begin
+        BtnProjStop.Enabled := False;
+        ShowProj;
+      end;
+    BG_PROJCLEAN:
+      begin
+        SetStatus(FProjMsg);
+        ShowProj;
+        Store.LoadRuns;
+        RefreshHistory;
+        RefreshDisks;
+        RefreshIdle;
+      end;
     BG_APPSIZE:
       begin
         FAppScanned := True;
@@ -6569,6 +6865,8 @@ begin
   v := EnvUtf8('TCK_AIPAGE');
   if v <> '' then
     AiNav.ActivePage := AiNav.PageAt(EnsureRange(StrToIntDef(v, 0), 0, AiNav.Count - 1));
+  if FDemo then
+    DemoProj;   // AI & Lập trình › Dự án ít dùng: bảng mẫu
   v := EnvUtf8('TCK_APPPAGE');
   if v <> '' then
     AppNav.ActivePage := AppNav.PageAt(EnsureRange(StrToIntDef(v, 0), 0, AppNav.Count - 1));

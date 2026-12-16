@@ -40,6 +40,8 @@ TR	Bộ nhớ đệm Windows Update	Cân nhắc	cần quyền quản trị; Wind
 TR	Kho thành phần WinSxS	Cân nhắc	chạy `DISM /StartComponentCleanup` – cách Microsoft khuyên dùng, **không xoá tay** WinSxS
 TR	Windows.old	Chuyên gia	xoá thì **không quay lại** bản Windows trước được
 TR	Thùng rác	Cân nhắc	dọn là xoá hẳn
+TR	Tải về dở dang (thư mục Tải về)	An toàn	`.crdownload`, `.part`… cũ hơn 2 ngày
+TR	Bộ cài cũ trong thư mục Tải về	Cân nhắc	`.msi`, `setup*.exe`, `.dmg`, `.deb`, `.iso`… cũ hơn 30 ngày – **không chọn sẵn**, vào cách ly
 /T
 H2	5-dung-lượng	5. Dung lượng
 P	Thẻ này **không xoá gì** – giúp ổ C rộng hơn bằng cách **chuyển** hoặc **nén** dữ liệu.
@@ -63,6 +65,7 @@ LI	tCleanKit **không tự xoá model** bạn đang dùng. Model không dùng n�
 LI	Nút cuối thanh (biểu tượng mở ra ngoài): tìm **tệp trùng bất kỳ** (bộ dữ liệu, ảnh, video, bộ cài…) trong kho đang chọn – hoặc thư mục người dùng – bằng **tFolderAudit** (so nội dung, xem từng nhóm rồi mới xử lý).
 P	**Rác AI** an toàn để dọn (nhóm Rác AI ở thẻ Dọn tuỳ chọn): blob **mồ côi** của Ollama (không model nào trỏ tới) và tệp tải dở, tệp `.incomplete` của Hugging Face, bộ nhớ đệm pip / uv / conda. Checkpoint PyTorch Hub, model Whisper đã tải = **Cân nhắc** (xoá thì lần sau tải lại).
 P	**Bộ nhớ đệm AI & lập trình** – trang thứ hai: npm, Yarn, pnpm, Gradle, NuGet, Go, Cargo, JetBrains, Docker (image không dùng, build cache), Xcode DerivedData, **ổ ảo WSL / Docker Desktop phình to** (chỉ báo – cách thu gọn xem mục 4 thẻ Dọn tuỳ chọn). Bấm **Chọn & dọn ở thẻ Dọn tuỳ chọn** để tích mục cần dọn.
+P	**Dự án ít dùng** – trang thứ ba: bấm **QUÉT THƯ MỤC…**, chọn thư mục chứa mã nguồn (VD `Documents`, `D:\Projects`). tCleanKit tìm **thư mục dựng lại được** của từng dự án – `node_modules`, `.next`, `.venv`, `__pycache__`, `target` (Rust / Maven), `build` / `.gradle`, `obj` / `bin` (.NET), `Pods`, `vendor`, `.terraform`… – **chỉ khi có tệp dự án bên cạnh** (`package.json`, `Cargo.toml`, `pom.xml`, `*.csproj`, `pyvenv.cfg`…), nên thư mục trùng tên nhưng không thuộc dự án không bị nhận nhầm. Cột **Sửa lần cuối** là lần sửa gần nhất của tệp trong dự án (không tính các thư mục trên); dự án không sửa hơn 90 ngày ghi *ít dùng* và được tích sẵn. **Dọn mục đã chọn** chuyển các thư mục đó vào **cách ly** (hoàn tác ở Lịch sử & cách ly) – **mã nguồn không bị đụng tới**; làm lại dự án thì chạy lệnh cài / dựng như thường (`npm install`, `pip install -r requirements.txt`, `cargo build`…). Quét chỉ đọc, không đi theo liên kết; bỏ qua `.git`, AppData, `~/Library`, bộ nhớ đệm dùng chung (đã có ở trang thứ hai). Bộ quy tắc dùng chung với bản web (*Quét thư mục*).
 H2	7-dữ-liệu-ứng-dụng--zalo	7. Dữ liệu ứng dụng & Zalo
 P	Thẻ có 3 trang: **Dung lượng ứng dụng** · **Zalo** · **Rác ứng dụng**.
 P	**Dung lượng ứng dụng** – tCleanKit **tự tìm** ứng dụng đang chiếm nhiều chỗ (tự đo lần đầu mở thẻ, chỉ đọc, không xoá gì):

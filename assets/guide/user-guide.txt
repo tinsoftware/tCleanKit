@@ -39,6 +39,8 @@ TR	Windows Update cache	Review	needs admin; Windows downloads again when needed
 TR	Component store (WinSxS)	Review	runs `DISM /StartComponentCleanup` – the Microsoft-recommended way; **never delete WinSxS by hand**
 TR	Windows.old	Expert	you can no longer roll back to the previous Windows
 TR	Recycle Bin	Review	emptying is permanent
+TR	Unfinished downloads (Downloads folder)	Safe	`.crdownload`, `.part`… older than 2 days
+TR	Old installers in Downloads	Review	`.msi`, `setup*.exe`, `.dmg`, `.deb`, `.iso`… older than 30 days – **not pre-selected**, goes to quarantine
 /T
 H2	5-storage	5. Storage
 P	This tab **deletes nothing** – it frees drive C by **moving** or **compressing** data.
@@ -62,6 +64,7 @@ LI	tCleanKit **never deletes a model** you use. Remove unused models in the app 
 LI	The last button on the bar (open-external icon): find **any duplicate files** (datasets, images, videos, installers…) in the selected store – or your user folder – with **tFolderAudit** (by content; review each group before acting).
 P	**AI junk** safe to clean (AI junk group in Custom clean): **orphaned** Ollama blobs (no model points to them) and partial downloads, Hugging Face `.incomplete` files, pip / uv / conda caches. PyTorch Hub checkpoints and downloaded Whisper models are **Review**.
 P	**AI & developer caches** – second page: npm, Yarn, pnpm, Gradle, NuGet, Go, Cargo, JetBrains, Docker (dangling images, build cache), Xcode DerivedData, **grown WSL / Docker Desktop virtual disks** (report only – how to compact them is in the Custom clean panel). **Pick & clean in Custom clean** jumps to the rule list.
+P	**Unused projects** – third page: press **SCAN FOLDER…** and pick the folder with your source code (e.g. `Documents`, `D:\Projects`). tCleanKit finds each project's **rebuildable folders** – `node_modules`, `.next`, `.venv`, `__pycache__`, `target` (Rust / Maven), `build` / `.gradle`, `obj` / `bin` (.NET), `Pods`, `vendor`, `.terraform`… – **only when the project file sits next to them** (`package.json`, `Cargo.toml`, `pom.xml`, `*.csproj`, `pyvenv.cfg`…), so same-named folders outside a project are never matched. **Last modified** is the newest file in the project (not counting those folders); projects untouched for over 90 days say *unused* and are pre-ticked. **Clean selected** moves those folders to **quarantine** (undo in History & quarantine) – **source code is never touched**; when you work on the project again, run its usual install / build command (`npm install`, `pip install -r requirements.txt`, `cargo build`…). The scan is read-only and never follows links; `.git`, AppData, `~/Library` and shared caches (on the second page) are skipped. The rule set is shared with the web version (*Scan a folder*).
 H2	7-app-data--zalo	7. App data & Zalo
 P	The tab has 3 pages: **App storage** · **Zalo** · **App junk**.
 P	**App storage** – tCleanKit **finds** the apps taking the most space (measured on first visit, read-only, nothing is deleted):

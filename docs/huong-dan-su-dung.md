@@ -119,6 +119,8 @@ Một vài mục tiêu biểu:
 | Kho thành phần WinSxS | Cân nhắc | chạy `DISM /StartComponentCleanup` – cách Microsoft khuyên dùng, **không xoá tay** WinSxS |
 | Windows.old | Chuyên gia | xoá thì **không quay lại** bản Windows trước được |
 | Thùng rác | Cân nhắc | dọn là xoá hẳn |
+| Tải về dở dang (thư mục Tải về) | An toàn | `.crdownload`, `.part`… cũ hơn 2 ngày |
+| Bộ cài cũ trong thư mục Tải về | Cân nhắc | `.msi`, `setup*.exe`, `.dmg`, `.deb`, `.iso`… cũ hơn 30 ngày – **không chọn sẵn**, vào cách ly |
 
 ## 5. Dung lượng
 
@@ -176,6 +178,16 @@ tệp `.incomplete` của Hugging Face, bộ nhớ đệm pip / uv / conda. Chec
 **Bộ nhớ đệm AI & lập trình** – trang thứ hai: npm, Yarn, pnpm, Gradle, NuGet, Go, Cargo, JetBrains, Docker (image không dùng,
 build cache), Xcode DerivedData, **ổ ảo WSL / Docker Desktop phình to** (chỉ báo – cách thu gọn xem mục 4 thẻ Dọn tuỳ chọn). Bấm
 **Chọn & dọn ở thẻ Dọn tuỳ chọn** để tích mục cần dọn.
+
+**Dự án ít dùng** – trang thứ ba: bấm **QUÉT THƯ MỤC…**, chọn thư mục chứa mã nguồn (VD `Documents`, `D:\Projects`). tCleanKit
+tìm **thư mục dựng lại được** của từng dự án – `node_modules`, `.next`, `.venv`, `__pycache__`, `target` (Rust / Maven), `build` /
+`.gradle`, `obj` / `bin` (.NET), `Pods`, `vendor`, `.terraform`… – **chỉ khi có tệp dự án bên cạnh** (`package.json`, `Cargo.toml`,
+`pom.xml`, `*.csproj`, `pyvenv.cfg`…), nên thư mục trùng tên nhưng không thuộc dự án không bị nhận nhầm. Cột **Sửa lần cuối** là
+lần sửa gần nhất của tệp trong dự án (không tính các thư mục trên); dự án không sửa hơn 90 ngày ghi *ít dùng* và được tích sẵn.
+**Dọn mục đã chọn** chuyển các thư mục đó vào **cách ly** (hoàn tác ở Lịch sử & cách ly) – **mã nguồn không bị đụng tới**; làm lại dự
+án thì chạy lệnh cài / dựng như thường (`npm install`, `pip install -r requirements.txt`, `cargo build`…). Quét chỉ đọc, không đi
+theo liên kết; bỏ qua `.git`, AppData, `~/Library`, bộ nhớ đệm dùng chung (đã có ở trang thứ hai). Bộ quy tắc dùng chung với bản web
+(*Quét thư mục*).
 
 ## 7. Dữ liệu ứng dụng & Zalo
 

@@ -198,6 +198,11 @@ begin
     Group := _('Phần mềm');
     Name := _('Tệp còn sót sau khi gỡ phần mềm');
   end
+  else if Id = DEVJUNK_RULE then
+  begin
+    Group := _('Lập trình');
+    Name := _('Thư mục dựng lại được của dự án');
+  end
   else
   begin
     Group := '';

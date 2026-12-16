@@ -119,6 +119,8 @@ running OS are shown.
 | Component store (WinSxS) | Review | runs `DISM /StartComponentCleanup` – the Microsoft-recommended way; **never delete WinSxS by hand** |
 | Windows.old | Expert | you can no longer roll back to the previous Windows |
 | Recycle Bin | Review | emptying is permanent |
+| Unfinished downloads (Downloads folder) | Safe | `.crdownload`, `.part`… older than 2 days |
+| Old installers in Downloads | Review | `.msi`, `setup*.exe`, `.dmg`, `.deb`, `.iso`… older than 30 days – **not pre-selected**, goes to quarantine |
 
 ## 5. Storage
 
@@ -176,6 +178,16 @@ Hugging Face `.incomplete` files, pip / uv / conda caches. PyTorch Hub checkpoin
 **AI & developer caches** – second page: npm, Yarn, pnpm, Gradle, NuGet, Go, Cargo, JetBrains, Docker (dangling images, build
 cache), Xcode DerivedData, **grown WSL / Docker Desktop virtual disks** (report only – how to compact them is in the Custom clean
 panel). **Pick & clean in Custom clean** jumps to the rule list.
+
+**Unused projects** – third page: press **SCAN FOLDER…** and pick the folder with your source code (e.g. `Documents`, `D:\Projects`).
+tCleanKit finds each project's **rebuildable folders** – `node_modules`, `.next`, `.venv`, `__pycache__`, `target` (Rust / Maven),
+`build` / `.gradle`, `obj` / `bin` (.NET), `Pods`, `vendor`, `.terraform`… – **only when the project file sits next to them**
+(`package.json`, `Cargo.toml`, `pom.xml`, `*.csproj`, `pyvenv.cfg`…), so same-named folders outside a project are never matched.
+**Last modified** is the newest file in the project (not counting those folders); projects untouched for over 90 days say *unused*
+and are pre-ticked. **Clean selected** moves those folders to **quarantine** (undo in History & quarantine) – **source code is never
+touched**; when you work on the project again, run its usual install / build command (`npm install`, `pip install -r
+requirements.txt`, `cargo build`…). The scan is read-only and never follows links; `.git`, AppData, `~/Library` and shared caches
+(on the second page) are skipped. The rule set is shared with the web version (*Scan a folder*).
 
 ## 7. App data & Zalo
 

@@ -15,7 +15,7 @@ implementation
 uses
   Classes, SysUtils, StrUtils, Math, fpjson, tck_brand, tck_sys, tck_i18n, tck_rules, tck_scan, tck_model, tck_clean,
   tck_jobs, tck_zalo, tck_ai, tck_soft, tck_sched, tck_mcp, tck_update, tck_license, tck_pro, tkit_link, tck_kitlink, tck_mcpclients,
-  tck_relocate, tck_compact, tck_appsize, tck_installed, tck_sysapps, tck_report;
+  tck_relocate, tck_compact, tck_appsize, tck_installed, tck_sysapps, tck_report, tck_projscan;
 
 function HasOpt(const Name: string): Boolean;
 var
@@ -38,13 +38,13 @@ begin
 end;
 
 const
-  CLI_OPTS: array[0..49] of string = ('--scan', '--clean', '--auto', '--rules', '--explain', '--history', '--undo',
+  CLI_OPTS: array[0..50] of string = ('--scan', '--clean', '--auto', '--rules', '--explain', '--history', '--undo',
     '--purge', '--quarantine', '--disk', '--zalo', '--move-zalo', '--unmove-zalo', '--ai', '--ai-dups', '--ai-dedup',
     '--outdated', '--upgrade', '--schedule', '--mcp', '--mcp-config', '--capabilities', '--find-app', '--version',
     '--help', '-h', '--check-update', '--license', '--machine-id', '--activate', '--deactivate', '--rules-json',
     '--update-rules', '--paths', '--mcp-clients', '--mcp-install', '--mcp-uninstall', '--relocate', '--move',
     '--move-back', '--compact', '--uncompact', '--compact-info', '--compact-os', '--apps', '--installed', '--leftovers',
-    '--system-apps', '--startup-apps', '--report');   {noi18n}
+    '--system-apps', '--startup-apps', '--report', '--projects');   {noi18n}
 
 function IsCliMode: Boolean;
 var
@@ -81,6 +81,7 @@ begin
   WriteLn('  --startup-apps                                     ' + _('ứng dụng khởi động cùng máy (chỉ xem)'));  {noi18n}
   WriteLn(_('Dung lượng:'));
   WriteLn('  --apps [--min <MB>]                                ' + _('ứng dụng chiếm nhiều chỗ (danh mục + tự phát hiện), cách giảm dung lượng'));  {noi18n}
+  WriteLn('  --projects <thư mục> [--days <N>]                  ' + _('dự án lập trình: thư mục dựng lại được (node_modules, .venv…), dự án ít dùng – chỉ xem'));  {noi18n}
   WriteLn('  --relocate                                         ' + _('dữ liệu ứng dụng chuyển sang ổ khác được (kho model AI, SDK…) và nơi đang ở'));  {noi18n}
   WriteLn('  --move <mã> --to <thư mục ổ khác> --yes            ' + _('chuyển sang ổ khác, để liên kết thư mục ở chỗ cũ'));  {noi18n}
   WriteLn('  --move-back <mã> --yes                             ' + _('đưa về chỗ cũ'));  {noi18n}
@@ -485,6 +486,40 @@ begin
     if u.Tip <> '' then
       WriteLn('    ' + u.Tip);
   end;
+  Result := 0;
+end;
+
+function CmdProjects: Integer;
+var
+  root: string;
+  pr: TProjects;
+  i, j: Integer;
+  tot, stale: Int64;
+  rules: TDevRules;
+begin
+  root := OptVal('--projects');
+  if (root = '') or not DirectoryExists(root) then
+  begin
+    WriteLn(StdErr, _('Cần thư mục: --projects <thư mục>'));
+    Exit(1);
+  end;
+  pr := ProjScan(root, StrToIntDef(OptVal('--days'), 0), nil, nil);
+  rules := DevRules;
+  tot := 0;
+  stale := 0;
+  for i := 0 to High(pr) do
+  begin
+    WriteLn(Format('%s%-50s %10s  %s  %s', [IfThen(pr[i].Stale, '* ', '  '), pr[i].Root, HumanBytes(pr[i].Bytes),   {noi18n}
+      IfThen(pr[i].Last > 0, FormatDateTime('yyyy-mm-dd', pr[i].Last), '–'), pr[i].Types]));   {noi18n}
+    for j := 0 to High(pr[i].Arts) do
+      WriteLn(Format('      %-44s %10s  %s', [ExtractFileName(pr[i].Arts[j].Path), HumanBytes(pr[i].Arts[j].Bytes),   {noi18n}
+        DevRuleName(rules[pr[i].Arts[j].Rule])]));
+    Inc(tot, pr[i].Bytes);
+    if pr[i].Stale then
+      Inc(stale, pr[i].Bytes);
+  end;
+  WriteLn(Format(_('%d dự án · thư mục dựng lại được %s · trong dự án ít dùng (*) %s. Dọn: thẻ AI & Lập trình › Dự án ít dùng.'),
+    [Length(pr), HumanBytes(tot), HumanBytes(stale)]));
   Result := 0;
 end;
 
@@ -1138,6 +1173,8 @@ begin
     Result := CmdRelocate
   else if HasOpt('--apps') then
     Result := CmdApps
+  else if HasOpt('--projects') then
+    Result := CmdProjects
   else if HasOpt('--installed') then
     Result := CmdInstalled
   else if HasOpt('--leftovers') then

@@ -43,6 +43,7 @@ type
 const
   { quy tắc nội bộ (không nằm trong rules.json, không hiện ở Chi tiết): tệp còn sót sau khi gỡ phần mềm – mức Cân nhắc }
   LEFTOVER_RULE = 'tck.leftovers';   {noi18n}
+  DEVJUNK_RULE = 'tck.devjunk';   {noi18n}
 
 var
   Rules: TRuleArray;
@@ -199,6 +200,19 @@ begin
     r.NameEn := 'Leftovers after uninstall';   {noi18n}
     r.DescVi := 'Thư mục / tệp của phần mềm đã gỡ, do người dùng chọn ở Phần mềm › Đã cài đặt.';   {noi18n}
     r.DescEn := 'Folders / files of an uninstalled program, picked by the user in Software › Installed.';   {noi18n}
+    r.Recurse := True;
+    r.Risk := 1;
+    r.Kind := rkFiles;
+    r.KillBase := True;
+    nr[High(nr)] := r;
+    SetLength(nr, Length(nr) + 1);
+    r := Default(TRule);
+    r.Id := DEVJUNK_RULE;
+    r.Group := 'internal';   {noi18n}
+    r.NameVi := 'Thư mục dựng lại được của dự án';   {noi18n}
+    r.NameEn := 'Rebuildable project folders';   {noi18n}
+    r.DescVi := 'node_modules, .venv, target, build… của dự án lập trình, do người dùng chọn ở AI & Lập trình › Dự án ít dùng.';   {noi18n}
+    r.DescEn := 'node_modules, .venv, target, build… of coding projects, picked by the user in AI & Developer › Unused projects.';   {noi18n}
     r.Recurse := True;
     r.Risk := 1;
     r.Kind := rkFiles;

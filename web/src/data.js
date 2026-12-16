@@ -1,7 +1,7 @@
 // TỰ SINH – node scripts/sync-data.mjs từ ../data/rules.json + ../data/sysapps.json (dùng chung với bản máy tính). Đừng sửa tay.
 export const DATA = {
- "rulesVersion": 1,
- "rulesDate": "2026-12-15",
+ "rulesVersion": 2,
+ "rulesDate": "2026-12-16",
  "groups": [
   {
    "id": "system",
@@ -450,6 +450,52 @@ export const DATA = {
     "~/Library/Caches"
    ],
    "minAge": 2,
+   "risk": 1
+  },
+  {
+   "slug": "dl-partial",
+   "id": "dl.partial",
+   "group": "system",
+   "os": [
+    "win",
+    "linux",
+    "mac"
+   ],
+   "vi": "Tải về dở dang (thư mục Tải về)",
+   "en": "Unfinished downloads (Downloads folder)",
+   "dvi": "Tệp trình duyệt / trình tải về chưa tải xong (.crdownload, .part, .partial…) trong thư mục Tải về, cũ hơn 2 ngày – không còn tải tiếp được.",
+   "den": "Files a browser / download manager never finished (.crdownload, .part, .partial…) in the Downloads folder, older than 2 days – they can no longer resume.",
+   "how_vi": "Mở thư mục Tải về, sắp xếp theo Loại, xoá các tệp .crdownload / .part (đóng trình duyệt trước, hoặc kiểm tra không còn tải).",
+   "how_en": "Open Downloads, sort by Type, delete the .crdownload / .part files (close the browser first, or check nothing is still downloading).",
+   "paths": [
+    "%USERPROFILE%\\Downloads",
+    "~/Downloads"
+   ],
+   "mask": "*.crdownload;*.part;*.partial;*.download;*.opdownload;*.!ut;*.!qb;*.aria2",
+   "minAge": 2,
+   "risk": 0
+  },
+  {
+   "slug": "dl-installers",
+   "id": "dl.installers",
+   "group": "system",
+   "os": [
+    "win",
+    "linux",
+    "mac"
+   ],
+   "vi": "Bộ cài cũ trong thư mục Tải về",
+   "en": "Old installers in Downloads",
+   "dvi": "Bộ cài & ảnh đĩa (.msi, .msix, setup*.exe, .dmg, .pkg, .deb, .rpm, .apk, .AppImage, .iso…) trong thư mục Tải về, cũ hơn 30 ngày. Phần mềm đã cài xong thì bộ cài thường không cần nữa – vào cách ly, hoàn tác được. Không chọn sẵn: giữ lại bộ cài khó tìm, bản cũ cần dùng.",
+   "den": "Installers & disk images (.msi, .msix, setup*.exe, .dmg, .pkg, .deb, .rpm, .apk, .AppImage, .iso…) in the Downloads folder, older than 30 days. Once installed, the installer is rarely needed – goes to quarantine, can be undone. Not selected by default: keep hard-to-find or old versions you rely on.",
+   "how_vi": "Mở thư mục Tải về, sắp xếp theo Loại / Ngày sửa, xoá bộ cài đã dùng xong – cần lại thì tải bản mới từ trang chính thức.",
+   "how_en": "Open Downloads, sort by Type / Date modified and delete installers you no longer need – download the latest from the official site when you need it again.",
+   "paths": [
+    "%USERPROFILE%\\Downloads",
+    "~/Downloads"
+   ],
+   "mask": "*.msi;*.msix;*.msixbundle;*.appx;*.appxbundle;*.dmg;*.pkg;*.deb;*.rpm;*.apk;*.xapk;*.appimage;*.AppImage;*.iso;*setup*.exe;*Setup*.exe;*install*.exe;*Install*.exe;*redist*.exe;*_x64*.exe;*-x64*.exe;*win64*.exe;*amd64*.exe",
+   "minAge": 30,
    "risk": 1
   },
   {

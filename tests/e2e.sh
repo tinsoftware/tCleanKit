@@ -177,4 +177,15 @@ else
   echo '  (bỏ qua – không có /dev/shm khác phân vùng)'
 fi
 
+echo '== AI & Lập trình › Dự án ít dùng (--projects: cần tệp dự án bên cạnh, dự án cũ đánh dấu *)'
+P=$T/proj; mkdir -p "$P/old/node_modules/a" "$P/new/.venv" "$P/loose/node_modules" "$P/rs/target"
+echo '{}' > "$P/old/package.json"; head -c 20000 /dev/zero > "$P/old/node_modules/a/x.js"; touch -d '2020-01-01' "$P/old/package.json"
+echo x > "$P/new/main.py"; echo 'home=/usr' > "$P/new/.venv/pyvenv.cfg"; echo z > "$P/loose/node_modules/z"
+echo '[package]' > "$P/rs/Cargo.toml"; echo b > "$P/rs/target/b"
+"$CLI" --lang vi --projects "$P" > "$T/proj.txt" || fail '--projects lỗi'
+grep -q "^\* $P/old " "$T/proj.txt" || fail '--projects không đánh dấu dự án ít dùng'
+grep -q "$P/new " "$T/proj.txt" && grep -q "$P/rs " "$T/proj.txt" || fail '--projects thiếu .venv / target'
+grep -q "$P/loose" "$T/proj.txt" && fail '--projects nhận node_modules không có package.json'
+[ -d "$P/old/node_modules" ] || fail '--projects không được xoá gì'
+
 echo "OK – mọi bước chạy đúng"

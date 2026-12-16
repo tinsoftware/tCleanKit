@@ -43,3 +43,7 @@ của họ; tránh từ hù doạ ("lỗi", "nguy hiểm", "rác độc hại") 
 | trợ lý AI · máy chủ MCP | AI assistant · MCP server | |
 | mã xác nhận | confirmation code | 6 số, 10 phút, một lần |
 | cần quyền quản trị | needs admin rights | Windows "Run as administrator", Linux `sudo` |
+| dự án ít dùng | unused projects | AI & Lập trình › trang thứ ba; dự án không sửa hơn 90 ngày |
+| thư mục dựng lại được | rebuildable folder | node_modules, .venv, target, build… – tải / dựng lại được |
+| tải về dở dang | unfinished downloads | .crdownload, .part |
+| bộ cài | installer | .msi, setup.exe, .dmg, .deb |

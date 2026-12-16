@@ -2,78 +2,28 @@
 // Đầu vào: danh sách tệp { p: đường dẫn tương đối "a/b/c.txt", s: byte, m: ngày sửa (ms) }. CHỈ ĐỌC – chỉ phân loại, không xoá.
 // Khác tFolderAudit web (dung lượng, tệp lớn, tệp trùng): ở đây nhận diện RÁC theo quy tắc – thư mục dựng lại được của dự án
 // lập trình (cần tệp đánh dấu bên cạnh, VD node_modules cạnh package.json), dự án lâu không đụng tới, bộ cài cũ, tải dở, tệp nén đã
-// giải nén, tệp rác hệ thống, kết xuất khi lỗi, nhật ký lớn. Khi bản máy tính làm "Dự án ít dùng / Tệp cài đặt cũ" (Đợt 2) thì đưa bộ
-// quy tắc này sang data/*.json để dùng chung.
+// giải nén, tệp rác hệ thống, kết xuất khi lỗi, nhật ký lớn. Bộ quy tắc thư mục dự án ở data/devjunk.json (dùng chung bản máy tính –
+// AI & Lập trình › Dự án ít dùng; sync-data.mjs → junk-data.js).
+
+import { JUNK } from './junk-data.js';
 
 const DAY = 86400000;
-const has = (set, ...names) => names.some((n) => set.has(n));
 const hasExt = (set, ...exts) => [...set].some((n) => exts.some((e) => n.toLowerCase().endsWith(e)));
-const GRADLE = (s) => has(s, 'build.gradle', 'build.gradle.kts', 'settings.gradle', 'settings.gradle.kts');
-const DOTNET = (s) => hasExt(s, '.csproj', '.fsproj', '.vbproj');
-const NODE = (s) => has(s, 'package.json');
+
+/** mark trong data/devjunk.json: {} = luôn đúng; parent = tên phải có trong thư mục cha; parentExt = đuôi tệp trong thư mục cha;
+ *  self = tên phải có bên trong chính thư mục đó (các điều kiện là HOẶC) */
+const markFn = (m) => {
+  const keys = ['parent', 'parentExt', 'self'].filter((k) => m[k] && m[k].length);
+  if (!keys.length) return () => true;
+  return (p, s) => (m.parent || []).some((n) => p.has(n)) || (m.parentExt && m.parentExt.length > 0 && hasExt(p, ...m.parentExt))
+    || (m.self || []).some((n) => s.has(n));
+};
 
 /**
- * Thư mục dựng lại được. names: tên thư mục; mark(parent, self): tên trong thư mục cha / trong chính nó (Set) → đúng là của dự án.
+ * Thư mục dựng lại được (data/devjunk.json). names: tên thư mục; mark(parent, self): tên trong thư mục cha / trong chính nó (Set) → đúng là của dự án.
  * risk 0 = An toàn (bộ nhớ đệm, tự tạo lại) · 1 = Cân nhắc (phải tải / dựng lại, mất thời gian).
  */
-export const DIR_RULES = [
-  { id: 'node_modules', names: ['node_modules'], mark: NODE, risk: 1, type: 'Node.js',
-    vi: 'Thư viện Node.js (node_modules)', en: 'Node.js packages (node_modules)',
-    how_vi: 'Xoá thư mục node_modules; khi làm lại dự án chạy npm install (hoặc yarn / pnpm install) để tải lại.',
-    how_en: 'Delete node_modules; run npm install (or yarn / pnpm install) to download it again when you work on the project.' },
-  { id: 'js-build-cache', names: ['.next', '.nuxt', '.svelte-kit', '.angular', '.parcel-cache', '.turbo', '.vite', '.astro', '.docusaurus'], mark: NODE, risk: 0, type: 'Node.js',
-    vi: 'Bộ nhớ đệm dựng web (.next, .nuxt, .turbo…)', en: 'Web build cache (.next, .nuxt, .turbo…)',
-    how_vi: 'Xoá được – lần chạy dev / build sau tự tạo lại.', how_en: 'Safe to delete – the next dev / build run recreates it.' },
-  { id: 'rust-target', names: ['target'], mark: (p) => has(p, 'Cargo.toml'), risk: 1, type: 'Rust',
-    vi: 'Kết quả dựng Rust (target)', en: 'Rust build output (target)', cmd: 'cargo clean',
-    how_vi: 'Trong thư mục dự án chạy cargo clean.', how_en: 'Run cargo clean in the project folder.' },
-  { id: 'maven-target', names: ['target'], mark: (p) => has(p, 'pom.xml'), risk: 1, type: 'Maven',
-    vi: 'Kết quả dựng Maven (target)', en: 'Maven build output (target)', cmd: 'mvn clean',
-    how_vi: 'Trong thư mục dự án chạy mvn clean.', how_en: 'Run mvn clean in the project folder.' },
-  { id: 'gradle-build', names: ['build', '.gradle', '.cxx', '.externalNativeBuild'], mark: GRADLE, risk: 1, type: 'Gradle / Android',
-    vi: 'Kết quả dựng Gradle / Android (build, .gradle)', en: 'Gradle / Android build output (build, .gradle)', cmd: 'gradlew clean',
-    how_vi: 'Trong thư mục dự án chạy gradlew clean (hoặc Build › Clean Project trong Android Studio).', how_en: 'Run gradlew clean in the project folder (or Build › Clean Project in Android Studio).' },
-  { id: 'flutter-build', names: ['build', '.dart_tool'], mark: (p) => has(p, 'pubspec.yaml'), risk: 0, type: 'Flutter / Dart',
-    vi: 'Kết quả dựng Flutter (build, .dart_tool)', en: 'Flutter build output (build, .dart_tool)', cmd: 'flutter clean',
-    how_vi: 'Trong thư mục dự án chạy flutter clean.', how_en: 'Run flutter clean in the project folder.' },
-  { id: 'dotnet-obj', names: ['obj'], mark: DOTNET, risk: 0, type: '.NET',
-    vi: 'Tệp trung gian .NET (obj)', en: '.NET intermediate files (obj)', cmd: 'dotnet clean',
-    how_vi: 'Xoá được – lần dựng sau tự tạo lại (dotnet clean, hoặc Build › Clean Solution trong Visual Studio).', how_en: 'Safe to delete – the next build recreates it (dotnet clean, or Build › Clean Solution in Visual Studio).' },
-  { id: 'dotnet-bin', names: ['bin'], mark: DOTNET, risk: 1, type: '.NET',
-    vi: 'Kết quả dựng .NET (bin)', en: '.NET build output (bin)', cmd: 'dotnet clean',
-    how_vi: 'Chương trình đã dựng – xoá thì phải dựng lại (dotnet build). Giữ lại nếu đang dùng bản trong bin.', how_en: 'Built program – rebuild with dotnet build after deleting. Keep it if you run the copy in bin.' },
-  { id: 'py-cache', names: ['__pycache__', '.pytest_cache', '.mypy_cache', '.ruff_cache', '.hypothesis'], mark: () => true, risk: 0, type: 'Python',
-    vi: 'Bộ nhớ đệm Python (__pycache__, .pytest_cache…)', en: 'Python caches (__pycache__, .pytest_cache…)',
-    how_vi: 'Xoá được – Python và công cụ kiểm thử tự tạo lại.', how_en: 'Safe to delete – Python and test tools recreate them.' },
-  { id: 'py-venv', names: ['.venv', 'venv', 'env', '.env'], mark: (p, s) => has(s, 'pyvenv.cfg'), risk: 1, type: 'Python',
-    vi: 'Môi trường ảo Python (.venv)', en: 'Python virtual environment (.venv)',
-    how_vi: 'Xoá thư mục; tạo lại bằng python -m venv .venv rồi pip install -r requirements.txt.', how_en: 'Delete the folder; recreate with python -m venv .venv and pip install -r requirements.txt.' },
-  { id: 'py-tox', names: ['.tox', '.nox'], mark: (p) => has(p, 'tox.ini', 'noxfile.py', 'pyproject.toml', 'setup.cfg'), risk: 0, type: 'Python',
-    vi: 'Môi trường kiểm thử tox / nox', en: 'tox / nox test environments',
-    how_vi: 'Xoá được – tox / nox tự tạo lại.', how_en: 'Safe to delete – tox / nox recreate them.' },
-  { id: 'cocoapods', names: ['Pods'], mark: (p) => has(p, 'Podfile'), risk: 1, type: 'iOS / CocoaPods',
-    vi: 'Thư viện CocoaPods (Pods)', en: 'CocoaPods libraries (Pods)', cmd: 'pod install',
-    how_vi: 'Xoá thư mục Pods; chạy pod install để tải lại.', how_en: 'Delete Pods; run pod install to download them again.' },
-  { id: 'xcode-derived', names: ['DerivedData'], mark: () => true, risk: 0, type: 'Xcode',
-    vi: 'Dữ liệu dựng Xcode (DerivedData)', en: 'Xcode build data (DerivedData)',
-    how_vi: 'Xoá được – Xcode tự tạo lại (Product › Clean Build Folder).', how_en: 'Safe to delete – Xcode recreates it (Product › Clean Build Folder).' },
-  { id: 'php-vendor', names: ['vendor'], mark: (p) => has(p, 'composer.json'), risk: 1, type: 'PHP / Composer',
-    vi: 'Thư viện Composer (vendor)', en: 'Composer packages (vendor)', cmd: 'composer install',
-    how_vi: 'Xoá thư mục vendor; chạy composer install để tải lại.', how_en: 'Delete vendor; run composer install to download it again.' },
-  { id: 'terraform', names: ['.terraform'], mark: (p) => hasExt(p, '.tf'), risk: 1, type: 'Terraform',
-    vi: 'Provider Terraform (.terraform)', en: 'Terraform providers (.terraform)', cmd: 'terraform init',
-    how_vi: 'Xoá thư mục; chạy terraform init để tải lại provider.', how_en: 'Delete the folder; run terraform init to download providers again.' },
-  { id: 'elixir-build', names: ['_build', 'deps'], mark: (p) => has(p, 'mix.exs'), risk: 1, type: 'Elixir',
-    vi: 'Kết quả dựng Elixir (_build, deps)', en: 'Elixir build output (_build, deps)', cmd: 'mix deps.get',
-    how_vi: 'Xoá được; chạy mix deps.get và mix compile để dựng lại.', how_en: 'Delete; run mix deps.get and mix compile to rebuild.' },
-  { id: 'haskell-stack', names: ['.stack-work', 'dist-newstyle'], mark: (p) => has(p, 'stack.yaml') || hasExt(p, '.cabal'), risk: 1, type: 'Haskell',
-    vi: 'Kết quả dựng Haskell (.stack-work)', en: 'Haskell build output (.stack-work)',
-    how_vi: 'Xoá được – stack / cabal build dựng lại.', how_en: 'Safe to delete – stack / cabal build rebuilds it.' },
-  { id: 'zig-cache', names: ['zig-cache', '.zig-cache', 'zig-out'], mark: (p) => has(p, 'build.zig'), risk: 0, type: 'Zig',
-    vi: 'Bộ nhớ đệm Zig', en: 'Zig cache', how_vi: 'Xoá được – zig build tạo lại.', how_en: 'Safe to delete – zig build recreates it.' },
-  { id: 'elm-stuff', names: ['elm-stuff'], mark: (p) => has(p, 'elm.json'), risk: 0, type: 'Elm',
-    vi: 'Bộ nhớ đệm Elm (elm-stuff)', en: 'Elm cache (elm-stuff)', how_vi: 'Xoá được – elm make tạo lại.', how_en: 'Safe to delete – elm make recreates it.' },
-];
+export const DIR_RULES = JUNK.dirs.map((r) => ({ ...r, mark: markFn(r.mark || {}) }));
 
 const INSTALL_EXT = ['msi', 'msix', 'msixbundle', 'appx', 'appxbundle', 'dmg', 'pkg', 'deb', 'rpm', 'apk', 'xapk', 'appimage', 'iso'];
 const ARCH_EXT = ['zip', 'rar', '7z', 'tar', 'tgz', 'tar.gz', 'tar.xz', 'tar.bz2'];
@@ -122,14 +72,14 @@ export const FILE_RULES = [
 ];
 
 /** Thư mục không bao giờ xét bên trong (không phải rác, chỉ tốn thời gian) */
-export const SKIP_DIRS = ['.git', '.hg', '.svn'];
+export const SKIP_DIRS = JUNK.skip;
 
 /**
  * Phân tích. files: [{p,s,m}] · opt: { now, staleDays (dự án ít dùng – mặc định 90), oldDays (bộ cài cũ – 30) }
  * → { files, bytes, artifacts:[{path,rule,bytes,files}], projects:[{root,types,bytes,last,stale,artifacts}], groups:[{rule,items,bytes}], safe, consider }
  */
 export function analyze(files, opt = {}) {
-  const now = opt.now || Date.now(), staleDays = opt.staleDays || 90;
+  const now = opt.now || Date.now(), staleDays = opt.staleDays || JUNK.staleDays || 90;
   // tên con trực tiếp của mỗi thư mục + tập thư mục
   const kids = new Map(), dirs = new Set(['']);
   const kidsOf = (d) => { let k = kids.get(d); if (!k) { k = new Set(); kids.set(d, k); } return k; };

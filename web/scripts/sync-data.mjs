@@ -1,5 +1,5 @@
 // Chép dữ liệu dùng chung với bản máy tính vào bản web: ../data/rules.json (bộ quy tắc dọn) + ../data/sysapps.json (ứng dụng Windows
-// cài sẵn) → src/data.js (chỉ các trường trang web cần). Chạy sau khi sửa data/*.json: node scripts/sync-data.mjs  (--check: chỉ so – CI)
+// cài sẵn) → src/data.js; ../data/devjunk.json → public/junk-data.js (chỉ các trường trang web cần). Chạy sau khi sửa data/*.json: node scripts/sync-data.mjs  (--check: chỉ so – CI)
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -19,13 +19,20 @@ const data = {
 };
 const out = '// TỰ SINH – node scripts/sync-data.mjs từ ../data/rules.json + ../data/sysapps.json (dùng chung với bản máy tính). Đừng sửa tay.\n' +
   'export const DATA = ' + JSON.stringify(data, null, 1) + ';\n';
-const file = join(ROOT, 'src', 'data.js');
+// ../data/devjunk.json (thư mục dựng lại được của dự án – Quét thư mục của web, AI & Lập trình › Dự án ít dùng của bản máy tính)
+// → public/junk-data.js (trình duyệt tải trực tiếp, cùng junk.js)
+const devjunk = JSON.parse(readFileSync(join(ROOT, '..', 'data', 'devjunk.json'), 'utf8'));
+const outJunk = '// TỰ SINH – node scripts/sync-data.mjs từ ../data/devjunk.json (dùng chung với bản máy tính). Đừng sửa tay.\n' +
+  'export const JUNK = ' + JSON.stringify(devjunk, null, 1) + ';\n';
+const files = [[join(ROOT, 'src', 'data.js'), out, 'web/src/data.js'], [join(ROOT, 'public', 'junk-data.js'), outJunk, 'web/public/junk-data.js']];
 if (process.argv.includes('--check')) {
-  let cur = '';
-  try { cur = readFileSync(file, 'utf8'); } catch { /* chưa có */ }
-  if (cur !== out) { console.error('web/src/data.js chưa khớp data/*.json – chạy: node web/scripts/sync-data.mjs'); process.exit(1); }
-  console.log('data.js OK');
+  for (const [file, txt, name] of files) {
+    let cur = '';
+    try { cur = readFileSync(file, 'utf8'); } catch { /* chưa có */ }
+    if (cur !== txt) { console.error(name + ' chưa khớp data/*.json – chạy: node web/scripts/sync-data.mjs'); process.exit(1); }
+  }
+  console.log('data.js, junk-data.js OK');
 } else {
-  writeFileSync(file, out);
-  console.log('ghi src/data.js:', data.rules.length, 'quy tắc,', data.apps.length, 'ứng dụng cài sẵn');
+  for (const [file, txt] of files) writeFileSync(file, txt);
+  console.log('ghi src/data.js:', data.rules.length, 'quy tắc,', data.apps.length, 'ứng dụng cài sẵn; public/junk-data.js:', devjunk.dirs.length, 'loại thư mục dự án');
 }
