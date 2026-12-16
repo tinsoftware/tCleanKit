@@ -195,6 +195,7 @@ footer{margin-top:48px;padding-top:14px;border-top:1px solid var(--line);color:v
 <li><strong>Hoàn tác</strong>: trả mọi tệp đang cách ly của lần dọn về <strong>đúng chỗ cũ</strong>. Tệp mới cùng tên đã có ở chỗ cũ thì không ghi đè.</li>
 <li><strong>Xả cách ly</strong>: xoá hẳn các tệp đang cách ly của lần dọn (lấy lại chỗ ngay, không hoàn tác được nữa). <strong>Xả mục quá hạn</strong>: xả mọi lần dọn cũ hơn số ngày giữ.</li>
 <li>Tệp <strong>xoá hẳn</strong> (mục An toàn) và <strong>lệnh dọn</strong> của hệ thống (DISM, journalctl, docker prune) không hoàn tác được.</li>
+<li><strong>Xuất báo cáo…</strong>: báo cáo <strong>lần dọn đang chọn</strong> hoặc <strong>mọi lần dọn</strong> – <strong>HTML</strong> (mở bằng trình duyệt, in ra PDF được: tổng đã dọn, từng lần dọn, từng mục dọn theo nhóm) hoặc <strong>CSV</strong> (mở bằng Excel). <strong>Tên đơn vị trên báo cáo…</strong> in tên công ty / phòng ban ở đầu báo cáo. <strong>Báo cáo sạch</strong> (Pro) bỏ tên, logo tCleanKit – như mọi app tKit; bản miễn phí vẫn xuất được, có ghi tCleanKit.</li>
 </ul>
 <h2 id="10-cài-đặt">10. Cài đặt</h2>
 <ul>
@@ -252,7 +253,7 @@ tCleanKit-cli --undo 20261215-093000</code></pre>
 <li><strong>Có cần tắt tCleanKit chạy nền?</strong> tCleanKit không chạy nền. Lịch tự động do hệ điều hành gọi bản dòng lệnh rồi thoát.</li>
 </ul>
 <h2 id="17-bản-quyền-pro">17. Bản quyền Pro</h2>
-<p>Miễn phí mãi mãi: quét &amp; dọn tay mọi nhóm rác (trừ nhóm Máy chủ), cách ly &amp; hoàn tác, Zalo, phần mềm cũ, MCP chỉ xem, bản dòng lệnh. <strong>Pro</strong> (dùng thử 30 ngày): lịch dọn tự động, gói máy chủ (RDS, IIS, SQL Server, WSUS, Exchange), gộp model AI trùng, cho trợ lý AI dọn &amp; hoàn tác, báo cáo dọn. Bản quyền tKit dùng chung giữa các app tinsoftware. Kích hoạt ở Cài đặt › Bản quyền &amp; cập nhật › <strong>Kích hoạt Pro…</strong> hoặc <code>tCleanKit-cli --activate &lt;mã&gt;</code>.</p>
+<p>Miễn phí mãi mãi: quét &amp; dọn tay mọi nhóm rác (trừ nhóm Máy chủ), cách ly &amp; hoàn tác, Zalo, phần mềm cũ, MCP chỉ xem, bản dòng lệnh. <strong>Pro</strong> (dùng thử 30 ngày): lịch dọn tự động, gói máy chủ (RDS, IIS, SQL Server, WSUS, Exchange), gộp model AI trùng, cho trợ lý AI dọn &amp; hoàn tác, báo cáo sạch (không ghi tên tCleanKit – mục 9). Bản quyền tKit dùng chung giữa các app tinsoftware. Kích hoạt ở Cài đặt › Bản quyền &amp; cập nhật › <strong>Kích hoạt Pro…</strong> hoặc <code>tCleanKit-cli --activate &lt;mã&gt;</code>.</p>
 <footer>Phát triển bởi <b><span class="tin">tin</span><span class="sw">software</span></b> ·
 <a href="https://tinsoftware.net" class="ext" target="_blank">tinsoftware.net</a> · tinsoftware89@gmail.com</footer>
 </main></div><button class="top" title="↑">↑</button>

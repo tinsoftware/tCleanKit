@@ -19,6 +19,7 @@ Cài đặt (cách dọn, số ngày cách ly, danh sách loại trừ, mục đ
 | `--paths <mã>` | Đường dẫn thật của quy tắc trên máy này |
 | `--history` | Lịch sử dọn |
 | `--undo <mã lần dọn>` | Trả các tệp đang cách ly về chỗ cũ |
+| `--report <tệp.html\|tệp.csv> [--run <mã>] [--org "<tên đơn vị>"] [--clean-report]` | Báo cáo các lần dọn (hoặc một lần dọn): HTML / CSV theo đuôi tệp; `--clean-report` = báo cáo sạch, không ghi tên tCleanKit (Pro) |
 | `--quarantine` | Các lần dọn còn tệp trong cách ly |
 | `--purge <mã lần dọn>` · `--purge expired` | Xả cách ly (xoá hẳn) một lần dọn · mọi lần đã quá hạn |
 | `--installed [--all]` | Phần mềm đã cài, dung lượng cài đặt, tổng (Linux: chỉ ứng dụng; `--all` cả thư viện / gói hệ thống) |

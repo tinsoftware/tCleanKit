@@ -14,7 +14,7 @@ uses
   Clipbrd, Math, StrUtils, tck_field, tck_ui, tck_combo, tck_menu, tck_subnav, tck_promo, tck_brand, tck_i18n, tck_sys,
   tck_rules, tck_scan, tck_clean, tck_model, tck_jobs, tck_zalo, tck_ai, tck_soft, tck_sched, tck_stage, tck_update,
   tck_guideform, tck_dialogs, tck_mcp, tck_license, tck_pro, tck_proform, tkit_link, tck_kitlink, tck_mcpclients,
-  tck_relocate, tck_compact, tck_drive, tck_appsize, tck_installed, tck_sysapps, SyncObjs;
+  tck_relocate, tck_compact, tck_drive, tck_appsize, tck_installed, tck_sysapps, tck_report, SyncObjs;
 
 type
   { Dung lượng › Nén: một dòng thư mục }
@@ -55,7 +55,8 @@ type
     Header: TTckHeader;
     HdrBar: TPanel;
     BtnUpd, BtnAdmin, BtnLang, BtnZoom, BtnHelp, BtnAbout, BtnSettings: TTckButton;
-    LangMenu, ZoomMenu: TTckPopup;
+    LangMenu, ZoomMenu, RepMenu: TTckPopup;
+    BtnReport: TTckButton;
     Pages: TPageControl;
     TabBar: TTabBar;
     TsClean, TsRules, TsStorage, TsAi, TsApps, TsSoft, TsHist, TsSettings: TTabSheet;
@@ -383,6 +384,8 @@ type
     procedure PurgeOldClick(Sender: TObject);
     procedure OpenLogClick(Sender: TObject);
     procedure OpenQuarClick(Sender: TObject);
+    procedure ReportClick(Sender: TObject);
+    procedure ReportPick(Sender: TObject);
     function SelRun: Integer;
     // nền chung
     function StartBg(AProc: TBgProc; Kind: Integer; const Msg: string): Boolean;
@@ -1375,6 +1378,8 @@ begin
   MkBtn(bar, _('Xả mục quá hạn'), 'eraser', bkLight, @PurgeOldClick);
   MkBtn(bar, _('Mở nhật ký'), 'file-text', bkLight, @OpenLogClick);
   MkBtn(bar, _('Thư mục cách ly'), 'folder-open', bkLight, @OpenQuarClick);
+  BtnReport := MkBtn(bar, _('Xuất báo cáo…'), 'file-down', bkLight, @ReportClick);
+  BtnReport.Hint := _('Báo cáo các lần dọn: HTML (mở bằng trình duyệt, in ra PDF được) hoặc CSV');
   LblHist := MkNote(TsHist, '');
   LblHist.Font.Color := ClrText;
   LblHist.BorderSpacing.Top := S(4);
@@ -4781,27 +4786,13 @@ begin
       r := Store.Runs[i];
       it := LvRuns.Items.Add;
       it.Caption := FormatDateTime('dd/mm/yyyy hh:nn', r.At);
-      if r.Source = 'auto' then   {noi18n}
-        it.SubItems.Add(_('tự động'))
-      else if r.Source = 'cli' then   {noi18n}
-        it.SubItems.Add(_('dòng lệnh'))
-      else if r.Source = 'mcp' then   {noi18n}
-        it.SubItems.Add(_('trợ lý AI'))
-      else
-        it.SubItems.Add(_('tay'));
+      it.SubItems.Add(RunSourceName(r));
       it.SubItems.Add(HumanBytes(r.Bytes));
       it.SubItems.Add(HumanBytes(r.Freed));
       it.SubItems.Add(IfThen(r.Undone or r.Purged, '–', HumanBytes(r.Quarantined)));
       it.SubItems.Add(IntToStr(r.Files));
       it.SubItems.Add(IntToStr(r.Failed));
-      if r.Undone then
-        it.SubItems.Add(_('đã hoàn tác'))
-      else if r.Purged then
-        it.SubItems.Add(_('đã xả cách ly'))
-      else if r.Quarantined > 0 then
-        it.SubItems.Add(_('hoàn tác được'))
-      else
-        it.SubItems.Add(_('xong'));
+      it.SubItems.Add(RunStatusName(r));
       it.SubItems.Add(r.Id);
     end;
   finally
@@ -4911,6 +4902,120 @@ procedure TMainForm.OpenQuarClick(Sender: TObject);
 begin
   ForceDirectories(QuarantineRoot);
   OpenDocument(QuarantineRoot);
+end;
+
+{ Lịch sử › Xuất báo cáo: 0 lần dọn đang chọn (HTML) · 1 mọi lần dọn (HTML) · 2 mọi lần dọn (CSV) · 3 báo cáo sạch (PRO) · 4 tên đơn vị }
+procedure TMainForm.ReportClick(Sender: TObject);
+var
+  mi: TMenuItem;
+  i: Integer;
+  p: TPoint;
+begin
+  if RepMenu = nil then
+  begin
+    RepMenu := TTckPopup.Create(Self);
+    for i := 0 to 5 do
+    begin
+      mi := TMenuItem.Create(RepMenu);
+      mi.Tag := i;
+      if i = 3 then
+        mi.Caption := '-'
+      else
+        mi.OnClick := @ReportPick;
+      RepMenu.Items.Add(mi);
+    end;
+    RepMenu.SetIcons(['file-text', 'file-text', 'file-down', '', 'badge-check', 'pencil']);   {noi18n}
+  end;
+  RepMenu.Items[0].Caption := _('Lần dọn đang chọn – HTML');
+  RepMenu.Items[1].Caption := _('Mọi lần dọn – HTML');
+  RepMenu.Items[2].Caption := _('Mọi lần dọn – CSV (Excel)');
+  RepMenu.Items[4].Caption := _('Báo cáo sạch (không ghi tên tCleanKit)') + ProSuffix;
+  RepMenu.Items[4].Checked := Store.Settings.ReportClean and ProAllowed(pfCleanReport);
+  if Store.Settings.ReportOrg <> '' then
+    RepMenu.Items[5].Caption := Format(_('Tên đơn vị trên báo cáo: %s…'), [Store.Settings.ReportOrg])
+  else
+    RepMenu.Items[5].Caption := _('Tên đơn vị trên báo cáo…');
+  for i := 0 to 2 do
+    RepMenu.Items[i].Enabled := (Length(Store.Runs) > 0) and ((i > 0) or (SelRun >= 0));
+  p := BtnReport.ClientToScreen(Point(0, BtnReport.Height));
+  RepMenu.PopUp(p.X, p.Y);
+end;
+
+procedure TMainForm.ReportPick(Sender: TObject);
+var
+  k: Integer;
+  runs: TRunArray;
+  fmt: TReportFmt;
+  d: TSaveDialog;
+  v, err: string;
+begin
+  case TMenuItem(Sender).Tag of
+    4:
+      begin
+        if not Store.Settings.ReportClean and not ProAllowed(pfCleanReport) then
+        begin
+          ProLockedDlg(pfCleanReport);
+          Exit;
+        end;
+        Store.Settings.ReportClean := not Store.Settings.ReportClean;
+        Store.Save;
+        SetStatus(IfThen(Store.Settings.ReportClean, _('Báo cáo sạch: bật – báo cáo không ghi tên, logo tCleanKit.'),
+          _('Báo cáo sạch: tắt.')));
+        Exit;
+      end;
+    5:
+      begin
+        v := Store.Settings.ReportOrg;
+        if AskText(Self, _('Tên đơn vị trên báo cáo'), _('Tên công ty / phòng ban in ở đầu báo cáo (để trống: không in).'), v, True) then
+        begin
+          Store.Settings.ReportOrg := Trim(v);
+          Store.Save;
+        end;
+        Exit;
+      end;
+  end;
+  if TMenuItem(Sender).Tag = 0 then
+  begin
+    k := SelRun;
+    if k < 0 then
+      Exit;
+    SetLength(runs, 1);
+    runs[0] := Store.Runs[k];
+  end
+  else
+    runs := Copy(Store.Runs);
+  if TMenuItem(Sender).Tag = 2 then
+    fmt := rfCsv
+  else
+    fmt := rfHtml;
+  d := TSaveDialog.Create(Self);
+  try
+    d.Title := _('Lưu báo cáo');
+    d.FileName := ReportDefaultName(fmt, Store.Settings.ReportClean);
+    if fmt = rfCsv then
+    begin
+      d.Filter := 'CSV (*.csv)|*.csv';   {noi18n}
+      d.DefaultExt := 'csv';   {noi18n}
+    end
+    else
+    begin
+      d.Filter := 'HTML (*.html)|*.html';   {noi18n}
+      d.DefaultExt := 'html';   {noi18n}
+    end;
+    d.Options := d.Options + [ofOverwritePrompt];
+    if not d.Execute then
+      Exit;
+    if not WriteCleanReport(runs, d.FileName, fmt, Store.Settings.ReportClean, Store.Settings.ReportOrg, err) then
+    begin
+      SetStatus(Format(_('Không lưu được báo cáo: %s'), [err]));
+      Exit;
+    end;
+    SetStatus(Format(_('Đã lưu báo cáo: %s'), [d.FileName]));
+    if fmt = rfHtml then
+      OpenDocument(d.FileName);
+  finally
+    d.Free;
+  end;
 end;
 
 { ---------- Hệ thống ---------- }

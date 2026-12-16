@@ -67,6 +67,19 @@ run=$("$CLI" --history | grep -oE '[0-9]{8}-[0-9]{6}(-[0-9]+)?' | head -1)
 "$CLI" --purge "$run"
 [ -z "$(ls -A "$TCK_DATA/quarantine/$run" 2>/dev/null)" ] || fail 'xả cách ly chưa xoá'
 
+echo '== báo cáo dọn (HTML / CSV, báo cáo sạch)'
+"$CLI" --report "$T/r.html" > /dev/null || fail '--report html lỗi'
+grep -q 'tCleanKit' "$T/r.html" || fail 'báo cáo thiếu thương hiệu'
+grep -q 'lin.thumbs\|ai.pip\|Pip\|pip' "$T/r.html" || fail 'báo cáo thiếu mục dọn'
+"$CLI" --report "$T/r.csv" --run "$run" > /dev/null || fail '--report csv lỗi'
+head -1 "$T/r.csv" | grep -q 'run_id' || fail 'CSV thiếu dòng tiêu đề'
+grep -q "$run" "$T/r.csv" || fail 'CSV thiếu lần dọn'
+"$CLI" --report "$T/c.html" --clean-report --org 'Cong ty A' > /dev/null || fail '--clean-report lỗi'
+grep -q 'Cong ty A' "$T/c.html" || fail 'báo cáo sạch thiếu tên đơn vị'
+! grep -q 'generator' "$T/c.html" || fail 'báo cáo sạch (dùng thử Pro) còn thương hiệu'
+TCK_PRO_TEST=locked "$CLI" --report "$T/l.html" --clean-report > /dev/null
+grep -q 'generator' "$T/l.html" || fail 'hết Pro mà báo cáo sạch vẫn bỏ thương hiệu'
+
 echo '== không đụng dữ liệu người dùng'
 [ -f "$HOME/Documents/bao-cao.docx" ] || fail 'mất tài liệu người dùng!'
 [ -f "$HOME/.config/google-chrome/Default/Login Data" ] || fail 'mất Login Data của Chrome!'

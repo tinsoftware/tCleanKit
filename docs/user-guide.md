@@ -271,6 +271,9 @@ files, skipped. The lower pane shows the run's **CSV log** (each file: action, s
 - **Undo**: restores every quarantined file of the run to **its original place** (never overwrites a newer file).
 - **Purge**: deletes the run's quarantined files for good. **Purge expired**: purges every run older than the retention.
 - **Deleted** files (Safe items) and **system cleanup commands** (DISM, journalctl, docker prune) cannot be undone.
+- **Export report…**: a report of the **selected run** or **all runs** – **HTML** (opens in a browser, can be printed to PDF: totals,
+  each run, each item by group) or **CSV** (opens in Excel). **Organization name on reports…** prints your company / department at the top.
+  **Clean report** (Pro) removes the tCleanKit name and logo – as in every tKit app; the free edition still exports, with tCleanKit branding.
 
 ## 10. Settings
 
@@ -379,5 +382,5 @@ tCleanKit-cli --undo 20261215-093000
 
 Free forever: scan & clean every junk group manually (except Server), quarantine & undo, Zalo, outdated software, read-only MCP,
 command line. **Pro** (30-day trial): scheduled cleaning, server pack (RDS, IIS, SQL Server, WSUS, Exchange), merging duplicate AI
-models, letting the AI assistant clean & undo, cleaning reports. The tKit license is shared between tinsoftware apps. Activate in
+models, letting the AI assistant clean & undo, clean reports (no tCleanKit branding – section 9). The tKit license is shared between tinsoftware apps. Activate in
 Settings › License & updates › **Activate Pro…** or `tCleanKit-cli --activate <key>`.

@@ -46,6 +46,9 @@ type
     SchedFreePct: Integer;      // chỉ dọn khi ổ hệ thống còn trống dưới N% (0 = luôn dọn)
     { trợ lý AI (MCP) }
     McpWrite: Boolean;          // cho phép công cụ dọn / hoàn tác (2 bước, mã xác nhận) – Pro
+    { báo cáo dọn (Lịch sử › Xuất báo cáo) }
+    ReportClean: Boolean;       // báo cáo sạch – Pro (chỉ áp dụng khi ProAllowed, lúc ghi tệp)
+    ReportOrg: string;          // tên đơn vị in trên báo cáo (dữ liệu cá nhân)
     LastScanBytes: Int64;
     LastScanAt: Double;
     constructor Create;
@@ -256,6 +259,8 @@ begin
     st.SchedAc := o.Get('schedAc', st.SchedAc);
     st.SchedFreePct := o.Get('schedFreePct', st.SchedFreePct);
     st.McpWrite := o.Get('mcpWrite', st.McpWrite);
+    st.ReportClean := o.Get('reportClean', False);
+    st.ReportOrg := o.Get('reportOrg', '');
     st.LastScanBytes := o.Get('lastScanBytes', Int64(0));
     st.LastScanAt := o.Get('lastScanAt', 0.0);
   end;
@@ -298,6 +303,8 @@ begin
     o.Add('schedAc', st.SchedAc);
     o.Add('schedFreePct', st.SchedFreePct);
     o.Add('mcpWrite', st.McpWrite);
+    o.Add('reportClean', st.ReportClean);
+    o.Add('reportOrg', st.ReportOrg);
     o.Add('lastScanBytes', st.LastScanBytes);
     o.Add('lastScanAt', st.LastScanAt);
     try

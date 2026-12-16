@@ -274,6 +274,9 @@ cách ly, số tệp, số mục bỏ qua. Khung dưới hiện **nhật ký CSV
 - **Xả cách ly**: xoá hẳn các tệp đang cách ly của lần dọn (lấy lại chỗ ngay, không hoàn tác được nữa). **Xả mục quá hạn**: xả mọi
   lần dọn cũ hơn số ngày giữ.
 - Tệp **xoá hẳn** (mục An toàn) và **lệnh dọn** của hệ thống (DISM, journalctl, docker prune) không hoàn tác được.
+- **Xuất báo cáo…**: báo cáo **lần dọn đang chọn** hoặc **mọi lần dọn** – **HTML** (mở bằng trình duyệt, in ra PDF được: tổng đã dọn,
+  từng lần dọn, từng mục dọn theo nhóm) hoặc **CSV** (mở bằng Excel). **Tên đơn vị trên báo cáo…** in tên công ty / phòng ban ở đầu báo cáo.
+  **Báo cáo sạch** (Pro) bỏ tên, logo tCleanKit – như mọi app tKit; bản miễn phí vẫn xuất được, có ghi tCleanKit.
 
 ## 10. Cài đặt
 
@@ -380,5 +383,5 @@ tCleanKit-cli --undo 20261215-093000
 
 Miễn phí mãi mãi: quét & dọn tay mọi nhóm rác (trừ nhóm Máy chủ), cách ly & hoàn tác, Zalo, phần mềm cũ, MCP chỉ xem, bản dòng
 lệnh. **Pro** (dùng thử 30 ngày): lịch dọn tự động, gói máy chủ (RDS, IIS, SQL Server, WSUS, Exchange), gộp model AI trùng, cho
-trợ lý AI dọn & hoàn tác, báo cáo dọn. Bản quyền tKit dùng chung giữa các app tinsoftware. Kích hoạt ở Cài đặt › Bản quyền & cập nhật › **Kích
+trợ lý AI dọn & hoàn tác, báo cáo sạch (không ghi tên tCleanKit – mục 9). Bản quyền tKit dùng chung giữa các app tinsoftware. Kích hoạt ở Cài đặt › Bản quyền & cập nhật › **Kích
 hoạt Pro…** hoặc `tCleanKit-cli --activate <mã>`.

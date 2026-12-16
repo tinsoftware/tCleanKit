@@ -15,7 +15,7 @@ implementation
 uses
   Classes, SysUtils, StrUtils, Math, fpjson, tck_brand, tck_sys, tck_i18n, tck_rules, tck_scan, tck_model, tck_clean,
   tck_jobs, tck_zalo, tck_ai, tck_soft, tck_sched, tck_mcp, tck_update, tck_license, tck_pro, tkit_link, tck_kitlink, tck_mcpclients,
-  tck_relocate, tck_compact, tck_appsize, tck_installed, tck_sysapps;
+  tck_relocate, tck_compact, tck_appsize, tck_installed, tck_sysapps, tck_report;
 
 function HasOpt(const Name: string): Boolean;
 var
@@ -38,13 +38,13 @@ begin
 end;
 
 const
-  CLI_OPTS: array[0..48] of string = ('--scan', '--clean', '--auto', '--rules', '--explain', '--history', '--undo',
+  CLI_OPTS: array[0..49] of string = ('--scan', '--clean', '--auto', '--rules', '--explain', '--history', '--undo',
     '--purge', '--quarantine', '--disk', '--zalo', '--move-zalo', '--unmove-zalo', '--ai', '--ai-dups', '--ai-dedup',
     '--outdated', '--upgrade', '--schedule', '--mcp', '--mcp-config', '--capabilities', '--find-app', '--version',
     '--help', '-h', '--check-update', '--license', '--machine-id', '--activate', '--deactivate', '--rules-json',
     '--update-rules', '--paths', '--mcp-clients', '--mcp-install', '--mcp-uninstall', '--relocate', '--move',
     '--move-back', '--compact', '--uncompact', '--compact-info', '--compact-os', '--apps', '--installed', '--leftovers',
-    '--system-apps', '--startup-apps');   {noi18n}
+    '--system-apps', '--startup-apps', '--report');   {noi18n}
 
 function IsCliMode: Boolean;
 var
@@ -71,11 +71,12 @@ begin
   WriteLn('  tCleanKit-cli --paths <mã>                         ' + _('đường dẫn thật của quy tắc trên máy này'));  {noi18n}
   WriteLn('  tCleanKit-cli --history | --undo <mã lần dọn>      ' + _('lịch sử dọn · trả lại tệp đang cách ly'));  {noi18n}
   WriteLn('  tCleanKit-cli --quarantine | --purge [mã|expired]  ' + _('xem / xả cách ly (xoá hẳn)'));  {noi18n}
+  WriteLn('  tCleanKit-cli --report <tệp.html|tệp.csv> [--run <mã>] [--clean-report] [--org "<tên đơn vị>"]');  {noi18n}
+  WriteLn('                                                     ' + _('báo cáo các lần dọn (--clean-report: báo cáo sạch, PRO)'));  {noi18n}
   WriteLn;
   WriteLn(_('Phần mềm:'));
   WriteLn('  --installed [--all]                                ' + _('phần mềm đã cài, dung lượng, tổng dung lượng (--all: cả thư viện / gói hệ thống trên Linux)'));  {noi18n}
   WriteLn('  --leftovers "<tên phần mềm đã gỡ>" [--publisher <nhà phát hành>] [--yes]  ' + _('tìm tệp còn sót sau khi gỡ; --yes: dọn vào cách ly'));  {noi18n}
-  WriteLn(_('Hệ thống:'));
   WriteLn('  --system-apps [--all] [--name <tên gói>]           ' + _('ứng dụng cài sẵn (Windows) kèm lời khuyên: Gỡ được · Cân nhắc · Nên giữ; --name: tra một gói'));  {noi18n}
   WriteLn('  --startup-apps                                     ' + _('ứng dụng khởi động cùng máy (chỉ xem)'));  {noi18n}
   WriteLn(_('Dung lượng:'));
@@ -325,6 +326,46 @@ begin
       IfThen(r.Purged, _('đã xả cách ly'), ''))]));
   end;
   WriteLn(Format(_('Tổng đã dọn từ trước tới nay: %s'), [HumanBytes(TotalFreed)]));
+  Result := 0;
+end;
+
+function CmdReport: Integer;
+var
+  fn, err, id: string;
+  runs: TRunArray;
+  k: Integer;
+  cl: Boolean;
+begin
+  Store.LoadRuns;
+  fn := ExpandFileName(OptVal('--report'));
+  if (fn = '') or (OptVal('--report') = '') then
+  begin
+    WriteLn(_('Thiếu tên tệp: --report <tệp.html|tệp.csv>'));
+    Exit(1);
+  end;
+  id := OptVal('--run');
+  if id <> '' then
+  begin
+    k := Store.RunIndex(id);
+    if k < 0 then
+    begin
+      WriteLn(Format(_('Không thấy lần dọn %s.'), [id]));
+      Exit(1);
+    end;
+    SetLength(runs, 1);
+    runs[0] := Store.Runs[k];
+  end
+  else
+    runs := Copy(Store.Runs);
+  cl := HasOpt('--clean-report');
+  if cl and not ProAllowed(pfCleanReport) then
+    WriteLn(ProLockedMsg(pfCleanReport));
+  if not WriteCleanReport(runs, fn, ReportFmtOf(fn), cl, OptVal('--org', Store.Settings.ReportOrg), err) then
+  begin
+    WriteLn(err);
+    Exit(1);
+  end;
+  WriteLn(Format(_('Đã lưu báo cáo: %s'), [fn]));
   Result := 0;
 end;
 
@@ -1078,6 +1119,8 @@ begin
     Result := CmdRules
   else if HasOpt('--history') then
     Result := CmdHistory
+  else if HasOpt('--report') then
+    Result := CmdReport
   else if HasOpt('--undo') then
     Result := CmdUndo
   else if HasOpt('--purge') then
