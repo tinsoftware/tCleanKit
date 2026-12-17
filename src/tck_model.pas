@@ -39,6 +39,7 @@ type
     Unselected: TStringList;    // id quy tắc mặc định bật mà người dùng bỏ chọn
     AiDirs: TStringList;        // thư mục model AI tự thêm (ComfyUI, Stable Diffusion…)
     ZaloNames: TStringList;     // mã tài khoản Zalo=tên gợi nhớ (dữ liệu cá nhân)
+    ZaloDirs: TStringList;      // thư mục Zalo tự thêm (vị trí lưu trữ / tệp tải về ở ổ khác – dữ liệu cá nhân)
     { lịch dọn tự động (Pro) }
     SchedOn: Boolean;
     SchedKind, SchedDay, SchedHour: Integer;
@@ -122,6 +123,7 @@ begin
   Selected := TStringList.Create;
   Unselected := TStringList.Create;
   AiDirs := TStringList.Create;
+  ZaloDirs := TStringList.Create;
   ZaloNames := TStringList.Create;
   SchedKind := SK_WEEKLY;
   SchedDay := 1;
@@ -138,6 +140,7 @@ begin
   Selected.Free;
   Unselected.Free;
   AiDirs.Free;
+  ZaloDirs.Free;
   ZaloNames.Free;
   inherited Destroy;
 end;
@@ -250,6 +253,7 @@ begin
     LoadList(o, 'selected', st.Selected);
     LoadList(o, 'unselected', st.Unselected);
     LoadList(o, 'aiDirs', st.AiDirs);
+    LoadList(o, 'zaloDirs', st.ZaloDirs);
     LoadList(o, 'zaloNames', st.ZaloNames);
     st.SchedOn := o.Get('schedOn', st.SchedOn);
     st.SchedKind := o.Get('schedKind', st.SchedKind);
@@ -294,6 +298,7 @@ begin
     o.Add('selected', ListJson(st.Selected));
     o.Add('unselected', ListJson(st.Unselected));
     o.Add('aiDirs', ListJson(st.AiDirs));
+    o.Add('zaloDirs', ListJson(st.ZaloDirs));
     o.Add('zaloNames', ListJson(st.ZaloNames));
     o.Add('schedOn', st.SchedOn);
     o.Add('schedKind', st.SchedKind);

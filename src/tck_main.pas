@@ -432,10 +432,13 @@ type
     procedure ZaloScanClick(Sender: TObject);
     procedure BgZalo;
     procedure ShowZalo;
+    function ZaloByDrive: string;
     procedure ZaloOpenClick(Sender: TObject);
     procedure ZaloMoveClick(Sender: TObject);
     procedure ZaloBackClick(Sender: TObject);
     procedure ZaloNameClick(Sender: TObject);
+    procedure ZaloAddDirClick(Sender: TObject);
+    procedure ZaloDelDirClick(Sender: TObject);
     procedure ZaloCleanClick(Sender: TObject);
     procedure BgZaloMove;
     procedure BgZaloBack;
@@ -1240,8 +1243,22 @@ begin
   bar.Tag := b.Left + b.Width + S(6);
   MkBtn(bar, _('Dọn bộ đệm Zalo'), 'brush-cleaning', bkLight, @ZaloCleanClick);
   MkBtn(bar, _('Chuyển sang ổ khác…'), 'arrow-right-left', bkLight, @ZaloMoveClick);
-  MkBtn(bar, _('Đưa về chỗ cũ'), 'undo-2', bkLight, @ZaloBackClick);
-  MkBtn(bar, _('Đặt tên gợi nhớ…'), 'tag', bkLight, @ZaloNameClick);
+  b := MkBtn(bar, '', 'undo-2', bkLight, @ZaloBackClick);
+  b.IconOnly := True;
+  b.Hint := _('Đưa về chỗ cũ – chép dữ liệu đã chuyển về ổ cũ rồi bỏ liên kết');
+  b.ShowHint := True;
+  b := MkBtn(bar, '', 'tag', bkLight, @ZaloNameClick);
+  b.IconOnly := True;
+  b.Hint := _('Đặt tên gợi nhớ cho tài khoản đang chọn (chỉ lưu trên máy này)');
+  b.ShowHint := True;
+  b := MkBtn(bar, '', 'folder-plus', bkLight, @ZaloAddDirClick);
+  b.IconOnly := True;
+  b.Hint := _('Thêm thư mục Zalo ở chỗ khác (vị trí lưu trữ, thư mục lưu tệp tải về) mà tCleanKit chưa tự tìm thấy');
+  b.ShowHint := True;
+  b := MkBtn(bar, '', 'folder-minus', bkLight, @ZaloDelDirClick);
+  b.IconOnly := True;
+  b.Hint := _('Bỏ thư mục bạn đã thêm khỏi danh sách (không xoá gì trên ổ đĩa)');
+  b.ShowHint := True;
   b := MkBtn(bar, '', 'folder-open', bkLight, @ZaloOpenClick);
   b.IconOnly := True;
   b.Hint := _('Mở thư mục đang chọn');
@@ -1258,7 +1275,9 @@ begin
   tp.Color := clWhite;
   tp.BorderSpacing.Left := S(10);
   tp.BorderSpacing.Right := S(10);
-  LvZPlaces := MkList(tp, [_('Phần'), _('Dung lượng'), _('Tệp'), _('Thư mục'), _('Đang ở')], [260, 100, 80, 360, 320]);
+  LvZPlaces := MkList(tp, [_('Phần'), _('Dung lượng'), _('Tệp'), _('Thư mục'), _('Đang ở')], [260, 100, 80, 360, 380]);
+  LvZPlaces.OnCustomDrawSubItem := @RulesDraw;
+  LvZPlaces.OnCustomDrawItem := @RulesDrawItem;
   sp := TSplitter.Create(Self);
   sp.Parent := pg;
   sp.Align := alTop;
@@ -5601,6 +5620,87 @@ begin
   FZalo := ZaloScan;
 end;
 
+{ "E:" của đường dẫn Windows (cả khi chạy bản mẫu trên Linux) }
+function DriveOfPath(const P: string): string;
+begin
+  if (Length(P) >= 2) and (P[2] = ':') then
+    Result := UpperCase(Copy(P, 1, 2))
+  else
+    Result := ExtractFileDrive(P);
+end;
+
+{ " (C: 584 MB · E: 11.7 GB)" – chỉ khi dữ liệu ở từ 2 ổ }
+function TMainForm.ZaloByDrive: string;
+var
+  p: TZaloPlace;
+  d: TStringList;
+  k, i: Integer;
+  dr: string;
+begin
+  Result := '';
+  d := TStringList.Create;
+  try
+    for p in FZalo.Places do
+    begin
+      dr := DriveOfPath(IfThen(p.IsJunction and (p.Target <> ''), p.Target, p.Dir));
+      if dr = '' then
+        dr := '/';
+      k := d.IndexOf(dr);
+      if k < 0 then
+        k := d.AddObject(dr, TObject(PtrInt(0)));
+      d.Objects[k] := TObject(PtrInt(d.Objects[k]) + PtrInt(p.Bytes div 1024));
+    end;
+    if d.Count < 2 then
+      Exit;
+    for i := 0 to d.Count - 1 do
+      Result := Result + IfThen(i > 0, ' · ', '') + d[i] + ' ' + HumanBytes(Int64(PtrInt(d.Objects[i])) * 1024);
+    Result := ' (' + Result + ')';
+  finally
+    d.Free;
+  end;
+end;
+
+procedure TMainForm.ZaloAddDirClick(Sender: TObject);
+var
+  dlg: TSelectDirectoryDialog;
+begin
+  dlg := TSelectDirectoryDialog.Create(Self);
+  try
+    dlg.Title := _('Chọn thư mục Zalo (VD E:\ZaloData hoặc thư mục lưu tệp tải về)');
+    if not dlg.Execute then
+      Exit;
+    if Store.Settings.ZaloDirs.IndexOf(dlg.FileName) < 0 then
+      Store.Settings.ZaloDirs.Add(dlg.FileName);
+  finally
+    dlg.Free;
+  end;
+  if not FDemo then
+    Store.Save;
+  ZaloResetCache;
+  ZaloScanClick(nil);
+end;
+
+procedure TMainForm.ZaloDelDirClick(Sender: TObject);
+var
+  k, j: Integer;
+begin
+  k := -1;
+  if LvZPlaces.Selected <> nil then
+    k := ListRow(LvZPlaces.Selected);
+  if (k < 0) or (k > High(FZalo.Places)) or (FZalo.Places[k].Kind <> 'extra') then   {noi18n}
+  begin
+    SetStatus(_('Chọn một thư mục bạn đã thêm (ở bảng trên) rồi bấm lại.'));
+    Exit;
+  end;
+  for j := Store.Settings.ZaloDirs.Count - 1 downto 0 do
+    if SameText(ExcludeTrailingPathDelimiter(Store.Settings.ZaloDirs[j]), FZalo.Places[k].Dir) then
+      Store.Settings.ZaloDirs.Delete(j);
+  if not FDemo then
+    Store.Save;
+  ZaloResetCache;
+  ZaloScanClick(nil);
+end;
+
 procedure TMainForm.ShowZalo;
 var
   p: TZaloPlace;
@@ -5616,7 +5716,18 @@ begin
     it.SubItems.Add(HumanBytes(p.Bytes));
     it.SubItems.Add(IntToStr(p.Files));
     it.SubItems.Add(p.Dir);
-    it.SubItems.Add(IfThen(p.IsJunction, _('đã chuyển →') + ' ' + p.Target, _('ổ gốc')));
+    if p.IsJunction then
+      it.SubItems.Add(_('đã chuyển →') + ' ' + p.Target)
+    else if p.Kind = 'storage' then   {noi18n}
+      it.SubItems.Add(Format(_('ổ %s – Zalo › Quản lý dữ liệu › Vị trí lưu trữ'), [DriveOfPath(p.Dir)]))
+    else if p.Kind = 'download' then   {noi18n}
+      it.SubItems.Add(Format(_('ổ %s – Zalo › Cài đặt › Lưu tệp tải về'), [DriveOfPath(p.Dir)]))
+    else if p.Kind = 'extra' then   {noi18n}
+      it.SubItems.Add(Format(_('ổ %s – bạn thêm'), [DriveOfPath(p.Dir)]))
+    else
+      it.SubItems.Add(Format(_('ổ %s (mặc định)'), [DriveOfPath(p.Dir)]));
+    if p.Kind = 'extra' then   {noi18n}
+      it.Data := Pointer(1);   // dữ liệu cá nhân – xanh lá
   end;
   LvZPlaces.Items.EndUpdate;
   LvZAcc.Items.BeginUpdate;
@@ -5636,8 +5747,9 @@ begin
   if not FZalo.Installed then
     LblZalo.Caption := _('Không thấy Zalo PC trên máy này.')
   else
-    LblZalo.Caption := Format(_('Zalo PC dùng %s · %d tài khoản đã đăng nhập trên máy%s. Tên tài khoản do bạn tự đặt (Đặt tên gợi nhớ) – chỉ lưu trên máy này.'),
-      [HumanBytes(FZalo.Total), Length(FZalo.Accounts), IfThen(FZalo.Running, ' · ' + _('Zalo đang mở'), '')]);
+    LblZalo.Caption := Format(_('Zalo PC dùng %s%s · %d tài khoản đã đăng nhập trên máy%s. Tên tài khoản do bạn tự đặt (Đặt tên gợi nhớ) – chỉ lưu trên máy này.'),
+      [HumanBytes(FZalo.Total), ZaloByDrive, Length(FZalo.Accounts), IfThen(FZalo.Running, ' · ' + _('Zalo đang mở'), '')]) + ' ' +
+      _('Đã đổi vị trí lưu trữ / thư mục tải về mà không thấy ở bảng trên: bấm nút thêm thư mục.');
 end;
 
 procedure TMainForm.ZaloScanClick(Sender: TObject);
@@ -7555,8 +7667,10 @@ begin
   if FDemo then
   begin
     // bản mẫu thẻ Zalo / AI: số liệu giả, không đọc ổ đĩa
-    SetLength(FZalo.Places, 3);
+    SetLength(FZalo.Places, 4);
     FZalo.Installed := True;
+    FZalo.Places[3].Kind := 'storage'; FZalo.Places[3].Dir := 'E:\ZaloData';   {noi18n}
+    FZalo.Places[3].Bytes := Int64(11700) * 1024 * 1024; FZalo.Places[3].Files := 30540;
     FZalo.Places[0].Kind := 'data';   FZalo.Places[0].Dir := 'C:\Users\an\AppData\Roaming\ZaloPC';   {noi18n}
     FZalo.Places[0].Bytes := Int64(18) * 1024 * 1024 * 1024; FZalo.Places[0].Files := 48211;
     FZalo.Places[1].Kind := 'local';  FZalo.Places[1].Dir := 'C:\Users\an\AppData\Local\ZaloPC';   {noi18n}
@@ -7570,7 +7684,7 @@ begin
     FZalo.Accounts[1].Id := '7720019938475521'; FZalo.Accounts[1].Bytes := Int64(3900) * 1024 * 1024;   {noi18n}
     FZalo.Accounts[1].Files := 8100; FZalo.Accounts[1].Changed := Now - 40;
     Store.Settings.ZaloNames.Values['4412873301928374'] := _('Zalo công ty');   {noi18n}
-    FZalo.Total := FZalo.Places[0].Bytes + FZalo.Places[1].Bytes + FZalo.Places[2].Bytes;
+    FZalo.Total := FZalo.Places[0].Bytes + FZalo.Places[1].Bytes + FZalo.Places[2].Bytes + FZalo.Places[3].Bytes;
     ShowZalo;
     SetLength(FAiStores, 2);
     FAiStores[0].Kind := 'ollama'; FAiStores[0].Dir := 'C:\Users\an\.ollama\models';   {noi18n}

@@ -529,7 +529,9 @@ begin
         begin
           rel := Copy(rel, Length(IncludeTrailingPathDelimiter(b)) + 1, MaxInt);
           // base chính là "Zalo Received Files" → mọi tệp là tệp đã nhận
-          if SameText(ExtractFileName(ExcludeTrailingPathDelimiter(b)), 'Zalo Received Files') then
+          if SameText(ExtractFileName(ExcludeTrailingPathDelimiter(b)), 'Zalo Received Files') or
+            (Pos('received', LowerCase(ExtractFileName(ExcludeTrailingPathDelimiter(b)))) > 0) or
+            (Pos('download', LowerCase(ExtractFileName(ExcludeTrailingPathDelimiter(b)))) > 0) then   {noi18n}
             rel := 'zalo received files' + PathDelim + rel;   {noi18n}
           Break;
         end;

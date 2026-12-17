@@ -254,15 +254,22 @@ The tab has 3 pages: **App storage** · **Zalo** · **App junk**.
 
 **Zalo PC** often takes tens of GB because it keeps every photo, video and file received. Press **Scan Zalo**:
 
-- Top: **Zalo data** (`%APPDATA%\ZaloPC`), cache (`%LOCALAPPDATA%\ZaloPC`), **Zalo Received Files** – size, files, whether it is
-  on the original drive or **moved**.
-- Bottom: **each account** signed in on this PC (by folder id). **Set a label…** gives it a friendly name (e.g. "Work Zalo") –
+- Top: **Zalo data** (`%APPDATA%\ZaloPC`, `%APPDATA%\ZaloData`), cache (`%LOCALAPPDATA%\ZaloPC`), **Zalo Received Files** – size,
+  files, **which drive**. The summary line shows size per drive (e.g. *C: 584 MB · E: 11.4 GB*).
+- Newer Zalo versions let you move data inside Zalo: **Settings › Manage data › Storage location › Change**, and the folder for
+  **saving downloaded files**. tCleanKit finds these on its own (reads Zalo's config files, looks for `ZaloData` / `Zalo Received Files`
+  folders on fixed drives) and lists them as **Zalo storage location (other drive)** / **Download folder**; the Zalo cache / photo –
+  video rules scan them too. Not found (e.g. a download folder with another name)? Click the **add folder** button (folder with +)
+  – folders you add are shown in green and saved on this PC only; the folder-with-− button removes one from the list (nothing is
+  deleted from disk).
+- Bottom: **each account** signed in on this PC (by folder id). The **tag** button (Set nickname) gives it a friendly name (e.g. "Work Zalo") –
   stored **only on this PC**, shown in green (personal data).
 - **Clean Zalo cache**: opens Custom clean filtered to Zalo – cache (Safe) and **photos / videos / files older than 90 days** (Review →
   quarantine). Messages are **never touched**.
 - **Move to another drive…** (Windows): pick a row, pick a folder on another drive (e.g. `D:\ZaloData`). tCleanKit checks Zalo is
   closed and there is space, then **copies → verifies file count & size → creates a directory junction at the old place →
-  deletes the old copy**. Zalo keeps working, nothing is lost, drive C gets lighter. **Move back** reverses it.
+  deletes the old copy**. Zalo keeps working, nothing is lost, drive C gets lighter. The **Move back** button (back arrow) reverses it.
+  If your Zalo version has **Storage location › Change**, prefer that official way.
 
 > ⚠️ Quit Zalo completely (including the tray icon) before moving. Zalo paths may change between Zalo versions – if tCleanKit
 > can't find Zalo, please send feedback to tinsoftware.

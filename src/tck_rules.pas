@@ -75,6 +75,10 @@ function ExpandRulePath(const P: string): TStringArray;
 function ExpandGlobDirs(const P: string): TStringArray;
 { các đường dẫn có thật của quy tắc (đã thay biến, mở rộng *) }
 function RulePaths(const R: TRule): TStringArray;
+var
+  { thư mục thêm cho loại quy tắc (VD Zalo: vị trí lưu trữ / tệp tải về người dùng đã đổi sang ổ khác) – tck_zalo gán }
+  RuleExtraPaths: function(K: TRuleKind): TStringArray = nil;
+
 { tệp có khớp mẫu (không phân biệt hoa thường trên Windows / macOS) }
 function MatchMasks(const FileName, Masks: string): Boolean;
 function HomeDir: string;
@@ -628,6 +632,22 @@ begin
           SetLength(Result, Length(Result) + 1);
           Result[High(Result)] := gl[k];
         end;
+      end;
+    end;
+  end;
+  if Assigned(RuleExtraPaths) then
+  begin
+    gl := RuleExtraPaths(R.Kind);
+    for k := 0 to High(gl) do
+    begin
+      dup := False;
+      for n := 0 to High(Result) do
+        if SameFileName(Result[n], gl[k]) then
+          dup := True;
+      if not dup and DirectoryExists(gl[k]) then
+      begin
+        SetLength(Result, Length(Result) + 1);
+        Result[High(Result)] := gl[k];
       end;
     end;
   end;

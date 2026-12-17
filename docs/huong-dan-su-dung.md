@@ -252,15 +252,21 @@ Thẻ có 3 trang: **Dung lượng ứng dụng** · **Zalo** · **Rác ứng d�
 
 **Zalo PC** thường chiếm hàng chục GB vì lưu mọi ảnh, video, tệp đã nhận. Bấm **Quét Zalo**:
 
-- Bảng trên: **Dữ liệu Zalo** (`%APPDATA%\ZaloPC`), bộ đệm (`%LOCALAPPDATA%\ZaloPC`), **Zalo Received Files** – dung lượng, số tệp,
-  đang ở ổ gốc hay **đã chuyển** sang ổ khác.
-- Bảng dưới: **từng tài khoản** đã đăng nhập trên máy (theo mã thư mục). Bấm **Đặt tên gợi nhớ…** để đặt tên dễ nhớ (VD "Zalo
+- Bảng trên: **Dữ liệu Zalo** (`%APPDATA%\ZaloPC`, `%APPDATA%\ZaloData`), bộ đệm (`%LOCALAPPDATA%\ZaloPC`), **Zalo Received Files**
+  – dung lượng, số tệp, **ở ổ nào**. Dòng tổng ghi dung lượng theo từng ổ (VD *C: 584 MB · E: 11,4 GB*).
+- Zalo bản mới cho đổi chỗ lưu ngay trong Zalo: **Cài đặt › Quản lý dữ liệu › Vị trí lưu trữ › Thay đổi** và thư mục **lưu tệp tải
+  về**. tCleanKit tự tìm các chỗ này (đọc tệp cấu hình của Zalo, dò thư mục `ZaloData` / `Zalo Received Files` ở các ổ cứng) và
+  hiện thành dòng **Vị trí lưu trữ Zalo (ổ khác)** / **Thư mục lưu tệp tải về**; quy tắc dọn bộ đệm / ảnh – video Zalo cũng quét
+  các chỗ đó. Không thấy (VD thư mục tải về tên khác): bấm nút **thêm thư mục** (biểu tượng thư mục có dấu +) – thư mục bạn thêm
+  hiện màu xanh lá, chỉ lưu trên máy này; nút thư mục có dấu − bỏ khỏi danh sách (không xoá gì trên ổ đĩa).
+- Bảng dưới: **từng tài khoản** đã đăng nhập trên máy (theo mã thư mục). Nút **nhãn** (Đặt tên gợi nhớ) đặt tên dễ nhớ (VD "Zalo
   công ty") – tên **chỉ lưu trên máy này**, hiện màu xanh lá (dữ liệu cá nhân).
 - **Dọn bộ đệm Zalo**: mở thẻ Dọn tuỳ chọn lọc sẵn Zalo – bộ đệm (An toàn) và **ảnh / video / tệp cũ hơn 90 ngày** (Cân nhắc → vào
   cách ly). Tin nhắn **không bị đụng tới**.
 - **Chuyển sang ổ khác…** (Windows): chọn dòng (VD Dữ liệu Zalo), chọn thư mục ở ổ khác (VD `D:\ZaloData`). tCleanKit kiểm tra
   Zalo đã tắt, ổ đích đủ chỗ, rồi **chép → so số tệp & dung lượng → tạo liên kết thư mục (junction) ở chỗ cũ → xoá bản cũ**. Zalo
-  vẫn chạy bình thường, tin nhắn & ảnh cũ không mất, ổ C nhẹ đi. **Đưa về chỗ cũ** làm ngược lại.
+  vẫn chạy bình thường, tin nhắn & ảnh cũ không mất, ổ C nhẹ đi. Nút **Đưa về chỗ cũ** (mũi tên quay lại) làm ngược lại.
+  Nếu Zalo bản của bạn có **Vị trí lưu trữ › Thay đổi**, nên dùng cách chính thức đó.
 
 > ⚠️ Thoát hẳn Zalo (cả biểu tượng ở khay hệ thống) trước khi chuyển. Đường dẫn Zalo có thể thay đổi theo phiên bản Zalo – nếu
 > tCleanKit không thấy Zalo, gửi phản hồi cho tinsoftware.
