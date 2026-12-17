@@ -124,7 +124,7 @@ running OS are shown.
 
 ## 5. Storage
 
-This tab **deletes nothing** – it frees drive C by **moving** or **compressing** data.
+This tab **deletes nothing** – it frees drive C by **moving** or **compressing** data, or **compacting virtual disks**.
 
 **Move to another drive** – large app data: **Ollama**, **LM Studio** and **Hugging Face** model stores, **iPhone / iPad
 backups** (iTunes, Apple Devices), **Telegram Desktop** (`tdata`), **Android SDK** and Android virtual devices (AVD), **Gradle**,
@@ -159,6 +159,17 @@ reading costs a little CPU.
   again when needed.
 - **Uncompress** puts the folder back as it was. The Windows folder is not compressed by hand – use Compact OS.
 
+**Compact virtual disks** (Windows) – the `.vhdx` virtual disks of **WSL 2** (each distribution: Ubuntu, Debian…) and **Docker
+Desktop** only grow: deleting images / files inside does not make the `.vhdx` file smaller. Press **Scan** to see each virtual
+disk, its path and size.
+
+- Select a row → **COMPACT**: tCleanKit follows Microsoft's procedure – `wsl --shutdown` (stops all distributions), then
+  `diskpart` › `select vdisk` › `attach vdisk readonly` › `compact vdisk` › `detach vdisk`. **No data is deleted.**
+- Needs **administrator rights** (press **Run as administrator** in the header) and **Docker Desktop must be quit** first. Takes
+  a few minutes to tens of minutes; do not reopen WSL / Docker until it finishes.
+- To reclaim more: run `sudo fstrim -a` inside the distribution first; for Docker run `docker system prune` first (or Docker
+  Desktop › Settings › Resources › *Disk image size*).
+
 ## 6. AI & Developer
 
 **AI model stores** – tCleanKit finds **Ollama**, **Hugging Face**, **LM Studio** and folders you add (ComfyUI, Stable Diffusion
@@ -176,8 +187,8 @@ WebUI…). Top list: each store, size, model files. Bottom list: each model file
 Hugging Face `.incomplete` files, pip / uv / conda caches. PyTorch Hub checkpoints and downloaded Whisper models are **Review**.
 
 **AI & developer caches** – second page: npm, Yarn, pnpm, Gradle, NuGet, Go, Cargo, JetBrains, Docker (dangling images, build
-cache), Xcode DerivedData, **grown WSL / Docker Desktop virtual disks** (report only – how to compact them is in the Custom clean
-panel). **Pick & clean in Custom clean** jumps to the rule list.
+cache), Xcode DerivedData, **grown WSL / Docker Desktop virtual disks** (report only – compact them in **Storage › Compact virtual
+disks**, section 5). **Pick & clean in Custom clean** jumps to the rule list.
 
 **Unused projects** – third page: press **SCAN FOLDER…** and pick the folder with your source code (e.g. `Documents`, `D:\Projects`).
 tCleanKit finds each project's **rebuildable folders** – `node_modules`, `.next`, `.venv`, `__pycache__`, `target` (Rust / Maven),

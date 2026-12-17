@@ -14,7 +14,7 @@ uses
   Clipbrd, Math, StrUtils, tck_field, tck_ui, tck_combo, tck_menu, tck_subnav, tck_promo, tck_brand, tck_i18n, tck_sys,
   tck_rules, tck_scan, tck_clean, tck_model, tck_jobs, tck_zalo, tck_ai, tck_soft, tck_sched, tck_stage, tck_update,
   tck_guideform, tck_dialogs, tck_mcp, tck_license, tck_pro, tck_proform, tkit_link, tck_kitlink, tck_mcpclients,
-  tck_relocate, tck_compact, tck_drive, tck_appsize, tck_installed, tck_sysapps, tck_report, tck_projscan, SyncObjs;
+  tck_relocate, tck_compact, tck_drive, tck_appsize, tck_installed, tck_sysapps, tck_report, tck_projscan, tck_vdisk, SyncObjs;
 
 type
   { Dung lượng › Nén: một dòng thư mục }
@@ -92,7 +92,12 @@ type
     FUpdating: Boolean;
     // Dung lượng
     StoNav: TTckSubNav;
-    LvReloc, LvComp: TListView;
+    LvReloc, LvComp, LvVd: TListView;
+    FVd: TVDisks;
+    FVdPath, FVdLog: string;
+    FVdOk: Boolean;
+    FVdBefore, FVdAfter: Int64;
+    BtnVdRun: TTckButton;
     LblReloc, LblOs, LblComp: TLabel;
     BtnOsOn, BtnOsOff, BtnCompRun, BtnCompStop: TTckButton;
     CAlgo: TTckCombo;
@@ -308,6 +313,11 @@ type
     procedure InstFilterChange(Sender: TObject);
     procedure InstColumnClick(Sender: TObject; Column: TListColumn);
     procedure LeftCleanClick(Sender: TObject);
+    procedure VdScanClick(Sender: TObject);
+    procedure VdRunClick(Sender: TObject);
+    procedure VdOpenClick(Sender: TObject);
+    procedure BgVd;
+    procedure ShowVd;
     procedure ProjScanClick(Sender: TObject);
     procedure ProjStopClick(Sender: TObject);
     procedure ProjCleanClick(Sender: TObject);
@@ -501,6 +511,7 @@ const
   BG_SYSREMOVE = 20;
   BG_PROJSCAN = 21;
   BG_PROJCLEAN = 22;
+  BG_VDISK = 23;
 
 { ---------- TUpdTask ---------- }
 
@@ -4603,7 +4614,126 @@ begin
     BtnCompRun.Enabled := False;
     LblOs.Caption := _('Chỉ có trên Windows 10 trở lên.');
   end;
+
+  // Thu gọn ổ ảo: .vhdx của WSL 2 / Docker Desktop chỉ phình ra – wsl --shutdown + diskpart compact vdisk (cách của Microsoft)
+  pg := StoNav.AddPage(_('Thu gọn ổ ảo'), 'hard-drive');
+  bar := MkBar(pg);
+  MkBtn(bar, _('Quét'), 'scan-search', bkLight, @VdScanClick);
+  BtnVdRun := MkBtn(bar, _('Thu gọn'), 'shrink', bkPrimary, @VdRunClick);
+  BtnVdRun.Upper := True;
+  BtnVdRun.FitWidth;
+  b := MkBtn(bar, '', 'folder-open', bkLight, @VdOpenClick);
+  b.IconOnly := True;
+  b.Hint := _('Mở thư mục đang chọn');
+  b.ShowHint := True;
+  MkNote(pg, IfThen(WinLike, _('Ổ ảo .vhdx của WSL 2 / Docker Desktop không tự nhỏ lại khi xoá dữ liệu bên trong. Thu gọn: wsl --shutdown rồi diskpart compact vdisk – không xoá dữ liệu.') + ' ' +
+    _('Cần quyền quản trị, thoát Docker Desktop; chạy "sudo fstrim -a" trong bản phân phối trước.'),
+    _('Ổ ảo WSL / Docker Desktop chỉ có trên Windows. Linux / macOS: Docker Desktop › Settings › Resources › Disk image size, hoặc docker system prune.'))).Font.Color := ClrText;
+  bot := TPanel.Create(Self);
+  bot.Parent := pg;
+  bot.Align := alClient;
+  bot.BevelOuter := bvNone;
+  bot.Color := clWhite;
+  bot.BorderSpacing.Around := S(10);
+  LvVd := MkList(bot, [_('Ổ ảo'), _('Đường dẫn'), _('Kích thước'), _('Ghi chú')], [220, 520, 110, 260]);
+  if not WinLike then
+    BtnVdRun.Enabled := False;
 end;
+
+procedure TMainForm.ShowVd;
+var
+  d: TVDisk;
+  it: TListItem;
+begin
+  LvVd.Items.BeginUpdate;
+  try
+    LvVd.Items.Clear;
+    for d in FVd do
+    begin
+      it := LvVd.Items.Add;
+      it.Caption := d.Name;
+      it.SubItems.Add(d.Path);
+      it.SubItems.Add(HumanBytes(d.Bytes));
+      if SameText(d.Path, FVdPath) and FVdOk then
+        it.SubItems.Add(Format(_('đã thu gọn, lấy lại %s'), [HumanBytes(Max(Int64(0), FVdBefore - FVdAfter))]))
+      else
+        it.SubItems.Add('');
+    end;
+  finally
+    LvVd.Items.EndUpdate;
+  end;
+  if Length(FVd) = 0 then
+    SetStatus(_('Không thấy ổ ảo WSL 2 / Docker Desktop nào trên máy này.'));
+end;
+
+procedure TMainForm.VdScanClick(Sender: TObject);
+const
+  GB = Int64(1024) * 1024 * 1024;
+begin
+  if FDemo then
+  begin
+    SetLength(FVd, 3);
+    FVd[0].Name := 'WSL · Ubuntu-24.04';   {noi18n}
+    FVd[0].Path := 'C:\Users\an\AppData\Local\wsl\{8c1e5a0d}\ext4.vhdx';   {noi18n}
+    FVd[0].Bytes := 38 * GB;
+    FVd[1].Name := 'Docker Desktop';   {noi18n}
+    FVd[1].Path := 'C:\Users\an\AppData\Local\Docker\wsl\disk\docker_data.vhdx';   {noi18n}
+    FVd[1].Bytes := 61 * GB;
+    FVd[2].Name := 'WSL · Debian';   {noi18n}
+    FVd[2].Path := 'C:\Users\an\AppData\Local\Packages\TheDebianProject.DebianGNULinux_76v4gfsz19hv4\LocalState\ext4.vhdx';   {noi18n}
+    FVd[2].Bytes := 9 * GB;
+  end
+  else
+    FVd := VDiskList;
+  ShowVd;
+end;
+
+procedure TMainForm.VdOpenClick(Sender: TObject);
+begin
+  if (LvVd.Selected <> nil) and (ListRow(LvVd.Selected) <= High(FVd)) then
+    OpenDocument(ExtractFileDir(FVd[ListRow(LvVd.Selected)].Path));
+end;
+
+procedure TMainForm.BgVd;
+begin
+  FVdOk := VDiskCompact(FVdPath, FVdBefore, FVdAfter, FVdLog);
+end;
+
+procedure TMainForm.VdRunClick(Sender: TObject);
+var
+  k: Integer;
+  bl: string;
+begin
+  if (LvVd.Selected = nil) or (ListRow(LvVd.Selected) > High(FVd)) then
+  begin
+    SetStatus(_('Chọn một ổ ảo trong danh sách trước (bấm Quét nếu danh sách trống).'));
+    Exit;
+  end;
+  k := ListRow(LvVd.Selected);
+  if not FDemo and not IsElevated then
+  begin
+    AskAdmin(_('Thu gọn ổ ảo (diskpart) cần quyền quản trị.'));
+    Exit;
+  end;
+  bl := VDiskBlockers;
+  if bl <> '' then
+  begin
+    SetStatus(Format(_('Thoát %s trước (chuột phải biểu tượng ở khay hệ thống › Quit) rồi thử lại.'), [bl]));
+    Exit;
+  end;
+  if not AskConfirm(Self, _('Thu gọn ổ ảo'), Format(_('Thu gọn %s (%s)?'), [FVd[k].Name, HumanBytes(FVd[k].Bytes)]) +
+    LineEnding + LineEnding + _('tCleanKit sẽ tắt WSL (wsl --shutdown – mọi bản phân phối, cửa sổ WSL đang mở đều đóng) rồi chạy diskpart compact vdisk.') + ' ' +
+    _('Không xoá dữ liệu; mất vài phút đến vài chục phút – đừng mở lại WSL / Docker cho tới khi xong.'), _('Thu gọn'), 'shrink') then
+    Exit;
+  if FDemo then
+  begin
+    SetStatus(_('Bản mẫu: không chạy thật.'));
+    Exit;
+  end;
+  FVdPath := FVd[k].Path;
+  StartBg(@BgVd, BG_VDISK, Format(_('Đang thu gọn %s… (đừng mở WSL / Docker cho tới khi xong)'), [FVd[k].Name]));
+end;
+
 
 { Windows, hoặc bản mẫu (ảnh chụp giao diện dựng trên Linux trông như bản Windows) }
 function TMainForm.WinLike: Boolean;
@@ -5965,6 +6095,17 @@ begin
         RefreshDisks;
         RefreshIdle;
       end;
+    BG_VDISK:
+      begin
+        if FVdOk then
+          SetStatus(Format(_('Đã thu gọn ổ ảo: %s → %s (lấy lại %s).'), [HumanBytes(FVdBefore), HumanBytes(FVdAfter),
+            HumanBytes(Max(Int64(0), FVdBefore - FVdAfter))]))
+        else
+          SetStatus(_('Lỗi:') + ' ' + StringReplace(FVdLog, LineEnding, ' ', [rfReplaceAll]));
+        FVd := VDiskList;
+        ShowVd;
+        RefreshDisks;
+      end;
     BG_PROJSCAN:
       begin
         BtnProjStop.Enabled := False;
@@ -6866,7 +7007,10 @@ begin
   if v <> '' then
     AiNav.ActivePage := AiNav.PageAt(EnsureRange(StrToIntDef(v, 0), 0, AiNav.Count - 1));
   if FDemo then
+  begin
     DemoProj;   // AI & Lập trình › Dự án ít dùng: bảng mẫu
+    VdScanClick(nil);   // Dung lượng › Thu gọn ổ ảo: bảng mẫu
+  end;
   v := EnvUtf8('TCK_APPPAGE');
   if v <> '' then
     AppNav.ActivePage := AppNav.PageAt(EnsureRange(StrToIntDef(v, 0), 0, AppNav.Count - 1));

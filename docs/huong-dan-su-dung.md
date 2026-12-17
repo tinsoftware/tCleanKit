@@ -124,7 +124,7 @@ Một vài mục tiêu biểu:
 
 ## 5. Dung lượng
 
-Thẻ này **không xoá gì** – giúp ổ C rộng hơn bằng cách **chuyển** hoặc **nén** dữ liệu.
+Thẻ này **không xoá gì** – giúp ổ C rộng hơn bằng cách **chuyển**, **nén** dữ liệu hoặc **thu gọn ổ ảo**.
 
 **Chuyển sang ổ khác** – dữ liệu lớn của ứng dụng: kho model AI của **Ollama**, **LM Studio**, **Hugging Face**, **bản sao lưu
 iPhone / iPad** (iTunes, Apple Devices), **Telegram Desktop** (`tdata`), **Android SDK** và máy ảo Android (AVD), **Gradle**,
@@ -157,6 +157,16 @@ chút CPU.
   chương trình đang chạy được bỏ qua. Tệp bị ứng dụng ghi lại sau này tự bỏ nén – nén lại khi cần.
 - **Giải nén** trả thư mục về như cũ. Thư mục Windows không nén tay – dùng Compact OS.
 
+**Thu gọn ổ ảo** (Windows) – ổ ảo `.vhdx` của **WSL 2** (từng bản phân phối: Ubuntu, Debian…) và **Docker Desktop** chỉ phình ra:
+xoá image / tệp bên trong không làm tệp `.vhdx` nhỏ lại. Bấm **Quét** để xem từng ổ ảo, đường dẫn và kích thước.
+
+- Chọn một dòng → **THU GỌN**: tCleanKit làm đúng cách Microsoft hướng dẫn – `wsl --shutdown` (tắt mọi bản phân phối) rồi
+  `diskpart` › `select vdisk` › `attach vdisk readonly` › `compact vdisk` › `detach vdisk`. **Không xoá dữ liệu** nào.
+- Cần **quyền quản trị** (bấm **Chạy quyền quản trị** trên thanh đầu) và **thoát Docker Desktop** trước. Mất vài phút đến vài chục
+  phút; đừng mở lại WSL / Docker cho tới khi xong.
+- Muốn lấy lại nhiều hơn: trong bản phân phối chạy `sudo fstrim -a` trước; Docker thì `docker system prune` trước (hoặc
+  Docker Desktop › Settings › Resources › *Disk image size*).
+
 ## 6. AI & Lập trình
 
 **Kho model AI** – tCleanKit tự tìm kho của **Ollama**, **Hugging Face**, **LM Studio**, và thư mục bạn tự thêm (ComfyUI, Stable
@@ -176,7 +186,7 @@ tệp `.incomplete` của Hugging Face, bộ nhớ đệm pip / uv / conda. Chec
 (xoá thì lần sau tải lại).
 
 **Bộ nhớ đệm AI & lập trình** – trang thứ hai: npm, Yarn, pnpm, Gradle, NuGet, Go, Cargo, JetBrains, Docker (image không dùng,
-build cache), Xcode DerivedData, **ổ ảo WSL / Docker Desktop phình to** (chỉ báo – cách thu gọn xem mục 4 thẻ Dọn tuỳ chọn). Bấm
+build cache), Xcode DerivedData, **ổ ảo WSL / Docker Desktop phình to** (chỉ báo – thu gọn ở **Dung lượng › Thu gọn ổ ảo**, mục 5). Bấm
 **Chọn & dọn ở thẻ Dọn tuỳ chọn** để tích mục cần dọn.
 
 **Dự án ít dùng** – trang thứ ba: bấm **QUÉT THƯ MỤC…**, chọn thư mục chứa mã nguồn (VD `Documents`, `D:\Projects`). tCleanKit
