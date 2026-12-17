@@ -86,6 +86,16 @@ On both sides of the big screen are the **other tKit apps** from tinsoftware (he
 left; **tBox**, **tVideoAuto** on the right. Click one: if the app is on this PC (green dot) it **opens**, otherwise its
 **introduction page** opens; tBox opens the tool box in your browser. In a narrow window the hexagons hide.
 
+The big screen's taskbar has two items (like the notification area):
+
+- **Up …** – **up time** since the last start (same as Task Manager › Performance › CPU › *Up time*). Turns **yellow** when the
+  computer has been up for **7 days** or more, or an update is **waiting for a restart** (read from Windows Update /
+  `/var/run/reboot-required`). Click → confirm → **Restart** (like the system's Restart – apps with unsaved documents still ask).
+  tCleanKit never restarts on its own.
+  > 💡 Windows 10 / 11 has **Fast Startup** on by default: *Shut down* actually hibernates the system core, so up time does not
+  > reset – a PC "switched off every night" can still show 20 days. For a real refresh (free RAM, finish updates) use **Restart**.
+- **RAM …%** – memory in use; **yellow** from 85 %. Click → **Software › Running** (section 8).
+
 > 💡 The animation is just presentation – the numbers are real, measured on disk. On a slow PC, or if you prefer a static view,
 > turn it off in Settings › General › **Clean-up animation**.
 
@@ -249,7 +259,7 @@ untouched. Items of **running** apps are skipped. VS Code is in the Developer gr
 
 ## 8. Software
 
-The tab has 4 pages: **Installed** · **Preinstalled apps** · **Startup apps** · **Updates**.
+The tab has 5 pages: **Installed** · **Preinstalled apps** · **Startup apps** · **Running** · **Updates**.
 
 **Installed** – the software on this PC (read on first visit, read-only) with the **installed size** of each program and the
 **Total installed size**. Installed size is what the program takes on disk as **declared by its installer** (Windows:
@@ -294,6 +304,21 @@ reinstall a few of them.
 where they are registered (Run keys, Startup folders; Linux: `~/.config/autostart`; macOS: LaunchAgents). **View only** – turn them
 on / off in **Settings › Apps › Startup** (button **Open Settings › Startup**) or Task Manager; tCleanKit doesn't edit the registry.
 Usually safe to turn off: updaters, chat apps, Steam / Epic; keep: antivirus, audio / touchpad drivers, OneDrive if you need sync.
+
+**Running** – running apps, **grouped like Task Manager** (Chrome's 19 processes = 1 row): memory (an estimate close to Task
+Manager's *private memory*), CPU, number of processes, **advice** (browser → *Memory Saver*, messaging apps → quit from the
+notification area, cloud sync → pause instead of ending, AI models → `ollama stop`, WSL / Docker → `wsl --shutdown`…; apps that
+**run at startup** are marked – turn them off on the Startup apps page). The top line shows RAM, CPU and the number of apps.
+
+- By default only your account's apps are shown; tick **Include system processes** to also see Windows components / services
+  (view only).
+- **End task…** – only when you select a row and click, with confirmation: tCleanKit sends a close request as if you clicked X
+  (Linux / macOS: SIGTERM) so the app can ask to save. If it does not exit (asking to save, or only minimized to the notification
+  area) you are asked whether to **Force end** – forcing loses unsaved data. Never available for system / other accounts' processes.
+- **Open Task Manager** (macOS: Activity Monitor; Linux: the desktop's system monitor).
+- tCleanKit does **not "clean RAM"**: "free RAM" buttons only push apps' data out to disk – the number looks good for a few
+  seconds, then the computer is slower because it has to load it back. The real way: close apps you do not use, reduce startup
+  apps; if RAM is often above 85 %, the computer needs **more RAM** (e.g. 8 → 16 GB).
 
 **Updates** – old software often has **security holes**. **Check for updates** asks the official package manager – **winget** (Windows),
 **apt** (Ubuntu / Debian), **Homebrew** (macOS) – and lists software with newer versions. Tick and **Update ticked**. Installers come

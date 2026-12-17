@@ -19,7 +19,7 @@ uses
 
 type
   TStageState = (ssIdle, ssScanning, ssMessy, ssCleaning, ssSpotless);
-  TStageHit = (shNone, shMain, shDetails, shUndo, shRescan, shKit);
+  TStageHit = (shNone, shMain, shDetails, shUndo, shRescan, shKit, shUptime, shRam);
 
   { lục giác app tKit hai bên màn hình lớn (giới thiệu – bấm mở app / trang) }
   TStageKit = record
@@ -85,6 +85,11 @@ type
     FDoneAt: Double;
     FKits: array of TStageKit;
     FHotKit, FDownKit: Integer;
+    // khay thanh tác vụ: thời gian hoạt động · RAM
+    FUpText, FUpHint, FRamText, FRamHint: string;
+    FUpWarn, FRamWarn: Boolean;
+    FUpRect, FRamRect: TRect;
+    procedure DrawTrayItem(Cv: TCanvas; var R: TRect; RightX, CY, Th: Integer; const Ico, Cap: string; Warn, Hot, Light: Boolean);
     function KitAt(X, Y: Integer): Integer;
     function KitSide: Integer;
     procedure DrawKits(Cv: TCanvas);
@@ -119,6 +124,9 @@ type
   public
     OnMain, OnDetails, OnUndo, OnRescan: TNotifyEvent;
     OnKit: TStageKitEvent;
+    OnUptime, OnRam: TNotifyEvent;
+    { khay thanh tác vụ: thời gian hoạt động (bấm: khởi động lại) · RAM (bấm: Phần mềm › Đang chạy); Warn = tô vàng }
+    procedure SetTray(const UpText, UpHint: string; UpWarn: Boolean; const RamText, RamHint: string; RamWarn: Boolean);
     { app tKit hai bên màn hình (trái: Right = False) – rỗng thì không vẽ }
     procedure SetKits(const Kits: array of TStageKit);
     constructor Create(AOwner: TComponent); override;
@@ -743,9 +751,16 @@ end;
 { thanh tác vụ + biểu tượng trên màn hình nền – cho ra dáng màn hình máy tính thật }
 procedure TStage.DrawDesktop(Cv: TCanvas);
 var
-  th, ip, x, y, i: Integer;
+  th, ip, x, y, i, iconsEnd: Integer;
   bar: TColor;
   light: Boolean;
+  function TrayW(const Cap: string): Integer;
+  begin
+    Cv.Font.Name := UIFontHead;
+    Cv.Font.Size := Max(7, th div 3);
+    Cv.Font.Style := [fsBold];
+    Result := S(8) + Min(S(16), th - 8) + S(6) + Cv.TextWidth(Cap) + S(10);
+  end;
 const
   DESK: array[0..2] of string = ('hard-drive', 'trash-2', 'folder-open');   {noi18n}
   TASK: array[0..3] of string = ('folder-open', 'globe', 'message-circle', 'terminal');   {noi18n}
@@ -770,13 +785,24 @@ begin
     DrawIcon(Cv, TASK[i], IfThen(light, 'D', 'W')[1], x - ip div 2, FScr.Bottom - th div 2 - ip div 2, ip);
     Inc(x, th);
   end;
+  iconsEnd := x;
   Cv.Font.Name := UIFontHead;
   Cv.Font.Size := Max(7, th div 3);
   Cv.Font.Style := [];
   Cv.Font.Color := IfThen(light, ClrText, clWhite);
   Cv.Brush.Style := bsClear;
-  Cv.TextOut(FScr.Right - Cv.TextWidth('00:00') - th div 2, FScr.Bottom - th div 2 - Cv.TextHeight('0') div 2,
-    FormatDateTime('hh:nn', Now));   {noi18n}
+  x := FScr.Right - Cv.TextWidth('00:00') - th div 2;
+  Cv.TextOut(x, FScr.Bottom - th div 2 - Cv.TextHeight('0') div 2, FormatDateTime('hh:nn', Now));   {noi18n}
+  // khay: RAM · thời gian hoạt động (phải → trái)
+  FRamRect := Rect(0, 0, 0, 0);
+  FUpRect := Rect(0, 0, 0, 0);
+  if (FRamText <> '') and (x - TrayW(FRamText) > iconsEnd + S(8)) then
+  begin
+    DrawTrayItem(Cv, FRamRect, x - th div 2, FScr.Bottom - th div 2, th, 'memory-stick', FRamText, FRamWarn, FHot = shRam, light);   {noi18n}
+    x := FRamRect.Left;
+  end;
+  if (FUpText <> '') and (x - S(4) - TrayW(FUpText) > iconsEnd + S(8)) then
+    DrawTrayItem(Cv, FUpRect, x - S(4), FScr.Bottom - th div 2, th, 'clock', FUpText, FUpWarn, FHot = shUptime, light);   {noi18n}
   // biểu tượng màn hình nền (cột trái)
   if FScr.Height < S(220) then
     Exit;
@@ -786,6 +812,61 @@ begin
     DrawIcon(Cv, DESK[i], IfThen(light, 'D', 'W')[1], FScr.Left + S(16), y, S(24));
     Inc(y, S(44));
   end;
+end;
+
+procedure TStage.DrawTrayItem(Cv: TCanvas; var R: TRect; RightX, CY, Th: Integer; const Ico, Cap: string;
+  Warn, Hot, Light: Boolean);
+var
+  ip, tw, w: Integer;
+  clr: TColor;
+  key: Char;
+begin
+  ip := Min(S(16), Th - 8);
+  Cv.Font.Name := UIFontHead;
+  Cv.Font.Size := Max(7, Th div 3);
+  Cv.Font.Style := [];
+  tw := Cv.TextWidth(Cap);
+  w := S(8) + ip + S(6) + tw + S(10);
+  R := Rect(RightX - w, CY - Th div 2 + 3, RightX, CY + Th div 2 - 3);
+  if Hot then
+  begin
+    Cv.Brush.Style := bsSolid;
+    Cv.Brush.Color := IfThen(Light, HexToColor('#E2E8F0'), HexToColor('#334155'));
+    Cv.Pen.Style := psClear;
+    Cv.RoundRect(R, S(8), S(8));
+  end;
+  if Warn then
+  begin
+    clr := IfThen(Light, HexToColor('#B45309'), HexToColor('#FBBF24'));
+    key := 'G';
+  end
+  else
+  begin
+    clr := IfThen(Light, ClrText, clWhite);
+    key := IfThen(Light, 'D', 'W')[1];
+  end;
+  DrawIcon(Cv, Ico, key, R.Left + S(8), CY - ip div 2, ip);
+  Cv.Brush.Style := bsClear;
+  Cv.Font.Color := clr;
+  if Warn then
+    Cv.Font.Style := [fsBold];
+  Cv.TextOut(R.Left + S(8) + ip + S(6), CY - Cv.TextHeight('0') div 2, Cap);
+  Cv.Font.Style := [];
+  Cv.Brush.Style := bsSolid;
+end;
+
+procedure TStage.SetTray(const UpText, UpHint: string; UpWarn: Boolean; const RamText, RamHint: string; RamWarn: Boolean);
+begin
+  if (UpText = FUpText) and (RamText = FRamText) and (UpWarn = FUpWarn) and (RamWarn = FRamWarn) and
+    (UpHint = FUpHint) and (RamHint = FRamHint) then
+    Exit;
+  FUpText := UpText;
+  FUpHint := UpHint;
+  FUpWarn := UpWarn;
+  FRamText := RamText;
+  FRamHint := RamHint;
+  FRamWarn := RamWarn;
+  Invalidate;
 end;
 
 procedure TStage.DrawJunk(Cv: TCanvas);
@@ -1330,6 +1411,10 @@ begin
     Exit(shUndo);
   if PtInRect(FRescanRect, Point(X, Y)) then
     Exit(shRescan);
+  if PtInRect(FUpRect, Point(X, Y)) then
+    Exit(shUptime);
+  if PtInRect(FRamRect, Point(X, Y)) then
+    Exit(shRam);
 end;
 
 procedure TStage.MouseMove(Shift: TShiftState; X, Y: Integer);
@@ -1357,6 +1442,15 @@ begin
   end;
   if (h <> FHot) or ((h = shNone) and (k >= 0) <> (Cursor = crHandPoint)) then
   begin
+    if (h in [shUptime, shRam]) or (FHot in [shUptime, shRam]) then
+    begin
+      Application.CancelHint;
+      if h = shUptime then
+        Hint := FUpHint
+      else if h = shRam then
+        Hint := FRamHint;
+      ShowHint := h in [shUptime, shRam];
+    end;
     FHot := h;
     if (h = shNone) and (k < 0) then
       Cursor := crDefault
@@ -1403,6 +1497,8 @@ begin
     shDetails: if Assigned(OnDetails) then OnDetails(Self);
     shUndo: if Assigned(OnUndo) then OnUndo(Self);
     shRescan: if Assigned(OnRescan) then OnRescan(Self);
+    shUptime: if Assigned(OnUptime) then OnUptime(Self);
+    shRam: if Assigned(OnRam) then OnRam(Self);
   end;
 end;
 

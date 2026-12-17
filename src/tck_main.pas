@@ -14,7 +14,7 @@ uses
   Clipbrd, Math, StrUtils, tck_field, tck_ui, tck_combo, tck_menu, tck_subnav, tck_promo, tck_brand, tck_i18n, tck_sys,
   tck_rules, tck_scan, tck_clean, tck_model, tck_jobs, tck_zalo, tck_ai, tck_soft, tck_sched, tck_stage, tck_update,
   tck_guideform, tck_dialogs, tck_mcp, tck_license, tck_pro, tck_proform, tkit_link, tck_kitlink, tck_mcpclients,
-  tck_relocate, tck_compact, tck_drive, tck_appsize, tck_installed, tck_sysapps, tck_report, tck_projscan, tck_vdisk, SyncObjs;
+  tck_relocate, tck_compact, tck_drive, tck_appsize, tck_installed, tck_sysapps, tck_report, tck_projscan, tck_vdisk, tck_procs, SyncObjs;
 
 type
   { Dung lượng › Nén: một dòng thư mục }
@@ -131,7 +131,17 @@ type
     FLeftSel: array of Boolean;
     BtnSoftCheck, BtnSoftUp: TTckButton;
     // Hệ thống
-    PgInst, PgSysApps, PgStart: TPanel;   // Phần mềm: Đã cài đặt · Ứng dụng cài sẵn · Khởi động cùng máy
+    PgInst, PgSysApps, PgStart, PgRun: TPanel;
+    LvRun: TListView;
+    LblRun: TLabel;
+    XRunAll: TCheckBox;
+    FRun: TRunApps;
+    FRunShown: Boolean;
+    FRunMemT, FRunMemA: Int64;
+    FRunEnd: TRunApp;
+    FRunForce, FRunEndOk: Boolean;
+    FRunLeft: Integer;
+    FRunErr: string;   // Phần mềm: Đã cài đặt · Ứng dụng cài sẵn · Khởi động cùng máy
     LvSys, LvStart: TListView;
     LblSys, LblStart: TLabel;
     ESysFilter: TEdit;
@@ -306,6 +316,19 @@ type
     procedure BgRelScan;
     procedure BgAppSize;
     procedure BgOrphClean;
+    procedure BgRunList;
+    procedure BgEndTask;
+    procedure RunRefreshClick(Sender: TObject);
+    procedure RunEndClick(Sender: TObject);
+    procedure RunTaskMgrClick(Sender: TObject);
+    procedure RunStartupClick(Sender: TObject);
+    procedure ProcSelect(Sender: TObject; Item: TListItem; Selected: Boolean);
+    procedure ShowRun;
+    procedure DemoRun;
+    function SelProc: Integer;
+    procedure RefreshTray;
+    procedure StageUptime(Sender: TObject);
+    procedure StageRam(Sender: TObject);
     procedure BgInstList;
     procedure BgUninst;
     procedure BgLeftClean;
@@ -516,6 +539,8 @@ const
   BG_PROJCLEAN = 22;
   BG_VDISK = 23;
   BG_ORPHCLEAN = 24;
+  BG_RUNLIST = 25;
+  BG_ENDTASK = 26;
 
 { ---------- TUpdTask ---------- }
 
@@ -825,6 +850,8 @@ begin
   Stage.OnUndo := @StageUndo;
   Stage.OnRescan := @StageRescan;
   Stage.OnKit := @StageKit;
+  Stage.OnUptime := @StageUptime;
+  Stage.OnRam := @StageRam;
   SetStageKits;
 end;
 
@@ -1467,6 +1494,42 @@ begin
   bot.Color := clWhite;
   bot.BorderSpacing.Around := S(10);
   LvStart := MkList(bot, [_('Ứng dụng'), _('Trạng thái'), _('Nơi ghi'), _('Lệnh')], [240, 100, 240, 640]);
+
+  // Đang chạy (chỉ xem; kết thúc tác vụ chỉ khi người dùng bấm)
+  pg := SoftNav.AddPage(_('Đang chạy'), 'activity');
+  PgRun := pg;
+  bar := MkBar(pg);
+  b := MkBtn(bar, _('Làm mới'), 'refresh-cw', bkPrimary, @RunRefreshClick);
+  b.Upper := True;
+  b.FitWidth;
+  bar.Tag := b.Left + b.Width + S(6);
+  b := MkBtn(bar, _('Kết thúc tác vụ…'), 'circle-x', bkLight, @RunEndClick);
+  b.Hint := _('Đóng ứng dụng đang chọn (mọi tiến trình của nó) – ứng dụng được hỏi lưu trước; không áp dụng cho tiến trình hệ thống');
+  b.ShowHint := True;
+  b := MkBtn(bar, {$IFDEF WINDOWS}_('Mở Trình quản lý tác vụ'){$ELSE}{$IFDEF DARWIN}_('Mở Giám sát hoạt động'){$ELSE}_('Mở Trình theo dõi hệ thống'){$ENDIF}{$ENDIF},
+    'external-link', bkLight, @RunTaskMgrClick);
+  b := MkBtn(bar, '', 'rocket', bkLight, @RunStartupClick);
+  b.IconOnly := True;
+  b.Hint := _('Xem ứng dụng khởi động cùng máy – bớt ứng dụng chạy ngầm là cách giảm RAM thật sự');
+  b.ShowHint := True;
+  XRunAll := TCheckBox.Create(Self);
+  XRunAll.Parent := bar;
+  XRunAll.Caption := _('Cả tiến trình hệ thống');
+  XRunAll.Hint := _('Hiện cả thành phần hệ thống và tiến trình của tài khoản khác (chỉ xem)');
+  XRunAll.ShowHint := True;
+  XRunAll.SetBounds(b.Left + b.Width + S(14), S(13), S(240), S(24));
+  XRunAll.OnChange := @RunRefreshClick;
+  LblRun := MkNote(pg, _('Ứng dụng đang chạy, gộp như Trình quản lý tác vụ, kèm lời khuyên. Chỉ xem – tCleanKit không "dọn RAM": đẩy dữ liệu khỏi RAM chỉ làm số đẹp vài giây rồi máy chậm hơn.'));
+  LblRun.Font.Color := ClrText;
+  LblRun.BorderSpacing.Top := S(4);
+  bot := TPanel.Create(Self);
+  bot.Parent := pg;
+  bot.Align := alClient;
+  bot.BevelOuter := bvNone;
+  bot.Color := clWhite;
+  bot.BorderSpacing.Around := S(10);
+  LvRun := MkList(bot, [_('Ứng dụng'), _('Bộ nhớ'), _('CPU'), _('Tiến trình'), _('Lời khuyên')], [260, 110, 80, 90, 760]);
+  LvRun.OnSelectItem := @ProcSelect;
 end;
 
 procedure TMainForm.BuildHistTab;
@@ -4067,6 +4130,302 @@ begin
   MarkOrphans(FAppUse, ORPHAN_DAYS);
 end;
 
+{ ---------- thời gian hoạt động · RAM (khay màn hình lớn) ---------- }
+
+const
+  DEMO_UPTIME = Int64(20) * 86400 + 18 * 3600 + 27 * 60;
+  DEMO_MEMT = Int64(7987) * 1024 * 1024;
+  DEMO_MEMA = Int64(410) * 1024 * 1024;
+
+procedure TMainForm.RefreshTray;
+var
+  up, mt, ma: Int64;
+  pend: Boolean;
+  why, upTxt, upHint, ramTxt, ramHint: string;
+  pct: Integer;
+begin
+  if FDemo then
+  begin
+    up := DEMO_UPTIME;
+    pend := False;
+    why := '';
+    mt := DEMO_MEMT;
+    ma := DEMO_MEMA;
+  end
+  else
+  begin
+    up := SysUptime;
+    pend := RebootPending(why);
+    if not MemInfo(mt, ma) then
+      mt := 0;
+  end;
+  FRunMemT := mt;
+  FRunMemA := ma;
+  upTxt := '';
+  upHint := '';
+  if up > 0 then
+  begin
+    if pend then
+      upTxt := _('Cần khởi động lại') + ' · ' + UptimeText(up)
+    else
+      upTxt := Format(_('Đã chạy %s'), [UptimeText(up)]);
+    upHint := Format(_('Thời gian hoạt động: %s kể từ lần khởi động.'), [UptimeText(up)]);
+    if pend then
+      upHint := upHint + LineEnding + Format(_('Có bản cập nhật đang chờ khởi động lại (%s).'), [why])
+    else if up >= UPTIME_WARN_DAYS * 86400 then
+      upHint := upHint + LineEnding + _('Máy đã chạy lâu – khởi động lại giúp giải phóng bộ nhớ và cài nốt bản cập nhật.');
+    upHint := upHint + LineEnding + _('Bấm để khởi động lại (có hỏi lại).');
+  end;
+  ramTxt := '';
+  ramHint := '';
+  pct := 0;
+  if mt > 0 then
+  begin
+    pct := Round((mt - ma) * 100 / mt);
+    ramTxt := Format(_('RAM %d%%'), [pct]);
+    ramHint := Format(_('Bộ nhớ (RAM): đang dùng %s / %s (%d%%).'), [HumanBytes(mt - ma), HumanBytes(mt), pct]);
+    if pct >= RAM_WARN_PCT then
+      ramHint := ramHint + LineEnding + _('Gần đầy – máy sẽ chậm. Đóng ứng dụng không dùng; thường xuyên như vậy thì máy cần thêm RAM.');
+    ramHint := ramHint + LineEnding + _('Bấm để xem ứng dụng đang chạy.');
+  end;
+  Stage.SetTray(upTxt, upHint, pend or (up >= UPTIME_WARN_DAYS * 86400), ramTxt, ramHint, pct >= RAM_WARN_PCT);
+end;
+
+procedure TMainForm.StageUptime(Sender: TObject);
+var
+  up: Int64;
+  why, t, err: string;
+begin
+  if FDemo then
+    up := DEMO_UPTIME
+  else
+    up := SysUptime;
+  t := Format(_('Máy đã chạy %s kể từ lần khởi động.'), [UptimeText(up)]);
+  if not FDemo and RebootPending(why) then
+    t := t + ' ' + Format(_('Có bản cập nhật đang chờ khởi động lại (%s).'), [why]);
+  t := t + LineEnding + LineEnding + _('Khởi động lại giúp giải phóng bộ nhớ bị chiếm dần, cài nốt bản cập nhật và hết lỗi vặt do chạy lâu.') +
+    LineEnding + LineEnding + _('Lưu công việc và đóng ứng dụng trước – ứng dụng còn tài liệu chưa lưu sẽ hỏi bạn.');
+  {$IFDEF WINDOWS}
+  t := t + LineEnding + LineEnding + _('Mẹo: trên Windows 10 / 11, Tắt máy rồi bật lại không làm mới hẳn (do Khởi động nhanh) – muốn làm mới hãy dùng Khởi động lại.');
+  {$ENDIF}
+  if not AskConfirm(Self, _('Khởi động lại máy'), t, VnUpper(_('Khởi động lại')), 'rotate-ccw') then
+    Exit;
+  if FDemo then
+  begin
+    SetStatus(_('Bản mẫu: không chạy thật.'));
+    Exit;
+  end;
+  if not RestartComputer(err) then
+    SetStatus(_('Lỗi:') + ' ' + err);
+end;
+
+procedure TMainForm.StageRam(Sender: TObject);
+begin
+  Pages.ActivePage := TsSoft;
+  SoftNav.ActivePage := PgRun;
+  PagesChange(nil);
+  SoftNavChange(nil);
+end;
+
+{ ---------- Phần mềm › Đang chạy ---------- }
+
+procedure TMainForm.BgRunList;
+var
+  st: TStartupItems;
+  i, j: Integer;
+  k: string;
+begin
+  FRun := ListRunning(1000);
+  st := ListStartup;
+  for i := 0 to High(FRun) do
+  begin
+    k := LowerCase(ExtractFileName(FRun[i].Exe));
+    if Length(k) < 4 then
+      Continue;
+    for j := 0 to High(st) do
+      if st[j].Enabled and (Pos(k, LowerCase(st[j].Command)) > 0) then
+      begin
+        FRun[i].Startup := True;
+        Break;
+      end;
+  end;
+  AdviseRunning(FRun);
+  if not MemInfo(FRunMemT, FRunMemA) then
+    FRunMemT := 0;
+end;
+
+procedure TMainForm.BgEndTask;
+begin
+  FRunEndOk := EndApp(FRunEnd, FRunForce, IfThen(FRunForce, 3000, 6000), FRunLeft, FRunErr);
+end;
+
+function TMainForm.SelProc: Integer;
+begin
+  Result := -1;
+  if (LvRun.Selected <> nil) and (ListRow(LvRun.Selected) <= High(FRun)) then
+    Result := ListRow(LvRun.Selected);
+end;
+
+procedure TMainForm.ShowRun;
+var
+  i, n, pct: Integer;
+  it: TListItem;
+  cpu: Double;
+  t: string;
+begin
+  FRunShown := True;
+  n := 0;
+  cpu := 0;
+  LvRun.Items.BeginUpdate;
+  try
+    LvRun.Items.Clear;
+    for i := 0 to High(FRun) do
+    begin
+      cpu := cpu + FRun[i].Cpu;
+      if not XRunAll.Checked and (FRun[i].Critical or not FRun[i].Own) then
+        Continue;
+      it := LvRun.Items.Add;
+      if it is TTckListItem then
+        TTckListItem(it).Row := i;
+      it.Caption := FRun[i].Name;
+      it.SubItems.Add(HumanBytes(FRun[i].Mem));
+      it.SubItems.Add(FormatFloat('0.0', FRun[i].Cpu) + ' %');   {noi18n}
+      it.SubItems.Add(IntToStr(Length(FRun[i].Pids)));
+      if FRun[i].Critical then
+        it.SubItems.Add(IfThen(FRun[i].Tip <> '', FRun[i].Tip, _('Thành phần hệ thống – không kết thúc.')))
+      else if not FRun[i].Own then
+        it.SubItems.Add(_('Tiến trình của hệ thống / tài khoản khác – chỉ xem.') + IfThen(FRun[i].Tip <> '', ' ' + FRun[i].Tip, ''))
+      else
+        it.SubItems.Add(FRun[i].Tip);
+      Inc(n);
+    end;
+  finally
+    LvRun.Items.EndUpdate;
+  end;
+  if FRunMemT > 0 then
+  begin
+    pct := Round((FRunMemT - FRunMemA) * 100 / FRunMemT);
+    t := Format(_('RAM đang dùng %s / %s (%d%%) · CPU %d%% · %d ứng dụng.'), [HumanBytes(FRunMemT - FRunMemA),
+      HumanBytes(FRunMemT), pct, Round(Min(100, cpu)), n]);
+    if pct >= RAM_WARN_PCT then
+      t := t + ' ' + _('RAM gần đầy: đóng ứng dụng không dùng, bớt ứng dụng khởi động cùng máy; thường xuyên trên 85% thì máy cần thêm RAM.');
+    LblRun.Caption := t;
+  end;
+  if (Pages.ActivePage = TsSoft) and (SoftNav.ActivePage = PgRun) then
+    SetStatus(Format(_('Đang chạy: %d ứng dụng.'), [n]));
+end;
+
+procedure TMainForm.RunRefreshClick(Sender: TObject);
+begin
+  if (Sender = XRunAll) and FRunShown then
+  begin
+    ShowRun;
+    Exit;
+  end;
+  if FDemo then
+  begin
+    DemoRun;
+    Exit;
+  end;
+  StartBg(@BgRunList, BG_RUNLIST, _('Đang đọc ứng dụng đang chạy…'));
+end;
+
+procedure TMainForm.ProcSelect(Sender: TObject; Item: TListItem; Selected: Boolean);
+var
+  k: Integer;
+  t: string;
+begin
+  k := SelProc;
+  if not Selected or (k < 0) then
+    Exit;
+  t := FRun[k].Name + ' · ' + HumanBytes(FRun[k].Mem) + ' · ' + Format(_('%d tiến trình'), [Length(FRun[k].Pids)]);   {noi18n}
+  if FRun[k].Exe <> '' then
+    t := t + LineEnding + FRun[k].Exe;
+  if FRun[k].Tip <> '' then
+    t := t + LineEnding + FRun[k].Tip;
+  LblRun.Caption := t;
+end;
+
+procedure TMainForm.RunEndClick(Sender: TObject);
+var
+  k: Integer;
+begin
+  k := SelProc;
+  if k < 0 then
+  begin
+    SetStatus(_('Chọn một ứng dụng trong danh sách trước.'));
+    Exit;
+  end;
+  if FRun[k].Critical or not FRun[k].Own then
+  begin
+    SetStatus(Format(_('%s là tiến trình hệ thống / của tài khoản khác – tCleanKit không kết thúc.'), [FRun[k].Name]));
+    Exit;
+  end;
+  if not AskConfirm(Self, _('Kết thúc tác vụ'), Format(_('Kết thúc %s (%d tiến trình, %s)?'), [FRun[k].Name,
+    Length(FRun[k].Pids), HumanBytes(FRun[k].Mem)]) + LineEnding + LineEnding +
+    _('tCleanKit gửi lệnh đóng như khi bạn bấm X: ứng dụng còn tài liệu chưa lưu sẽ hỏi bạn. Nếu không thoát, bạn sẽ được hỏi có buộc kết thúc không.'),
+    VnUpper(_('Kết thúc')), 'circle-x') then
+    Exit;
+  if FDemo then
+  begin
+    SetStatus(_('Bản mẫu: không chạy thật.'));
+    Exit;
+  end;
+  FRunEnd := FRun[k];
+  FRunForce := False;
+  StartBg(@BgEndTask, BG_ENDTASK, Format(_('Đang kết thúc %s…'), [FRunEnd.Name]));
+end;
+
+procedure TMainForm.RunTaskMgrClick(Sender: TObject);
+begin
+  if not OpenTaskManager then
+    SetStatus(_('Không mở được trình quản lý tác vụ của hệ điều hành.'));
+end;
+
+procedure TMainForm.RunStartupClick(Sender: TObject);
+begin
+  SoftNav.ActivePage := PgStart;
+  SoftNavChange(nil);
+end;
+
+procedure TMainForm.DemoRun;
+const
+  MB = Int64(1024) * 1024;
+  procedure A(const Key, Nm: string; Mem: Int64; Cpu: Double; N: Integer; Own, Startup: Boolean);
+  var
+    k, i: Integer;
+  begin
+    k := Length(FRun);
+    SetLength(FRun, k + 1);
+    FRun[k] := Default(TRunApp);
+    FRun[k].Key := Key;
+    FRun[k].Name := Nm;
+    FRun[k].Mem := Mem;
+    FRun[k].Cpu := Cpu;
+    SetLength(FRun[k].Pids, N);
+    for i := 0 to N - 1 do
+      FRun[k].Pids[i] := 1000 + k * 40 + i;
+    FRun[k].Own := Own;
+    FRun[k].Startup := Startup;
+    FRun[k].Critical := not Own;
+  end;
+begin
+  FRun := nil;
+  A('chrome', 'Google Chrome', 1210 * MB, 1.2, 19, True, False);   {noi18n}
+  A('claude', 'Claude', 764 * MB, 2.5, 13, True, True);   {noi18n}
+  A('zalo', 'Zalo', 235 * MB, 1.0, 12, True, True);   {noi18n}
+  A('msmpeng', 'Antimalware Service Executable', 197 * MB, 4.1, 1, False, False);   {noi18n}
+  A('code', 'Visual Studio Code', 182 * MB, 0.4, 9, True, False);   {noi18n}
+  A('onedrive', 'Microsoft OneDrive', 55 * MB, 0, 1, True, True);   {noi18n}
+  A('explorer', 'Windows Explorer', 45 * MB, 0.3, 2, False, False);   {noi18n}
+  A('steam', 'Steam', 38 * MB, 0, 3, True, True);   {noi18n}
+  AdviseRunning(FRun);
+  FRunMemT := DEMO_MEMT;
+  FRunMemA := DEMO_MEMA;
+  ShowRun;
+end;
+
+
 { ---------- AI & Lập trình › Dự án ít dùng ---------- }
 
 procedure TMainForm.BgProjScan;
@@ -4167,7 +4526,8 @@ begin
   else
     LblProjInfo.Caption := Format(_('%d dự án · thư mục dựng lại được %s · trong dự án ít dùng %s.'), [Length(FProj),
       HumanBytes(tot), HumanBytes(stale)]);
-  SetStatus(LblProjInfo.Caption);
+  if Pages.ActivePage = TsAi then
+    SetStatus(LblProjInfo.Caption);
 end;
 
 procedure TMainForm.ProjSelect(Sender: TObject; Item: TListItem; Selected: Boolean);
@@ -6153,6 +6513,32 @@ begin
         RefreshDisks;
         RefreshIdle;
       end;
+    BG_RUNLIST:
+      begin
+        ShowRun;
+        RefreshTray;
+      end;
+    BG_ENDTASK:
+      begin
+        if FRunEndOk then
+          SetStatus(Format(_('Đã kết thúc %s.'), [FRunEnd.Name]))
+        else if FRunErr <> '' then
+          SetStatus(_('Lỗi:') + ' ' + FRunErr)
+        else if not FRunForce and AskConfirm(Self, _('Kết thúc tác vụ'),
+          Format(_('%s chưa thoát (%d tiến trình còn chạy) – có thể đang hỏi lưu tài liệu, hoặc chỉ thu xuống khay hệ thống.'),
+          [FRunEnd.Name, FRunLeft]) + LineEnding + LineEnding +
+          _('Xem cửa sổ của ứng dụng trước. Buộc kết thúc thì dữ liệu chưa lưu sẽ mất.'),
+          VnUpper(_('Buộc kết thúc')), 'circle-x', True) then
+        begin
+          FRunForce := True;
+          StartBg(@BgEndTask, BG_ENDTASK, Format(_('Đang kết thúc %s…'), [FRunEnd.Name]));
+          Exit;
+        end
+        else
+          SetStatus(Format(_('%s vẫn đang chạy.'), [FRunEnd.Name]));
+        if FBg = nil then
+          StartBg(@BgRunList, BG_RUNLIST, _('Đang đọc ứng dụng đang chạy…'));
+      end;
     BG_ORPHCLEAN:
       begin
         ShowAppSize;
@@ -6893,7 +7279,9 @@ begin
     end;
   end
   else if (SoftNav.ActivePage = PgSysApps) and not FSysScanned and SysAppsSupported and (FBg = nil) then
-    SysScanClick(nil);
+    SysScanClick(nil)
+  else if (SoftNav.ActivePage = PgRun) and not FRunShown and (FBg = nil) then
+    RunRefreshClick(nil);
 end;
 
 procedure TMainForm.TimerTick(Sender: TObject);
@@ -6904,6 +7292,8 @@ var
 begin
   Inc(FTick);
   TabBar.Sync;
+  if FTick mod 100 = 1 then
+    RefreshTray;   // ~30 giây
   if FDemoMode <> 0 then
     DemoTick;
   if FScanTh <> nil then
@@ -7071,8 +7461,10 @@ begin
   v := EnvUtf8('TCK_AIPAGE');
   if v <> '' then
     AiNav.ActivePage := AiNav.PageAt(EnsureRange(StrToIntDef(v, 0), 0, AiNav.Count - 1));
+  RefreshTray;
   if FDemo then
   begin
+    DemoRun;    // Phần mềm › Đang chạy: bảng mẫu
     DemoProj;   // AI & Lập trình › Dự án ít dùng: bảng mẫu
     VdScanClick(nil);   // Dung lượng › Thu gọn ổ ảo: bảng mẫu
   end;

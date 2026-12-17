@@ -15,7 +15,7 @@ implementation
 uses
   Classes, SysUtils, StrUtils, Math, fpjson, tck_brand, tck_sys, tck_i18n, tck_rules, tck_scan, tck_model, tck_clean,
   tck_jobs, tck_zalo, tck_ai, tck_soft, tck_sched, tck_mcp, tck_update, tck_license, tck_pro, tkit_link, tck_kitlink, tck_mcpclients,
-  tck_relocate, tck_compact, tck_appsize, tck_installed, tck_sysapps, tck_report, tck_projscan;
+  tck_relocate, tck_compact, tck_appsize, tck_installed, tck_sysapps, tck_report, tck_projscan, tck_procs;
 
 function HasOpt(const Name: string): Boolean;
 var
@@ -38,13 +38,13 @@ begin
 end;
 
 const
-  CLI_OPTS: array[0..50] of string = ('--scan', '--clean', '--auto', '--rules', '--explain', '--history', '--undo',
+  CLI_OPTS: array[0..51] of string = ('--scan', '--clean', '--auto', '--rules', '--explain', '--history', '--undo',
     '--purge', '--quarantine', '--disk', '--zalo', '--move-zalo', '--unmove-zalo', '--ai', '--ai-dups', '--ai-dedup',
     '--outdated', '--upgrade', '--schedule', '--mcp', '--mcp-config', '--capabilities', '--find-app', '--version',
     '--help', '-h', '--check-update', '--license', '--machine-id', '--activate', '--deactivate', '--rules-json',
     '--update-rules', '--paths', '--mcp-clients', '--mcp-install', '--mcp-uninstall', '--relocate', '--move',
     '--move-back', '--compact', '--uncompact', '--compact-info', '--compact-os', '--apps', '--installed', '--leftovers',
-    '--system-apps', '--startup-apps', '--report', '--projects');   {noi18n}
+    '--system-apps', '--startup-apps', '--report', '--projects', '--running');   {noi18n}
 
 function IsCliMode: Boolean;
 var
@@ -79,6 +79,7 @@ begin
   WriteLn('  --leftovers "<tên phần mềm đã gỡ>" [--publisher <nhà phát hành>] [--yes]  ' + _('tìm tệp còn sót sau khi gỡ; --yes: dọn vào cách ly'));  {noi18n}
   WriteLn('  --system-apps [--all] [--name <tên gói>]           ' + _('ứng dụng cài sẵn (Windows) kèm lời khuyên: Gỡ được · Cân nhắc · Nên giữ; --name: tra một gói'));  {noi18n}
   WriteLn('  --startup-apps                                     ' + _('ứng dụng khởi động cùng máy (chỉ xem)'));  {noi18n}
+  WriteLn('  --running [--all]                                  ' + _('thời gian hoạt động, RAM, ứng dụng đang chạy (chỉ xem)'));  {noi18n}
   WriteLn(_('Dung lượng:'));
   WriteLn('  --apps [--min <MB>]                                ' + _('ứng dụng chiếm nhiều chỗ (danh mục + tự phát hiện), cách giảm dung lượng'));  {noi18n}
   WriteLn('  --projects <thư mục> [--days <N>]                  ' + _('dự án lập trình: thư mục dựng lại được (node_modules, .venv…), dự án ít dùng – chỉ xem'));  {noi18n}
@@ -488,6 +489,33 @@ begin
       HumanBytes(u.Bytes) + IfThen(u.Denied > 0, '+', ''), string.Join(' · ', u.Dirs)]));   {noi18n}
     if u.Tip <> '' then
       WriteLn('    ' + u.Tip);
+  end;
+  Result := 0;
+end;
+
+function CmdRunning: Integer;
+var
+  a: TRunApps;
+  r: TRunApp;
+  mt, ma: Int64;
+  why: string;
+  n: Integer;
+begin
+  WriteLn(_('Thời gian hoạt động:') + ' ' + UptimeText(SysUptime) + IfThen(RebootPending(why),
+    '  (' + Format(_('có bản cập nhật đang chờ khởi động lại: %s'), [why]) + ')', ''));   {noi18n}
+  if MemInfo(mt, ma) and (mt > 0) then
+    WriteLn(Format(_('RAM: đang dùng %s / %s (%d%%)'), [HumanBytes(mt - ma), HumanBytes(mt), Round((mt - ma) * 100 / mt)]));
+  a := ListRunning(1000);
+  AdviseRunning(a);
+  n := 0;
+  for r in a do
+  begin
+    if not HasOpt('--all') and (r.Critical or not r.Own) then
+      Continue;
+    WriteLn(Format('%-30s %10s %6.1f%% %4d  %s', [r.Name, HumanBytes(r.Mem), r.Cpu, Length(r.Pids), r.Tip]));   {noi18n}
+    Inc(n);
+    if n >= 40 then
+      Break;
   end;
   Result := 0;
 end;
@@ -1178,6 +1206,8 @@ begin
     Result := CmdApps
   else if HasOpt('--projects') then
     Result := CmdProjects
+  else if HasOpt('--running') then
+    Result := CmdRunning
   else if HasOpt('--installed') then
     Result := CmdInstalled
   else if HasOpt('--leftovers') then

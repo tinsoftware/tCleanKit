@@ -85,6 +85,16 @@ Hai bên màn hình lớn là **các app tKit khác** của tinsoftware (lục g
 **tBox**, **tVideoAuto**. Bấm: app đã có trên máy (chấm xanh) thì **mở app**, chưa có thì mở **trang giới thiệu**; tBox mở
 kho tiện ích trên trình duyệt. Cửa sổ hẹp thì các lục giác tự ẩn.
 
+Thanh tác vụ của màn hình lớn có hai ô (như khay hệ thống):
+
+- **Đã chạy …** – **thời gian hoạt động** kể từ lần khởi động (giống Trình quản lý tác vụ › Hiệu suất › CPU › *Thời gian
+  hoạt động*). Chuyển **vàng** khi máy đã chạy từ **7 ngày** hoặc có bản cập nhật **đang chờ khởi động lại** (đọc Windows Update /
+  `/var/run/reboot-required`). Bấm → hỏi lại → **Khởi động lại** (như nút Restart của hệ điều hành – ứng dụng còn tài liệu chưa lưu
+  vẫn được hỏi). tCleanKit không bao giờ tự khởi động lại.
+  > 💡 Windows 10 / 11 bật sẵn **Khởi động nhanh**: *Tắt máy* thực ra cho phần lõi hệ thống ngủ đông nên thời gian hoạt động không
+  > về 0 – máy "tắt mỗi tối" vẫn có thể đã chạy 20 ngày. Muốn làm mới hẳn (giải phóng RAM, cài nốt cập nhật) hãy dùng **Khởi động lại**.
+- **RAM …%** – bộ nhớ đang dùng; **vàng** từ 85 %. Bấm → **Phần mềm › Đang chạy** (mục 8).
+
 > 💡 Hiệu ứng chỉ là cách thể hiện – số liệu là thật, đo từ ổ đĩa. Máy yếu hoặc muốn giao diện tĩnh thì tắt ở
 > Cài đặt › Chung › **Hiệu ứng thẻ Dọn dẹp**.
 
@@ -249,7 +259,7 @@ Lập trình.
 
 ## 8. Phần mềm
 
-Thẻ có 4 trang: **Đã cài đặt** · **Ứng dụng cài sẵn** · **Khởi động cùng máy** · **Cập nhật**.
+Thẻ có 5 trang: **Đã cài đặt** · **Ứng dụng cài sẵn** · **Khởi động cùng máy** · **Đang chạy** · **Cập nhật**.
 
 **Đã cài đặt** – danh sách phần mềm trên máy (tự đọc lần đầu mở thẻ, chỉ đọc) kèm **dung lượng cài đặt** từng phần mềm và
 **Tổng dung lượng cài đặt**. Dung lượng cài đặt là phần mềm chiếm trên ổ đĩa theo **trình cài đặt khai báo** (Windows:
@@ -294,6 +304,20 @@ gọn hơn, bớt thông báo và tiến trình chạy nền. Bản cập nhật
 tắt / bật trong **Cài đặt › Ứng dụng › Khởi động** (nút **Mở Cài đặt › Khởi động**) hoặc Trình quản lý tác vụ; tCleanKit không
 sửa registry. Thường nên tắt: trình cập nhật, ứng dụng chat, Steam / Epic; nên giữ: diệt virus, driver âm thanh / bàn di chuột,
 OneDrive nếu bạn cần đồng bộ.
+
+**Đang chạy** – ứng dụng đang chạy, **gộp như Trình quản lý tác vụ** (Chrome 19 tiến trình = 1 dòng): bộ nhớ (ước tính gần
+*bộ nhớ riêng* của Trình quản lý tác vụ), CPU, số tiến trình, **lời khuyên** (trình duyệt → *Tiết kiệm bộ nhớ*, ứng dụng liên lạc
+→ thoát hẳn ở khay, đồng bộ đám mây → tạm dừng thay vì kết thúc, model AI → `ollama stop`, WSL / Docker → `wsl --shutdown`…;
+ứng dụng **tự chạy khi bật máy** được ghi rõ – tắt ở trang Khởi động cùng máy). Dòng trên cùng: RAM, CPU, số ứng dụng.
+
+- Mặc định chỉ hiện ứng dụng của tài khoản bạn; tích **Cả tiến trình hệ thống** để xem cả thành phần Windows / dịch vụ (chỉ xem).
+- **Kết thúc tác vụ…** – chỉ khi bạn chọn một dòng và bấm, có hỏi lại: tCleanKit gửi lệnh đóng như khi bấm X (Linux / macOS:
+  SIGTERM) để ứng dụng tự hỏi lưu. Nếu ứng dụng chưa thoát (đang hỏi lưu, hoặc chỉ thu xuống khay) bạn được hỏi có **Buộc kết
+  thúc** không – buộc thì dữ liệu chưa lưu sẽ mất. Không bao giờ áp dụng cho tiến trình hệ thống / của tài khoản khác.
+- **Mở Trình quản lý tác vụ** (macOS: Giám sát hoạt động; Linux: trình theo dõi hệ thống của môi trường máy tính).
+- tCleanKit **không "dọn RAM"**: các nút "giải phóng RAM" chỉ đẩy dữ liệu của ứng dụng xuống ổ đĩa – số đẹp vài giây rồi máy
+  chậm hơn vì phải nạp lại. Cách giảm RAM thật: đóng ứng dụng không dùng, bớt ứng dụng khởi động cùng máy; RAM thường xuyên trên
+  85 % thì máy cần **thêm RAM** (VD 8 → 16 GB).
 
 **Cập nhật** – phần mềm lâu không cập nhật thường có **lỗ hổng bảo mật**. Bấm **Kiểm tra bản mới**: tCleanKit hỏi trình quản lý gói chính thức
 của hệ điều hành – **winget** (Windows), **apt** (Ubuntu / Debian), **Homebrew** (macOS) – và liệt kê phần mềm có bản mới. Tích

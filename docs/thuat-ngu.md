@@ -35,6 +35,11 @@ của họ; tránh từ hù doạ ("lỗi", "nguy hiểm", "rác độc hại") 
 | nén hệ điều hành (Compact OS) | Compact OS | `compact /CompactOS:always` – không viết "xoá" |
 | nén thư mục · giải nén | compress folder · uncompress | nén trong suốt của Windows (WOF: XPRESS 4K/8K/16K, LZX) |
 | dữ liệu có thể mồ côi | possibly orphaned data | thư mục dữ liệu không khớp phần mềm nào còn cài – chỉ gợi ý |
+| thời gian hoạt động | up time | như Trình quản lý tác vụ (Windows tiếng Việt) |
+| khởi động lại · tắt máy | restart · shut down | đề xuất **Khởi động lại**, không đề xuất Tắt máy (Khởi động nhanh) |
+| đang chờ khởi động lại | restart required / pending restart | cập nhật đang chờ |
+| Đang chạy (trang) · kết thúc tác vụ · buộc kết thúc | Running · End task · Force end | như Trình quản lý tác vụ |
+| Trình quản lý tác vụ · Giám sát hoạt động | Task Manager · Activity Monitor | tên chính thức của hệ điều hành |
 | thu gọn ổ ảo | compact virtual disk | `.vhdx` WSL 2 / Docker Desktop – `diskpart compact vdisk`, không xoá dữ liệu |
 | kích thước trên ổ đĩa | size on disk | như Explorer "Size on disk" |
 | ứng dụng liên lạc · đa phương tiện · trò chơi | communication apps · media · games | nhóm quy tắc `chat`, `media`, `games` |

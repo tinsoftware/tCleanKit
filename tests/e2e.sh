@@ -186,6 +186,10 @@ echo '[package]' > "$P/rs/Cargo.toml"; echo b > "$P/rs/target/b"
 grep -q "^\* $P/old " "$T/proj.txt" || fail '--projects không đánh dấu dự án ít dùng'
 grep -q "$P/new " "$T/proj.txt" && grep -q "$P/rs " "$T/proj.txt" || fail '--projects thiếu .venv / target'
 grep -q "$P/loose" "$T/proj.txt" && fail '--projects nhận node_modules không có package.json'
+
+echo '== Phần mềm › Đang chạy (--running: chỉ xem)'
+"$CLI" --lang vi --running > "$T/run.txt" || fail '--running lỗi'
+grep -q "^Thời gian hoạt động:" "$T/run.txt" && grep -q "^RAM:" "$T/run.txt" || fail '--running thiếu thời gian hoạt động / RAM'
 [ -d "$P/old/node_modules" ] || fail '--projects không được xoá gì'
 
 echo "OK – mọi bước chạy đúng"
