@@ -433,6 +433,7 @@ type
     procedure BgZalo;
     procedure ShowZalo;
     function ZaloByDrive: string;
+    function ZaloIdleNote: string;
     procedure ZaloOpenClick(Sender: TObject);
     procedure ZaloMoveClick(Sender: TObject);
     procedure ZaloBackClick(Sender: TObject);
@@ -1291,8 +1292,8 @@ begin
   bot.BorderSpacing.Left := S(10);
   bot.BorderSpacing.Right := S(10);
   bot.BorderSpacing.Bottom := S(10);
-  LvZAcc := MkList(bot, [_('Tài khoản trên máy này'), _('Mã thư mục'), _('Dung lượng'), _('Tệp'), _('Dùng gần nhất')],
-    [260, 160, 110, 90, 140]);
+  LvZAcc := MkList(bot, [_('Tài khoản trên máy này'), _('Mã tài khoản'), _('Dung lượng'), _('Tệp'), _('Dùng gần nhất'),
+    _('Lần cuối'), _('Dữ liệu ở')], [220, 170, 100, 80, 130, 190, 420]);
   LvZAcc.OnCustomDrawSubItem := @RulesDraw;
   LvZAcc.OnCustomDrawItem := @RulesDrawItem;
 
@@ -5701,6 +5702,27 @@ begin
   ZaloScanClick(nil);
 end;
 
+{ tài khoản lâu không dùng: dữ liệu vẫn chiếm chỗ – gợi ý cách gỡ đúng (trong Zalo), tCleanKit không xoá tin nhắn }
+function TMainForm.ZaloIdleNote: string;
+var
+  a: TZaloAccount;
+  n: Integer;
+  b: Int64;
+begin
+  Result := '';
+  n := 0;
+  b := 0;
+  for a in FZalo.Accounts do
+    if (a.Changed > 0) and (Date - a.Changed >= 90) then
+    begin
+      Inc(n);
+      Inc(b, a.Bytes);
+    end;
+  if n > 0 then
+    Result := Format(_('%d tài khoản lâu không dùng (%s) – xoá trong Zalo (Quản lý dữ liệu, hoặc đăng xuất & xoá dữ liệu); tCleanKit không xoá tin nhắn.'),
+      [n, HumanBytes(b)]) + ' ';
+end;
+
 procedure TMainForm.ShowZalo;
 var
   p: TZaloPlace;
@@ -5741,15 +5763,17 @@ begin
     it.SubItems.Add(a.Id);
     it.SubItems.Add(HumanBytes(a.Bytes));
     it.SubItems.Add(IntToStr(a.Files));
-    it.SubItems.Add(FormatDateTime('dd/mm/yyyy', a.Changed));
+    it.SubItems.Add(FormatDateTime('dd/mm/yyyy hh:nn', a.Changed));
+    it.SubItems.Add(ZaloLastUse(a.Changed));
+    it.SubItems.Add(string.Join('  ·  ', a.Dirs));
   end;
   LvZAcc.Items.EndUpdate;
   if not FZalo.Installed then
     LblZalo.Caption := _('Không thấy Zalo PC trên máy này.')
   else
-    LblZalo.Caption := Format(_('Zalo PC dùng %s%s · %d tài khoản đã đăng nhập trên máy%s. Tên tài khoản do bạn tự đặt (Đặt tên gợi nhớ) – chỉ lưu trên máy này.'),
+    LblZalo.Caption := Format(_('Zalo PC dùng %s%s · %d tài khoản đã đăng nhập trên máy%s.'),
       [HumanBytes(FZalo.Total), ZaloByDrive, Length(FZalo.Accounts), IfThen(FZalo.Running, ' · ' + _('Zalo đang mở'), '')]) + ' ' +
-      _('Đã đổi vị trí lưu trữ / thư mục tải về mà không thấy ở bảng trên: bấm nút thêm thư mục.');
+      ZaloIdleNote;
 end;
 
 procedure TMainForm.ZaloScanClick(Sender: TObject);
@@ -7680,9 +7704,11 @@ begin
     FZalo.Places[2].IsJunction := True; FZalo.Places[2].Target := 'D:\ZaloData\Zalo Received Files';   {noi18n}
     SetLength(FZalo.Accounts, 2);
     FZalo.Accounts[0].Id := '4412873301928374'; FZalo.Accounts[0].Bytes := Int64(14) * 1024 * 1024 * 1024;   {noi18n}
-    FZalo.Accounts[0].Files := 39012; FZalo.Accounts[0].Changed := Now;
+    FZalo.Accounts[0].Files := 39012; FZalo.Accounts[0].Changed := Now - 0.1;
+    FZalo.Accounts[0].Dirs := ['C:\Users\an\AppData\Roaming\ZaloData\4412873301928374', 'E:\ZaloData\4412873301928374'];   {noi18n}
     FZalo.Accounts[1].Id := '7720019938475521'; FZalo.Accounts[1].Bytes := Int64(3900) * 1024 * 1024;   {noi18n}
-    FZalo.Accounts[1].Files := 8100; FZalo.Accounts[1].Changed := Now - 40;
+    FZalo.Accounts[1].Files := 8100; FZalo.Accounts[1].Changed := Now - 132;
+    FZalo.Accounts[1].Dirs := ['C:\Users\an\AppData\Roaming\ZaloData\7720019938475521'];   {noi18n}
     Store.Settings.ZaloNames.Values['4412873301928374'] := _('Zalo công ty');   {noi18n}
     FZalo.Total := FZalo.Places[0].Bytes + FZalo.Places[1].Bytes + FZalo.Places[2].Bytes + FZalo.Places[3].Bytes;
     ShowZalo;

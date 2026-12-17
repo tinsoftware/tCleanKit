@@ -262,7 +262,11 @@ The tab has 3 pages: **App storage** · **Zalo** · **App junk**.
   video rules scan them too. Not found (e.g. a download folder with another name)? Click the **add folder** button (folder with +)
   – folders you add are shown in green and saved on this PC only; the folder-with-− button removes one from the list (nothing is
   deleted from disk).
-- Bottom: **each account** signed in on this PC (by folder id). The **tag** button (Set nickname) gives it a friendly name (e.g. "Work Zalo") –
+- Bottom: **each account** signed in on this PC (folders named by the numeric account ID, found everywhere including other drives,
+  up to 2 levels deep; an account with data on several drives is merged into one row): size, files, **last used** (from the newest
+  file in the account's data – more accurate than the folder date), *today / N days ago / unused for a long time* (from 90 days), and
+  **data location**. Long-unused accounts still take space: delete in Zalo (Manage data, or sign out and choose to delete data) –
+  tCleanKit does not delete messages. The **tag** button (Set nickname) gives it a friendly name (e.g. "Work Zalo") –
   stored **only on this PC**, shown in green (personal data).
 - **Clean Zalo cache**: opens Custom clean filtered to Zalo – cache (Safe) and **photos / videos / files older than 90 days** (Review →
   quarantine). Messages are **never touched**.

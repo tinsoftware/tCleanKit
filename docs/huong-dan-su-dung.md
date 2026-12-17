@@ -259,7 +259,11 @@ Thẻ có 3 trang: **Dung lượng ứng dụng** · **Zalo** · **Rác ứng d�
   hiện thành dòng **Vị trí lưu trữ Zalo (ổ khác)** / **Thư mục lưu tệp tải về**; quy tắc dọn bộ đệm / ảnh – video Zalo cũng quét
   các chỗ đó. Không thấy (VD thư mục tải về tên khác): bấm nút **thêm thư mục** (biểu tượng thư mục có dấu +) – thư mục bạn thêm
   hiện màu xanh lá, chỉ lưu trên máy này; nút thư mục có dấu − bỏ khỏi danh sách (không xoá gì trên ổ đĩa).
-- Bảng dưới: **từng tài khoản** đã đăng nhập trên máy (theo mã thư mục). Nút **nhãn** (Đặt tên gợi nhớ) đặt tên dễ nhớ (VD "Zalo
+- Bảng dưới: **từng tài khoản** đã đăng nhập trên máy (thư mục tên là mã tài khoản – dãy số, tìm ở mọi chỗ kể cả ổ khác, sâu tới
+  2 cấp; một tài khoản có dữ liệu ở nhiều ổ được gộp thành một dòng): dung lượng, số tệp, **dùng gần nhất** (theo tệp mới sửa nhất
+  trong dữ liệu tài khoản – chính xác hơn ngày của thư mục), *hôm nay / N ngày trước / lâu không dùng* (từ 90 ngày), **dữ liệu ở**
+  thư mục nào. Tài khoản lâu không dùng vẫn chiếm chỗ: xoá trong Zalo (Quản lý dữ liệu, hoặc đăng xuất và chọn xoá dữ liệu) –
+  tCleanKit không xoá tin nhắn. Nút **nhãn** (Đặt tên gợi nhớ) đặt tên dễ nhớ (VD "Zalo
   công ty") – tên **chỉ lưu trên máy này**, hiện màu xanh lá (dữ liệu cá nhân).
 - **Dọn bộ đệm Zalo**: mở thẻ Dọn tuỳ chọn lọc sẵn Zalo – bộ đệm (An toàn) và **ảnh / video / tệp cũ hơn 90 ngày** (Cân nhắc → vào
   cách ly). Tin nhắn **không bị đụng tới**.

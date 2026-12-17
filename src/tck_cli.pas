@@ -422,8 +422,8 @@ begin
   begin
     WriteLn(_('Tài khoản đã đăng nhập trên máy:'));
     for a in z.Accounts do
-      WriteLn(Format('  %-24s %10s  %s', [ZaloAccountLabel(a.Id), HumanBytes(a.Bytes),
-        FormatDateTime('yyyy-mm-dd', a.Changed)]));
+      WriteLn(Format('  %-24s %10s  %s  %s  %s', [ZaloAccountLabel(a.Id), HumanBytes(a.Bytes),
+        FormatDateTime('yyyy-mm-dd hh:nn', a.Changed), ZaloLastUse(a.Changed), string.Join(' · ', a.Dirs)]));   {noi18n}
   end;
   Result := 0;
 end;

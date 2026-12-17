@@ -14,11 +14,12 @@ uses
 
 type
   TZaloAccount = record
-    Id: string;          // mã thư mục (dãy số)
-    Dir: string;
+    Id: string;          // mã tài khoản (dãy số trong tên thư mục)
+    Dir: string;         // thư mục đầu tiên tìm thấy
+    Dirs: TStringArray;  // mọi thư mục của tài khoản này (ổ C, vị trí lưu trữ ở ổ khác…)
     Bytes: Int64;
     Files: Integer;
-    Changed: TDateTime;  // lần sửa gần nhất của thư mục (≈ lần dùng gần nhất)
+    Changed: TDateTime;  // lần dùng gần nhất = tệp mới sửa nhất bên trong (không phải ngày của thư mục)
   end;
   TZaloAccounts = array of TZaloAccount;
 
@@ -52,6 +53,8 @@ function ZaloExtraDirs(out Kinds: TStringArray): TStringArray;
 procedure ZaloResetCache;
 { tên hiển thị tài khoản: nhãn người dùng đặt, hoặc "Tài khoản …1234" }
 function ZaloAccountLabel(const Id: string): string;
+{ "hôm nay" / "3 ngày trước" / "lâu không dùng – 120 ngày" }
+function ZaloLastUse(When: TDateTime): string;
 { chuyển thư mục Src sang DestRoot\<tên> rồi tạo junction ở chỗ cũ. Zalo phải đóng. Đủ chỗ trống. Kiểm tra số tệp &
   dung lượng trước khi xoá bản cũ. Ghi DataDir/zalo-moves.tsv để hoàn tác. }
 function ZaloMove(const Src, DestRoot: string; OnProgress: TMoveProgress; out Err: string): Boolean;
@@ -66,6 +69,7 @@ uses
 
 const
   ZALO_EXE = 'Zalo.exe';   {noi18n}
+  ZALO_IDLE_DAYS = 90;     // tài khoản lâu không dùng
 
 function EnvDir(const V, Sub: string): string;
 var
@@ -98,6 +102,23 @@ begin
     Result := Kind;
 end;
 
+function ZaloLastUse(When: TDateTime): string;
+var
+  d: Integer;
+begin
+  if When <= 0 then
+    Exit('');
+  d := Trunc(Date) - Trunc(When);
+  if d <= 0 then
+    Result := _('hôm nay')
+  else if d = 1 then
+    Result := _('hôm qua')
+  else if d < ZALO_IDLE_DAYS then
+    Result := Format(_('%d ngày trước'), [d])
+  else
+    Result := Format(_('lâu không dùng – %d ngày'), [d]);
+end;
+
 function ZaloAccountLabel(const Id: string): string;
 begin
   Result := Store.ZaloName(Id);
@@ -105,14 +126,59 @@ begin
     Result := Format(_('Tài khoản …%s'), [RightStr(Id, 4)]);
 end;
 
-function IsDigits(const S: string): Boolean;
+{ mã tài khoản trong tên thư mục: toàn số (≥ 6 chữ số) hoặc có một dãy số ≥ 9 chữ số (VD "zalo_1234567890123", "1234567890123_data")
+  – '' nếu không phải thư mục tài khoản }
+function AccountIdOf(const S: string): string;
 var
   c: Char;
+  run, best: string;
+  allDigits: Boolean;
 begin
-  Result := Length(S) >= 6;
+  Result := '';
+  allDigits := S <> '';
+  run := '';
+  best := '';
   for c in S do
-    if not (c in ['0'..'9']) then
-      Exit(False);
+    if c in ['0'..'9'] then
+      run := run + c
+    else
+    begin
+      allDigits := False;
+      if Length(run) > Length(best) then
+        best := run;
+      run := '';
+    end;
+  if Length(run) > Length(best) then
+    best := run;
+  if allDigits and (Length(S) >= 6) then
+    Result := S
+  else if (Length(best) >= 9) and (Length(S) <= 40) then
+    Result := best;
+end;
+
+{ dung lượng, số tệp, tệp mới sửa nhất – không đi theo liên kết }
+procedure WalkAcc(const D: string; Depth: Integer; var Bytes: Int64; var Files: Integer; var Newest: LongInt);
+var
+  sr: TSearchRec;
+begin
+  if Depth > 40 then
+    Exit;
+  if FindFirst(IncludeTrailingPathDelimiter(D) + '*', faAnyFile or faDirectory or faSymLink{%H-}, sr) <> 0 then
+    Exit;
+  repeat
+    if (sr.Name = '.') or (sr.Name = '..') or IsLinkEntry(sr.Attr) then
+      Continue;
+    if (sr.Attr and faDirectory) <> 0 then
+      WalkAcc(IncludeTrailingPathDelimiter(D) + sr.Name, Depth + 1, Bytes, Files, Newest)
+    else
+    begin
+      Inc(Bytes, sr.Size);
+      Inc(Files);
+      if sr.Time > Newest then
+        Newest := sr.Time;
+    end;
+  until FindNext(sr) <> 0;
+  SysUtils.FindClose(sr);
 end;
 
 procedure AddPlace(var Info: TZaloInfo; const Kind, Dir: string);
@@ -144,11 +210,11 @@ end;
 procedure FindAccounts(var Info: TZaloInfo; const Root: string; Depth: Integer = 0);
 var
   sr: TSearchRec;
-  a: TZaloAccount;
-  i: Integer;
-  dup: Boolean;
+  i, k, nf: Integer;
   subs: TStringArray;
-  x: string;
+  x, id, d: string;
+  nb: Int64;
+  newest: LongInt;
 begin
   if (Root = '') or not DirectoryExists(Root) then
     Exit;
@@ -158,7 +224,8 @@ begin
     repeat
       if ((sr.Attr and faDirectory) = 0) or (sr.Name = '.') or (sr.Name = '..') or IsLinkEntry(sr.Attr) then
         Continue;
-      if not IsDigits(sr.Name) then
+      id := AccountIdOf(sr.Name);
+      if id = '' then
       begin
         // bản Zalo mới có thể để thư mục tài khoản sâu hơn một cấp
         if Depth = 0 then
@@ -168,27 +235,65 @@ begin
         end;
         Continue;
       end;
-      dup := False;
+      d := IncludeTrailingPathDelimiter(Root) + sr.Name;
+      // một tài khoản có thể có thư mục ở nhiều chỗ (ổ C + vị trí lưu trữ ở ổ khác) → gộp
+      k := -1;
       for i := 0 to High(Info.Accounts) do
-        if Info.Accounts[i].Id = sr.Name then
-        begin
-          dup := True;
-          Break;
-        end;
-      if dup then
+        if Info.Accounts[i].Id = id then
+          k := i;
+      if k >= 0 then
+        for x in Info.Accounts[k].Dirs do
+          if SameText(x, d) then
+            k := -2;
+      if k = -2 then
         Continue;
-      a := Default(TZaloAccount);
-      a.Id := sr.Name;
-      a.Dir := IncludeTrailingPathDelimiter(Root) + sr.Name;
-      a.Changed := FileDateToDateTime(sr.Time);
-      DirStats(a.Dir, a.Bytes, a.Files);
-      SetLength(Info.Accounts, Length(Info.Accounts) + 1);
-      Info.Accounts[High(Info.Accounts)] := a;
+      if k < 0 then
+      begin
+        SetLength(Info.Accounts, Length(Info.Accounts) + 1);
+        k := High(Info.Accounts);
+        Info.Accounts[k] := Default(TZaloAccount);
+        Info.Accounts[k].Id := id;
+        Info.Accounts[k].Dir := d;
+      end;
+      SetLength(Info.Accounts[k].Dirs, Length(Info.Accounts[k].Dirs) + 1);
+      Info.Accounts[k].Dirs[High(Info.Accounts[k].Dirs)] := d;
+      nb := 0;
+      nf := 0;
+      newest := 0;
+      WalkAcc(d, 0, nb, nf, newest);
+      Inc(Info.Accounts[k].Bytes, nb);
+      Inc(Info.Accounts[k].Files, nf);
+      if newest > 0 then
+      begin
+        if FileDateToDateTime(newest) > Info.Accounts[k].Changed then
+          Info.Accounts[k].Changed := FileDateToDateTime(newest);
+      end
+      else if (Info.Accounts[k].Changed = 0) then
+        Info.Accounts[k].Changed := FileDateToDateTime(sr.Time);
     until FindNext(sr) <> 0;
     SysUtils.FindClose(sr);
   end;
   for x in subs do
     FindAccounts(Info, x, Depth + 1);
+end;
+
+{ xếp tài khoản: dùng gần nhất trước }
+procedure SortAccounts(var A: TZaloAccounts);
+var
+  i, j: Integer;
+  t: TZaloAccount;
+begin
+  for i := 1 to High(A) do
+  begin
+    t := A[i];
+    j := i - 1;
+    while (j >= 0) and (A[j].Changed < t.Changed) do
+    begin
+      A[j + 1] := A[j];
+      Dec(j);
+    end;
+    A[j + 1] := t;
+  end;
 end;
 
 { ---------- thư mục Zalo ngoài chỗ mặc định ---------- }
@@ -494,6 +599,7 @@ begin
     FindAccounts(Result, p.Dir);
   {$ENDIF}
   {$ENDIF}
+  SortAccounts(Result.Accounts);
 end;
 
 { ---------- chuyển dữ liệu (junction) – dùng chung tck_relocate ---------- }
