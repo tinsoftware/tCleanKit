@@ -19,7 +19,7 @@ uses
 
 type
   TStageState = (ssIdle, ssScanning, ssMessy, ssCleaning, ssSpotless);
-  TStageHit = (shNone, shMain, shDetails, shUndo, shRescan, shKit, shUptime, shRam);
+  TStageHit = (shNone, shMain, shDetails, shUndo, shRescan, shKit, shUptime, shRam, shClip);
 
   { lục giác app tKit hai bên màn hình lớn (giới thiệu – bấm mở app / trang) }
   TStageKit = record
@@ -86,9 +86,12 @@ type
     FKits: array of TStageKit;
     FHotKit, FDownKit: Integer;
     // khay thanh tác vụ: thời gian hoạt động · RAM
-    FUpText, FUpHint, FRamText, FRamHint: string;
+    FUpText, FUpShort, FUpHint, FRamText, FRamHint: string;
     FUpWarn, FRamWarn: Boolean;
     FUpRect, FRamRect: TRect;
+    FClipHint: string;
+    FClipWarn, FClipOn: Boolean;
+    FClipRect: TRect;
     procedure DrawTrayItem(Cv: TCanvas; var R: TRect; RightX, CY, Th: Integer; const Ico, Cap: string; Warn, Hot, Light: Boolean);
     function KitAt(X, Y: Integer): Integer;
     function KitSide: Integer;
@@ -124,9 +127,11 @@ type
   public
     OnMain, OnDetails, OnUndo, OnRescan: TNotifyEvent;
     OnKit: TStageKitEvent;
-    OnUptime, OnRam: TNotifyEvent;
+    OnUptime, OnRam, OnClip: TNotifyEvent;
+    { biểu tượng Bảng tạm trên khay (chỉ biểu tượng; Hint = loại / cỡ, không bao giờ nội dung); Warn = đang bị giữ }
+    procedure SetClip(const AHint: string; Warn: Boolean);
     { khay thanh tác vụ: thời gian hoạt động (bấm: khởi động lại) · RAM (bấm: Phần mềm › Đang chạy); Warn = tô vàng }
-    procedure SetTray(const UpText, UpHint: string; UpWarn: Boolean; const RamText, RamHint: string; RamWarn: Boolean);
+    procedure SetTray(const UpText, UpShort, UpHint: string; UpWarn: Boolean; const RamText, RamHint: string; RamWarn: Boolean);
     { app tKit hai bên màn hình (trái: Right = False) – rỗng thì không vẽ }
     procedure SetKits(const Kits: array of TStageKit);
     constructor Create(AOwner: TComponent); override;
@@ -801,8 +806,16 @@ begin
     DrawTrayItem(Cv, FRamRect, x - th div 2, FScr.Bottom - th div 2, th, 'memory-stick', FRamText, FRamWarn, FHot = shRam, light);   {noi18n}
     x := FRamRect.Left;
   end;
+  FClipRect := Rect(0, 0, 0, 0);
+  if FClipOn and (x - TrayW('') > iconsEnd + S(8)) then
+  begin
+    DrawTrayItem(Cv, FClipRect, x - S(2), FScr.Bottom - th div 2, th, 'clipboard', '', FClipWarn, FHot = shClip, light);   {noi18n}
+    x := FClipRect.Left;
+  end;
   if (FUpText <> '') and (x - S(4) - TrayW(FUpText) > iconsEnd + S(8)) then
-    DrawTrayItem(Cv, FUpRect, x - S(4), FScr.Bottom - th div 2, th, 'clock', FUpText, FUpWarn, FHot = shUptime, light);   {noi18n}
+    DrawTrayItem(Cv, FUpRect, x - S(4), FScr.Bottom - th div 2, th, 'clock', FUpText, FUpWarn, FHot = shUptime, light)   {noi18n}
+  else if (FUpShort <> '') and (x - S(4) - TrayW(FUpShort) > iconsEnd + S(8)) then
+    DrawTrayItem(Cv, FUpRect, x - S(4), FScr.Bottom - th div 2, th, 'clock', FUpShort, FUpWarn, FHot = shUptime, light);   {noi18n}
   // biểu tượng màn hình nền (cột trái)
   if FScr.Height < S(220) then
     Exit;
@@ -826,7 +839,10 @@ begin
   Cv.Font.Size := Max(7, Th div 3);
   Cv.Font.Style := [];
   tw := Cv.TextWidth(Cap);
-  w := S(8) + ip + S(6) + tw + S(10);
+  if Cap = '' then
+    w := S(8) + ip + S(8)
+  else
+    w := S(8) + ip + S(6) + tw + S(10);
   R := Rect(RightX - w, CY - Th div 2 + 3, RightX, CY + Th div 2 - 3);
   if Hot then
   begin
@@ -855,12 +871,23 @@ begin
   Cv.Brush.Style := bsSolid;
 end;
 
-procedure TStage.SetTray(const UpText, UpHint: string; UpWarn: Boolean; const RamText, RamHint: string; RamWarn: Boolean);
+procedure TStage.SetClip(const AHint: string; Warn: Boolean);
+begin
+  if FClipOn and (AHint = FClipHint) and (Warn = FClipWarn) then
+    Exit;
+  FClipOn := True;
+  FClipHint := AHint;
+  FClipWarn := Warn;
+  Invalidate;
+end;
+
+procedure TStage.SetTray(const UpText, UpShort, UpHint: string; UpWarn: Boolean; const RamText, RamHint: string; RamWarn: Boolean);
 begin
   if (UpText = FUpText) and (RamText = FRamText) and (UpWarn = FUpWarn) and (RamWarn = FRamWarn) and
     (UpHint = FUpHint) and (RamHint = FRamHint) then
     Exit;
   FUpText := UpText;
+  FUpShort := UpShort;
   FUpHint := UpHint;
   FUpWarn := UpWarn;
   FRamText := RamText;
@@ -1415,6 +1442,8 @@ begin
     Exit(shUptime);
   if PtInRect(FRamRect, Point(X, Y)) then
     Exit(shRam);
+  if PtInRect(FClipRect, Point(X, Y)) then
+    Exit(shClip);
 end;
 
 procedure TStage.MouseMove(Shift: TShiftState; X, Y: Integer);
@@ -1442,14 +1471,16 @@ begin
   end;
   if (h <> FHot) or ((h = shNone) and (k >= 0) <> (Cursor = crHandPoint)) then
   begin
-    if (h in [shUptime, shRam]) or (FHot in [shUptime, shRam]) then
+    if (h in [shUptime, shRam, shClip]) or (FHot in [shUptime, shRam, shClip]) then
     begin
       Application.CancelHint;
       if h = shUptime then
         Hint := FUpHint
       else if h = shRam then
-        Hint := FRamHint;
-      ShowHint := h in [shUptime, shRam];
+        Hint := FRamHint
+      else if h = shClip then
+        Hint := FClipHint;
+      ShowHint := h in [shUptime, shRam, shClip];
     end;
     FHot := h;
     if (h = shNone) and (k < 0) then
@@ -1499,6 +1530,7 @@ begin
     shRescan: if Assigned(OnRescan) then OnRescan(Self);
     shUptime: if Assigned(OnUptime) then OnUptime(Self);
     shRam: if Assigned(OnRam) then OnRam(Self);
+    shClip: if Assigned(OnClip) then OnClip(Self);
   end;
 end;
 

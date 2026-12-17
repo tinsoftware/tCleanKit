@@ -40,6 +40,8 @@ của họ; tránh từ hù doạ ("lỗi", "nguy hiểm", "rác độc hại") 
 | đang chờ khởi động lại | restart required / pending restart | cập nhật đang chờ |
 | Đang chạy (trang) · kết thúc tác vụ · buộc kết thúc | Running · End task · Force end | như Trình quản lý tác vụ |
 | Trình quản lý tác vụ · Giám sát hoạt động | Task Manager · Activity Monitor | tên chính thức của hệ điều hành |
+| bảng tạm · lịch sử bảng tạm · đồng bộ giữa các thiết bị | clipboard · clipboard history · sync across devices | như Cài đặt › Hệ thống › Bảng tạm của Windows |
+| xoá bảng tạm · đang bị giữ | clear clipboard · held (in use by another app) | không viết "dọn RAM" |
 | thu gọn ổ ảo | compact virtual disk | `.vhdx` WSL 2 / Docker Desktop – `diskpart compact vdisk`, không xoá dữ liệu |
 | kích thước trên ổ đĩa | size on disk | như Explorer "Size on disk" |
 | ứng dụng liên lạc · đa phương tiện · trò chơi | communication apps · media · games | nhóm quy tắc `chat`, `media`, `games` |

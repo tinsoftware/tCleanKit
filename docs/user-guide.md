@@ -86,7 +86,7 @@ On both sides of the big screen are the **other tKit apps** from tinsoftware (he
 left; **tBox**, **tVideoAuto** on the right. Click one: if the app is on this PC (green dot) it **opens**, otherwise its
 **introduction page** opens; tBox opens the tool box in your browser. In a narrow window the hexagons hide.
 
-The big screen's taskbar has two items (like the notification area):
+The big screen's taskbar has three items (like the notification area):
 
 - **Up …** – **up time** since the last start (same as Task Manager › Performance › CPU › *Up time*). Turns **yellow** when the
   computer has been up for **7 days** or more, or an update is **waiting for a restart** (read from Windows Update /
@@ -95,6 +95,21 @@ The big screen's taskbar has two items (like the notification area):
   > 💡 Windows 10 / 11 has **Fast Startup** on by default: *Shut down* actually hibernates the system core, so up time does not
   > reset – a PC "switched off every night" can still show 20 days. For a real refresh (free RAM, finish updates) use **Restart**.
 - **RAM …%** – memory in use; **yellow** from 85 %. Click → **Software › Running** (section 8).
+- **Clipboard icon** – hover: the type / size it holds (*Text 1.2 KB · from Excel*, *Image 1920×1080*, *3 files*) – **the content is
+  never shown**; **yellow** when the clipboard is **held by another app** (the Excel / Word error *"couldn't copy … in use by another
+  application"*). Click → the **Clipboard** dialog:
+  - **Current content** – hidden as `••••`; it is only read when you click **Show content**, hides again after 10 seconds, never saved
+    or sent. Content copied by a password manager (marked sensitive) is never shown.
+  - **Diagnosis** – shows **which app is holding the clipboard** and the right fix: remote-control software (UltraViewer,
+    TeamViewer, AnyDesk – turn off clipboard sync), Remote Desktop (**Restart rdpclip**), Vietnamese input methods (Unikey / EVKey –
+    encoding conversion via the clipboard), clipboard managers, Office copying a large range. **End task…** only when you click,
+    with confirmation.
+  - **Clipboard history (Win+V)** – on / off, sync across devices (view only); **Clear clipboard history…** (like Settings ›
+    System › Clipboard › Clear – pinned items are kept), **Open Settings › Clipboard**.
+  - **Clear clipboard…** – asks first; cannot be undone (the clipboard is not a file, so it cannot be quarantined).
+
+  tCleanKit does **not monitor the clipboard in the background** and keeps no history – the taskbar item only asks for the data
+  type, it does not open the clipboard. Linux / macOS: view type / size and clear (Linux needs `wl-clipboard` or `xclip` / `xsel`).
 
 > 💡 The animation is just presentation – the numbers are real, measured on disk. On a slow PC, or if you prefer a static view,
 > turn it off in Settings › General › **Clean-up animation**.

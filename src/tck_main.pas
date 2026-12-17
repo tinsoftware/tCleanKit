@@ -14,7 +14,7 @@ uses
   Clipbrd, Math, StrUtils, tck_field, tck_ui, tck_combo, tck_menu, tck_subnav, tck_promo, tck_brand, tck_i18n, tck_sys,
   tck_rules, tck_scan, tck_clean, tck_model, tck_jobs, tck_zalo, tck_ai, tck_soft, tck_sched, tck_stage, tck_update,
   tck_guideform, tck_dialogs, tck_mcp, tck_license, tck_pro, tck_proform, tkit_link, tck_kitlink, tck_mcpclients,
-  tck_relocate, tck_compact, tck_drive, tck_appsize, tck_installed, tck_sysapps, tck_report, tck_projscan, tck_vdisk, tck_procs, SyncObjs;
+  tck_relocate, tck_compact, tck_drive, tck_appsize, tck_installed, tck_sysapps, tck_report, tck_projscan, tck_vdisk, tck_procs, tck_clip, tck_clipform, SyncObjs;
 
 type
   { Dung lượng › Nén: một dòng thư mục }
@@ -141,7 +141,8 @@ type
     FRunEnd: TRunApp;
     FRunForce, FRunEndOk: Boolean;
     FRunLeft: Integer;
-    FRunErr: string;   // Phần mềm: Đã cài đặt · Ứng dụng cài sẵn · Khởi động cùng máy
+    FRunErr: string;
+    FClipBusyN: Integer;   // Phần mềm: Đã cài đặt · Ứng dụng cài sẵn · Khởi động cùng máy
     LvSys, LvStart: TListView;
     LblSys, LblStart: TLabel;
     ESysFilter: TEdit;
@@ -329,6 +330,7 @@ type
     procedure RefreshTray;
     procedure StageUptime(Sender: TObject);
     procedure StageRam(Sender: TObject);
+    procedure StageClip(Sender: TObject);
     procedure BgInstList;
     procedure BgUninst;
     procedure BgLeftClean;
@@ -852,6 +854,7 @@ begin
   Stage.OnKit := @StageKit;
   Stage.OnUptime := @StageUptime;
   Stage.OnRam := @StageRam;
+  Stage.OnClip := @StageClip;
   SetStageKits;
 end;
 
@@ -4141,8 +4144,9 @@ procedure TMainForm.RefreshTray;
 var
   up, mt, ma: Int64;
   pend: Boolean;
-  why, upTxt, upHint, ramTxt, ramHint: string;
+  why, upTxt, upHint, ramTxt, ramHint, clipHint: string;
   pct: Integer;
+  ci: TClipInfo;
 begin
   if FDemo then
   begin
@@ -4188,7 +4192,29 @@ begin
       ramHint := ramHint + LineEnding + _('Gần đầy – máy sẽ chậm. Đóng ứng dụng không dùng; thường xuyên như vậy thì máy cần thêm RAM.');
     ramHint := ramHint + LineEnding + _('Bấm để xem ứng dụng đang chạy.');
   end;
-  Stage.SetTray(upTxt, upHint, pend or (up >= UPTIME_WARN_DAYS * 86400), ramTxt, ramHint, pct >= RAM_WARN_PCT);
+  Stage.SetTray(upTxt, IfThen(up > 0, UptimeText(up), ''), upHint, pend or (up >= UPTIME_WARN_DAYS * 86400), ramTxt, ramHint, pct >= RAM_WARN_PCT);
+  // bảng tạm: chỉ loại / ứng dụng đang giữ – KHÔNG mở bảng tạm, không đọc nội dung
+  if FDemo then
+    ci := ClipDemo
+  else
+    ci := ClipPeek;
+  if ci.Busy then
+    Inc(FClipBusyN)
+  else
+    FClipBusyN := 0;
+  clipHint := _('Bảng tạm:') + ' ' + ClipSummary(ci);
+  if ci.Busy then
+    clipHint := clipHint + LineEnding + IfThen(ci.Holder <> '', Format(_('Bảng tạm đang bị giữ bởi: %s'), [ci.Holder]),
+      _('Bảng tạm đang bị giữ (không rõ ứng dụng)'));
+  clipHint := clipHint + LineEnding + _('Bấm để xem, chẩn đoán lỗi chép / dán, xoá bảng tạm.');
+  Stage.SetClip(clipHint, ci.Busy and (FDemo or (FClipBusyN >= 2)));
+end;
+
+procedure TMainForm.StageClip(Sender: TObject);
+begin
+  ShowClipboardDlg(Self, FDemo);
+  FClipBusyN := 0;
+  RefreshTray;
 end;
 
 procedure TMainForm.StageUptime(Sender: TObject);
@@ -7580,6 +7606,8 @@ begin
     AboutClick(nil)
   else if v = 'pro' then
     ShowProActivate(Self)
+  else if v = 'clip' then
+    ShowClipboardDlg(Self, True)
   else if v = 'confirm' then
   begin
     if not FScanned then

@@ -85,7 +85,7 @@ Hai bên màn hình lớn là **các app tKit khác** của tinsoftware (lục g
 **tBox**, **tVideoAuto**. Bấm: app đã có trên máy (chấm xanh) thì **mở app**, chưa có thì mở **trang giới thiệu**; tBox mở
 kho tiện ích trên trình duyệt. Cửa sổ hẹp thì các lục giác tự ẩn.
 
-Thanh tác vụ của màn hình lớn có hai ô (như khay hệ thống):
+Thanh tác vụ của màn hình lớn có ba ô (như khay hệ thống):
 
 - **Đã chạy …** – **thời gian hoạt động** kể từ lần khởi động (giống Trình quản lý tác vụ › Hiệu suất › CPU › *Thời gian
   hoạt động*). Chuyển **vàng** khi máy đã chạy từ **7 ngày** hoặc có bản cập nhật **đang chờ khởi động lại** (đọc Windows Update /
@@ -94,6 +94,20 @@ Thanh tác vụ của màn hình lớn có hai ô (như khay hệ thống):
   > 💡 Windows 10 / 11 bật sẵn **Khởi động nhanh**: *Tắt máy* thực ra cho phần lõi hệ thống ngủ đông nên thời gian hoạt động không
   > về 0 – máy "tắt mỗi tối" vẫn có thể đã chạy 20 ngày. Muốn làm mới hẳn (giải phóng RAM, cài nốt cập nhật) hãy dùng **Khởi động lại**.
 - **RAM …%** – bộ nhớ đang dùng; **vàng** từ 85 %. Bấm → **Phần mềm › Đang chạy** (mục 8).
+- **Biểu tượng bảng tạm** – rê chuột: loại / cỡ đang có (*Văn bản 1,2 KB · từ Excel*, *Ảnh 1920×1080*, *3 tệp*) – **không bao giờ
+  hiện nội dung**; **vàng** khi bảng tạm **đang bị ứng dụng khác giữ** (lỗi Excel / Word *"couldn't copy … in use by another
+  application"*). Bấm → hộp thoại **Bảng tạm**:
+  - **Đang có gì** – nội dung ẩn `••••`; bấm **Hiện nội dung** mới đọc, tự ẩn sau 10 giây, không lưu / gửi đi đâu. Nội dung do
+    trình quản lý mật khẩu chép (đánh dấu nhạy cảm) không bao giờ hiện.
+  - **Chẩn đoán** – cho biết **ứng dụng nào đang giữ bảng tạm** và cách sửa đúng: phần mềm điều khiển từ xa (UltraViewer,
+    TeamViewer, AnyDesk – tắt đồng bộ bảng tạm), Remote Desktop (**Khởi động lại rdpclip**), bộ gõ tiếng Việt (Unikey / EVKey –
+    chuyển mã qua bảng tạm), trình quản lý bảng tạm, Office chép vùng lớn. **Kết thúc tác vụ…** chỉ khi bấm, có hỏi lại.
+  - **Lịch sử bảng tạm (Win+V)** – đang bật / tắt, đồng bộ giữa các thiết bị (chỉ xem); **Xoá lịch sử bảng tạm…** (như Cài đặt ›
+    Hệ thống › Bảng tạm › Xoá – mục đã ghim vẫn giữ), **Mở Cài đặt › Bảng tạm**.
+  - **Xoá bảng tạm…** – hỏi lại; không hoàn tác được (bảng tạm không phải tệp nên không vào cách ly).
+
+  tCleanKit **không chạy nền theo dõi bảng tạm**, không lưu lịch sử – ô trên thanh tác vụ chỉ hỏi loại dữ liệu, không mở bảng tạm.
+  Linux / macOS: xem loại / cỡ và xoá (cần `wl-clipboard` hoặc `xclip` / `xsel` trên Linux).
 
 > 💡 Hiệu ứng chỉ là cách thể hiện – số liệu là thật, đo từ ổ đĩa. Máy yếu hoặc muốn giao diện tĩnh thì tắt ở
 > Cài đặt › Chung › **Hiệu ứng thẻ Dọn dẹp**.

@@ -26,6 +26,7 @@ Cài đặt (cách dọn, số ngày cách ly, danh sách loại trừ, mục đ
 | `--leftovers "<tên>" [--publisher <nhà phát hành>] [--yes]` | Tìm tệp còn sót của phần mềm **đã gỡ**; `--yes` dọn vào cách ly (hoàn tác bằng `--undo`), mã thoát 3 khi thiếu `--yes`. Registry còn sót chỉ báo |
 | `--system-apps [--all] [--name <tên gói>]` | Ứng dụng Windows cài sẵn kèm lời khuyên (Gỡ được · Cân nhắc · Nên giữ) và dung lượng; `--all` cả mục Nên giữ / ngoài danh mục; `--name` tra lời khuyên một gói (mọi hệ điều hành). Gỡ trong giao diện |
 | `--startup-apps` | Ứng dụng khởi động cùng máy, đang bật / đã tắt, nơi ghi (chỉ xem) |
+| `--clipboard` | Bảng tạm: loại / cỡ (không in nội dung), ứng dụng đang giữ + cách sửa, lịch sử bảng tạm; mã thoát 3 = đang bị giữ |
 | `--running [--all]` | Thời gian hoạt động, RAM, 40 ứng dụng dùng nhiều bộ nhớ nhất kèm lời khuyên (chỉ xem; `--all` cả tiến trình hệ thống) |
 | `--apps [--min <MB>]` | Ứng dụng chiếm nhiều chỗ: ứng dụng phổ biến (liên lạc, trò chơi, trình duyệt, diệt virus…) + thư mục dữ liệu lớn tự phát hiện (mặc định từ 300 MB), cách giảm dung lượng |
 | `--projects <thư mục> [--days <N>]` | Dự án lập trình trong thư mục: thư mục dựng lại được (`node_modules`, `.venv`, `target`…, chỉ khi có tệp dự án bên cạnh), dung lượng, lần sửa gần nhất; `*` = dự án ít dùng (mặc định không sửa hơn 90 ngày). Chỉ xem – dọn ở thẻ AI & Lập trình › Dự án ít dùng |

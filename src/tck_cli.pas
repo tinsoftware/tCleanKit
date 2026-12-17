@@ -15,7 +15,7 @@ implementation
 uses
   Classes, SysUtils, StrUtils, Math, fpjson, tck_brand, tck_sys, tck_i18n, tck_rules, tck_scan, tck_model, tck_clean,
   tck_jobs, tck_zalo, tck_ai, tck_soft, tck_sched, tck_mcp, tck_update, tck_license, tck_pro, tkit_link, tck_kitlink, tck_mcpclients,
-  tck_relocate, tck_compact, tck_appsize, tck_installed, tck_sysapps, tck_report, tck_projscan, tck_procs;
+  tck_relocate, tck_compact, tck_appsize, tck_installed, tck_sysapps, tck_report, tck_projscan, tck_procs, tck_clip;
 
 function HasOpt(const Name: string): Boolean;
 var
@@ -38,13 +38,13 @@ begin
 end;
 
 const
-  CLI_OPTS: array[0..51] of string = ('--scan', '--clean', '--auto', '--rules', '--explain', '--history', '--undo',
+  CLI_OPTS: array[0..52] of string = ('--scan', '--clean', '--auto', '--rules', '--explain', '--history', '--undo',
     '--purge', '--quarantine', '--disk', '--zalo', '--move-zalo', '--unmove-zalo', '--ai', '--ai-dups', '--ai-dedup',
     '--outdated', '--upgrade', '--schedule', '--mcp', '--mcp-config', '--capabilities', '--find-app', '--version',
     '--help', '-h', '--check-update', '--license', '--machine-id', '--activate', '--deactivate', '--rules-json',
     '--update-rules', '--paths', '--mcp-clients', '--mcp-install', '--mcp-uninstall', '--relocate', '--move',
     '--move-back', '--compact', '--uncompact', '--compact-info', '--compact-os', '--apps', '--installed', '--leftovers',
-    '--system-apps', '--startup-apps', '--report', '--projects', '--running');   {noi18n}
+    '--system-apps', '--startup-apps', '--report', '--projects', '--running', '--clipboard');   {noi18n}
 
 function IsCliMode: Boolean;
 var
@@ -80,6 +80,7 @@ begin
   WriteLn('  --system-apps [--all] [--name <tên gói>]           ' + _('ứng dụng cài sẵn (Windows) kèm lời khuyên: Gỡ được · Cân nhắc · Nên giữ; --name: tra một gói'));  {noi18n}
   WriteLn('  --startup-apps                                     ' + _('ứng dụng khởi động cùng máy (chỉ xem)'));  {noi18n}
   WriteLn('  --running [--all]                                  ' + _('thời gian hoạt động, RAM, ứng dụng đang chạy (chỉ xem)'));  {noi18n}
+  WriteLn('  --clipboard                                        ' + _('bảng tạm: loại / cỡ, ứng dụng đang giữ + cách sửa (không in nội dung)'));  {noi18n}
   WriteLn(_('Dung lượng:'));
   WriteLn('  --apps [--min <MB>]                                ' + _('ứng dụng chiếm nhiều chỗ (danh mục + tự phát hiện), cách giảm dung lượng'));  {noi18n}
   WriteLn('  --projects <thư mục> [--days <N>]                  ' + _('dự án lập trình: thư mục dựng lại được (node_modules, .venv…), dự án ít dùng – chỉ xem'));  {noi18n}
@@ -491,6 +492,30 @@ begin
       WriteLn('    ' + u.Tip);
   end;
   Result := 0;
+end;
+
+function CmdClipboard: Integer;
+var
+  i: TClipInfo;
+  h: THistState;
+begin
+  i := ClipInspect;
+  WriteLn(_('Bảng tạm:') + ' ' + ClipSummary(i));
+  if i.Busy then
+  begin
+    WriteLn(IfThen(i.Holder <> '', Format(_('Bảng tạm đang bị giữ bởi: %s'), [i.Holder]), _('Bảng tạm đang bị giữ (không rõ ứng dụng)')));
+    WriteLn('  ' + ClipHolderTip(i.HolderKey));
+    Result := 3;
+  end
+  else
+  begin
+    WriteLn(_('Bảng tạm hoạt động bình thường – không ứng dụng nào đang giữ.'));
+    Result := 0;
+  end;
+  h := ClipHistory;
+  if h.Supported then
+    WriteLn(IfThen(h.Enabled, _('Lịch sử bảng tạm: đang bật'), _('Lịch sử bảng tạm: đang tắt')) + ' · ' +
+      IfThen(h.Cloud, _('đồng bộ giữa các thiết bị: đang bật'), _('đồng bộ giữa các thiết bị: đang tắt')));
 end;
 
 function CmdRunning: Integer;
@@ -1208,6 +1233,8 @@ begin
     Result := CmdProjects
   else if HasOpt('--running') then
     Result := CmdRunning
+  else if HasOpt('--clipboard') then
+    Result := CmdClipboard
   else if HasOpt('--installed') then
     Result := CmdInstalled
   else if HasOpt('--leftovers') then

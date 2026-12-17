@@ -47,6 +47,8 @@ procedure AdviseRunning(var A: TRunApps);
 function EndApp(const A: TRunApp; Force: Boolean; WaitMs: Integer; out StillRunning: Integer; out Err: string): Boolean;
 { khởi động lại máy (người dùng đã xác nhận) }
 function RestartComputer(out Err: string): Boolean;
+{ ứng dụng của một tiến trình: Key (tên tệp chạy viết thường, không .exe), Name (tên hiển thị), Exe; Own = của tài khoản đang dùng }
+function PidApp(Pid: Integer; out Key, Name, Exe: string; out Own: Boolean): Boolean;
 { mở trình quản lý tác vụ của hệ điều hành }
 function OpenTaskManager: Boolean;
 
@@ -434,6 +436,38 @@ begin
   SortRun(Result);
 end;
 
+function PidApp(Pid: Integer; out Key, Name, Exe: string; out Own: Boolean): Boolean;
+var
+  h: THandle;
+  buf: array[0..1023] of WideChar;
+  n: DWORD;
+  sb: TBytes;
+begin
+  Key := '';
+  Name := '';
+  Exe := '';
+  Own := False;
+  Result := False;
+  if Pid <= 0 then
+    Exit;
+  h := OpenProcess(PROC_QUERY_LIMITED, False, Pid);
+  if h = 0 then
+    Exit;
+  try
+    n := Length(buf);
+    if TckImageName(h, 0, @buf[0], n) then
+      Exe := UTF8Encode(UnicodeString(PWideChar(@buf[0])));
+    Own := SameUser(h, OwnSid(sb));
+  finally
+    CloseHandle(h);
+  end;
+  Key := LowerCase(ChangeFileExt(ExtractFileName(Exe), ''));
+  Name := FileDescription(Exe);
+  if Name = '' then
+    Name := ChangeFileExt(ExtractFileName(Exe), '');
+  Result := Exe <> '';
+end;
+
 type
   TCloseCtx = record
     Pids: array of Integer;
@@ -799,6 +833,34 @@ begin
     map.Free;
   end;
   SortRun(Result);
+end;
+
+function PidApp(Pid: Integer; out Key, Name, Exe: string; out Own: Boolean): Boolean;
+var
+  st, l: string;
+begin
+  Key := '';
+  Name := '';
+  Own := False;
+  {$IFDEF DARWIN}
+  Exe := '';
+  if RunCapture('/bin/ps', ['-o', 'uid=,comm=', '-p', IntToStr(Pid)], st, 5000) = 0 then   {noi18n}
+  begin
+    st := Trim(st);
+    Own := StrToIntDef(ExtractWord(1, st, [' ']), -1) = fpGetUid;
+    Exe := Trim(Copy(st, Pos(' ', st + ' ') + 1, MaxInt));
+  end;
+  {$ELSE}
+  Exe := ReadText('/proc/' + IntToStr(Pid) + '/cmdline');   {noi18n}
+  Exe := Copy(Exe, 1, Pos(#0, Exe + #0) - 1);
+  st := ReadText('/proc/' + IntToStr(Pid) + '/status');   {noi18n}
+  for l in st.Split([#10]) do
+    if AnsiStartsStr('Uid:', l) then   {noi18n}
+      Own := StrToIntDef(ExtractWord(2, l, [' ', #9]), -1) = fpGetUid;
+  {$ENDIF}
+  Name := ExtractFileName(Exe);
+  Key := LowerCase(Name);
+  Result := Exe <> '';
 end;
 
 function EndApp(const A: TRunApp; Force: Boolean; WaitMs: Integer; out StillRunning: Integer; out Err: string): Boolean;

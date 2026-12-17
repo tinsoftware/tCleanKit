@@ -190,6 +190,11 @@ grep -q "$P/loose" "$T/proj.txt" && fail '--projects nhận node_modules không 
 echo '== Phần mềm › Đang chạy (--running: chỉ xem)'
 "$CLI" --lang vi --running > "$T/run.txt" || fail '--running lỗi'
 grep -q "^Thời gian hoạt động:" "$T/run.txt" && grep -q "^RAM:" "$T/run.txt" || fail '--running thiếu thời gian hoạt động / RAM'
+
+echo '== Bảng tạm (--clipboard: chỉ xem, không in nội dung)'
+rc=0; "$CLI" --lang vi --clipboard > "$T/clip.txt" || rc=$?
+[ $rc -eq 0 ] || [ $rc -eq 3 ] || fail '--clipboard lỗi'
+grep -q "^Bảng tạm:" "$T/clip.txt" || fail '--clipboard thiếu dòng Bảng tạm'
 [ -d "$P/old/node_modules" ] || fail '--projects không được xoá gì'
 
 echo "OK – mọi bước chạy đúng"
