@@ -34,6 +34,7 @@ của họ; tránh từ hù doạ ("lỗi", "nguy hiểm", "rác độc hại") 
 | cách chính thức (của ứng dụng) | (app's) official way | biến môi trường / cài đặt của chính ứng dụng |
 | nén hệ điều hành (Compact OS) | Compact OS | `compact /CompactOS:always` – không viết "xoá" |
 | nén thư mục · giải nén | compress folder · uncompress | nén trong suốt của Windows (WOF: XPRESS 4K/8K/16K, LZX) |
+| dữ liệu có thể mồ côi | possibly orphaned data | thư mục dữ liệu không khớp phần mềm nào còn cài – chỉ gợi ý |
 | thu gọn ổ ảo | compact virtual disk | `.vhdx` WSL 2 / Docker Desktop – `diskpart compact vdisk`, không xoá dữ liệu |
 | kích thước trên ổ đĩa | size on disk | như Explorer "Size on disk" |
 | ứng dụng liên lạc · đa phương tiện · trò chơi | communication apps · media · games | nhóm quy tắc `chat`, `media`, `games` |

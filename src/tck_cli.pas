@@ -477,11 +477,14 @@ function CmdApps: Integer;
 var
   u: TAppUse;
   min: Int64;
+  us: TAppUses;
 begin
   min := Int64(StrToIntDef(OptVal('--min'), 300)) * 1024 * 1024;
-  for u in AppSizeScan(min, nil, nil) do
+  us := AppSizeScan(min, nil, nil);
+  MarkOrphans(us, ORPHAN_DAYS);
+  for u in us do
   begin
-    WriteLn(Format('%-26s %-22s %10s  %s', [u.Name, IfThen(u.Def < 0, _('Tự phát hiện'), AppKindName(u.Kind)),
+    WriteLn(Format('%-26s %-22s %10s  %s', [u.Name, IfThen(u.Orphan, _('Có thể mồ côi'), IfThen(u.Def < 0, _('Tự phát hiện'), AppKindName(u.Kind))),
       HumanBytes(u.Bytes) + IfThen(u.Denied > 0, '+', ''), string.Join(' · ', u.Dirs)]));   {noi18n}
     if u.Tip <> '' then
       WriteLn('    ' + u.Tip);

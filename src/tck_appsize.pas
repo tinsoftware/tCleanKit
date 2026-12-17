@@ -32,6 +32,8 @@ type
     Bytes: Int64;
     Files: Integer;
     Denied: Integer;             // thư mục không đọc được (cần quyền quản trị) – số liệu là tối thiểu
+    Newest: TDateTime;           // lần sửa gần nhất của tệp bên trong (0 = không rõ)
+    Orphan: Boolean;             // có thể mồ côi: không khớp phần mềm nào đang cài (tck_installed.MarkOrphans)
   end;
   TAppUses = array of TAppUse;
 
@@ -286,6 +288,7 @@ type
     Bytes: Int64;
     Files, Denied: Integer;
     Ticks: Integer;
+    Newest: LongInt;
     procedure Walk(const D: string; Depth: Integer);
   end;
 
@@ -311,6 +314,8 @@ begin
       begin
         Inc(Bytes, sr.Size);
         Inc(Files);
+        if sr.Time > Newest then
+          Newest := sr.Time;
       end;
     until ((Cancel <> nil) and Cancel^) or (FindNext(sr) <> 0);
     SysUtils.FindClose(sr);
@@ -427,6 +432,7 @@ var
 
   procedure Measure(const Dir: string; out Bytes: Int64; out Files, Denied: Integer);
   begin
+    w.Newest := 0;
     w.Cancel := Cancel;
     w.OnCur := OnCur;
     w.Bytes := 0;
@@ -566,6 +572,8 @@ begin
         Inc(Result[k].Bytes, bb);
         Inc(Result[k].Files, ff);
         Inc(Result[k].Denied, dd);
+        if w.Newest > 0 then
+          Result[k].Newest := Max(Result[k].Newest, FileDateToDateTime(w.Newest));
         SetLength(Result[k].Dirs, Length(Result[k].Dirs) + 1);
         Result[k].Dirs[High(Result[k].Dirs)] := d;
       end;

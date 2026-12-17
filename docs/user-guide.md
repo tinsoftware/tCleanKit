@@ -214,6 +214,12 @@ The tab has 3 pages: **App storage** · **Zalo** · **App junk**.
 - **Auto-detected**: other large data folders (300 MB and up) in AppData / ProgramData (Linux: `~/.config`, `~/.local/share`,
   `~/.cache`; macOS: `~/Library`) – Microsoft Store package names are shortened. Folders of uninstalled apps may show up here
   too (leftovers).
+- **Possibly orphaned** (Windows): an auto-detected folder that **matches no** name / publisher / install folder of any installed
+  program (Software › Installed) **and** has no file modified in the last 60 days – usually data left over after an uninstall.
+  It is only a **hint**: portable apps / command-line tools are not in the program list and may be flagged by mistake. Press the
+  folder icon to look first; if sure, select the row → **Clean this app's junk** → the folder goes to **quarantine** (undo in History &
+  quarantine). tCleanKit never cleans anything on its own; Microsoft Store packages and shared Windows / driver folders are never
+  flagged.
 - **How to reduce** column: the app's **own proper way** (e.g. Telegram › Manage storage, Steam uninstall games / move library,
   OneDrive *Files On-Demand*, Outlook keep less mail offline). Antivirus: virus definitions are **not deleted** – use **one**
   antivirus only.

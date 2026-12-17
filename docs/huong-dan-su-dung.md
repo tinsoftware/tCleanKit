@@ -213,6 +213,12 @@ Thẻ có 3 trang: **Dung lượng ứng dụng** · **Zalo** · **Rác ứng d�
 - **Tự phát hiện**: thư mục dữ liệu lớn khác (từ 300 MB) trong AppData / ProgramData (Linux: `~/.config`, `~/.local/share`,
   `~/.cache`; macOS: `~/Library`) – tên gói Microsoft Store được rút gọn cho dễ đọc. Thư mục của ứng dụng đã gỡ cũng có thể nằm
   ở đây (tệp còn sót).
+- **Có thể mồ côi** (Windows): thư mục tự phát hiện **không khớp** tên / nhà phát hành / thư mục cài đặt của phần mềm nào còn
+  cài (Phần mềm › Đã cài đặt) **và** không có tệp nào sửa trong 60 ngày – thường là dữ liệu còn sót sau khi gỡ. Đây chỉ là
+  **gợi ý**: ứng dụng portable / công cụ dòng lệnh không có trong danh sách phần mềm nên có thể bị đánh dấu nhầm. Bấm biểu tượng
+  thư mục để mở xem trước; chắc chắn thì chọn dòng → **Dọn rác của ứng dụng** → thư mục vào **cách ly** (hoàn tác được ở Lịch sử
+  & cách ly). tCleanKit không tự dọn mục nào; gói Microsoft Store và thư mục chung của Windows / trình điều khiển không bao giờ
+  bị đánh dấu.
 - Cột **Cách giảm dung lượng**: cách **đúng của chính ứng dụng** (VD Telegram › Quản lý bộ nhớ, Steam gỡ game / chuyển thư viện,
   OneDrive *Tệp theo yêu cầu*, Outlook giảm thư giữ ngoại tuyến). Phần mềm diệt virus: dữ liệu nhận diện virus **không xoá** –
   chỉ nên dùng **một** phần mềm diệt virus.

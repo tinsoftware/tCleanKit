@@ -191,6 +191,8 @@ type
     // Ứng dụng › Dung lượng ứng dụng
     LvAppSize: TListView;
     LblAppSize: TLabel;
+    FOrph: TAppUse;
+    FOrphMsg: string;
     BtnAppStop: TTckButton;
     ILKinds: TImageList;
     FAppUse: TAppUses;
@@ -303,6 +305,7 @@ type
     procedure RelScanClick(Sender: TObject);
     procedure BgRelScan;
     procedure BgAppSize;
+    procedure BgOrphClean;
     procedure BgInstList;
     procedure BgUninst;
     procedure BgLeftClean;
@@ -512,6 +515,7 @@ const
   BG_PROJSCAN = 21;
   BG_PROJCLEAN = 22;
   BG_VDISK = 23;
+  BG_ORPHCLEAN = 24;
 
 { ---------- TUpdTask ---------- }
 
@@ -4038,6 +4042,29 @@ end;
 procedure TMainForm.BgAppSize;
 begin
   FAppUse := AppSizeScan(APP_MIN_AUTO, @FAppCancel, @AppScanCur);
+  if not FAppCancel then
+    MarkOrphans(FAppUse, ORPHAN_DAYS);
+end;
+
+procedure TMainForm.BgOrphClean;
+var
+  res: TRuleResult;
+  job: TCleanJob;
+begin
+  res := OrphanToResult(FOrph);
+  job := TCleanJob.Create('gui');   {noi18n}
+  try
+    job.Execute([res], CM_QUARANTINE);
+    FOrphMsg := Format(_('Đã chuyển %s (%d tệp) của %s vào cách ly – hoàn tác ở Lịch sử & cách ly.'),
+      [HumanBytes(job.Run.Quarantined), job.Run.Files, FOrph.Name]) +
+      IfThen(job.Run.Failed > 0, ' ' + Format(_('%d tệp đang dùng nên bỏ qua.'), [job.Run.Failed]), '');
+  finally
+    job.Free;
+    res.Free;
+  end;
+  FAppCancel := False;
+  FAppUse := AppSizeScan(APP_MIN_AUTO, @FAppCancel, @AppScanCur);
+  MarkOrphans(FAppUse, ORPHAN_DAYS);
 end;
 
 { ---------- AI & Lập trình › Dự án ít dùng ---------- }
@@ -4316,7 +4343,9 @@ begin
       it := LvAppSize.Items.Add;
       it.Caption := u.Name;
       it.ImageIndex := KindImg(u.Kind);
-      if u.Def < 0 then
+      if u.Orphan then
+        it.SubItems.Add(_('Có thể mồ côi'))
+      else if u.Def < 0 then
         it.SubItems.Add(_('Tự phát hiện'))
       else
         it.SubItems.Add(AppKindName(u.Kind));
@@ -4325,6 +4354,9 @@ begin
       dirs := string.Join('  ·  ', u.Dirs);
       if u.Tip <> '' then
         it.SubItems.Add(u.Tip)
+      else if u.Orphan then
+        it.SubItems.Add(Format(_('Không khớp phần mềm nào đang cài, không đổi từ %s – có thể còn sót sau khi gỡ. Mở xem trước; chắc chắn thì Dọn (vào cách ly).'),
+          [FormatDateTime('dd/mm/yyyy', u.Newest)]))
       else if u.Def < 0 then
         it.SubItems.Add(_('Thư mục dữ liệu lớn – mở xem là của ứng dụng nào; còn dùng thì giữ, đã gỡ ứng dụng thì có thể là tệp còn sót.'))
       else if u.Filter <> '' then
@@ -4359,6 +4391,9 @@ begin
   t := u.Name + ' · ' + HumanBytes(u.Bytes) + ' · ' + AppKindName(u.Kind);   {noi18n}
   if u.Tip <> '' then
     t := t + LineEnding + u.Tip;
+  if u.Orphan then
+    t := t + LineEnding + Format(_('Có thể mồ côi: không khớp phần mềm nào đang cài, tệp mới nhất sửa ngày %s. Mở thư mục xem trước – còn dùng (ứng dụng portable, công cụ dòng lệnh) thì giữ.'),
+      [FormatDateTime('dd/mm/yyyy', u.Newest)]);
   if u.Denied > 0 then
     t := t + LineEnding + Format(_('%d thư mục không đọc được (cần quyền quản trị) – dung lượng thật lớn hơn.'), [u.Denied]);
   if (u.Filter = '') and (u.Reloc = '') and (u.Def >= 0) then
@@ -4374,6 +4409,23 @@ begin
   if k < 0 then
   begin
     SetStatus(_('Chọn một ứng dụng trong danh sách trước.'));
+    Exit;
+  end;
+  if FAppUse[k].Orphan then
+  begin
+    if FDemo then
+    begin
+      SetStatus(_('Bản mẫu: không chạy thật.'));
+      Exit;
+    end;
+    if not AskConfirm(Self, _('Dọn dữ liệu có thể mồ côi'), Format(_('Dọn %s (%s)?'), [FAppUse[k].Name, HumanBytes(FAppUse[k].Bytes)]) +
+      LineEnding + string.Join(LineEnding, FAppUse[k].Dirs) + LineEnding + LineEnding +
+      _('Không khớp phần mềm nào đang cài – nhưng ứng dụng portable / công cụ dòng lệnh cũng có thể dùng thư mục này. Mở xem trước nếu chưa chắc.') +
+      ' ' + _('Tệp vào cách ly – hoàn tác được ở Lịch sử & cách ly. Tệp đang dùng tự bỏ qua; không đi theo liên kết thư mục.'),
+      VnUpper(_('Dọn')), 'brush-cleaning') then
+      Exit;
+    FOrph := FAppUse[k];
+    StartBg(@BgOrphClean, BG_ORPHCLEAN, _('Đang dọn…'));
     Exit;
   end;
   if FAppUse[k].Filter = '' then
@@ -4472,6 +4524,9 @@ begin
   A('kaspersky', 'C:\ProgramData\Kaspersky Lab', 1800 * MB, 3100);   {noi18n}
   A('Unity', 'C:\Users\an\AppData\LocalLow\Unity', 1400 * MB, 2200);   {noi18n}
   A('defender', 'C:\ProgramData\Microsoft\Windows Defender', 1200 * MB, 900);   {noi18n}
+  A('OldVPN Client', 'C:\ProgramData\OldVPN Client', 1100 * MB, 640);   {noi18n}
+  FAppUse[High(FAppUse)].Orphan := True;
+  FAppUse[High(FAppUse)].Newest := EncodeDate(2025, 3, 8);
   A('spotify', 'C:\Users\an\AppData\Local\Spotify', 900 * MB, 1300);   {noi18n}
   {$ELSE}
   A('steam', '~/.local/share/Steam', 186 * GB, 41200);   {noi18n}
@@ -4480,6 +4535,9 @@ begin
   A('flatpak', '~/.local/share/flatpak', 3 * GB, 60000);   {noi18n}
   A('discord', '~/.config/discord', 2 * GB, 7400);   {noi18n}
   A('Unity', '~/.config/unity3d', 1400 * MB, 2200);   {noi18n}
+  A('OldVPN Client', '~/.config/OldVPN Client', 1100 * MB, 640);   {noi18n}
+  FAppUse[High(FAppUse)].Orphan := True;
+  FAppUse[High(FAppUse)].Newest := EncodeDate(2025, 3, 8);
   A('spotify', '~/.cache/spotify', 900 * MB, 1300);   {noi18n}
   {$ENDIF}
   FAppScanned := True;
@@ -6092,6 +6150,13 @@ begin
       begin
         SetStatus(FLeftMsg);
         ShowLeft(FUninstApp.Name);
+        RefreshDisks;
+        RefreshIdle;
+      end;
+    BG_ORPHCLEAN:
+      begin
+        ShowAppSize;
+        SetStatus(FOrphMsg);
         RefreshDisks;
         RefreshIdle;
       end;

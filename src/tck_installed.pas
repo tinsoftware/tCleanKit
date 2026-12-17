@@ -14,7 +14,7 @@ unit tck_installed;
 interface
 
 uses
-  Classes, SysUtils, tck_scan;
+  Classes, SysUtils, tck_scan, tck_appsize;
 
 type
   TInstalledApp = record
@@ -50,6 +50,16 @@ function RunUninstaller(const App: TInstalledApp; Cancel: PBoolean; out Err: str
 function FindLeftovers(const App: TInstalledApp; const Others: TInstalledApps): TLeftovers;
 { tạo kết quả dọn (quy tắc nội bộ tck.leftovers, mức Cân nhắc → cách ly) từ các mục đã chọn }
 function LeftoversToResult(const L: TLeftovers; const Sel: array of Boolean): TRuleResult;
+{ Dữ liệu ứng dụng › Dung lượng ứng dụng: đánh dấu Orphan cho thư mục TỰ PHÁT HIỆN (Def < 0) không khớp tên / nhà phát hành /
+  thư mục cài đặt của phần mềm nào còn cài và không có tệp nào sửa trong MinDays ngày. Chỉ Windows (danh sách Uninstall đủ tin
+  cậy); bỏ gói Store, tên quá ngắn, thư mục chung của hệ thống / trình điều khiển / công cụ dòng lệnh. Trả số mục đánh dấu. }
+function MarkOrphans(var U: TAppUses; MinDays: Integer): Integer;
+{ thư mục của mục Orphan → quy tắc nội bộ tck.leftovers (mức 1) để dọn vào cách ly qua tck_clean }
+function OrphanToResult(const A: TAppUse): TRuleResult;
+
+const
+  ORPHAN_DAYS = 60;
+
 { tên chuẩn hoá để so khớp: chữ thường, bỏ ký tự đặc biệt, bỏ số phiên bản / x64 / (64-bit) }
 function NormAppName(const N: string): string;
 
@@ -877,6 +887,102 @@ begin
   end;
   Result.Available := Result.Count > 0;
   Result.Selected := True;
+end;
+
+{ ---------- dữ liệu mồ côi ---------- }
+
+const
+  // thư mục chung của Windows / trình điều khiển / công cụ dùng chung – không bao giờ coi là mồ côi
+  ORPHAN_KEEP: array[0..29] of string = ('nvidia', 'nvidiacorporation', 'intel', 'amd', 'ati', 'realtek', 'dell', 'hp',
+    'lenovo', 'asus', 'acer', 'msi', 'regid19910', 'ssh', 'comms', 'connecteddevicesplatform', 'windowsholographicdevices',
+    'chocolatey', 'scoop', 'npm', 'npmcache', 'pip', 'nuget', 'docker', 'wsl', 'gradle', 'jetbrains', 'oracle', 'java',
+    'packagemanagement');
+
+function MarkOrphans(var U: TAppUses; MinDays: Integer): Integer;
+{$IFDEF WINDOWS}
+var
+  inst: TInstalledApps;
+  names: TStringList;
+  i, k: Integer;
+  n, d, x: string;
+  skip, hit: Boolean;
+begin
+  Result := 0;
+  inst := ListInstalled(False, nil);
+  if Length(inst) < 5 then
+    Exit;   // đọc danh sách không được – không đoán
+  names := TStringList.Create;
+  try
+    for k := 0 to High(inst) do
+    begin
+      names.Add(NormAppName(inst[k].Name));
+      names.Add(NormAppName(inst[k].Publisher));
+      if inst[k].Location <> '' then
+        names.Add(NormAppName(ExtractFileName(ExcludeTrailingPathDelimiter(inst[k].Location))));
+    end;
+    for i := 0 to High(U) do
+    begin
+      U[i].Orphan := False;
+      if (U[i].Def >= 0) or (U[i].Newest <= 0) or (Now - U[i].Newest < MinDays) then
+        Continue;
+      n := NormAppName(U[i].Name);
+      if Length(n) < 4 then
+        Continue;
+      skip := False;
+      for x in ORPHAN_KEEP do
+        if AnsiStartsStr(x, n) then
+          skip := True;
+      for d in U[i].Dirs do
+        if Pos('\packages\', LowerCase(d)) > 0 then
+          skip := True;   // gói Store: Windows tự dọn khi gỡ
+      if skip then
+        Continue;
+      hit := False;
+      for x in names do
+        if (x <> '') and ((x = n) or ((Length(x) >= 4) and (Pos(x, n) > 0)) or ((Length(n) >= 4) and (Pos(n, x) > 0))) then
+        begin
+          hit := True;
+          Break;
+        end;
+      if not hit then
+      begin
+        U[i].Orphan := True;
+        Inc(Result);
+      end;
+    end;
+  finally
+    names.Free;
+  end;
+end;
+{$ELSE}
+var
+  i: Integer;
+begin
+  // Linux / macOS: nhiều công cụ dòng lệnh không có trong danh sách phần mềm → dễ báo nhầm, chưa đánh dấu
+  for i := 0 to High(U) do
+    U[i].Orphan := False;
+  Result := 0;
+end;
+{$ENDIF}
+
+function OrphanToResult(const A: TAppUse): TRuleResult;
+var
+  L: TLeftovers;
+  sel: array of Boolean;
+  i: Integer;
+begin
+  SetLength(L, Length(A.Dirs));
+  SetLength(sel, Length(A.Dirs));
+  for i := 0 to High(A.Dirs) do
+  begin
+    L[i] := Default(TLeftover);
+    L[i].Kind := lkDir;
+    L[i].Path := A.Dirs[i];
+    L[i].Why := _('Dữ liệu có thể mồ côi');
+    DirStats(A.Dirs[i], L[i].Bytes, L[i].Files);
+    sel[i] := True;
+  end;
+  Result := LeftoversToResult(L, sel);
 end;
 
 end.
