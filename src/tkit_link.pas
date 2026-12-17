@@ -44,15 +44,17 @@ type
   TKitTranslate = function(const S: string): string;
 
 const
-  KIT_APPS: array[0..3] of TKitAppDef = (
+  KIT_APPS: array[0..4] of TKitAppDef = (
     (Key: 'tfa'; Name: 'tFolderAudit'; Exe: 'tFolderAudit'; Cli: 'tFolderAudit-cli'; CliUnix: 'tfolderaudit-cli';
      Repo: 'tinsoftware/tFolderAudit-releases'; Page: 'https://tinsoftware.net/app/tfolderaudit'),
     (Key: 'tnk'; Name: 'tNetKit'; Exe: 'tNetKit'; Cli: 'tNetKit-cli'; CliUnix: 'tnkcli';
      Repo: 'tinsoftware/tNetKit'; Page: 'https://tinsoftware.net/app/tnetkit'),
     (Key: 'tva'; Name: 'tVideoAuto'; Exe: 'tVideoAuto'; Cli: 'tVideoAuto-cli'; CliUnix: 'tVideoAuto-cli';
      Repo: 'tinsoftware/tVideoAuto-releases'; Page: 'https://tinsoftware.net/app/tvideoauto'),
-    (Key: 'tck'; Name: 'tCleanKit'; Exe: 'tCleanKit'; Cli: 'tCleanKit-cli'; CliUnix: 'tckcli';
-     Repo: 'tinsoftware/tCleanKit-releases'; Page: 'https://tinsoftware.net/app/tcleankit'));
+    (Key: 'tck'; Name: 'tCleanKit'; Exe: 'tCleanKit'; Cli: 'tCleanKit-cli'; CliUnix: 'tcleankit-cli';
+     Repo: 'tinsoftware/tCleanKit-releases'; Page: 'https://tinsoftware.net/app/tcleankit'),
+    (Key: 'tmk'; Name: 'tMediaKit'; Exe: 'tMediaKit'; Cli: 'tMediaKit-cli'; CliUnix: 'tMediaKit-cli';
+     Repo: 'tinsoftware/tMediaKit-releases'; Page: 'https://tinsoftware.net/app/tmediakit'));
 
 var
   KitHttpGet: TKitHttpGet = nil;      // app nối hàm tải HTTPS của mình (bắt buộc cho KitInstall)
@@ -79,6 +81,9 @@ function KitInstallDir(const Key: string): string;
 function KitInstall(const Key: string; Progress: TKitProgress; out Found: TKitFound; out Err: string): Boolean;
 { JSON cho tham số --capabilities: {"app":…,"key":…,"version":…,"caps":[…],"exe":…} }
 function KitCapabilitiesJson(const Key, Version, Caps: string): string;
+{ tên menu con của app trong menu chuột phải Explorer (QUY TẮC CHUNG tKit): các chữ cách nhau 1 dấu cách –
+  "tFolderAudit" → "t F o l d e r A u d i t" (dễ nhận ra giữa menu của app khác, giống nhau mọi app tKit) }
+function KitMenuTitle(const AppName: string): string;
 { so phiên bản 1.0.10 > 1.0.9 (từng phần số) }
 function KitCompareVersions(const A, B: string): Integer;
 
@@ -538,7 +543,7 @@ begin
   else if SameText(Key, 'tva') then
     Result := _('Tải video / playlist theo quy tắc, quản lý thư viện video và xử lý hàng loạt (cắt, đổi khung, tốc độ…).')
   else if SameText(Key, 'tck') then
-    Result := _('Dọn rác máy tính an toàn: tệp tạm, bộ nhớ đệm trình duyệt, Zalo, kho model AI & cache lập trình – xem trước, cách ly, hoàn tác.')
+    Result := _('Dọn rác hệ thống, trình duyệt, Zalo, cache AI & lập trình an toàn – xem trước, cách ly, hoàn tác.')
   else
     Result := '';
 end;
@@ -604,6 +609,18 @@ begin
   else
     Result := _('Đóng');
   end;
+end;
+
+function KitMenuTitle(const AppName: string): string;
+var
+  u: UnicodeString;
+  i: Integer;
+begin
+  u := UnicodeString(AppName);
+  Result := '';
+  for i := 1 to Length(u) do
+    if u[i] <> ' ' then
+      Result := Result + IfThen(Result <> '', ' ', '') + UTF8Encode(UnicodeString(u[i]));
 end;
 
 function KitCapabilitiesJson(const Key, Version, Caps: string): string;

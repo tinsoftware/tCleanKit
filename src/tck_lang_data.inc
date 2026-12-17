@@ -3,7 +3,7 @@
 const
   EMB_LANGS = 'en';
 
-  EMB_EN: array[0..2431] of string = (
+  EMB_EN: array[0..2433] of string = (
     '  (portable – cạnh file exe)',
     '  (portable – next to the exe file)',
     '%d dự án · thư mục dựng lại được %s · trong dự án ít dùng %s.',
@@ -686,8 +686,8 @@ const
     'Clean this app''s junk',
     'Dọn rác hệ thống, trình duyệt, Zalo và ứng dụng, cache AI & lập trình, rác máy chủ – theo bộ quy tắc có giải thích.',
     'Cleans system, browser, Zalo and app junk, AI & developer caches and server junk – using a rule set that explains every item.',
-    'Dọn rác máy tính an toàn: tệp tạm, bộ nhớ đệm trình duyệt, Zalo, kho model AI & cache lập trình – xem trước, cách ly, hoàn tác.',
-    'Safely cleans PC junk: temporary files, browser caches, Zalo, AI model stores & developer caches – preview, quarantine, undo.',
+    'Dọn rác hệ thống, trình duyệt, Zalo, cache AI & lập trình an toàn – xem trước, cách ly, hoàn tác.',
+    'Safely cleans system, browser, Zalo, AI & developer caches – preview, quarantine, undo.',
     'Dọn rác máy tính, rác AI & Zalo an toàn',
     'Safely clean PC, AI & Zalo junk',
     'Dọn rác máy tính, rác AI & ứng dụng an toàn',
@@ -730,6 +730,8 @@ const
     'Projects not modified for over %d days are pre-selected; cleaning moves them to quarantine, source code is never touched.',
     'Dự án ít dùng',
     'Unused projects',
+    'Dựng video, karaoke, audio & ảnh',
+    'Video editing, karaoke, audio & photo',
     'Enter / F3: kết quả kế',
     'Enter / F3: next match',
     'F5 quét · Ctrl+Enter dọn · Esc dừng · Ctrl+F lọc · F1 hướng dẫn · Ctrl+, cài đặt',
@@ -1984,8 +1986,8 @@ const
     'MCP server (stdio) for AI assistants · sample config',
     'mặc định',
     'default',
-    'mọi app tKit (tFolderAudit, tNetKit, tCleanKit, tVideoAuto…), cả app ra sau',
-    'every tKit app (tFolderAudit, tNetKit, tCleanKit, tVideoAuto…), including future apps',
+    'mọi app tKit (tFolderAudit, tNetKit, tCleanKit, tVideoAuto, tMediaKit…), cả app ra sau',
+    'every tKit app (tFolderAudit, tNetKit, tCleanKit, tVideoAuto, tMediaKit…), including future apps',
     'nhóm %d · %d bản',
     'group %d · %d copies',
     'nén hệ điều hành – Compact OS (Windows, quyền quản trị)',
