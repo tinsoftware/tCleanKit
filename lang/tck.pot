@@ -679,10 +679,10 @@ msgid "Tính năng PRO:"
 msgstr ""
 
 #: src/tck_cli.pas:1033
-msgid "Cách dùng: --activate <mã ngắn TCK-XXXX-XXXX-XXXX-XXXX | mã dài TCK1-… | file.lic>"
+msgid "Cách dùng: --activate <mã ngắn TCK-XXXX-XXXX-XXXX-XXXX | mã dài TCK1-… | file.lic> (mã trọn bộ tKit: TKS-… / TKS1-…)"
 msgstr ""
 
-#: src/tck_cli.pas:1045 src/tck_proform.pas:244 src/tck_proform.pas:265
+#: src/tck_cli.pas:1045 src/tck_proform.pas:246 src/tck_proform.pas:267
 msgid "Đã kích hoạt Pro cho %s. Cảm ơn bạn đã ủng hộ tinsoftware!"
 msgstr ""
 
@@ -814,7 +814,7 @@ msgstr ""
 msgid "Kích hoạt Pro"
 msgstr ""
 
-#: src/tck_dialogs.pas:260 src/tck_dialogs.pas:635 src/tck_proform.pas:108 src/tck_proform.pas:346
+#: src/tck_dialogs.pas:260 src/tck_dialogs.pas:635 src/tck_proform.pas:108 src/tck_proform.pas:348
 msgid "Đóng"
 msgstr ""
 
@@ -1138,99 +1138,83 @@ msgstr ""
 msgid "Không mở được %s (%s)."
 msgstr ""
 
-#: src/tck_license.pas:209
+#: src/tck_license.pas:187
 msgid "theo năm"
 msgstr ""
 
-#: src/tck_license.pas:211
+#: src/tck_license.pas:189
 msgid "vĩnh viễn"
 msgstr ""
 
-#: src/tck_license.pas:315
-msgid "Không phải mã kích hoạt tCleanKit (phải bắt đầu bằng TCK1-)."
-msgstr ""
-
-#: src/tck_license.pas:322 src/tck_license.pas:329
-msgid "Mã kích hoạt không đầy đủ – hãy dán lại toàn bộ mã."
-msgstr ""
-
-#: src/tck_license.pas:342
-msgid "Mã kích hoạt không hợp lệ (chữ ký không khớp) – mã bị sửa hoặc không phải do tinsoftware cấp."
-msgstr ""
-
-#: src/tck_license.pas:354
-msgid "Mã kích hoạt không đọc được."
-msgstr ""
-
-#: src/tck_license.pas:360
-msgid "Mã kích hoạt không dành cho phiên bản tCleanKit này."
-msgstr ""
-
-#: src/tck_license.pas:381
+#: src/tck_license.pas:289
 msgid "Mã này đã kích hoạt cho máy khác (mã máy %s). Máy này: %s – hãy kích hoạt lại bằng mã ngắn."
 msgstr ""
 
-#: src/tck_license.pas:438
+#: src/tck_license.pas:360
 msgid "Mã kích hoạt đã hết hạn ngày %s."
 msgstr ""
 
-#: src/tck_license.pas:446
+#: src/tck_license.pas:368
 msgid "Không ghi được file mã kích hoạt: %s"
 msgstr ""
 
-#: src/tck_license.pas:470
+#: src/tck_license.pas:392
 msgid "Máy này không có curl – không kích hoạt online được. Hãy xin mã kích hoạt offline (mã dài / file .lic)."
 msgstr ""
 
-#: src/tck_license.pas:484
+#: src/tck_license.pas:406
 msgid "Không kết nối được máy chủ kích hoạt (%s). Máy không ra Internet thì dùng mã offline."
 msgstr ""
 
-#: src/tck_license.pas:498
+#: src/tck_license.pas:420
 msgid "Máy chủ kích hoạt trả lời không hợp lệ (HTTP %s)."
 msgstr ""
 
-#: src/tck_license.pas:534
-msgid "Mã ngắn có dạng TCK-XXXX-XXXX-XXXX-XXXX."
+#: src/tck_license.pas:456
+msgid "Mã ngắn có dạng TCK-XXXX-XXXX-XXXX-XXXX (mã trọn bộ tKit: TKS-XXXX-XXXX-XXXX-XXXX)."
 msgstr ""
 
-#: src/tck_license.pas:561
+#: src/tck_license.pas:494
 msgid "Đã trả lại 1 chỗ máy cho mã này – có thể kích hoạt trên máy khác."
 msgstr ""
 
-#: src/tck_license.pas:564
+#: src/tck_license.pas:497
 msgid "Chưa báo được máy chủ (%s) – chỗ máy này vẫn tính cho tới khi tinsoftware gỡ giúp."
 msgstr ""
 
-#: src/tck_license.pas:568
+#: src/tck_license.pas:503 src/tck_license.pas:511
 msgid "Không xóa được file mã kích hoạt."
 msgstr ""
 
-#: src/tck_license.pas:766
+#: src/tck_license.pas:507
+msgid "Mã trọn bộ tKit đã gỡ khỏi máy này – mọi app tKit trên máy cùng thôi dùng mã này."
+msgstr ""
+
+#: src/tck_license.pas:722
 msgid "Dùng thử Pro: còn %d ngày"
 msgstr ""
 
-#: src/tck_license.pas:768
+#: src/tck_license.pas:724
 msgid "Đã hết 30 ngày dùng thử Pro – nhập mã kích hoạt để dùng tiếp các tính năng PRO"
 msgstr ""
 
-#: src/tck_license.pas:773
+#: src/tck_license.pas:732
 msgid "%d máy"
 msgstr ""
 
-#: src/tck_license.pas:775
+#: src/tck_license.pas:734
 msgid "hạn %s"
 msgstr ""
 
-#: src/tck_license.pas:781
+#: src/tck_license.pas:740
 msgid "Mã Pro (theo năm) đã hết hạn ngày %s – gia hạn để dùng tiếp các tính năng PRO"
 msgstr ""
 
-#: src/tck_license.pas:784
+#: src/tck_license.pas:743
 msgid "Mã Pro vĩnh viễn được cập nhật tới %s – bản này phát hành %s. Dùng bản cũ hơn hoặc gia hạn cập nhật."
 msgstr ""
 
-#: src/tck_license.pas:794
+#: src/tck_license.pas:753
 msgid "Kích hoạt: Giới thiệu › Kích hoạt Pro."
 msgstr ""
 
@@ -2098,7 +2082,7 @@ msgstr ""
 msgid "Bản quyền Pro"
 msgstr ""
 
-#: src/tck_main.pas:1971 src/tck_proform.pas:346
+#: src/tck_main.pas:1971 src/tck_proform.pas:348
 msgid "Kích hoạt Pro…"
 msgstr ""
 
@@ -3746,91 +3730,99 @@ msgstr ""
 msgid "Nhập mã ngắn TCK-XXXX-XXXX-XXXX-XXXX để kích hoạt online (máy chủ đếm số máy), hoặc dán mã dài TCK1-… / mở file .lic để kích hoạt không cần mạng."
 msgstr ""
 
-#: src/tck_proform.pas:153
-msgid "Kích hoạt"
+#: src/tck_proform.pas:140
+msgid "Mã trọn bộ tKit (TKS-… / TKS1-…) mở Pro mọi app tKit trên máy."
 msgstr ""
 
 #: src/tck_proform.pas:154
-msgid "Mở file .lic…"
+msgid "Kích hoạt"
 msgstr ""
 
 #: src/tck_proform.pas:155
-msgid "Dán"
+msgid "Mở file .lic…"
 msgstr ""
 
 #: src/tck_proform.pas:156
+msgid "Dán"
+msgstr ""
+
+#: src/tck_proform.pas:157
 msgid "Gỡ mã khỏi máy này"
 msgstr ""
 
-#: src/tck_proform.pas:159
+#: src/tck_proform.pas:160
 msgid "Máy không vào được Internet? Mở trang kích hoạt trên máy khác (kèm mã máy này) để nhận mã dài / file .lic."
 msgstr ""
 
-#: src/tck_proform.pas:165
+#: src/tck_proform.pas:166
 msgid "Tính năng PRO"
 msgstr ""
 
-#: src/tck_proform.pas:174
+#: src/tck_proform.pas:175
 msgid "Luôn miễn phí: quét & dọn tay mọi nhóm rác, xem trước, cách ly & hoàn tác, Zalo, phần mềm cũ, hướng dẫn tự dọn, MCP chỉ đọc, dòng lệnh."
 msgstr ""
 
-#: src/tck_proform.pas:196
+#: src/tck_proform.pas:197
 msgid "Số mã %s · cấp ngày %s · %s"
 msgstr ""
 
-#: src/tck_proform.pas:198
+#: src/tck_proform.pas:199
 msgid "cập nhật tới %s"
 msgstr ""
 
-#: src/tck_proform.pas:200
+#: src/tck_proform.pas:201
 msgid "Đã kích hoạt online cho máy này."
 msgstr ""
 
-#: src/tck_proform.pas:202
+#: src/tck_proform.pas:203
 msgid "Mã offline – dùng theo số máy đã mua (không gắn máy cụ thể)."
 msgstr ""
 
-#: src/tck_proform.pas:206
+#: src/tck_proform.pas:207
 msgid "Chưa có mã kích hoạt. Dùng thử Pro %d ngày tính từ lần chạy đầu; sau đó các tính năng PRO khoá lại, phần miễn phí vẫn dùng bình thường."
 msgstr ""
 
-#: src/tck_proform.pas:208
+#: src/tck_proform.pas:209
 msgid "Mã máy này:"
 msgstr ""
 
-#: src/tck_proform.pas:220
+#: src/tck_proform.pas:221
 msgid "Hãy nhập hoặc dán mã kích hoạt."
 msgstr ""
 
-#: src/tck_proform.pas:223
+#: src/tck_proform.pas:224
 msgid "Đang kích hoạt…"
 msgstr ""
 
-#: src/tck_proform.pas:234
+#: src/tck_proform.pas:235
 msgid "Mã không đúng dạng: mã ngắn TCK-XXXX-XXXX-XXXX-XXXX hoặc mã dài bắt đầu bằng TCK1-."
 msgstr ""
 
-#: src/tck_proform.pas:258
+#: src/tck_proform.pas:236
+msgid "Mã trọn bộ tKit: TKS-… / TKS1-…."
+msgstr ""
+
+#: src/tck_proform.pas:260
 msgid "Mã kích hoạt"
 msgstr ""
 
-#: src/tck_proform.pas:258 src/tck_ui.pas:158
+#: src/tck_proform.pas:260 src/tck_ui.pas:158
 msgid "Tất cả"
 msgstr ""
 
-#: src/tck_proform.pas:282
+#: src/tck_proform.pas:284
 msgid "Đã chép mã máy."
 msgstr ""
 
-#: src/tck_proform.pas:302
+#: src/tck_proform.pas:304
 msgid "Máy này chưa có mã kích hoạt."
 msgstr ""
 
-#: src/tck_proform.pas:305
+#: src/tck_proform.pas:307
 msgid "Gỡ mã kích hoạt Pro khỏi máy này? Các tính năng PRO sẽ khoá lại."
 msgstr ""
 
-#: src/tck_proform.pas:317
+#: src/tck_proform.pas:319
 msgid "Đã gỡ mã kích hoạt."
 msgstr ""
 
@@ -4408,6 +4400,38 @@ msgstr ""
 
 #: src/tck_zalo.pas:94
 msgid "Tài khoản …%s"
+msgstr ""
+
+#: src/tkit_license.pas:329
+msgid "Không phải mã kích hoạt %s (phải bắt đầu bằng %s hoặc mã trọn bộ tKit %s)."
+msgstr ""
+
+#: src/tkit_license.pas:338 src/tkit_license.pas:345
+msgid "Mã kích hoạt không đầy đủ – hãy dán lại toàn bộ mã."
+msgstr ""
+
+#: src/tkit_license.pas:358
+msgid "Mã kích hoạt không hợp lệ (chữ ký không khớp) – mã bị sửa hoặc không phải do tinsoftware cấp."
+msgstr ""
+
+#: src/tkit_license.pas:369
+msgid "Mã kích hoạt không đọc được."
+msgstr ""
+
+#: src/tkit_license.pas:376
+msgid "Mã kích hoạt không dành cho phiên bản %s này."
+msgstr ""
+
+#: src/tkit_license.pas:420
+msgid "tKit Trọn bộ"
+msgstr ""
+
+#: src/tkit_license.pas:426
+msgid "Áp dụng cho: %s và các app tKit ra sau"
+msgstr ""
+
+#: src/tkit_license.pas:428
+msgid "Áp dụng cho: %s"
 msgstr ""
 
 #: src/tkit_link.pas:522

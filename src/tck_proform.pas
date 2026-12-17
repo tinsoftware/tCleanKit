@@ -1,5 +1,5 @@
 { tCleanKit – hộp thoại "Kích hoạt Pro" (cùng cách tFolderAudit / tVideoAuto, mẫu hộp thoại tGKIT):
-  tình trạng (dùng thử / đã kích hoạt / hết hạn), mã máy, kích hoạt online bằng mã ngắn TCK-…, offline bằng mã dài TCK1-… /
+  tình trạng (dùng thử / đã kích hoạt / hết hạn), mã máy, kích hoạt online bằng mã ngắn TCK-… (hoặc mã trọn bộ tKit TKS-…), offline bằng mã dài TCK1-… / TKS1-… /
   file .lic, kích hoạt qua trình duyệt (máy không vào được máy chủ bản quyền), gỡ mã, danh sách tính năng PRO. }
 unit tck_proform;
 
@@ -136,7 +136,8 @@ begin
   b := Btn(_('Chép mã máy'), 'copy', 0, @CopyMidClick);
   b.Left := x0 + w - b.Width;
   Inc(y, S(42));
-  lb := Lbl(_('Nhập mã ngắn TCK-XXXX-XXXX-XXXX-XXXX để kích hoạt online (máy chủ đếm số máy), hoặc dán mã dài TCK1-… / mở file .lic để kích hoạt không cần mạng.'),
+  lb := Lbl(_('Nhập mã ngắn TCK-XXXX-XXXX-XXXX-XXXX để kích hoạt online (máy chủ đếm số máy), hoặc dán mã dài TCK1-… / mở file .lic để kích hoạt không cần mạng.') + ' ' +
+    _('Mã trọn bộ tKit (TKS-… / TKS1-…) mở Pro mọi app tKit trên máy.'),
     S(40), ClrInk);
   Memo := TMemo.Create(Self);
   Memo.Parent := sb;
@@ -231,7 +232,8 @@ begin
     else
     begin
       ok := False;
-      err := _('Mã không đúng dạng: mã ngắn TCK-XXXX-XXXX-XXXX-XXXX hoặc mã dài bắt đầu bằng TCK1-.');
+      err := _('Mã không đúng dạng: mã ngắn TCK-XXXX-XXXX-XXXX-XXXX hoặc mã dài bắt đầu bằng TCK1-.') + ' ' +
+        _('Mã trọn bộ tKit: TKS-… / TKS1-….');
     end;
   finally
     Screen.Cursor := crDefault;

@@ -446,3 +446,12 @@ Free forever: scan & clean every junk group manually (except Server), quarantine
 command line. **Pro** (30-day trial): scheduled cleaning, server pack (RDS, IIS, SQL Server, WSUS, Exchange), merging duplicate AI
 models, letting the AI assistant clean & undo, clean reports (no tCleanKit branding – section 9). The tKit license is shared between tinsoftware apps. Activate in
 Settings › License & updates › **Activate Pro…** or `tCleanKit-cli --activate <key>`.
+
+- **tCleanKit key** – short key `TCK-XXXX-XXXX-XXXX-XXXX` (online activation, the server counts computers) or long key `TCK1-…` /
+  `.lic` file (no Internet needed). Unlocks tCleanKit only; perpetual or annual.
+- **tKit Suite key** (`TKS-…` / `TKS1-…`): **one key unlocks Pro in every tKit app** (tFolderAudit, tNetKit, tVideoAuto,
+  tCleanKit and future apps). Annual only; seats are counted **per computer** – one computer using several tKit apps takes 1 seat.
+  Activate in **one** app and the other tKit apps on the computer pick it up (stored in the shared
+  `%APPDATA%\tinsoftware\tkit.lic` · `~/.config/tinsoftware/tkit.lic`). Removing a Suite key removes it from the whole computer.
+  Settings › License & updates shows "Pro – tKit Suite · <organization> · N computers · expires …" and an **Applies to** line.
+  The 30-day trial and the list of Pro features stay per app.

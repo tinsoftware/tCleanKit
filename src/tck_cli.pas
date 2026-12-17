@@ -1012,7 +1012,7 @@ function CmdLicense: Integer;
 var
   lic: TLicense;
 begin
-  WriteLn(ProStatusText);
+  WriteLn(ProSettingsText);
   if CurrentLicense(lic) then
     WriteLn('  ' + lic.Org + ' · ' + PlanName(lic.Plan) + ' · ' + lic.Id);
   WriteLn(_('Mã máy:') + ' ' + MachineId + '  (' + MachineName + ')');
@@ -1030,7 +1030,7 @@ begin
   v := Trim(OptVal('--activate'));
   if v = '' then
   begin
-    WriteLn(_('Cách dùng: --activate <mã ngắn TCK-XXXX-XXXX-XXXX-XXXX | mã dài TCK1-… | file.lic>'));
+    WriteLn(_('Cách dùng: --activate <mã ngắn TCK-XXXX-XXXX-XXXX-XXXX | mã dài TCK1-… | file.lic> (mã trọn bộ tKit: TKS-… / TKS1-…)'));
     Exit(2);
   end;
   if IsShortKey(v) then
