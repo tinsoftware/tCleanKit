@@ -3,7 +3,7 @@
 const
   EMB_LANGS = 'en';
 
-  EMB_EN: array[0..2425] of string = (
+  EMB_EN: array[0..2431] of string = (
     '  (portable – cạnh file exe)',
     '  (portable – next to the exe file)',
     '%d dự án · thư mục dựng lại được %s · trong dự án ít dùng %s.',
@@ -959,6 +959,8 @@ const
     'Don''t compress a whole drive – pick a specific folder.',
     'Không phải mã kích hoạt %s (phải bắt đầu bằng %s hoặc mã trọn bộ tKit %s).',
     'This is not a %s activation key (it must start with %s or, for a tKit Suite key, %s).',
+    'Không phải mã kích hoạt %s (phải bắt đầu bằng %s1- hoặc TKS1-).',
+    'Not a %s activation key (must start with %s1- or TKS1-).',
     'Không rõ trạng thái (cần Windows 10 trở lên).',
     'Status unknown (requires Windows 10 or later).',
     'Không thấy Docker trên máy này.',
@@ -1195,6 +1197,8 @@ const
     'Invalid key format: a short key TCK-XXXX-XXXX-XXXX-XXXX or a long key starting with TCK1-.',
     'Mã kích hoạt',
     'Activation key',
+    'Mã kích hoạt không dành cho %s (hoặc cần bản %s mới hơn).',
+    'This key is not for %s (or needs a newer %s).',
     'Mã kích hoạt không dành cho phiên bản %s này.',
     'This activation key is not for this version of %s.',
     'Mã kích hoạt không hợp lệ (chữ ký không khớp) – mã bị sửa hoặc không phải do tinsoftware cấp.',
@@ -1980,6 +1984,8 @@ const
     'MCP server (stdio) for AI assistants · sample config',
     'mặc định',
     'default',
+    'mọi app tKit (tFolderAudit, tNetKit, tCleanKit, tVideoAuto…), cả app ra sau',
+    'every tKit app (tFolderAudit, tNetKit, tCleanKit, tVideoAuto…), including future apps',
     'nhóm %d · %d bản',
     'group %d · %d copies',
     'nén hệ điều hành – Compact OS (Windows, quyền quản trị)',
