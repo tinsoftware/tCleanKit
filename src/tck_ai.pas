@@ -58,7 +58,7 @@ implementation
 uses
   {$IFDEF WINDOWS}Windows,{$ENDIF}
   {$IFDEF UNIX}BaseUnix,{$ENDIF}
-  StrUtils, Math, fpjson, jsonparser, tck_sys, tck_i18n, tck_rules, tck_model, tck_sha256;
+  StrUtils, Math, fpjson, jsonparser, tck_sys, tck_i18n, tck_rules, tck_model, tkit_sha256;
 
 function AiStoreName(const Kind: string): string;
 begin

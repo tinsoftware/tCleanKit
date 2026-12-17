@@ -984,7 +984,7 @@ function CmdLicense: Integer;
 var
   lic: TLicense;
 begin
-  WriteLn(ProStatusText);
+  WriteLn(ProSettingsText);
   if CurrentLicense(lic) then
     WriteLn('  ' + lic.Org + ' · ' + PlanName(lic.Plan) + ' · ' + lic.Id);
   WriteLn(_('Mã máy:') + ' ' + MachineId + '  (' + MachineName + ')');
