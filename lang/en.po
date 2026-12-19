@@ -2541,7 +2541,7 @@ msgstr "Files in use are skipped. Your documents, photos and messages are never 
 msgid "Dọn rác"
 msgstr "Clean junk"
 
-#: src/tck_main.pas:2446 src/tck_main.pas:2505 src/tck_main.pas:4647 src/tck_stage.pas:1192
+#: src/tck_main.pas:2446 src/tck_main.pas:2505 src/tck_main.pas:4647 src/tck_stage.pas:1299
 msgid "Dọn ngay"
 msgstr "Clean now"
 
@@ -4473,71 +4473,71 @@ msgstr "winget (App Installer) is not installed – install it from the Microsof
 msgid "Không thấy trình quản lý gói hỗ trợ (apt / Homebrew)."
 msgstr "No supported package manager found (apt / Homebrew)."
 
-#: src/tck_stage.pas:1101
+#: src/tck_stage.pas:1203 src/tck_stage.pas:1205
 msgid "Máy của bạn đang chứa bao nhiêu rác?"
 msgstr "How much junk is on your computer?"
 
-#: src/tck_stage.pas:1103
+#: src/tck_stage.pas:1213
 msgid "Quét rác"
 msgstr "Scan"
 
-#: src/tck_stage.pas:1120
+#: src/tck_stage.pas:1226
 msgid "rác tìm thấy · %d tệp"
 msgstr "junk found · %d files"
 
-#: src/tck_stage.pas:1126
+#: src/tck_stage.pas:1236
 msgid "Đang quét:"
 msgstr "Scanning:"
 
-#: src/tck_stage.pas:1146
-msgid "Tìm thấy"
-msgstr "Found"
-
-#: src/tck_stage.pas:1155
+#: src/tck_stage.pas:1248
 msgid "rác có thể dọn trong %d tệp – bạn chọn, tCleanKit dọn"
 msgstr "of junk to clean in %d files – you choose, tCleanKit cleans"
 
-#: src/tck_stage.pas:1161
+#: src/tck_stage.pas:1268
+msgid "Tìm thấy"
+msgstr "Found"
+
+#: src/tck_stage.pas:1281
 msgid "Máy đã sạch!"
 msgstr "All clean!"
 
-#: src/tck_stage.pas:1197 src/tck_stage.pas:1198
+#: src/tck_stage.pas:1290 src/tck_stage.pas:1302 src/tck_stage.pas:1308
 msgid "Chọn từng mục"
 msgstr "Pick items"
 
-#: src/tck_stage.pas:1200 src/tck_stage.pas:1201 src/tck_stage.pas:1205 src/tck_stage.pas:1280
+#: src/tck_stage.pas:1291 src/tck_stage.pas:1301 src/tck_stage.pas:1310 src/tck_stage.pas:1316
 msgid "Quét lại"
 msgstr "Scan again"
 
-#: src/tck_stage.pas:1217
+#: src/tck_stage.pas:1326
 msgid "đã giải phóng / %s · đang dọn…"
 msgstr "freed / %s · cleaning…"
 
-#: src/tck_stage.pas:1235
+#: src/tck_stage.pas:1348
 msgid "Sạch bong!"
 msgstr "Spotless!"
 
-#: src/tck_stage.pas:1238
+#: src/tck_stage.pas:1351
 msgid "Đã giải phóng %s"
 msgstr "Freed %s"
 
-#: src/tck_stage.pas:1243
+#: src/tck_stage.pas:1354
 msgid "%d tệp đã dọn"
 msgstr "%d files cleaned"
 
-#: src/tck_stage.pas:1243
+#: src/tck_stage.pas:1354
 msgid "%d mục đang dùng nên bỏ qua"
 msgstr "%d items in use were skipped"
 
-#: src/tck_stage.pas:1247
+#: src/tck_stage.pas:1362
 msgid "%s đang cách ly – hoàn tác được trong vài ngày"
 msgstr "%s in quarantine – can be undone for a few days"
 
-#: src/tck_stage.pas:1464
+#: src/tck_stage.pas:1559
 msgid "Bấm để mở"
 msgstr "Click to open"
 
-#: src/tck_stage.pas:1464
+#: src/tck_stage.pas:1559
 msgid "Bấm để xem giới thiệu"
 msgstr "Click to see the introduction"
 

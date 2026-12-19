@@ -67,6 +67,7 @@ type
     FHot, FDown: TStageHit;
     FMainC: TPoint;
     FMainR: Integer;
+    FPillH: Integer;       // chiều cao nút phụ – theo cỡ màn hình
     FDetRect, FUndoRect, FRescanRect: TRect;
     FScr: TRect;           // vùng màn hình (px, trong control)
     FMon: TRect;           // hình màn hình đầy đủ
@@ -114,6 +115,7 @@ type
     procedure DrawOverlay(Cv: TCanvas);
     procedure DrawMainButton(Cv: TCanvas; const Kind, Cap: string; Ring: Double);
     procedure DrawPill(Cv: TCanvas; var R: TRect; CX, CY: Integer; const Cap, Ico: string; Hot, Light: Boolean);
+    function PillW(Cv: TCanvas; const Cap: string): Integer;
     procedure TextC(Cv: TCanvas; const T: string; CX, Y: Integer; Clr: TColor; Shadow: Boolean);
     function HitAt(X, Y: Integer): TStageHit;
     procedure SetAnim(V: Boolean);
@@ -1038,27 +1040,35 @@ begin
   DrawSpr(Cv, nm, FMainC.X, FMainC.Y, d, d);
   Cv.Font.Name := UIFontHead;
   Cv.Font.Style := [fsBold];
-  Cv.Font.Size := Max(8, d div 11);
+  Cv.Font.Height := -Max(10, d div 8);   // theo pixel – không phình khi Windows phóng to chữ
   tw := Cv.TextWidth(Cap);
-  while (tw > d * 0.58) and (Cv.Font.Size > 7) do
+  while (tw > d * 0.58) and (Cv.Font.Height < -8) do
   begin
-    Cv.Font.Size := Cv.Font.Size - 1;
+    Cv.Font.Height := Cv.Font.Height + 1;
     tw := Cv.TextWidth(Cap);
   end;
   th := Cv.TextHeight(Cap);
   TextC(Cv, Cap, FMainC.X, FMainC.Y - th div 2 + IfThen(FDown = shMain, S(2), 0) - S(2), clWhite, True);
 end;
 
-procedure TStage.DrawPill(Cv: TCanvas; var R: TRect; CX, CY: Integer; const Cap, Ico: string; Hot, Light: Boolean);
+function TStage.PillW(Cv: TCanvas; const Cap: string): Integer;
 var
-  w, h, ip: Integer;
+  h: Integer;
 begin
+  h := IfThen(FPillH > 0, FPillH, S(38));
   Cv.Font.Name := UIFontHead;
   Cv.Font.Style := [fsBold];
-  Cv.Font.Size := FS(10);
-  ip := 18;
-  h := S(38);
-  w := Cv.TextWidth(Cap) + S(ip) + S(40);
+  Cv.Font.Height := -Max(10, Round(h * 0.42));
+  Result := Cv.TextWidth(Cap) + Round(h * 0.47) + Round(h * 1.05);
+end;
+
+procedure TStage.DrawPill(Cv: TCanvas; var R: TRect; CX, CY: Integer; const Cap, Ico: string; Hot, Light: Boolean);
+var
+  w, h, ipx: Integer;
+begin
+  h := IfThen(FPillH > 0, FPillH, S(38));
+  w := PillW(Cv, Cap);   // đặt luôn phông
+  ipx := Round(h * 0.47);
   R := Rect(CX - w div 2, CY - h div 2, CX - w div 2 + w, CY - h div 2 + h);
   Cv.Pen.Style := psSolid;
   Cv.Pen.Width := 1;
@@ -1074,206 +1084,291 @@ begin
   end;
   Cv.Brush.Style := bsSolid;
   Cv.RoundRect(R, h, h);
-  DrawIcon(Cv, Ico, IfThen(Light, 'B', 'W')[1], R.Left + S(16), CY - S(ip) div 2, S(ip));
+  DrawIcon(Cv, Ico, IfThen(Light, 'B', 'W')[1], R.Left + Round(h * 0.42), CY - ipx div 2, ipx);
   Cv.Brush.Style := bsClear;
   Cv.Font.Color := IfThen(Light, ClrPrimary, clWhite);
-  Cv.TextOut(R.Left + S(16) + S(ip) + S(8), CY - Cv.TextHeight(Cap) div 2, Cap);
+  Cv.TextOut(R.Left + Round(h * 0.42) + ipx + Round(h * 0.21), CY - Cv.TextHeight(Cap) div 2, Cap);
+end;
+
+{ cỡ chữ theo PIXEL (không theo điểm): Windows phóng to 125 % / 150 % thì chữ và khoảng cách vẫn cùng tỉ lệ với màn hình }
+procedure PxFont(Cv: TCanvas; Px: Integer; Head, Bold: Boolean);
+begin
+  if Head then
+    Cv.Font.Name := UIFontHead
+  else
+    Cv.Font.Name := UIFontBody;
+  if Bold then
+    Cv.Font.Style := [fsBold]
+  else
+    Cv.Font.Style := [];
+  Cv.Font.Height := -Max(9, Px);
+end;
+
+{ thu chữ cho vừa W }
+procedure FitWidth(Cv: TCanvas; const T: string; W: Integer);
+begin
+  while (Cv.TextWidth(T) > W) and (Cv.Font.Height < -9) do
+    Cv.Font.Height := Cv.Font.Height + 1;
+end;
+
+{ chữ giữa có nền tối bo tròn – đọc được cả khi rác / tia quét chạy phía sau; trả chiều cao đã dùng }
+function TextBgC(Cv: TCanvas; const T: string; CX, Y: Integer; Clr: TColor): Integer;
+var
+  w, h, px, py: Integer;
+begin
+  w := Cv.TextWidth(T);
+  h := Cv.TextHeight('Ag');
+  px := Max(8, h div 2);
+  py := Max(2, h div 8);
+  Cv.Brush.Style := bsSolid;
+  Cv.Brush.Color := HexToColor('#0F172A');
+  Cv.Pen.Style := psClear;
+  Cv.RoundRect(CX - w div 2 - px, Y - py, CX + w div 2 + px, Y + h + py, h, h);
+  Cv.Pen.Style := psSolid;
+  Cv.Brush.Style := bsClear;
+  Cv.Font.Color := Clr;
+  Cv.TextOut(CX - w div 2, Y, T);
+  Result := h + 2 * py;
+end;
+
+{ dãy ô nhóm (tối đa 4) giữa màn hình, tự thu chữ cho vừa bề ngang; trả đáy dãy }
+function DrawChips(Cv: TCanvas; const G: array of TStageGroup; CX, Y, MaxW, H: Integer; Light: Boolean): Integer;
+var
+  n, i, gw, x, ip, pad, gap: Integer;
+  t: string;
+begin
+  n := Min(4, Length(G));
+  Result := Y;
+  if n = 0 then
+    Exit;
+  PxFont(Cv, Round(H * 0.46), False, True);
+  ip := Round(H * 0.52);
+  pad := Round(H * 0.4);
+  gap := Round(H * 0.3);
+  repeat
+    gw := 0;
+    for i := 0 to n - 1 do
+      Inc(gw, Cv.TextWidth(G[i].Name + '  ' + HumanBytes(G[i].Bytes)) + ip + 3 * pad + gap);
+    if (gw > MaxW) and (Cv.Font.Height < -9) then
+      Cv.Font.Height := Cv.Font.Height + 1
+    else if gw > MaxW then
+      Dec(n)
+    else
+      Break;
+  until n = 0;
+  x := CX - gw div 2;
+  for i := 0 to n - 1 do
+  begin
+    t := G[i].Name + '  ' + HumanBytes(G[i].Bytes);
+    Cv.Brush.Style := bsSolid;
+    if Light then
+    begin
+      Cv.Brush.Color := HexToColor('#F0FDF4');
+      Cv.Pen.Color := HexToColor('#86EFAC');
+    end
+    else
+    begin
+      Cv.Brush.Color := HexToColor('#1E293B');
+      Cv.Pen.Color := HexToColor('#475569');
+    end;
+    Cv.RoundRect(x, Y, x + Cv.TextWidth(t) + ip + 3 * pad, Y + H, H, H);
+    DrawIcon(Cv, G[i].Icon, IfThen(Light, 'D', 'W')[1], x + pad, Y + (H - ip) div 2, ip);
+    Cv.Brush.Style := bsClear;
+    Cv.Font.Color := IfThen(Light, HexToColor('#166534'), clWhite);
+    Cv.TextOut(x + pad + ip + pad, Y + (H - Cv.TextHeight(t)) div 2, t);
+    Inc(x, Cv.TextWidth(t) + ip + 3 * pad + gap);
+  end;
+  Result := Y + H;
 end;
 
 procedure TStage.DrawOverlay(Cv: TCanvas);
 var
-  cx, y, i, x, gw, pw, ph, n: Integer;
-  t, big: string;
+  cx, y, x, pw, ph, H, cb, tb, h1, h2, h3, pad, ch, avail: Integer;
+  big, sub: string;
   r: TRect;
 begin
   cx := (FScr.Left + FScr.Right) div 2;
-  FMainR := EnsureRange(Round(FScr.Height * 0.20), S(46), S(120));
+  H := FScr.Height;
+  tb := Max(S(22), H div 14);              // thanh tác vụ (DrawDesktop)
+  cb := FScr.Bottom - tb;                  // đáy vùng nội dung
+  FMainR := EnsureRange(Round(H * 0.17), S(40), S(120));
+  FPillH := EnsureRange(Round(H * 0.075), S(26), S(40));
   FDetRect := Rect(0, 0, 0, 0);
   FUndoRect := FDetRect;
   FRescanRect := FDetRect;
-  Cv.Font.Name := UIFontHead;
   case FState of
     ssIdle:
       begin
-        Cv.Font.Style := [fsBold];
-        Cv.Font.Size := Max(10, FScr.Height div 20);
-        y := FScr.Top + Round(FScr.Height * 0.08);
+        PxFont(Cv, Round(H * 0.06), True, True);
+        FitWidth(Cv, _('Máy của bạn đang chứa bao nhiêu rác?'), FScr.Width - S(120));
+        y := FScr.Top + Round(H * 0.06);
         TextC(Cv, _('Máy của bạn đang chứa bao nhiêu rác?'), cx, y, clWhite, True);
-        FMainC := Point(cx, FScr.Top + Round(FScr.Height * 0.47));
+        h1 := Cv.TextHeight('Ag');
+        PxFont(Cv, Round(H * 0.034), False, False);
+        h2 := Cv.TextHeight('Ag');
+        FMainC := Point(cx, Max(y + h1 + FMainR + S(16), FScr.Top + (cb - FScr.Top) * 47 div 100));
+        // hai dòng dưới nút phải còn chỗ trên thanh tác vụ
+        if FMainC.Y + FMainR + S(10) + 2 * h2 + S(6) > cb then
+          FMainC.Y := cb - S(6) - 2 * h2 - S(10) - FMainR;
         DrawMainButton(Cv, 'scan', VnUpper(_('Quét rác')), -1);
-        Cv.Font.Name := UIFontBody;
-        Cv.Font.Style := [];
-        Cv.Font.Size := Max(8, FScr.Height div 34);
-        y := FMainC.Y + FMainR + S(14);
+        PxFont(Cv, Round(H * 0.034), False, False);
+        y := FMainC.Y + FMainR + S(10);
         TextC(Cv, FInfo, cx, y, HexToColor('#E0F2FE'), True);
-        TextC(Cv, FInfo2, cx, y + Cv.TextHeight('Ag') + S(4), HexToColor('#93C5FD'), True);
+        TextC(Cv, FInfo2, cx, y + h2 + S(2), HexToColor('#93C5FD'), True);
       end;
     ssScanning:
       begin
-        Cv.Font.Style := [fsBold];
-        Cv.Font.Size := Max(14, FScr.Height div 11);
-        y := FScr.Top + Round(FScr.Height * 0.05);
+        PxFont(Cv, Round(H * 0.10), True, True);
+        y := FScr.Top + Round(H * 0.035);
         TextC(Cv, HumanBytes(FBytes), cx, y, HexToColor('#FDE047'), True);
-        Inc(y, Cv.TextHeight('0') + S(2));
-        Cv.Font.Style := [];
-        Cv.Font.Size := Max(8, FScr.Height div 34);
-        TextC(Cv, Format(_('rác tìm thấy · %d tệp'), [FFiles]), cx, y, clWhite, True);
-        FMainC := Point(cx, FScr.Top + Round(FScr.Height * 0.52));
+        Inc(y, Cv.TextHeight('0'));
+        PxFont(Cv, Round(H * 0.034), False, False);
+        Inc(y, TextBgC(Cv, Format(_('rác tìm thấy · %d tệp'), [FFiles]), cx, y, clWhite));
+        // dòng "Đang quét" sát thanh tác vụ, nút ở giữa khoảng còn lại
+        PxFont(Cv, Round(H * 0.032), False, False);
+        h3 := Cv.TextHeight('Ag');
+        avail := (cb - S(10) - h3 - S(6)) - (y + S(10));
+        FMainR := Min(FMainR, (avail - 2 * S(10)) div 2);
+        FMainR := Max(FMainR, S(30));
+        FMainC := Point(cx, y + S(10) + avail div 2);
         DrawMainButton(Cv, 'stop', VnUpper(_('Dừng')), FPct);
-        Cv.Font.Name := UIFontBody;
-        Cv.Font.Style := [];
-        Cv.Font.Size := Max(8, FScr.Height div 34);
-        TextC(Cv, _('Đang quét:') + ' ' + FCur, cx, FMainC.Y + FMainR + S(18), HexToColor('#E0F2FE'), True);
+        PxFont(Cv, Round(H * 0.032), False, False);
+        sub := _('Đang quét:') + ' ' + FCur;
+        FitWidth(Cv, sub, FScr.Width - S(100));
+        TextBgC(Cv, sub, cx, cb - S(8) - h3, HexToColor('#E0F2FE'));
       end;
     ssMessy:
       begin
-        // bảng kết quả trên cùng (nền tối đặc để chữ nổi trên đống rác)
-        ph := Round(FScr.Height * 0.30);
-        pw := Min(FScr.Width - S(40), S(640));
-        r := Rect(cx - pw div 2, FScr.Top + S(14), cx + pw div 2, FScr.Top + S(14) + ph);
+        // bảng kết quả trên cùng (nền tối đặc để chữ nổi trên đống rác) – cao theo nội dung
+        pad := Max(S(8), Round(H * 0.02));
+        PxFont(Cv, Round(H * 0.040), True, True);
+        h1 := Cv.TextHeight('A');
+        PxFont(Cv, Round(H * 0.095), True, True);
+        h2 := Cv.TextHeight('0');
+        sub := Format(_('rác có thể dọn trong %d tệp – bạn chọn, tCleanKit dọn'), [FFiles]);
+        PxFont(Cv, Round(H * 0.030), False, False);
+        pw := Min(FScr.Width - S(40), Max(Round(FScr.Width * 0.5), Cv.TextWidth(sub) + 4 * pad));
+        FitWidth(Cv, sub, pw - 2 * pad);
+        h3 := Cv.TextHeight('Ag');
+        if FBytes > 0 then
+          ph := pad + h1 + h2 + h3 + pad + pad div 2
+        else
+          ph := pad + h2 + pad;
+        r := Rect(cx - pw div 2, FScr.Top + Round(H * 0.03), cx + pw div 2, FScr.Top + Round(H * 0.03) + ph);
         Cv.Brush.Style := bsSolid;
         Cv.Brush.Color := HexToColor('#0F172A');
         Cv.Pen.Color := HexToColor('#F97316');
         Cv.Pen.Width := Max(2, S(2));
         Cv.RoundRect(r, S(18), S(18));
         Cv.Pen.Width := 1;
-        Cv.Font.Name := UIFontHead;
-        Cv.Font.Style := [fsBold];
-        Cv.Font.Size := Max(8, ph div 9);
-        y := r.Top + S(8);
+        y := r.Top + pad;
         if FBytes > 0 then
         begin
+          PxFont(Cv, Round(H * 0.040), True, True);
           TextC(Cv, VnUpper(_('Tìm thấy')), cx, y, HexToColor('#FDBA74'), False);
-          Inc(y, Cv.TextHeight('A'));
-          Cv.Font.Size := Max(12, ph div 4);
+          Inc(y, h1);
+          PxFont(Cv, Round(H * 0.095), True, True);
           big := HumanBytes(FBytes);
           TextC(Cv, big, cx, y, HexToColor('#FDE047'), False);
-          Inc(y, Cv.TextHeight('0'));
-          Cv.Font.Name := UIFontBody;
-          Cv.Font.Style := [];
-          Cv.Font.Size := Max(8, ph div 11);
-          TextC(Cv, Format(_('rác có thể dọn trong %d tệp – bạn chọn, tCleanKit dọn'), [FFiles]), cx, y,
-            HexToColor('#E2E8F0'), False);
+          Inc(y, h2);
+          PxFont(Cv, Round(H * 0.030), False, False);
+          FitWidth(Cv, sub, pw - 2 * pad);
+          TextC(Cv, sub, cx, y, HexToColor('#E2E8F0'), False);
         end
         else
         begin
-          Cv.Font.Size := Max(12, ph div 5);
-          TextC(Cv, _('Máy đã sạch!'), cx, r.Top + ph div 3, HexToColor('#86EFAC'), False);
+          PxFont(Cv, Round(H * 0.08), True, True);
+          TextC(Cv, _('Máy đã sạch!'), cx, r.Top + pad, HexToColor('#86EFAC'), False);
         end;
-        // nhóm (tối đa 4 ô) dưới bảng
-        n := Min(4, Length(FGroups));
-        if n > 0 then
+        // nhóm dưới bảng, rồi nút ở giữa khoảng còn lại
+        ch := Max(S(24), Round(H * 0.058));
+        y := r.Bottom + Max(S(8), Round(H * 0.02));
+        if Length(FGroups) > 0 then
+          y := DrawChips(Cv, FGroups, cx, y, FScr.Width - S(120), ch, False);
+        avail := cb - S(8) - (y + S(8));
+        // nút phụ hai bên nút chính; không đủ bề ngang thì xếp hàng dưới nút chính
+        x := PillW(Cv, _('Chọn từng mục'));
+        pw := PillW(Cv, _('Quét lại'));
+        FMainR := Min(FMainR, (avail - 2 * S(10)) div 2);
+        FMainR := Max(FMainR, S(30));
+        if (FBytes > 0) and (2 * FMainR + 2 * S(24) + 2 * Max(x, pw) > FScr.Width - S(40)) then
         begin
-          Cv.Font.Name := UIFontBody;
-          Cv.Font.Style := [fsBold];
-          Cv.Font.Size := Max(7, ph div 12);
-          gw := 0;
-          for i := 0 to n - 1 do
-            Inc(gw, Cv.TextWidth(FGroups[i].Name + '  ' + HumanBytes(FGroups[i].Bytes)) + S(52));
-          x := cx - gw div 2;
-          y := r.Bottom + S(10);
-          for i := 0 to n - 1 do
-          begin
-            t := FGroups[i].Name + '  ' + HumanBytes(FGroups[i].Bytes);
-            Cv.Brush.Style := bsSolid;
-            Cv.Brush.Color := HexToColor('#1E293B');
-            Cv.Pen.Color := HexToColor('#475569');
-            Cv.RoundRect(x, y, x + Cv.TextWidth(t) + S(44), y + S(30), S(30), S(30));
-            DrawIcon(Cv, FGroups[i].Icon, 'W', x + S(10), y + (S(30) - S(16)) div 2, S(16));
-            Cv.Brush.Style := bsClear;
-            Cv.Font.Color := clWhite;
-            Cv.TextOut(x + S(32), y + (S(30) - Cv.TextHeight(t)) div 2, t);
-            Inc(x, Cv.TextWidth(t) + S(52));
-          end;
-        end;
-        FMainC := Point(cx, FScr.Bottom - Round(FScr.Height * 0.07) - FMainR - Max(S(22), FScr.Height div 14));
-        if FBytes > 0 then
-        begin
+          // hàng dưới: nút chính nhỏ lại để chừa chỗ
+          FMainR := Max(S(30), Min(FMainR, (avail - FPillH - 3 * S(8)) div 2));
+          FMainC := Point(cx, y + S(8) + FMainR + S(6));
           DrawMainButton(Cv, 'clean', VnUpper(_('Dọn ngay')), -1);
-          // nút phụ bên phải nút chính
-          Cv.Font.Name := UIFontHead;
-          Cv.Font.Style := [fsBold];
-          Cv.Font.Size := FS(10);
-          x := Cv.TextWidth(_('Chọn từng mục')) + S(18) + S(40);
-          DrawPill(Cv, FDetRect, FMainC.X + FMainR + S(30) + x div 2, FMainC.Y, _('Chọn từng mục'), 'list-checks',
+          ph := FMainC.Y + FMainR + S(8) + FPillH div 2;
+          DrawPill(Cv, FRescanRect, cx - S(8) - pw div 2, ph, _('Quét lại'), 'refresh-cw', FHot = shRescan, False);
+          DrawPill(Cv, FDetRect, cx + S(8) + x div 2, ph, _('Chọn từng mục'), 'list-checks', FHot = shDetails, False);
+        end
+        else if FBytes > 0 then
+        begin
+          FMainC := Point(cx, y + S(8) + avail div 2);
+          DrawMainButton(Cv, 'clean', VnUpper(_('Dọn ngay')), -1);
+          DrawPill(Cv, FDetRect, FMainC.X + FMainR + S(24) + x div 2, FMainC.Y, _('Chọn từng mục'), 'list-checks',
             FHot = shDetails, False);
-          x := Cv.TextWidth(_('Quét lại')) + S(18) + S(40);
-          DrawPill(Cv, FRescanRect, FMainC.X - FMainR - S(30) - x div 2, FMainC.Y, _('Quét lại'), 'refresh-cw',
+          DrawPill(Cv, FRescanRect, FMainC.X - FMainR - S(24) - pw div 2, FMainC.Y, _('Quét lại'), 'refresh-cw',
             FHot = shRescan, False);
         end
         else
+        begin
+          FMainC := Point(cx, y + S(8) + avail div 2);
           DrawPill(Cv, FRescanRect, cx, FMainC.Y, _('Quét lại'), 'refresh-cw', FHot = shRescan, False);
+        end;
       end;
     ssCleaning:
       begin
-        Cv.Font.Style := [fsBold];
-        Cv.Font.Size := Max(14, FScr.Height div 12);
-        y := FScr.Top + Round(FScr.Height * 0.03);
+        PxFont(Cv, Round(H * 0.10), True, True);
+        y := FScr.Top + Round(H * 0.03);
         TextC(Cv, HumanBytes(FFreed), cx, y, HexToColor('#86EFAC'), True);
         Inc(y, Cv.TextHeight('0'));
-        Cv.Font.Name := UIFontBody;
-        Cv.Font.Style := [];
-        Cv.Font.Size := Max(8, FScr.Height div 34);
-        TextC(Cv, Format(_('đã giải phóng / %s · đang dọn…'), [HumanBytes(FBytes)]), cx, y, clWhite, True);
+        PxFont(Cv, Round(H * 0.034), False, False);
+        TextBgC(Cv, Format(_('đã giải phóng / %s · đang dọn…'), [HumanBytes(FBytes)]), cx, y, clWhite);
       end;
     ssSpotless:
       begin
-        ph := Round(FScr.Height * 0.42);
-        pw := Min(FScr.Width - S(40), S(600));
-        r := Rect(cx - pw div 2, FScr.Top + Round(FScr.Height * 0.12), cx + pw div 2,
-          FScr.Top + Round(FScr.Height * 0.12) + ph);
+        pad := Max(S(10), Round(H * 0.025));
+        PxFont(Cv, Round(H * 0.085), True, True);
+        h1 := Cv.TextHeight('A');
+        PxFont(Cv, Round(H * 0.048), True, True);
+        h2 := Cv.TextHeight('A');
+        PxFont(Cv, Round(H * 0.030), False, False);
+        h3 := Cv.TextHeight('Ag');
+        ph := pad + h1 + h2 + S(4) + h3 + IfThen(FQuar > 0, h3 + S(2), 0) + pad;
+        pw := Min(FScr.Width - S(40), Max(Round(FScr.Width * 0.5), S(420)));
+        r := Rect(cx - pw div 2, FScr.Top + Round(H * 0.08), cx + pw div 2, FScr.Top + Round(H * 0.08) + ph);
         Cv.Brush.Style := bsSolid;
         Cv.Brush.Color := clWhite;
         Cv.Pen.Color := HexToColor('#15803D');
         Cv.Pen.Width := Max(3, S(3));
         Cv.RoundRect(r, S(22), S(22));
         Cv.Pen.Width := 1;
-        Cv.Font.Name := UIFontHead;
-        Cv.Font.Style := [fsBold];
-        Cv.Font.Size := Max(14, ph div 5);
-        y := r.Top + S(10);
+        y := r.Top + pad;
+        PxFont(Cv, Round(H * 0.085), True, True);
         TextC(Cv, VnUpper(_('Sạch bong!')), cx, y, HexToColor('#15803D'), False);
-        Inc(y, Cv.TextHeight('A') + S(2));
-        Cv.Font.Size := Max(10, ph div 9);
+        Inc(y, h1);
+        PxFont(Cv, Round(H * 0.048), True, True);
         TextC(Cv, Format(_('Đã giải phóng %s'), [HumanBytes(FFreed)]), cx, y, ClrInk, False);
-        Inc(y, Cv.TextHeight('A') + S(4));
-        Cv.Font.Name := UIFontBody;
-        Cv.Font.Style := [];
-        Cv.Font.Size := Max(8, ph div 13);
-        TextC(Cv, Format(_('%d tệp đã dọn'), [FFiles]) + IfThen(FFailed > 0, ' · ' + Format(_('%d mục đang dùng nên bỏ qua'),
-          [FFailed]), ''), cx, y, ClrText, False);
-        Inc(y, Cv.TextHeight('A') + S(2));
+        Inc(y, h2 + S(4));
+        PxFont(Cv, Round(H * 0.030), False, False);
+        sub := Format(_('%d tệp đã dọn'), [FFiles]) + IfThen(FFailed > 0, ' · ' + Format(_('%d mục đang dùng nên bỏ qua'),
+          [FFailed]), '');
+        FitWidth(Cv, sub, pw - 2 * pad);
+        TextC(Cv, sub, cx, y, ClrText, False);
+        Inc(y, h3 + S(2));
         if FQuar > 0 then
-          TextC(Cv, Format(_('%s đang cách ly – hoàn tác được trong vài ngày'), [HumanBytes(FQuar)]), cx, y,
-            HexToColor('#B45309'), False);
-        // đã dọn theo nhóm (tối đa 4 ô) dưới bảng
-        n := Min(4, Length(FDoneGroups));
-        y := r.Bottom + S(36);
-        if n > 0 then
         begin
-          Cv.Font.Name := UIFontBody;
-          Cv.Font.Style := [fsBold];
-          Cv.Font.Size := EnsureRange(ph div 14, 7, 11);
-          gw := 0;
-          for i := 0 to n - 1 do
-            Inc(gw, Cv.TextWidth(FDoneGroups[i].Name + '  ' + HumanBytes(FDoneGroups[i].Bytes)) + S(52));
-          x := cx - gw div 2;
-          y := r.Bottom + S(10);
-          for i := 0 to n - 1 do
-          begin
-            t := FDoneGroups[i].Name + '  ' + HumanBytes(FDoneGroups[i].Bytes);
-            Cv.Brush.Style := bsSolid;
-            Cv.Brush.Color := HexToColor('#F0FDF4');
-            Cv.Pen.Color := HexToColor('#86EFAC');
-            Cv.RoundRect(x, y, x + Cv.TextWidth(t) + S(44), y + S(30), S(30), S(30));
-            DrawIcon(Cv, FDoneGroups[i].Icon, 'D', x + S(12), y + (S(30) - S(16)) div 2, S(16));
-            Cv.Brush.Style := bsClear;
-            Cv.Font.Color := HexToColor('#166534');
-            Cv.TextOut(x + S(34), y + (S(30) - Cv.TextHeight(t)) div 2, t);
-            Inc(x, Cv.TextWidth(t) + S(52));
-          end;
-          y := r.Bottom + S(10) + S(30) + S(34);
+          PxFont(Cv, Round(H * 0.030), False, False);
+          sub := Format(_('%s đang cách ly – hoàn tác được trong vài ngày'), [HumanBytes(FQuar)]);
+          FitWidth(Cv, sub, pw - 2 * pad);
+          TextC(Cv, sub, cx, y, HexToColor('#B45309'), False);
         end;
+        // đã dọn theo nhóm dưới bảng, rồi các nút
+        ch := Max(S(24), Round(H * 0.058));
+        y := r.Bottom + Max(S(8), Round(H * 0.025));
+        if Length(FDoneGroups) > 0 then
+          y := DrawChips(Cv, FDoneGroups, cx, y, FScr.Width - S(120), ch, True);
+        y := Min(y + S(12) + FPillH div 2, cb - S(8) - FPillH div 2);
         if FQuar > 0 then
         begin
           DrawPill(Cv, FUndoRect, cx - S(110), y, _('Hoàn tác'), 'undo-2', FHot = shUndo, True);
