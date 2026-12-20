@@ -86,6 +86,15 @@ On both sides of the big screen are the **other tKit apps** from tinsoftware (he
 left; **tBox**, **tVideoAuto** on the right. Click one: if the app is on this PC (green dot) it **opens**, otherwise its
 **introduction page** opens; tBox opens the tool box in your browser. In a narrow window the hexagons hide.
 
+The main button (**SCAN** · **STOP** · **CLEAN NOW**) is a hexagon in tinsoftware style; while scanning, the progress ring runs
+around the hexagon's edge.
+
+**The icons on the sample screen are shortcuts** (hover to see the name, click to open):
+
+- Left column (desktop): **Storage** · **Recycle Bin** (Custom clean filtered to the Recycle Bin) · **App data** · **Software**.
+- Taskbar: start button → **Custom clean** · browser → **browser cache** · chat → **Zalo** · terminal → **AI & Developer** ·
+  history → **History & quarantine**.
+
 The big screen's taskbar has three items (like the notification area):
 
 - **Up …** – **up time** since the last start (same as Task Manager › Performance › CPU › *Up time*). Turns **yellow** when the

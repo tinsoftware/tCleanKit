@@ -19,7 +19,7 @@ uses
 
 type
   TStageState = (ssIdle, ssScanning, ssMessy, ssCleaning, ssSpotless);
-  TStageHit = (shNone, shMain, shDetails, shUndo, shRescan, shKit, shUptime, shRam, shClip);
+  TStageHit = (shNone, shMain, shDetails, shUndo, shRescan, shKit, shUptime, shRam, shClip, shShortcut);
 
   { lục giác app tKit hai bên màn hình lớn (giới thiệu – bấm mở app / trang) }
   TStageKit = record
@@ -36,6 +36,20 @@ type
     Bytes: Int64;
   end;
   TStageGroups = array of TStageGroup;
+
+const
+  { lối tắt trên màn hình mẫu: biểu tượng màn hình nền (0..3) · thanh tác vụ (4..8) }
+  SC_STORAGE = 0;
+  SC_RECYCLE = 1;
+  SC_APPDATA = 2;
+  SC_SOFTWARE = 3;
+  SC_CUSTOM = 4;
+  SC_BROWSER = 5;
+  SC_ZALO = 6;
+  SC_AI = 7;
+  SC_HISTORY = 8;
+
+type
 
   TJunk = record
     Kind: Integer;
@@ -93,6 +107,11 @@ type
     FClipHint: string;
     FClipWarn, FClipOn: Boolean;
     FClipRect: TRect;
+    // lối tắt: biểu tượng màn hình nền + thanh tác vụ (SC_*)
+    FScRect: array[0..8] of TRect;
+    FHotSc, FDownSc: Integer;
+    function ShortcutAt(X, Y: Integer): Integer;
+    procedure DrawShortcut(Cv: TCanvas; Id: Integer; const Ico: string; L, T, Sz, Pad: Integer; Light: Boolean);
     procedure DrawTrayItem(Cv: TCanvas; var R: TRect; RightX, CY, Th: Integer; const Ico, Cap: string; Warn, Hot, Light: Boolean);
     function KitAt(X, Y: Integer): Integer;
     function KitSide: Integer;
@@ -130,6 +149,8 @@ type
     OnMain, OnDetails, OnUndo, OnRescan: TNotifyEvent;
     OnKit: TStageKitEvent;
     OnUptime, OnRam, OnClip: TNotifyEvent;
+    { bấm biểu tượng màn hình nền / thanh tác vụ – Index = SC_* }
+    OnShortcut: TStageKitEvent;
     { biểu tượng Bảng tạm trên khay (chỉ biểu tượng; Hint = loại / cỡ, không bao giờ nội dung); Warn = đang bị giữ }
     procedure SetClip(const AHint: string; Warn: Boolean);
     { khay thanh tác vụ: thời gian hoạt động (bấm: khởi động lại) · RAM (bấm: Phần mềm › Đang chạy); Warn = tô vàng }
@@ -244,6 +265,8 @@ begin
   inherited Create(AOwner);
   ControlStyle := ControlStyle + [csOpaque];
   FHotKit := -1;
+  FHotSc := -1;
+  FDownSc := -1;
   FDownKit := -1;
   FBuf := TBitmap.Create;
   // 24 bit = đục hẳn: bản 32 bit trên Windows bị LCL coi là có alpha sau khi vẽ sprite PNG → nền gradient
@@ -776,9 +799,11 @@ var
     Result := S(8) + Min(S(16), th - 8) + S(6) + Cv.TextWidth(Cap) + S(10);
   end;
 const
-  DESK: array[0..2] of string = ('hard-drive', 'trash-2', 'folder-open');   {noi18n}
-  TASK: array[0..3] of string = ('folder-open', 'globe', 'message-circle', 'terminal');   {noi18n}
+  DESK: array[0..3] of string = ('hard-drive', 'trash-2', 'folder-open', 'package');   {noi18n}
+  TASK: array[0..3] of string = ('globe', 'message-circle', 'terminal', 'history');   {noi18n}
 begin
+  for i := 0 to High(FScRect) do
+    FScRect[i] := Rect(0, 0, 0, 0);
   light := FState = ssSpotless;
   th := Max(S(22), FScr.Height div 14);
   if light then
@@ -791,12 +816,12 @@ begin
   Cv.FillRect(Rect(FScr.Left, FScr.Bottom - th, FScr.Right, FScr.Bottom));
   ip := Min(S(18), th - 6);
   x := FScr.Left + th div 2;
-  // nút "bắt đầu" – logo tCleanKit nhỏ
-  DrawIcon(Cv, 'sparkles', IfThen(light, 'B', 'W')[1], x - ip div 2, FScr.Bottom - th div 2 - ip div 2, ip);
+  // nút "bắt đầu" (Dọn tuỳ chọn) + ứng dụng ghim trên thanh tác vụ – đều là lối tắt
+  DrawShortcut(Cv, SC_CUSTOM, 'sparkles', x - ip div 2, FScr.Bottom - th div 2 - ip div 2, ip, (th - ip) div 2, light);   {noi18n}
   Inc(x, th + S(6));
   for i := 0 to High(TASK) do
   begin
-    DrawIcon(Cv, TASK[i], IfThen(light, 'D', 'W')[1], x - ip div 2, FScr.Bottom - th div 2 - ip div 2, ip);
+    DrawShortcut(Cv, SC_BROWSER + i, TASK[i], x - ip div 2, FScr.Bottom - th div 2 - ip div 2, ip, (th - ip) div 2, light);
     Inc(x, th);
   end;
   iconsEnd := x;
@@ -831,8 +856,58 @@ begin
   y := FScr.Top + S(12);
   for i := 0 to High(DESK) do
   begin
-    DrawIcon(Cv, DESK[i], IfThen(light, 'D', 'W')[1], FScr.Left + S(16), y, S(24));
+    DrawShortcut(Cv, SC_STORAGE + i, DESK[i], FScr.Left + S(16), y, S(24), S(7), light);
     Inc(y, S(44));
+  end;
+end;
+
+{ một lối tắt: nền sáng khi rê chuột, ghi vùng bấm }
+procedure TStage.DrawShortcut(Cv: TCanvas; Id: Integer; const Ico: string; L, T, Sz, Pad: Integer; Light: Boolean);
+var
+  r: TRect;
+begin
+  r := Rect(L - Pad, T - Pad, L + Sz + Pad, T + Sz + Pad);
+  FScRect[Id] := r;
+  if Id = FHotSc then
+  begin
+    Cv.Brush.Style := bsSolid;
+    Cv.Brush.Color := IfThen(Light, HexToColor('#CBD5E1'), HexToColor('#475569'));
+    Cv.Pen.Style := psClear;
+    Cv.RoundRect(r, S(8), S(8));
+    Cv.Pen.Style := psSolid;
+  end;
+  if (Id = SC_CUSTOM) and not Light then
+    DrawIcon(Cv, Ico, 'W', L, T, Sz)
+  else if Id = SC_CUSTOM then
+    DrawIcon(Cv, Ico, 'B', L, T, Sz)
+  else
+    DrawIcon(Cv, Ico, IfThen(Light, 'D', 'W')[1], L, T, Sz);
+end;
+
+function TStage.ShortcutAt(X, Y: Integer): Integer;
+var
+  i: Integer;
+begin
+  Result := -1;
+  for i := 0 to High(FScRect) do
+    if PtInRect(FScRect[i], Point(X, Y)) then
+      Exit(i);
+end;
+
+function ShortcutHint(Id: Integer): string;
+begin
+  case Id of
+    SC_STORAGE: Result := _('Dung lượng – chuyển dữ liệu sang ổ khác, nén, thu gọn ổ ảo');
+    SC_RECYCLE: Result := _('Thùng rác – xem dung lượng và dọn');
+    SC_APPDATA: Result := _('Dữ liệu ứng dụng – ứng dụng nào chiếm chỗ, Zalo');
+    SC_SOFTWARE: Result := _('Phần mềm – đã cài đặt, khởi động cùng máy, đang chạy');
+    SC_CUSTOM: Result := _('Dọn tuỳ chọn – chọn từng mục để dọn');
+    SC_BROWSER: Result := _('Bộ nhớ đệm trình duyệt');
+    SC_ZALO: Result := _('Zalo – dung lượng, tài khoản, chuyển sang ổ khác');
+    SC_AI: Result := _('AI & Lập trình – model AI, bộ nhớ đệm lập trình, dự án ít dùng');
+    SC_HISTORY: Result := _('Lịch sử & cách ly – hoàn tác lần dọn');
+  else
+    Result := '';
   end;
 end;
 
@@ -1019,8 +1094,9 @@ end;
 procedure TStage.DrawMainButton(Cv: TCanvas; const Kind, Cap: string; Ring: Double);
 var
   nm: string;
-  d, th, tw: Integer;
-  ang: Integer;
+  d, th, tw, k: Integer;
+  hr, hy, done, f: Double;
+  pts: array[0..6] of TPoint;
 begin
   d := FMainR * 2;
   nm := 'btn_' + Kind;
@@ -1028,20 +1104,29 @@ begin
     nm := nm + '_down'
   else if FHot = shMain then
     nm := nm + '_hot';
-  // vòng tiến độ quanh nút (đang quét / đang dọn)
+  // vòng tiến độ quanh nút (đang quét / đang dọn) – chạy theo đường lục giác như nút
   if Ring >= 0 then
   begin
+    hr := FMainR * 116 / 128 + S(9);
+    hy := FMainC.Y - FMainR * 4 / 128;
+    for k := 0 to 6 do
+      pts[k] := Point(Round(FMainC.X + hr * Cos((-90 + 60 * k) * Pi / 180)),
+        Round(hy + hr * Sin((-90 + 60 * k) * Pi / 180)));
     Cv.Pen.Style := psSolid;
-    Cv.Pen.Width := Max(3, d div 28);
+    Cv.Pen.Width := Max(3, d div 34);
+    Cv.Pen.JoinStyle := pjsRound;
     Cv.Pen.Color := HexToColor('#1E293B');
-    Cv.Brush.Style := bsClear;
-    Cv.Ellipse(FMainC.X - FMainR - S(8), FMainC.Y - FMainR - S(8), FMainC.X + FMainR + S(8),
-      FMainC.Y + FMainR + S(8));
+    Cv.Polyline(pts);
     Cv.Pen.Color := HexToColor('#22D3EE');
-    ang := Round(EnsureRange(Ring, 0, 1) * 360 * 16);
-    if ang > 0 then
-      Cv.Arc(FMainC.X - FMainR - S(8), FMainC.Y - FMainR - S(8), FMainC.X + FMainR + S(8), FMainC.Y + FMainR + S(8),
-        90 * 16, -ang);
+    done := EnsureRange(Ring, 0, 1) * 6;
+    for k := 0 to 5 do
+      if done >= k + 1 then
+        Cv.Line(pts[k], pts[k + 1])
+      else if done > k then
+      begin
+        f := done - k;
+        Cv.Line(pts[k], Point(Round(pts[k].X + (pts[k + 1].X - pts[k].X) * f), Round(pts[k].Y + (pts[k + 1].Y - pts[k].Y) * f)));
+      end;
     Cv.Pen.Width := 1;
   end;
   DrawSpr(Cv, nm, FMainC.X, FMainC.Y, d, d);
@@ -1546,6 +1631,8 @@ begin
     Exit(shRam);
   if PtInRect(FClipRect, Point(X, Y)) then
     Exit(shClip);
+  if ShortcutAt(X, Y) >= 0 then
+    Exit(shShortcut);
 end;
 
 procedure TStage.MouseMove(Shift: TShiftState; X, Y: Integer);
@@ -1571,9 +1658,21 @@ begin
     if h = shNone then
       Invalidate;
   end;
+  // lối tắt: đổi từ biểu tượng này sang biểu tượng khác cũng phải đổi nền sáng + chú thích
+  if ShortcutAt(X, Y) <> FHotSc then
+  begin
+    FHotSc := ShortcutAt(X, Y);
+    if FHotSc >= 0 then
+    begin
+      Application.CancelHint;
+      Hint := ShortcutHint(FHotSc);
+      ShowHint := True;
+    end;
+    Invalidate;
+  end;
   if (h <> FHot) or ((h = shNone) and (k >= 0) <> (Cursor = crHandPoint)) then
   begin
-    if (h in [shUptime, shRam, shClip]) or (FHot in [shUptime, shRam, shClip]) then
+    if (h in [shUptime, shRam, shClip, shShortcut]) or (FHot in [shUptime, shRam, shClip, shShortcut]) then
     begin
       Application.CancelHint;
       if h = shUptime then
@@ -1581,8 +1680,10 @@ begin
       else if h = shRam then
         Hint := FRamHint
       else if h = shClip then
-        Hint := FClipHint;
-      ShowHint := h in [shUptime, shRam, shClip];
+        Hint := FClipHint
+      else if h = shShortcut then
+        Hint := ShortcutHint(ShortcutAt(X, Y));
+      ShowHint := h in [shUptime, shRam, shClip, shShortcut];
     end;
     FHot := h;
     if (h = shNone) and (k < 0) then
@@ -1600,6 +1701,7 @@ begin
   begin
     FDown := HitAt(X, Y);
     FDownKit := KitAt(X, Y);
+    FDownSc := ShortcutAt(X, Y);
     Invalidate;
   end;
 end;
@@ -1633,16 +1735,20 @@ begin
     shUptime: if Assigned(OnUptime) then OnUptime(Self);
     shRam: if Assigned(OnRam) then OnRam(Self);
     shClip: if Assigned(OnClip) then OnClip(Self);
+    shShortcut:
+      if (FDownSc >= 0) and (ShortcutAt(X, Y) = FDownSc) and Assigned(OnShortcut) then
+        OnShortcut(Self, FDownSc);
   end;
 end;
 
 procedure TStage.MouseLeave;
 begin
   inherited MouseLeave;
-  if (FHot <> shNone) or (FHotKit >= 0) then
+  if (FHot <> shNone) or (FHotKit >= 0) or (FHotSc >= 0) then
   begin
     FHot := shNone;
     FHotKit := -1;
+    FHotSc := -1;
     Cursor := crDefault;
     Invalidate;
   end;

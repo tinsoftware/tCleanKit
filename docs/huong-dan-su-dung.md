@@ -85,6 +85,15 @@ Hai bên màn hình lớn là **các app tKit khác** của tinsoftware (lục g
 **tBox**, **tVideoAuto**. Bấm: app đã có trên máy (chấm xanh) thì **mở app**, chưa có thì mở **trang giới thiệu**; tBox mở
 kho tiện ích trên trình duyệt. Cửa sổ hẹp thì các lục giác tự ẩn.
 
+Nút chính (**QUÉT RÁC** · **DỪNG** · **DỌN NGAY**) hình lục giác theo phong cách tinsoftware; lúc quét, vòng tiến độ chạy quanh
+viền lục giác.
+
+**Biểu tượng trên màn hình mẫu là lối tắt** (rê chuột để xem tên, bấm để mở):
+
+- Cột trái (màn hình nền): **Dung lượng** · **Thùng rác** (Dọn tuỳ chọn lọc sẵn Thùng rác) · **Dữ liệu ứng dụng** · **Phần mềm**.
+- Thanh tác vụ: nút bắt đầu → **Dọn tuỳ chọn** · trình duyệt → **bộ nhớ đệm trình duyệt** · trò chuyện → **Zalo** · dòng lệnh →
+  **AI & Lập trình** · đồng hồ quay lại → **Lịch sử & cách ly**.
+
 Thanh tác vụ của màn hình lớn có ba ô (như khay hệ thống):
 
 - **Đã chạy …** – **thời gian hoạt động** kể từ lần khởi động (giống Trình quản lý tác vụ › Hiệu suất › CPU › *Thời gian

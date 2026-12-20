@@ -331,6 +331,7 @@ type
     procedure StageUptime(Sender: TObject);
     procedure StageRam(Sender: TObject);
     procedure StageClip(Sender: TObject);
+    procedure StageShortcut(Sender: TObject; Index: Integer);
     procedure BgInstList;
     procedure BgUninst;
     procedure BgLeftClean;
@@ -859,6 +860,7 @@ begin
   Stage.OnUptime := @StageUptime;
   Stage.OnRam := @StageRam;
   Stage.OnClip := @StageClip;
+  Stage.OnShortcut := @StageShortcut;
   SetStageKits;
 end;
 
@@ -4228,6 +4230,42 @@ begin
       _('Bảng tạm đang bị giữ (không rõ ứng dụng)'));
   clipHint := clipHint + LineEnding + _('Bấm để xem, chẩn đoán lỗi chép / dán, xoá bảng tạm.');
   Stage.SetClip(clipHint, ci.Busy and (FDemo or (FClipBusyN >= 2)));
+end;
+
+{ biểu tượng màn hình nền / thanh tác vụ của màn hình mẫu → mở đúng thẻ / mục }
+procedure TMainForm.StageShortcut(Sender: TObject; Index: Integer);
+
+  procedure GoRules(const Flt: string);
+  begin
+    Pages.ActivePage := TsRules;
+    FCollapsed.Clear;
+    EFilter.Text := Flt;   // FilterChange → RefreshRules
+    RefreshRules;
+  end;
+
+begin
+  case Index of
+    SC_STORAGE: Pages.ActivePage := TsStorage;
+    SC_RECYCLE: GoRules({$IFDEF WINDOWS}'win.recycle'{$ELSE}{$IFDEF DARWIN}''{$ELSE}'lin.trash'{$ENDIF}{$ENDIF});   {noi18n}
+    SC_APPDATA:
+      begin
+        Pages.ActivePage := TsApps;
+        AppNav.ActivePage := AppNav.PageAt(0);
+      end;
+    SC_SOFTWARE: Pages.ActivePage := TsSoft;
+    SC_CUSTOM: GoRules('');
+    SC_BROWSER: GoRules('br.');   {noi18n}
+    SC_ZALO:
+      begin
+        Pages.ActivePage := TsApps;
+        AppNav.ActivePage := AppNav.PageAt(1);
+      end;
+    SC_AI: Pages.ActivePage := TsAi;
+    SC_HISTORY: Pages.ActivePage := TsHist;
+  else
+    Exit;
+  end;
+  PagesChange(nil);
 end;
 
 procedure TMainForm.StageClip(Sender: TObject);
