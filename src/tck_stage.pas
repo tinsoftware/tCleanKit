@@ -735,7 +735,7 @@ begin
     cBot := MixColor(HexToColor('#0B1E4A'), HexToColor('#292524'), FDust);
   end;
   r := FScr;
-  Grad(Cv, r, cTop, cBot, gdVertical);
+  Grad(Cv, r, cTop, cBot, Graphics.gdVertical);
   // vệt sạch sau robot: các hàng đã đi qua sáng hơn
   if FState = ssCleaning then
   begin
@@ -747,16 +747,16 @@ begin
       y := FScr.Top + Round(FScr.Height * (0.16 + i * 0.66 / (ROBOT_ROWS - 1)));
       if FRobot * ROBOT_ROWS >= i + 0.85 then
         Grad(Cv, Rect(FScr.Left, Max(FScr.Top, y - sy div 2), FScr.Right, Min(FScr.Bottom, y + sy div 2 + 1)),
-          t1, MixColor(t1, t2, 0.4), gdVertical)
+          t1, MixColor(t1, t2, 0.4), Graphics.gdVertical)
       else if FRobot * ROBOT_ROWS > i then
       begin
         // hàng đang đi: phần đã qua
         if Odd(i) then
           Grad(Cv, Rect(FScr.Left + Round(FRobotPt.X * FScr.Width), Max(FScr.Top, y - sy div 2), FScr.Right,
-            Min(FScr.Bottom, y + sy div 2 + 1)), t1, MixColor(t1, t2, 0.4), gdVertical)
+            Min(FScr.Bottom, y + sy div 2 + 1)), t1, MixColor(t1, t2, 0.4), Graphics.gdVertical)
         else
           Grad(Cv, Rect(FScr.Left, Max(FScr.Top, y - sy div 2), FScr.Left + Round(FRobotPt.X * FScr.Width),
-            Min(FScr.Bottom, y + sy div 2 + 1)), t1, MixColor(t1, t2, 0.4), gdVertical);
+            Min(FScr.Bottom, y + sy div 2 + 1)), t1, MixColor(t1, t2, 0.4), Graphics.gdVertical);
       end;
     end;
   end;
@@ -1405,7 +1405,7 @@ begin
   cv.Brush.Color := HexToColor('#E2E8F0');
   cv.FillRect(Rect(0, 0, ClientWidth, ClientHeight));
   // bàn làm việc: nền sáng nhẹ
-  Grad(cv, Rect(0, 0, ClientWidth, ClientHeight), HexToColor('#F8FAFC'), HexToColor('#E2E8F0'), gdVertical);
+  Grad(cv, Rect(0, 0, ClientWidth, ClientHeight), HexToColor('#F8FAFC'), HexToColor('#E2E8F0'), Graphics.gdVertical);
   DrawWallpaper(cv);
   DrawDesktop(cv);
   DrawSparkles(cv);

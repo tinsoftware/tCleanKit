@@ -2542,7 +2542,7 @@ msgstr ""
 msgid "Dọn rác"
 msgstr ""
 
-#: src/tck_main.pas:2446 src/tck_main.pas:2505 src/tck_main.pas:4647 src/tck_stage.pas:1299
+#: src/tck_main.pas:2446 src/tck_main.pas:2505 src/tck_main.pas:4647 src/tck_stage.pas:1306
 msgid "Dọn ngay"
 msgstr ""
 
@@ -4474,71 +4474,71 @@ msgstr ""
 msgid "Không thấy trình quản lý gói hỗ trợ (apt / Homebrew)."
 msgstr ""
 
-#: src/tck_stage.pas:1203 src/tck_stage.pas:1205
+#: src/tck_stage.pas:1210 src/tck_stage.pas:1212
 msgid "Máy của bạn đang chứa bao nhiêu rác?"
 msgstr ""
 
-#: src/tck_stage.pas:1213
+#: src/tck_stage.pas:1220
 msgid "Quét rác"
 msgstr ""
 
-#: src/tck_stage.pas:1226
+#: src/tck_stage.pas:1233
 msgid "rác tìm thấy · %d tệp"
 msgstr ""
 
-#: src/tck_stage.pas:1236
+#: src/tck_stage.pas:1243
 msgid "Đang quét:"
 msgstr ""
 
-#: src/tck_stage.pas:1248
+#: src/tck_stage.pas:1255
 msgid "rác có thể dọn trong %d tệp – bạn chọn, tCleanKit dọn"
 msgstr ""
 
-#: src/tck_stage.pas:1268
+#: src/tck_stage.pas:1275
 msgid "Tìm thấy"
 msgstr ""
 
-#: src/tck_stage.pas:1281
+#: src/tck_stage.pas:1288
 msgid "Máy đã sạch!"
 msgstr ""
 
-#: src/tck_stage.pas:1290 src/tck_stage.pas:1302 src/tck_stage.pas:1308
+#: src/tck_stage.pas:1297 src/tck_stage.pas:1309 src/tck_stage.pas:1315
 msgid "Chọn từng mục"
 msgstr ""
 
-#: src/tck_stage.pas:1291 src/tck_stage.pas:1301 src/tck_stage.pas:1310 src/tck_stage.pas:1316
+#: src/tck_stage.pas:1298 src/tck_stage.pas:1308 src/tck_stage.pas:1317 src/tck_stage.pas:1323
 msgid "Quét lại"
 msgstr ""
 
-#: src/tck_stage.pas:1326
+#: src/tck_stage.pas:1333
 msgid "đã giải phóng / %s · đang dọn…"
 msgstr ""
 
-#: src/tck_stage.pas:1348
+#: src/tck_stage.pas:1355
 msgid "Sạch bong!"
 msgstr ""
 
-#: src/tck_stage.pas:1351
+#: src/tck_stage.pas:1358
 msgid "Đã giải phóng %s"
 msgstr ""
 
-#: src/tck_stage.pas:1354
+#: src/tck_stage.pas:1361
 msgid "%d tệp đã dọn"
 msgstr ""
 
-#: src/tck_stage.pas:1354
+#: src/tck_stage.pas:1361
 msgid "%d mục đang dùng nên bỏ qua"
 msgstr ""
 
-#: src/tck_stage.pas:1362
+#: src/tck_stage.pas:1369
 msgid "%s đang cách ly – hoàn tác được trong vài ngày"
 msgstr ""
 
-#: src/tck_stage.pas:1559
+#: src/tck_stage.pas:1566
 msgid "Bấm để mở"
 msgstr ""
 
-#: src/tck_stage.pas:1559
+#: src/tck_stage.pas:1566
 msgid "Bấm để xem giới thiệu"
 msgstr ""
 
