@@ -2541,7 +2541,7 @@ msgstr "Files in use are skipped. Your documents, photos and messages are never 
 msgid "Dọn rác"
 msgstr "Clean junk"
 
-#: src/tck_main.pas:2448 src/tck_main.pas:2507 src/tck_main.pas:4685 src/tck_stage.pas:1391
+#: src/tck_main.pas:2448 src/tck_main.pas:2507 src/tck_main.pas:4685 src/tck_stage.pas:1449
 msgid "Dọn ngay"
 msgstr "Clean now"
 
@@ -4473,107 +4473,107 @@ msgstr "winget (App Installer) is not installed – install it from the Microsof
 msgid "Không thấy trình quản lý gói hỗ trợ (apt / Homebrew)."
 msgstr "No supported package manager found (apt / Homebrew)."
 
-#: src/tck_stage.pas:900
+#: src/tck_stage.pas:905
 msgid "Dung lượng – chuyển dữ liệu sang ổ khác, nén, thu gọn ổ ảo"
 msgstr "Storage – move data to another drive, compress, compact virtual disks"
 
-#: src/tck_stage.pas:901
+#: src/tck_stage.pas:906
 msgid "Thùng rác – xem dung lượng và dọn"
 msgstr "Recycle Bin – see its size and clean it"
 
-#: src/tck_stage.pas:902
+#: src/tck_stage.pas:907
 msgid "Dữ liệu ứng dụng – ứng dụng nào chiếm chỗ, Zalo"
 msgstr "App data – which apps take space, Zalo"
 
-#: src/tck_stage.pas:903
+#: src/tck_stage.pas:908
 msgid "Phần mềm – đã cài đặt, khởi động cùng máy, đang chạy"
 msgstr "Software – installed, startup apps, running"
 
-#: src/tck_stage.pas:904
+#: src/tck_stage.pas:909
 msgid "Dọn tuỳ chọn – chọn từng mục để dọn"
 msgstr "Custom clean – pick each item to clean"
 
-#: src/tck_stage.pas:905
+#: src/tck_stage.pas:910
 msgid "Bộ nhớ đệm trình duyệt"
 msgstr "Browser cache"
 
-#: src/tck_stage.pas:906
+#: src/tck_stage.pas:911
 msgid "Zalo – dung lượng, tài khoản, chuyển sang ổ khác"
 msgstr "Zalo – size, accounts, move to another drive"
 
-#: src/tck_stage.pas:907
+#: src/tck_stage.pas:912
 msgid "AI & Lập trình – model AI, bộ nhớ đệm lập trình, dự án ít dùng"
 msgstr "AI & Developer – AI models, developer caches, unused projects"
 
-#: src/tck_stage.pas:908
+#: src/tck_stage.pas:913
 msgid "Lịch sử & cách ly – hoàn tác lần dọn"
 msgstr "History & quarantine – undo a clean-up"
 
-#: src/tck_stage.pas:1295 src/tck_stage.pas:1297
+#: src/tck_stage.pas:1338 src/tck_stage.pas:1340 src/tck_stage.pas:1342
 msgid "Máy của bạn đang chứa bao nhiêu rác?"
 msgstr "How much junk is on your computer?"
 
-#: src/tck_stage.pas:1305
+#: src/tck_stage.pas:1350
 msgid "Quét rác"
 msgstr "Scan"
 
-#: src/tck_stage.pas:1318
+#: src/tck_stage.pas:1367 src/tck_stage.pas:1368
 msgid "rác tìm thấy · %d tệp"
 msgstr "junk found · %d files"
 
-#: src/tck_stage.pas:1328
+#: src/tck_stage.pas:1379
 msgid "Đang quét:"
 msgstr "Scanning:"
 
-#: src/tck_stage.pas:1340
+#: src/tck_stage.pas:1393
 msgid "rác có thể dọn trong %d tệp – bạn chọn, tCleanKit dọn"
 msgstr "of junk to clean in %d files – you choose, tCleanKit cleans"
 
-#: src/tck_stage.pas:1360
+#: src/tck_stage.pas:1413
 msgid "Tìm thấy"
 msgstr "Found"
 
-#: src/tck_stage.pas:1373
+#: src/tck_stage.pas:1426
 msgid "Máy đã sạch!"
 msgstr "All clean!"
 
-#: src/tck_stage.pas:1382 src/tck_stage.pas:1394 src/tck_stage.pas:1400
+#: src/tck_stage.pas:1440 src/tck_stage.pas:1452 src/tck_stage.pas:1458
 msgid "Chọn từng mục"
 msgstr "Pick items"
 
-#: src/tck_stage.pas:1383 src/tck_stage.pas:1393 src/tck_stage.pas:1402 src/tck_stage.pas:1408
+#: src/tck_stage.pas:1441 src/tck_stage.pas:1451 src/tck_stage.pas:1460 src/tck_stage.pas:1466
 msgid "Quét lại"
 msgstr "Scan again"
 
-#: src/tck_stage.pas:1418
+#: src/tck_stage.pas:1476 src/tck_stage.pas:1477
 msgid "đã giải phóng / %s · đang dọn…"
 msgstr "freed / %s · cleaning…"
 
-#: src/tck_stage.pas:1440
+#: src/tck_stage.pas:1500
 msgid "Sạch bong!"
 msgstr "Spotless!"
 
-#: src/tck_stage.pas:1443
+#: src/tck_stage.pas:1503
 msgid "Đã giải phóng %s"
 msgstr "Freed %s"
 
-#: src/tck_stage.pas:1446
+#: src/tck_stage.pas:1506
 msgid "%d tệp đã dọn"
 msgstr "%d files cleaned"
 
-#: src/tck_stage.pas:1446
+#: src/tck_stage.pas:1506
 msgid "%d mục đang dùng nên bỏ qua"
 msgstr "%d items in use were skipped"
 
-#: src/tck_stage.pas:1454
+#: src/tck_stage.pas:1514
 msgid "%s đang cách ly – hoàn tác được trong vài ngày"
 msgstr "%s in quarantine – can be undone for a few days"
 
-#: src/tck_stage.pas:1653
+#: src/tck_stage.pas:1730
 msgid "Bấm để mở"
 msgstr "Click to open"
 
-#: src/tck_stage.pas:1653
+#: src/tck_stage.pas:1730
 msgid "Bấm để xem giới thiệu"
 msgstr "Click to see the introduction"
 

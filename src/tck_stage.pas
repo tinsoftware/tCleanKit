@@ -82,6 +82,9 @@ type
     FMainC: TPoint;
     FMainR: Integer;
     FPillH: Integer;       // chiều cao nút phụ – theo cỡ màn hình
+    // vùng có chữ / bảng / nút (vẽ ở khung trước) – rác không được nằm dưới
+    FBlocks: array of TRect;
+    FBlockSig: Int64;
     FDetRect, FUndoRect, FRescanRect: TRect;
     FScr: TRect;           // vùng màn hình (px, trong control)
     FMon: TRect;           // hình màn hình đầy đủ
@@ -135,6 +138,8 @@ type
     procedure DrawMainButton(Cv: TCanvas; const Kind, Cap: string; Ring: Double);
     procedure DrawPill(Cv: TCanvas; var R: TRect; CX, CY: Integer; const Cap, Ico: string; Hot, Light: Boolean);
     function PillW(Cv: TCanvas; const Cap: string): Integer;
+    procedure Blk(L, T, R, B: Integer);
+    function Blocked(const R: TRect): Boolean;
     procedure TextC(Cv: TCanvas; const T: string; CX, Y: Integer; Clr: TColor; Shadow: Boolean);
     function HitAt(X, Y: Integer): TStageHit;
     procedure SetAnim(V: Boolean);
@@ -980,6 +985,22 @@ begin
   Invalidate;
 end;
 
+procedure TStage.Blk(L, T, R, B: Integer);
+begin
+  SetLength(FBlocks, Length(FBlocks) + 1);
+  FBlocks[High(FBlocks)] := Rect(L - S(6), T - S(6), R + S(6), B + S(6));
+end;
+
+function TStage.Blocked(const R: TRect): Boolean;
+var
+  b, x: TRect;
+begin
+  for b in FBlocks do
+    if IntersectRect(x, b, R) then
+      Exit(True);
+  Result := False;
+end;
+
 procedure TStage.DrawJunk(Cv: TCanvas);
 var
   i, px, py, sz: Integer;
@@ -1015,6 +1036,16 @@ begin
     sz := Round(j.Size * FScr.Height * q / 10);
     if sz < 4 then
       Continue;
+    // không để chữ / bảng / nút đè lên rác: dạt ra mép ngoài cùng phía, vẫn vướng thì không vẽ
+    if (j.GoneAt < 0) and Blocked(Rect(px - sz div 2, py - sz div 2, px + sz div 2, py + sz div 2)) then
+    begin
+      if px < (FScr.Left + FScr.Right) div 2 then
+        px := FScr.Left + S(52) + S(8) + sz div 2
+      else
+        px := FScr.Right - S(8) - sz div 2;
+      if Blocked(Rect(px - sz div 2, py - sz div 2, px + sz div 2, py + sz div 2)) then
+        Continue;
+    end;
     DrawSpr(Cv, JUNK_KINDS[j.Kind], px, py, sz, sz);
   end;
 end;
@@ -1224,6 +1255,9 @@ begin
 end;
 
 { dãy ô nhóm (tối đa 4) giữa màn hình, tự thu chữ cho vừa bề ngang; trả đáy dãy }
+var
+  GChipsW: Integer = 0;   // bề ngang dãy ô nhóm vừa vẽ (vùng cấm rác)
+
 function DrawChips(Cv: TCanvas; const G: array of TStageGroup; CX, Y, MaxW, H: Integer; Light: Boolean): Integer;
 var
   n, i, gw, x, ip, pad, gap: Integer;
@@ -1231,6 +1265,7 @@ var
 begin
   n := Min(4, Length(G));
   Result := Y;
+  GChipsW := 0;
   if n = 0 then
     Exit;
   PxFont(Cv, Round(H * 0.46), False, True);
@@ -1249,6 +1284,7 @@ begin
       Break;
   until n = 0;
   x := CX - gw div 2;
+  GChipsW := gw;
   for i := 0 to n - 1 do
   begin
     t := G[i].Name + '  ' + HumanBytes(G[i].Bytes);
@@ -1278,6 +1314,8 @@ var
   cx, y, x, pw, ph, H, cb, tb, h1, h2, h3, pad, ch, avail: Integer;
   big, sub: string;
   r: TRect;
+  sig: Int64;
+  i: Integer;
 begin
   cx := (FScr.Left + FScr.Right) div 2;
   H := FScr.Height;
@@ -1288,6 +1326,11 @@ begin
   FDetRect := Rect(0, 0, 0, 0);
   FUndoRect := FDetRect;
   FRescanRect := FDetRect;
+  sig := FBlockSig;
+  SetLength(FBlocks, 0);
+  // cột biểu tượng màn hình nền + thanh tác vụ
+  Blk(FScr.Left, FScr.Top, FScr.Left + S(52), FScr.Top + S(12) + 4 * S(44));
+  Blk(FScr.Left, cb, FScr.Right, FScr.Bottom);
   case FState of
     ssIdle:
       begin
@@ -1296,6 +1339,8 @@ begin
         y := FScr.Top + Round(H * 0.06);
         TextC(Cv, _('Máy của bạn đang chứa bao nhiêu rác?'), cx, y, clWhite, True);
         h1 := Cv.TextHeight('Ag');
+        x := Cv.TextWidth(_('Máy của bạn đang chứa bao nhiêu rác?'));
+        Blk(cx - x div 2, y, cx + x div 2, y + h1);
         PxFont(Cv, Round(H * 0.034), False, False);
         h2 := Cv.TextHeight('Ag');
         FMainC := Point(cx, Max(y + h1 + FMainR + S(16), FScr.Top + (cb - FScr.Top) * 47 div 100));
@@ -1307,15 +1352,21 @@ begin
         y := FMainC.Y + FMainR + S(10);
         TextC(Cv, FInfo, cx, y, HexToColor('#E0F2FE'), True);
         TextC(Cv, FInfo2, cx, y + h2 + S(2), HexToColor('#93C5FD'), True);
+        x := Max(Cv.TextWidth(FInfo), Cv.TextWidth(FInfo2));
+        Blk(cx - x div 2, y, cx + x div 2, y + 2 * h2 + S(2));
       end;
     ssScanning:
       begin
         PxFont(Cv, Round(H * 0.10), True, True);
         y := FScr.Top + Round(H * 0.035);
         TextC(Cv, HumanBytes(FBytes), cx, y, HexToColor('#FDE047'), True);
+        x := Cv.TextWidth(HumanBytes(FBytes));
+        h1 := y;
         Inc(y, Cv.TextHeight('0'));
         PxFont(Cv, Round(H * 0.034), False, False);
+        x := Max(x, Cv.TextWidth(Format(_('rác tìm thấy · %d tệp'), [FFiles])) + S(24));
         Inc(y, TextBgC(Cv, Format(_('rác tìm thấy · %d tệp'), [FFiles]), cx, y, clWhite));
+        Blk(cx - x div 2, h1, cx + x div 2, y);
         // dòng "Đang quét" sát thanh tác vụ, nút ở giữa khoảng còn lại
         PxFont(Cv, Round(H * 0.032), False, False);
         h3 := Cv.TextHeight('Ag');
@@ -1328,6 +1379,8 @@ begin
         sub := _('Đang quét:') + ' ' + FCur;
         FitWidth(Cv, sub, FScr.Width - S(100));
         TextBgC(Cv, sub, cx, cb - S(8) - h3, HexToColor('#E0F2FE'));
+        x := Cv.TextWidth(sub) + S(24);
+        Blk(cx - x div 2, cb - S(12) - h3, cx + x div 2, cb);
       end;
     ssMessy:
       begin
@@ -1375,8 +1428,13 @@ begin
         // nhóm dưới bảng, rồi nút ở giữa khoảng còn lại
         ch := Max(S(24), Round(H * 0.058));
         y := r.Bottom + Max(S(8), Round(H * 0.02));
+        Blk(r.Left, r.Top, r.Right, r.Bottom);
         if Length(FGroups) > 0 then
+        begin
+          h1 := y;
           y := DrawChips(Cv, FGroups, cx, y, FScr.Width - S(120), ch, False);
+          Blk(cx - GChipsW div 2, h1, cx + GChipsW div 2, y);
+        end;
         avail := cb - S(8) - (y + S(8));
         // nút phụ hai bên nút chính; không đủ bề ngang thì xếp hàng dưới nút chính
         x := PillW(Cv, _('Chọn từng mục'));
@@ -1415,7 +1473,9 @@ begin
         TextC(Cv, HumanBytes(FFreed), cx, y, HexToColor('#86EFAC'), True);
         Inc(y, Cv.TextHeight('0'));
         PxFont(Cv, Round(H * 0.034), False, False);
-        TextBgC(Cv, Format(_('đã giải phóng / %s · đang dọn…'), [HumanBytes(FBytes)]), cx, y, clWhite);
+        h1 := TextBgC(Cv, Format(_('đã giải phóng / %s · đang dọn…'), [HumanBytes(FBytes)]), cx, y, clWhite);
+        x := Cv.TextWidth(Format(_('đã giải phóng / %s · đang dọn…'), [HumanBytes(FBytes)])) + S(24);
+        Blk(cx - x div 2, FScr.Top, cx + x div 2, y + h1);
       end;
     ssSpotless:
       begin
@@ -1458,8 +1518,13 @@ begin
         // đã dọn theo nhóm dưới bảng, rồi các nút
         ch := Max(S(24), Round(H * 0.058));
         y := r.Bottom + Max(S(8), Round(H * 0.025));
+        Blk(r.Left, r.Top, r.Right, r.Bottom);
         if Length(FDoneGroups) > 0 then
+        begin
+          h1 := y;
           y := DrawChips(Cv, FDoneGroups, cx, y, FScr.Width - S(120), ch, True);
+          Blk(cx - GChipsW div 2, h1, cx + GChipsW div 2, y);
+        end;
         y := Min(y + S(12) + FPillH div 2, cb - S(8) - FPillH div 2);
         if FQuar > 0 then
         begin
@@ -1471,6 +1536,18 @@ begin
         FMainC := Point(-1000, -1000);
       end;
   end;
+  // nút chính + nút phụ
+  if FMainC.X > -500 then
+    Blk(FMainC.X - FMainR - S(12), FMainC.Y - FMainR - S(12), FMainC.X + FMainR + S(12), FMainC.Y + FMainR + S(12));
+  for r in [FDetRect, FRescanRect, FUndoRect] do
+    if r.Right > r.Left then
+      Blk(r.Left, r.Top, r.Right, r.Bottom);
+  // vùng cấm đổi (đổi cỡ / trạng thái) → vẽ lại để rác dạt đúng chỗ ngay
+  FBlockSig := Length(FBlocks);
+  for i := 0 to High(FBlocks) do
+    FBlockSig := FBlockSig * 31 + FBlocks[i].Left + FBlocks[i].Top * 7 + FBlocks[i].Right * 13 + FBlocks[i].Bottom * 17;
+  if FBlockSig <> sig then
+    Invalidate;
 end;
 
 procedure TStage.Paint;
