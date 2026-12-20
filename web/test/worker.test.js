@@ -8,6 +8,7 @@ import { T, PUBLIC, allPages, fold, noindexOf, cspFor } from '../src/page.js';
 import { DATA } from '../src/data.js';
 import { ICONS } from '../public/icons.js';
 import { FILE_RULES } from '../public/junk.js';
+import { TOPICS, ARTICLES, ART_UI, artPath, topicPath } from '../src/articles.js';
 
 const BASE = { basic: {}, zones: null };
 const ORIGIN = 'https://tcleankit.tinsoftware.net';
@@ -34,10 +35,11 @@ test('chữ giao diện: vi / en đủ khoá như nhau', () => {
 });
 
 test('biểu tượng: mọi tên dùng trong page.js / app.js / nhóm đều có', () => {
-  const src = ['../src/page.js', '../public/app.js', '../public/scan.js'].map((f) => readFileSync(new URL(f, import.meta.url), 'utf8')).join('\n');
+  const src = ['../src/page.js', '../src/artpage.js', '../public/app.js', '../public/scan.js'].map((f) => readFileSync(new URL(f, import.meta.url), 'utf8')).join('\n');
   const used = new Set([...src.matchAll(/ic\('([a-z-]+)'/g)].map((m) => m[1]));
   for (const g of DATA.groups) used.add(g.icon);
   for (const r of FILE_RULES) used.add(r.icon);
+  for (const x of [...TOPICS, ...ARTICLES]) used.add(x.icon);
   for (const n of ['circle-check', 'circle-alert', 'lock', 'shield-check', 'triangle-alert', 'shield-alert']) used.add(n);
   for (const n of used) assert.ok(ICONS[n], 'thiếu biểu tượng ' + n);
 });
@@ -154,4 +156,65 @@ test('cấu hình quản trị: tiêu đề SEO, mã chèn, khu vực chèn, CSP
 
 test('fold: bỏ dấu tiếng Việt cho tìm nhanh', () => {
   assert.equal(fold('Tệp tạm Đồ hoạ'), 'tep tam do hoa');
+});
+
+test('blog: bài đủ trường, slug không trùng, rel / rules / chủ đề tồn tại, độ dài SEO', () => {
+  assert.ok(ARTICLES.length >= 20);
+  const keys = (o, p = '') => Object.entries(o).flatMap(([k, v]) => (v && typeof v === 'object' && !Array.isArray(v) ? keys(v, p + k + '.') : [p + k])).sort();
+  assert.deepEqual(keys(ART_UI.vi), keys(ART_UI.en));
+  for (const L of ['vi', 'en']) {
+    assert.equal(new Set(ARTICLES.map((a) => a[L].slug)).size, ARTICLES.length, 'slug bài trùng ' + L);
+    assert.equal(new Set(TOPICS.map((t) => t.slug[L])).size, TOPICS.length, 'slug chủ đề trùng ' + L);
+  }
+  assert.equal(new Set(ARTICLES.map((a) => a.id)).size, ARTICLES.length, 'id trùng');
+  const slugs = new Set(DATA.rules.map((r) => r.slug));
+  for (const t of TOPICS) assert.ok(ARTICLES.some((a) => a.topic === t.id), 'chủ đề trống ' + t.id);
+  for (const a of ARTICLES) {
+    assert.ok(TOPICS.some((t) => t.id === a.topic), a.id + ' chủ đề');
+    for (const r of a.rel) assert.ok(r !== a.id && ARTICLES.some((x) => x.id === r), a.id + ' rel ' + r);
+    for (const r of a.rules) assert.ok(slugs.has(r), a.id + ' rules ' + r);
+    assert.notEqual(a.vi.slug, a.en.slug, a.id);
+    for (const L of ['vi', 'en']) {
+      const c = a[L];
+      assert.match(c.slug, /^[a-z0-9]+(-[a-z0-9]+)*$/, a.id);
+      assert.ok(c.name && c.lead && c.cta, a.id + ' ' + L);
+      assert.ok(c.title.length <= 70, `${a.id} ${L} tiêu đề ${c.title.length}`);
+      assert.ok(c.desc.length >= 90 && c.desc.length <= 165, `${a.id} ${L} mô tả ${c.desc.length}`);
+      assert.ok(c.s.length >= 3 && c.faq.length >= 2, a.id + ' ' + L);
+    }
+    assert.equal(a.vi.s.length, a.en.s.length, a.id + ' số phần vi / en');
+    assert.equal(a.vi.faq.length, a.en.faq.length, a.id + ' hỏi đáp vi / en');
+  }
+});
+
+test('blog: trang Blog, chuyên mục, bài – 200, JSON-LD, canonical; slug ngôn ngữ kia 301; lạ 404', async () => {
+  const a = ARTICLES[0], tp = TOPICS[0];
+  for (const L of ['vi', 'en']) {
+    for (const p of [artPath(L), topicPath(L, tp), artPath(L, a)]) {
+      const r = await get(p);
+      assert.equal(r.status, 200, p);
+      const h = await r.text();
+      assert.ok(h.includes(`<link rel="canonical" href="${ORIGIN}${p}">`), p);
+      assert.match(h, /aria-current="page">[\s\S]*?Blog<\/a>/);
+    }
+    const h = await (await get(artPath(L, a))).text();
+    const ld = JSON.parse(/<script type="application\/ld\+json">(.*?)<\/script>/s.exec(h)[1]);
+    for (const t of ['TechArticle', 'FAQPage', 'BreadcrumbList']) assert.ok(ld['@graph'].some((x) => x['@type'] === t), t);
+    assert.match(h, /og:type" content="article"/);
+    assert.ok(h.includes('href="/don-dep/') || h.includes('href="/en/clean/'), 'liên kết cẩm nang');
+  }
+  let r = await get('/blog/' + a.en.slug);
+  assert.equal(r.status, 301);
+  assert.equal(r.headers.get('location'), ORIGIN + artPath('vi', a));
+  r = await get('/en/blog/category/' + tp.slug.vi);
+  assert.equal(r.status, 301);
+  assert.equal(r.headers.get('location'), ORIGIN + topicPath('en', tp));
+  for (const p of ['/blog/khong-co-bai-nay', '/en/blog/nope', '/blog/category/' + tp.slug.vi, '/blog/chuyen-muc']) assert.equal((await get(p)).status, 404, p);
+  assert.equal(route('/en/blog').kind, 'hub');
+  const home = await (await get('/')).text();
+  assert.ok(home.includes('href="' + artPath('vi') + '"') && home.includes('id="bai-viet"'));
+  const pages = allPages().map((x) => x.vi);
+  assert.ok(pages.includes(artPath('vi')) && ARTICLES.every((x) => pages.includes(artPath('vi', x))) && TOPICS.every((t) => pages.includes(topicPath('vi', t))));
+  const rule = await (await get('/don-dep/' + a.rules[0])).text();
+  assert.ok(rule.includes('href="' + artPath('vi', a) + '"'), 'trang cẩm nang liên kết bài');
 });

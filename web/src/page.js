@@ -5,6 +5,7 @@
 import { ic } from '../public/icons.js';
 import { DATA } from './data.js';
 import { DIR_RULES, FILE_RULES } from '../public/junk.js';
+import { TOPICS, ARTICLES, ART_UI, ART_DATE, artPath, topicPath } from './articles.js';
 
 export const INTRO_URL = 'https://tinsoftware.net/app/tcleankit';
 export const INTRO_URL_EN = 'https://tinsoftware.net/en/app/tcleankit';
@@ -84,7 +85,7 @@ export const T = {
     privacy: 'Chính sách riêng tư', terms: 'Điều khoản',
     credit: 'Biểu tượng: Lucide (ISC) · Dữ liệu dùng chung với bản máy tính tCleanKit',
     updated: 'Cập nhật bộ quy tắc: {d}',
-    navGuide: 'Cẩm nang', navScan: 'Quét thư mục',
+    navGuide: 'Cẩm nang', navScan: 'Quét thư mục', navBlog: 'Blog',
     scanTitle: 'Quét thư mục tìm rác: node_modules, dự án cũ, bộ cài, tệp tải dở | tCleanKit',
     scanDesc: 'Chọn thư mục Tải về, thư mục dự án hay ổ USB – tìm rác dựng lại được của dự án lập trình (node_modules, target, build, .venv…), dự án lâu không đụng tới, bộ cài cũ, tệp tải dở, tệp nén đã giải nén. Chạy ngay trên trình duyệt, không tải tệp lên.',
     scanKw: 'xoá node_modules, dọn dự án lập trình, tìm file cài đặt cũ, dọn thư mục tải về, tệp tải dở crdownload, dọn ổ USB, tCleanKit',
@@ -171,7 +172,7 @@ export const T = {
     privacy: 'Privacy policy', terms: 'Terms',
     credit: 'Icons: Lucide (ISC) · Data shared with the tCleanKit desktop app',
     updated: 'Rules updated: {d}',
-    navGuide: 'Guide', navScan: 'Scan a folder',
+    navGuide: 'Guide', navScan: 'Scan a folder', navBlog: 'Blog',
     scanTitle: 'Scan a folder for junk: node_modules, old projects, installers, partial downloads | tCleanKit',
     scanDesc: 'Pick your Downloads, projects folder or a USB drive – find rebuildable project junk (node_modules, target, build, .venv…), projects you have not touched in months, old installers, unfinished downloads and archives you already extracted. Runs in your browser, nothing is uploaded.',
     scanKw: 'delete node_modules, clean dev projects, find old installers, clean downloads folder, crdownload partial files, clean USB drive, tCleanKit',
@@ -239,7 +240,7 @@ export function cspFor(basic = {}, zones = null) {
 export const noindexOf = (basic = {}) => !PUBLIC || !!basic.noindex;
 
 const ORG = { '@type': 'Organization', '@id': 'https://www.tinsoftware.net/#org', name: 'tinsoftware', url: 'https://tinsoftware.net' };
-function crumbsLd(lang, items) {
+export function crumbsLd(lang, items) {
   const t = T[lang];
   const base = [{ name: 'tinsoftware', item: lang === 'en' ? 'https://tinsoftware.net/en/' : 'https://tinsoftware.net/' },
     { name: 'tCleanKit', item: lang === 'en' ? INTRO_URL_EN : INTRO_URL }, { name: t.crumbs, item: SITE + PATHS[lang].home }];
@@ -248,7 +249,7 @@ function crumbsLd(lang, items) {
 const ldScript = (g) => `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': g }).replace(/</g, '\\u003c')}</script>`;
 
 /** khung trang chung: <head>, thanh đầu, khối bản máy tính, chân trang */
-function shell({ lang, basic, zones, title, desc, kw, canon, alt, ld, body, faq, nav = 'guide' }) {
+export function shell({ lang, basic, zones, title, desc, kw, canon, alt, ld, body, faq, nav = 'guide', ogType = 'website' }) {
   const t = T[lang], vi = lang === 'vi';
   const intro = vi ? INTRO_URL : INTRO_URL_EN;
   const noindex = noindexOf(basic);
@@ -260,7 +261,7 @@ function shell({ lang, basic, zones, title, desc, kw, canon, alt, ld, body, faq,
 <title>${esc(title)}</title><meta name="description" content="${esc(desc)}">${kw ? `<meta name="keywords" content="${esc(kw)}">` : ''}
 <meta name="robots" content="${noindex ? 'noindex, nofollow' : 'index, follow, max-image-preview:large'}">
 <link rel="canonical" href="${canon}"><link rel="alternate" hreflang="vi" href="${alt.vi}"><link rel="alternate" hreflang="en" href="${alt.en}"><link rel="alternate" hreflang="x-default" href="${alt.vi}">
-<meta property="og:type" content="website"><meta property="og:site_name" content="tCleanKit"><meta property="og:locale" content="${vi ? 'vi_VN' : 'en_US'}">
+<meta property="og:type" content="${ogType}"><meta property="og:site_name" content="tCleanKit"><meta property="og:locale" content="${vi ? 'vi_VN' : 'en_US'}">
 <meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${canon}">
 <meta property="og:image" content="${esc(img)}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#2563eb">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="preload" href="/fonts/exo2-lat.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/exo2-vi.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts/eco.css"><link rel="stylesheet" href="/app.css">
@@ -268,7 +269,7 @@ ${ldScript([ORG, ...ld])}
 <script src="/theme.js"></script>${zones && zones.css ? `<style>${zones.css}</style>` : ''}${basic.headCode || ''}</head><body>${basic.bodyCode || ''}
 <header><a class="brand" href="${PATHS[lang].home}"><img src="/favicon.svg" alt="" width="38" height="38"><span><b>t</b><i>CleanKit</i><small>${esc(t.sub)}</small></span></a>
 <nav class="eco-ics"><a class="eco-ic" href="${alt[vi ? 'en' : 'vi']}" hreflang="${vi ? 'en' : 'vi'}" title="${esc(t.langBtn)}" aria-label="${esc(t.langBtn)}">${ic('languages')}</a><button class="eco-ic" id="th" type="button" title="${esc(t.theme)}" aria-label="${esc(t.theme)}">${ic('sun')}</button><a class="eco-ic" href="${intro}" title="${esc(t.about)}" aria-label="${esc(t.about)}">${ic('info')}</a></nav></header>
-<main><nav class="tabs"><a href="${PATHS[lang].home}"${nav === 'guide' ? ' class="on" aria-current="page"' : ''}>${ic('brush-cleaning')}${esc(t.navGuide)}</a><a href="${PATHS[lang].scan}"${nav === 'scan' ? ' class="on" aria-current="page"' : ''}>${ic('folder-search')}${esc(t.navScan)}</a></nav>${body}${z('mid')}
+<main><nav class="tabs"><a href="${PATHS[lang].home}"${nav === 'guide' ? ' class="on" aria-current="page"' : ''}>${ic('brush-cleaning')}${esc(t.navGuide)}</a><a href="${PATHS[lang].scan}"${nav === 'scan' ? ' class="on" aria-current="page"' : ''}>${ic('folder-search')}${esc(t.navScan)}</a><a href="${artPath(lang)}"${nav === 'blog' ? ' class="on" aria-current="page"' : ''}>${ic('book-open')}${esc(t.navBlog)}</a></nav>${body}${z('mid')}
 <section class="box desk"><h2>${ic('laptop')}${esc(t.deskH)}</h2><ul>${t.desk.map((x) => '<li>' + esc(x) + '</li>').join('')}</ul>
 <div class="row"><a class="btn pri" href="${intro}">${ic('download')}<span>${esc(t.deskBtn)}</span></a><span class="note">${esc(t.deskNote)}</span></div>
 <p class="note plat">${esc(t.plat)}: <a href="${intro}#plat">Windows</a> · <a href="${intro}#plat">macOS</a> · <a href="${intro}#plat">Linux</a> · <a href="${SITE}${PATHS[lang].home}">Web</a></p></section>
@@ -296,6 +297,22 @@ function appCard(a, lang) {
 }
 const faqHtml = (t) => `<section class="faq" id="hoi-dap"><h2>${esc(t.faqH)}</h2>${t.faq.map(([q, a]) => `<details class="box"><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</section>`;
 
+/** thẻ một bài blog (dùng ở trang chủ, trang cẩm nang, trang blog) */
+export const artCard = (a, L) => `<a class="acard" href="${artPath(L, a)}"><h3>${ic(a.icon)}<span>${esc(a[L].name)}</span></h3><p>${esc(a[L].desc)}</p></a>`;
+/** trang chủ: mục Bài viết – chuyên mục + mỗi chuyên mục một bài đầu */
+function blogHome(L) {
+  const u = ART_UI[L];
+  const pick = TOPICS.flatMap((tp) => ARTICLES.filter((a) => a.topic === tp.id).slice(0, 2));
+  return `<section class="part" id="bai-viet"><h2>${ic('book-open')}${esc(u.homeH)}</h2>
+<nav class="tchips">${TOPICS.map((tp) => `<a href="${topicPath(L, tp)}">${ic(tp.icon)}<span>${esc(tp[L][0])}</span></a>`).join('')}</nav>
+<div class="agrid">${pick.map((a) => artCard(a, L)).join('')}</div><p><a class="btn sm" href="${artPath(L)}">${ic('book-open')}<span>${esc(u.homeAll)} (${ARTICLES.length})</span></a></p></section>`;
+}
+/** trang cẩm nang một quy tắc: bài blog có nhắc tới quy tắc này */
+function artsForRule(r, L) {
+  const list = ARTICLES.filter((a) => (a.rules || []).includes(r.slug));
+  return list.length ? `<section class="part"><h2>${ic('book-open')}${esc(ART_UI[L].related)}</h2><div class="agrid">${list.map((a) => artCard(a, L)).join('')}</div></section>` : '';
+}
+
 /** Trang chủ (vi "/", en "/en") */
 export function renderHome(lang, basic = {}, zones = null) {
   const t = T[lang] || T.vi, vi = t.lang === 'vi';
@@ -316,6 +333,7 @@ export function renderHome(lang, basic = {}, zones = null) {
 <p class="nohit note" id="nohit" hidden>${esc(t.noHit)}</p>
 <section class="part" id="cam-nang"><h2>${ic('brush-cleaning')}${esc(t.guideH)}</h2><p class="note">${esc(fill(t.guideLead, { n: DATA.rules.length }))}</p>
 <div class="legend">${[0, 1, 2].map((i) => `<span>${riskBadge({ risk: i }, t)} ${esc(t.riskD[i])}</span>`).join('')}</div>${groups}</section>
+${blogHome(lang)}
 <section class="part" id="ung-dung-cai-san"><h2>${ic('package-minus')}${esc(t.appsH)}</h2><p class="note">${esc(t.appsLead)}</p>${apps}</section>`;
   const ld = [
     { '@type': 'WebPage', '@id': canon + '#page', name: title, url: canon, description: desc, inLanguage: lang, publisher: { '@id': ORG['@id'] },
@@ -350,6 +368,7 @@ ${how ? `<h2>${ic('list-checks')}${esc(t.how)}</h2><p class="how">${esc(how)}</p
 ${cmd ? `<p class="note">${esc(t.cmdNote)}</p><pre class="code"><code>${esc(cmd)}</code></pre>` : ''}
 ${notes.length ? `<h2>${ic('info')}${esc(t.notes)}</h2><ul>${notes.map((x) => '<li>' + esc(x) + '</li>').join('')}</ul>` : ''}</article>
 ${zones && zones.top ? `<div class="zone zone-top">${zones.top}</div>` : ''}
+${artsForRule(r, lang)}
 ${rel.length ? `<section class="part"><h2>${ic(g.icon)}${esc(t.related)}: ${esc(gName)}</h2><div class="items">${rel.map((x) => ruleCard(x, lang)).join('')}</div><p><a href="${PATHS[lang].home}#cam-nang">${esc(t.allRules)} ›</a></p></section>` : ''}`;
   const ld = [
     { '@type': 'TechArticle', '@id': canon + '#article', headline: name, description: d, inLanguage: lang, url: canon, dateModified: DATA.rulesDate, author: { '@id': ORG['@id'] }, publisher: { '@id': ORG['@id'] }, about: os },
@@ -412,6 +431,9 @@ export function allPages() {
   const out = [{ vi: '/', en: '/en', pri: '1.0' }, { vi: PATHS.vi.scan, en: PATHS.en.scan, pri: '0.9' }];
   for (const r of DATA.rules) out.push({ vi: ruleUrl(r, 'vi'), en: ruleUrl(r, 'en'), pri: '0.7' });
   for (const a of DATA.apps) if (!a.generic) out.push({ vi: appUrl(a, 'vi'), en: appUrl(a, 'en'), pri: '0.6' });
+  out.push({ vi: artPath('vi'), en: artPath('en'), pri: '0.8', mod: ART_DATE });
+  for (const tp of TOPICS) out.push({ vi: topicPath('vi', tp), en: topicPath('en', tp), pri: '0.6', mod: ART_DATE });
+  for (const a of ARTICLES) out.push({ vi: artPath('vi', a), en: artPath('en', a), pri: '0.8', mod: a.upd || a.date || ART_DATE });
   return out;
 }
 
@@ -426,7 +448,7 @@ export function sitemapXml(basic = {}) {
   const urls = [];
   for (const pg of allPages()) {
     const alt = `<xhtml:link rel="alternate" hreflang="vi" href="${SITE}${pg.vi}"/><xhtml:link rel="alternate" hreflang="en" href="${SITE}${pg.en}"/>`;
-    for (const p of [pg.vi, pg.en]) if (!drop(p)) urls.push(`<url><loc>${esc(SITE + p)}</loc>${alt}<lastmod>${DATA.rulesDate}</lastmod><priority>${pg.pri}</priority></url>`);
+    for (const p of [pg.vi, pg.en]) if (!drop(p)) urls.push(`<url><loc>${esc(SITE + p)}</loc>${alt}<lastmod>${pg.mod || DATA.rulesDate}</lastmod><priority>${pg.pri}</priority></url>`);
   }
   for (const p of basic.smAdd || []) urls.push(`<url><loc>${esc(SITE + p)}</loc></url>`);
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls.join('\n')}\n</urlset>\n`;
@@ -435,5 +457,6 @@ export function llmsTxt() {
   const t = T.vi;
   const rules = DATA.rules.map((r) => `- ${r.vi} / ${r.en} (${osList(r, t)}, ${t.risk[r.risk || 0]}): ${SITE}${ruleUrl(r, 'vi')}`).join('\n');
   const apps = DATA.apps.filter((a) => !a.generic).map((a) => `- ${a.vi} – ${t.level[a.level]}: ${SITE}${appUrl(a, 'vi')}`).join('\n');
-  return `# tCleanKit – cẩm nang tự dọn máy tính (bản web)\n\n> ${t.desc}\n\n- Trang (tiếng Việt): ${SITE}/\n- Page (English): ${SITE}/en\n- Trang giới thiệu & tải bản máy tính: ${INTRO_URL}\n- Quét thư mục tìm rác (chạy trên trình duyệt, chỉ đọc): ${SITE}${PATHS.vi.scan} · ${SITE}${PATHS.en.scan}\n\n## Cẩm nang dọn dẹp\n\n${rules}\n\n## Có nên gỡ ứng dụng Windows cài sẵn\n\n${apps}\n`;
+  const arts = ARTICLES.map((a) => `- ${a.vi.title}: ${SITE}${artPath('vi', a)} · ${a.en.title}: ${SITE}${artPath('en', a)}`).join('\n');
+  return `# tCleanKit – cẩm nang tự dọn máy tính (bản web)\n\n> ${t.desc}\n\n- Trang (tiếng Việt): ${SITE}/\n- Page (English): ${SITE}/en\n- Trang giới thiệu & tải bản máy tính: ${INTRO_URL}\n- Quét thư mục tìm rác (chạy trên trình duyệt, chỉ đọc): ${SITE}${PATHS.vi.scan} · ${SITE}${PATHS.en.scan}\n\n## Cẩm nang dọn dẹp\n\n${rules}\n\n## Có nên gỡ ứng dụng Windows cài sẵn\n\n${apps}\n\n## Blog – bài viết hướng dẫn\n\n${arts}\n`;
 }

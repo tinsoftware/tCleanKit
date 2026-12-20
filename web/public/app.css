@@ -88,3 +88,18 @@ details.jg>.note{margin:0 14px 8px}details.jg>.note+.scroll,details.jg .scroll{p
 @media (max-width:560px){details.jp>summary,details.jg>summary{flex-direction:column;align-items:flex-start}.jp-s{align-items:flex-start}}
 :root[data-theme=dark] pre.code{border:1px solid var(--line)}
 @media (max-width:560px){.stats{grid-template-columns:1fr 1fr}}
+/* Blog: /blog · /blog/<slug> · /blog/chuyen-muc/<chủ đề> (src/artpage.js) */
+.art{max-width:880px}.art h1{line-height:1.25}.art h2{display:flex;gap:8px;align-items:center}.art h2 .ic{color:var(--c)}
+.ameta{display:flex;flex-wrap:wrap;align-items:center;gap:8px;color:var(--muted);font-size:14px;margin:-6px 0 16px}.ameta .ic{color:var(--c)}
+.toc{margin:0 0 18px}.toc b{display:block;margin-bottom:4px}.toc ol{margin:0;padding-left:22px}.toc li{margin:3px 0}.toc a{color:var(--c)}
+.asec{margin:22px 0}.asec h2{font-size:21px;margin:0 0 8px}.asec p,.asec li{line-height:1.65}.asec ul,.asec ol{padding-left:22px}.asec li{margin:5px 0}
+.asec pre.code{padding-right:14px;word-break:normal}
+.tip{display:flex;gap:8px;align-items:flex-start;background:var(--soft);border-radius:10px;padding:10px 12px}.tip .ic{color:var(--c);margin-top:3px;flex:none}
+.cta{margin:22px 0;border-color:var(--c)}.cta h2{font-size:19px;margin:0 0 8px}.cta p{margin:0 0 8px}.cta .row{margin-top:6px}
+.arel{margin-top:26px}.arel h2{font-size:19px;margin:0 0 10px}.arel ul{padding-left:20px}.arel li{margin:4px 0}
+.tchips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px}.tchips a{display:inline-flex;gap:6px;align-items:center;border:1px solid var(--line);background:var(--card);border-radius:99px;padding:6px 12px;font-size:14px;text-decoration:none;color:var(--ink)}
+.tchips a .ic{color:var(--c)}.tchips a:hover,.tchips a[aria-current]{border-color:var(--c)}.tchips a[aria-current]{color:var(--c);font-weight:700}
+.atopic{margin:28px 0}.atopic h2{font-size:22px;margin:0 0 4px}.atopic h2 a{color:inherit;text-decoration:none}.atopic>.note{margin:0 0 12px}
+.agrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin:8px 0}
+.acard{display:block;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;text-decoration:none;color:var(--ink);transition:border-color .15s,transform .15s}.acard:hover{border-color:var(--c);transform:translateY(-1px)}
+.acard h3{display:flex;gap:8px;align-items:flex-start;font-size:16px;margin:0 0 6px}.acard h3 .ic{margin-top:2px;color:var(--c);flex:none}.acard p{margin:0;color:var(--muted);font-size:14px}

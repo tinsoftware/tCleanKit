@@ -4,9 +4,12 @@
 // GET https://tvietcalendar.tinsoftware.net/api/site?id=tck (nhớ đệm 60 giây; lỗi mạng / chưa có mục → mặc định).
 // Công khai: PUBLIC = true trong page.js (noindex theo Quản trị).
 // Đường dẫn: / · /en · /quet · /en/scan · /don-dep/<slug> · /co-nen-go/<id> · /en/clean/<slug> · /en/should-i-remove/<id> · /robots.txt · /sitemap.xml
+// · /blog · /blog/<slug> · /blog/chuyen-muc/<chủ đề> · /en/blog · /en/blog/<slug> · /en/blog/category/<topic> (src/artpage.js, bài ở src/articles.js)
 // · /ads.txt · /llms.txt · /api/v1/status · /privacy /terms → trang tCleanKit trên tinsoftware.net.
 import { renderHome, renderScan, renderRule, renderApp, robotsTxt, sitemapXml, llmsTxt, cspFor, noindexOf, ruleBySlug, appById, INTRO_URL, VERSION } from './page.js';
 import { DATA } from './data.js';
+import { renderHub, renderTopic, renderArticle } from './artpage.js';
+import { articleBySlug, topicBySlug, artPath, topicPath } from './articles.js';
 
 const SEC = {
   'X-Content-Type-Options': 'nosniff',
@@ -49,6 +52,22 @@ export function route(p) {
   if ((m = /^\/en\/clean\/([a-z0-9-]+)$/.exec(p))) return { lang: 'en', kind: 'rule', item: ruleBySlug(m[1]) };
   if ((m = /^\/co-nen-go\/([a-z0-9-]+)$/.exec(p))) return { lang: 'vi', kind: 'app', item: appById(m[1]) };
   if ((m = /^\/en\/should-i-remove\/([a-z0-9-]+)$/.exec(p))) return { lang: 'en', kind: 'app', item: appById(m[1]) };
+  // blog: slug của ngôn ngữ kia → chuyển (301) sang đúng slug; không có → 404
+  if ((m = /^(\/en)?\/blog(?:\/(chuyen-muc|category))?(?:\/([a-z0-9-]+))?$/.exec(p))) {
+    const L = m[1] ? 'en' : 'vi', O = L === 'en' ? 'vi' : 'en', cat = m[2], s = m[3];
+    if (!s) return cat ? { lang: L, kind: 'gone' } : { lang: L, kind: 'hub' };
+    if (cat) {
+      if (cat !== (L === 'en' ? 'category' : 'chuyen-muc')) return { lang: L, kind: 'gone' };
+      const tp = topicBySlug(L, s);
+      if (tp) return { lang: L, kind: 'topic', item: tp };
+      const o = topicBySlug(O, s);
+      return o ? { lang: L, kind: 'moved', to: topicPath(L, o) } : { lang: L, kind: 'gone' };
+    }
+    const a = articleBySlug(L, s);
+    if (a) return { lang: L, kind: 'article', item: a };
+    const o = articleBySlug(O, s);
+    return o ? { lang: L, kind: 'moved', to: artPath(L, o) } : { lang: L, kind: 'gone' };
+  }
   return null;
 }
 
@@ -74,11 +93,18 @@ export default {
       if (req.method !== 'GET' && req.method !== 'HEAD') return new Response('Method not allowed', { status: 405 });
       // mục không còn (đổi tên / bỏ khỏi bộ quy tắc) → về trang chủ cùng ngôn ngữ
       if ((r.kind === 'rule' || r.kind === 'app') && !r.item) return Response.redirect(url.origin + (r.lang === 'en' ? '/en' : '/'), 302);
+      if (r.kind === 'moved') return Response.redirect(url.origin + r.to, 301);
       const { basic, zones } = await admin(env);
       const h = { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=300', 'Content-Security-Policy': cspFor(basic, zones), ...SEC };
       if (noindexOf(basic)) h['X-Robots-Tag'] = 'noindex, nofollow';
+      if (r.kind === 'gone') {
+        h['X-Robots-Tag'] = 'noindex';
+        return new Response(renderHub(r.lang, basic, zones), { status: 404, headers: h });
+      }
       const html = r.kind === 'home' ? renderHome(r.lang, basic, zones) : r.kind === 'scan' ? renderScan(r.lang, basic, zones)
-        : r.kind === 'rule' ? renderRule(r.lang, r.item, basic, zones) : renderApp(r.lang, r.item, basic, zones);
+        : r.kind === 'rule' ? renderRule(r.lang, r.item, basic, zones) : r.kind === 'app' ? renderApp(r.lang, r.item, basic, zones)
+        : r.kind === 'hub' ? renderHub(r.lang, basic, zones) : r.kind === 'topic' ? renderTopic(r.lang, r.item, basic, zones)
+        : renderArticle(r.lang, r.item, basic, zones);
       return new Response(html, { headers: h });
     }
     if (p.startsWith('/en/')) return Response.redirect(url.origin + '/en', 301);

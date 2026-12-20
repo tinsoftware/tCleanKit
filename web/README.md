@@ -8,6 +8,7 @@ sáng / tối, nút chép lệnh; trang Quét thư mục nạp thêm `public/sca
 |---|---|
 | `/` · `/en` | Trang chủ: tìm nhanh, mọi quy tắc theo nhóm, ứng dụng cài sẵn theo lời khuyên, hỏi đáp |
 | `/quet` · `/en/scan` | **Quét thư mục** người dùng chọn – chỉ đọc tên / cỡ / ngày sửa trên trình duyệt (`public/scan.js`, lõi `public/junk.js`): rác dựng lại được của dự án lập trình (cần tệp đánh dấu bên cạnh), dự án ít dùng, bộ cài & ảnh đĩa, tải dở, tệp nén đã giải nén, kết xuất khi lỗi, rác hệ thống, nhật ký lớn; CSV. Không xoá gì; không lặp tFolderAudit web (dung lượng, tệp lớn, tệp trùng) |
+| `/blog` · `/blog/<slug>` · `/blog/chuyen-muc/<chủ đề>` · `/en/blog` · `/en/blog/<slug>` · `/en/blog/category/<topic>` | **Blog** (cùng kiểu đường dẫn tFolderAudit): bài hướng dẫn SEO theo chuyên mục – nội dung `src/articles.js`, trang `src/artpage.js` (TechArticle + FAQPage + BreadcrumbList). Slug ngôn ngữ kia → 301; không có → 404. Mỗi bài liên kết cẩm nang (`rules`) và bài liên quan (`rel`); trang cẩm nang hiện bài có nhắc tới nó; trang chủ có mục Bài viết. Thêm bài: thêm mục `ARTICLES` – test kiểm tra đủ trường, slug, độ dài (tiêu đề ≤ 70, mô tả 90–165) |
 | `/don-dep/<slug>` · `/en/clean/<slug>` | Một loại rác: nằm ở đâu, mức an toàn, cách tự dọn bằng tay, lưu ý (slug = id quy tắc, `.` → `-`) |
 | `/co-nen-go/<id>` · `/en/should-i-remove/<id>` | Một ứng dụng cài sẵn: Gỡ được / Cân nhắc / Nên giữ, vì sao, cách gỡ (Cài đặt, tCleanKit, PowerShell – **chỉ tài khoản hiện tại**, không `-AllUsers`) |
 | `/robots.txt`, `/sitemap.xml`, `/llms.txt`, `/ads.txt`, `/api/v1/status` | – |
