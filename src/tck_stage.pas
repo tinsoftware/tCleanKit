@@ -157,8 +157,9 @@ uses
   IntfGraphics, LazCanvas, FPCanvas, FPImage, GraphType, tck_ui, tck_brand, tck_i18n, tck_sys, tck_assets;
 
 const
-  JUNK_KINDS: array[0..11] of string = ('j_paper', 'j_file', 'j_folder', 'j_box', 'j_cookie', 'j_log', 'j_zip',
-    'j_cube', 'j_ghost', 'j_dust', 'j_bag', 'j_photo');   {noi18n}
+  { rác = biểu tượng tệp thật (tệp tạm, nhật ký, bản ghi lỗi, tệp nén, model AI, video, bộ cài, bộ nhớ đệm, ảnh trùng, giấy vụn) }
+  JUNK_KINDS: array[0..9] of string = ('j_tmp', 'j_log', 'j_dump', 'j_zip', 'j_model', 'j_video', 'j_package',
+    'j_cache', 'j_photos', 'j_crumple');   {noi18n}
   // vùng màn hình trong ảnh monitor (hệ toạ độ 1000 × 720)
   MON_W = 1000;
   MON_H = 720;
@@ -418,10 +419,10 @@ end;
 
 function TStage.JunkTarget(Bytes: Int64): Integer;
 begin
-  // 1 MB → ~3 món · 100 MB → ~13 · 1 GB → ~19 · 10 GB+ → 28 (thang log, đủ "bừa" mà không che hết)
+  // 1 MB → ~1 món · 100 MB → ~6 · 1 GB → ~9 · 10 GB+ → 12 (thang log – vừa đủ thấy "bừa", không rối mắt)
   if Bytes <= 0 then
     Exit(0);
-  Result := EnsureRange(Round(Ln(Bytes / 1048576 + 1) * 3.2), 1, 28);
+  Result := EnsureRange(Round(Ln(Bytes / 1048576 + 1) * 1.3), 1, 12);
 end;
 
 procedure TStage.SpawnJunk(N: Integer; Instant: Boolean);
@@ -430,25 +431,31 @@ var
   j: TJunk;
   ok: Boolean;
   dx, dy: Double;
+  base: Integer;
 begin
+  // xoay vòng các loại – đủ đa dạng, không lặp toàn tệp tạm
+  base := Length(FJunk) + Trunc(Rnd * Length(JUNK_KINDS));
   for i := 1 to N do
   begin
     j := Default(TJunk);
-    j.Kind := Trunc(Rnd * Length(JUNK_KINDS)) mod Length(JUNK_KINDS);
-    j.Size := 0.13 + Rnd * 0.08;
+    j.Kind := (base + i) mod Length(JUNK_KINDS);
+    j.Size := 0.14 + Rnd * 0.04;
     // rải đều, tránh chồng khít: thử vài chỗ, lấy chỗ đầu tiên đủ xa
     tries := 0;
     repeat
-      j.X := 0.10 + Rnd * 0.83;
-      j.Y := 0.12 + Rnd * 0.70;
-      // chừa cột giữa (số liệu, nút lớn, chữ) cho dễ đọc
-      ok := (j.X < 0.28) or (j.X > 0.72) or (j.Y > 0.74);
+      // chỉ hai cột bên trái / phải – giữa là số liệu, nút lớn, nút phụ, chữ
+      if Odd(Length(FJunk)) then
+        j.X := 0.13 + Rnd * 0.09
+      else
+        j.X := 0.80 + Rnd * 0.10;
+      j.Y := 0.13 + Rnd * 0.68;
+      ok := True;
       if ok then
       for k := 0 to High(FJunk) do
       begin
         dx := FJunk[k].X - j.X;
         dy := (FJunk[k].Y - j.Y) * 0.6;
-        if dx * dx + dy * dy < 0.006 then
+        if dx * dx + dy * dy < 0.009 then
         begin
           ok := False;
           Break;
@@ -551,7 +558,7 @@ begin
   FFiles := Files;
   FCur := Cur;
   FitJunk(JunkTarget(Bytes), not FAnim);
-  FDust := EnsureRange(Length(FJunk) / 22, 0, 1);
+  FDust := EnsureRange(Length(FJunk) / 10, 0, 1);
   if not FAnim then
     Invalidate;
 end;
@@ -568,7 +575,7 @@ begin
   FitJunk(JunkTarget(Bytes), True);
   if Bytes <= 0 then
     FJunk := nil;
-  FDust := EnsureRange(Length(FJunk) / 22, 0, 1);
+  FDust := EnsureRange(Length(FJunk) / 10, 0, 1);
   Invalidate;
 end;
 
@@ -684,7 +691,7 @@ begin
         for i := 0 to High(FJunk) do
           if FJunk[i].GoneAt < 0 then
             FDust := FDust + 1;
-        FDust := EnsureRange(FDust / 22, 0, 1);
+        FDust := EnsureRange(FDust / 10, 0, 1);
         if FCleanDone and (FRobot >= 0.999) and (FClock - FDoneAt > 0.3) then
         begin
           SetState(ssSpotless);

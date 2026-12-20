@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><defs><radialGradient id="sh" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#000" stop-opacity=".38"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+<linearGradient id="pg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#E4E9F0"/></linearGradient>
+<linearGradient id="bd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EF4444"/><stop offset="1" stop-color="#B91C1C"/></linearGradient></defs>
+<ellipse cx="64" cy="118" rx="34" ry="7" fill="url(#sh)"/>
+<path d="M36 8 H82 L104 30 V110 Q104 116 98 116 H36 Q30 116 30 110 V14 Q30 8 36 8 Z" fill="url(#pg)" stroke="#94A3B8" stroke-width="1.6"/>
+<path d="M82 8 V24 Q82 30 88 30 H104 Z" fill="#CBD5E1" stroke="#94A3B8" stroke-width="1.6" stroke-linejoin="round"/>
+<path d="M66 30 L86 64 H46 Z" fill="#F59E0B" stroke="#B45309" stroke-width="2" stroke-linejoin="round"/><path d="M66 42 V52" stroke="#fff" stroke-width="4" stroke-linecap="round"/><circle cx="66" cy="58" r="2.4" fill="#fff"/>
+<rect x="18" y="74" width="66" height="26" rx="5" fill="url(#bd)"/>
+<rect x="18" y="74" width="66" height="13" rx="5" fill="#fff" fill-opacity=".14"/>
+<text x="51" y="93" font-family="DejaVu Sans,Arial" font-weight="bold" font-size="15" fill="#fff" text-anchor="middle" letter-spacing=".5">.DMP</text></svg>

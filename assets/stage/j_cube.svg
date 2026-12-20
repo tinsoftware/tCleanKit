@@ -1,6 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><path d="M64 12 L108 36 V88 L64 114 L20 88 V36 Z" fill="#6366F1" stroke="#312E81" stroke-width="3.5" stroke-linejoin="round"/>
-<path d="M20 36 L64 60 L108 36 M64 60 V114" fill="none" stroke="#312E81" stroke-width="3.5" stroke-linejoin="round"/>
-<path d="M20 36 L64 12 L108 36 L64 60 Z" fill="#A5B4FC"/><path d="M64 60 L108 36 V88 L64 114 Z" fill="#4F46E5"/>
-<g stroke="#E0E7FF" stroke-width="2.5"><path d="M34 62 L48 72 L36 86 M48 72 L54 92"/><path d="M78 68 L94 58 L92 82 L78 92 Z"/></g>
-<g fill="#FDE047"><circle cx="34" cy="62" r="4"/><circle cx="48" cy="72" r="4"/><circle cx="36" cy="86" r="4"/><circle cx="54" cy="92" r="4"/><circle cx="78" cy="68" r="4"/><circle cx="94" cy="58" r="4"/><circle cx="92" cy="82" r="4"/><circle cx="78" cy="92" r="4"/></g>
-<text x="64" y="44" font-family="DejaVu Sans,Arial" font-weight="bold" font-size="16" fill="#312E81" text-anchor="middle">AI</text></svg>
