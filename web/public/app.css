@@ -88,7 +88,7 @@ details.jg>.note{margin:0 14px 8px}details.jg>.note+.scroll,details.jg .scroll{p
 @media (max-width:560px){details.jp>summary,details.jg>summary{flex-direction:column;align-items:flex-start}.jp-s{align-items:flex-start}}
 :root[data-theme=dark] pre.code{border:1px solid var(--line)}
 @media (max-width:560px){.stats{grid-template-columns:1fr 1fr}}
-/* Blog: /blog · /blog/<slug> · /blog/chuyen-muc/<chủ đề> (src/artpage.js) */
+/* Blog: /blog · /blog/<slug> · /blog/cat/<chủ đề> (src/artpage.js) */
 .art{max-width:880px}.art h1{line-height:1.25}.art h2{display:flex;gap:8px;align-items:center}.art h2 .ic{color:var(--c)}
 .ameta{display:flex;flex-wrap:wrap;align-items:center;gap:8px;color:var(--muted);font-size:14px;margin:-6px 0 16px}.ameta .ic{color:var(--c)}
 .toc{margin:0 0 18px}.toc b{display:block;margin-bottom:4px}.toc ol{margin:0;padding-left:22px}.toc li{margin:3px 0}.toc a{color:var(--c)}

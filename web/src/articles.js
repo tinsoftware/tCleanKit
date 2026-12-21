@@ -1,5 +1,5 @@
 // tCleanKit web – blog theo chuyên mục (SEO), cùng kiểu đường dẫn blog tFolderAudit / tinsoftware.net:
-// /blog · /blog/<slug> · /blog/chuyen-muc/<chủ đề> (vi) · /en/blog · /en/blog/<slug> · /en/blog/category/<topic> (en).
+// /blog · /blog/<slug> · /blog/cat/<chủ đề> (vi) · /en/blog · /en/blog/<slug> · /en/blog/cat/<topic> (en) – TS-SKILL mục 5 (`cat` chung, cũ → 301).
 // NỘI DUNG CÔNG KHAI: chỉ cách làm chính thức của hệ điều hành / ứng dụng và tính năng THẬT của tCleanKit (đối chiếu
 // docs/huong-dan-su-dung.md) – không hù doạ, không hứa "tăng tốc thần kỳ", không dữ liệu thật của khách (ví dụ: C:\Users\an).
 // Mỗi bài: id cố định, topic, icon, date / upd, web = làm được ngay ở bản web (Quét thư mục), rules = slug cẩm nang liên quan
@@ -10,7 +10,7 @@
 
 export const ART_DATE = '2026-12-20';
 
-/** chuyên mục – thứ tự hiện ở trang Blog; slug = /blog/chuyen-muc/<vi> · /en/blog/category/<en> */
+/** chuyên mục – thứ tự hiện ở trang Blog; slug = /blog/cat/<vi> · /en/blog/cat/<en> */
 export const TOPICS = [
   { id: 'o-c', slug: { vi: 'don-o-c-windows', en: 'windows-disk-cleanup' }, icon: 'hard-drive',
     vi: ['Dọn ổ C & Windows', 'Ổ C đầy, tệp tạm, WinSxS, Windows.old, bộ nhớ đệm Windows Update – cái nào xoá được, xoá thế nào cho đúng.'],
@@ -857,4 +857,4 @@ export const articleBySlug = (L, s) => ARTICLES.find((a) => a[L].slug === s) || 
 export const topicBySlug = (L, s) => TOPICS.find((t) => t.slug[L] === s) || null;
 /** đường dẫn: artPath(L) = trang blog, artPath(L, a) = một bài */
 export const artPath = (L, a = null) => (L === 'en' ? '/en/blog' : '/blog') + (a ? '/' + a[L].slug : '');
-export const topicPath = (L, tp) => (L === 'en' ? '/en/blog/category/' : '/blog/chuyen-muc/') + tp.slug[L];
+export const topicPath = (L, tp) => (L === 'en' ? '/en/blog/cat/' : '/blog/cat/') + tp.slug[L];

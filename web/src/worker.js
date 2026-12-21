@@ -4,7 +4,7 @@
 // GET https://tvietcalendar.tinsoftware.net/api/site?id=tck (nhớ đệm 60 giây; lỗi mạng / chưa có mục → mặc định).
 // Công khai: PUBLIC = true trong page.js (noindex theo Quản trị).
 // Đường dẫn: / · /en · /quet · /en/scan · /don-dep/<slug> · /co-nen-go/<id> · /en/clean/<slug> · /en/should-i-remove/<id> · /robots.txt · /sitemap.xml
-// · /blog · /blog/<slug> · /blog/chuyen-muc/<chủ đề> · /en/blog · /en/blog/<slug> · /en/blog/category/<topic> (src/artpage.js, bài ở src/articles.js)
+// · /blog · /blog/<slug> · /blog/cat/<chủ đề> · /en/blog · /en/blog/<slug> · /en/blog/cat/<topic> (cũ /chuyen-muc/, /category/ → 301) (src/artpage.js, bài ở src/articles.js)
 // · /ads.txt · /llms.txt · /api/v1/status · /privacy /terms → trang tCleanKit trên tinsoftware.net.
 import { renderHome, renderScan, renderRule, renderApp, robotsTxt, sitemapXml, llmsTxt, cspFor, noindexOf, ruleBySlug, appById, INTRO_URL, VERSION } from './page.js';
 import { DATA } from './data.js';
@@ -52,14 +52,13 @@ export function route(p) {
   if ((m = /^\/en\/clean\/([a-z0-9-]+)$/.exec(p))) return { lang: 'en', kind: 'rule', item: ruleBySlug(m[1]) };
   if ((m = /^\/co-nen-go\/([a-z0-9-]+)$/.exec(p))) return { lang: 'vi', kind: 'app', item: appById(m[1]) };
   if ((m = /^\/en\/should-i-remove\/([a-z0-9-]+)$/.exec(p))) return { lang: 'en', kind: 'app', item: appById(m[1]) };
-  // blog: slug của ngôn ngữ kia → chuyển (301) sang đúng slug; không có → 404
-  if ((m = /^(\/en)?\/blog(?:\/(chuyen-muc|category))?(?:\/([a-z0-9-]+))?$/.exec(p))) {
+  // blog (TS-SKILL mục 5): chuyên mục /cat/; /chuyen-muc/ · /category/ cũ và slug của ngôn ngữ kia → 301 sang đúng chỗ; không có → 404
+  if ((m = /^(\/en)?\/blog(?:\/(cat|chuyen-muc|category))?(?:\/([a-z0-9-]+))?$/.exec(p))) {
     const L = m[1] ? 'en' : 'vi', O = L === 'en' ? 'vi' : 'en', cat = m[2], s = m[3];
     if (!s) return cat ? { lang: L, kind: 'gone' } : { lang: L, kind: 'hub' };
     if (cat) {
-      if (cat !== (L === 'en' ? 'category' : 'chuyen-muc')) return { lang: L, kind: 'gone' };
       const tp = topicBySlug(L, s);
-      if (tp) return { lang: L, kind: 'topic', item: tp };
+      if (tp) return cat === 'cat' ? { lang: L, kind: 'topic', item: tp } : { lang: L, kind: 'moved', to: topicPath(L, tp) };
       const o = topicBySlug(O, s);
       return o ? { lang: L, kind: 'moved', to: topicPath(L, o) } : { lang: L, kind: 'gone' };
     }

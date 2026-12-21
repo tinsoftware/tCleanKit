@@ -206,10 +206,14 @@ test('blog: trang Blog, chuyên mục, bài – 200, JSON-LD, canonical; slug ng
   let r = await get('/blog/' + a.en.slug);
   assert.equal(r.status, 301);
   assert.equal(r.headers.get('location'), ORIGIN + artPath('vi', a));
-  r = await get('/en/blog/category/' + tp.slug.vi);
-  assert.equal(r.status, 301);
-  assert.equal(r.headers.get('location'), ORIGIN + topicPath('en', tp));
-  for (const p of ['/blog/khong-co-bai-nay', '/en/blog/nope', '/blog/category/' + tp.slug.vi, '/blog/chuyen-muc']) assert.equal((await get(p)).status, 404, p);
+  assert.equal(topicPath('vi', tp), '/blog/cat/' + tp.slug.vi);
+  for (const [p, to] of [['/en/blog/cat/' + tp.slug.vi, topicPath('en', tp)], ['/blog/chuyen-muc/' + tp.slug.vi, topicPath('vi', tp)],
+    ['/en/blog/category/' + tp.slug.en, topicPath('en', tp)], ['/blog/category/' + tp.slug.vi, topicPath('vi', tp)]]) {
+    r = await get(p);
+    assert.equal(r.status, 301, p);
+    assert.equal(r.headers.get('location'), ORIGIN + to, p);
+  }
+  for (const p of ['/blog/khong-co-bai-nay', '/en/blog/nope', '/blog/cat/khong-co', '/blog/cat', '/blog/chuyen-muc']) assert.equal((await get(p)).status, 404, p);
   assert.equal(route('/en/blog').kind, 'hub');
   const home = await (await get('/')).text();
   assert.ok(home.includes('href="' + artPath('vi') + '"') && home.includes('id="bai-viet"'));

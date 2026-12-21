@@ -96,7 +96,7 @@ Free / Pro như tKit: Pro = lịch tự động, gói máy chủ, gộp model tr
   rác dự án lập trình, dự án ít dùng, bộ cài, tải dở, tệp nén đã giải nén… – **chỉ đọc** tên / cỡ / ngày sửa, không xoá (trình duyệt không cách ly được),
   không lặp tFolderAudit web (dung lượng, tệp lớn, tệp trùng). Thư mục dự án (`DIR_RULES`) lấy từ `data/devjunk.json` (dùng chung bản máy tính – `junk-data.js` tự sinh); nhóm tệp (`FILE_RULES`) chỉ ở web – bản máy tính dùng quy tắc `dl.partial` / `dl.installers` (thư mục Tải về) trong `rules.json`.
   Trình duyệt không dọn được gì ngoài đó; nút tải bản máy tính.
-  + **Blog** (`/blog`, `/blog/<slug>`, `/blog/chuyen-muc/<chủ đề>` · `/en/blog…/category/…` – cùng kiểu tFolderAudit): bài ở `web/src/articles.js`, trang `web/src/artpage.js`.
+  + **Blog** (`/blog`, `/blog/<slug>`, `/blog/cat/<chủ đề>` · `/en/blog…` – TS-SKILL mục 5; `/chuyen-muc/`, `/category/` cũ → 301): bài ở `web/src/articles.js`, trang `web/src/artpage.js`.
   Nội dung công khai: chỉ cách làm chính thức của HĐH / ứng dụng + tính năng **thật** của tCleanKit (đối chiếu hướng dẫn sử dụng), không hù doạ, ví dụ không dùng dữ liệu thật; đổi tính năng thì sửa bài liên quan.
 - Dữ liệu **dùng chung** với bản máy tính: sửa `data/rules.json` / `data/sysapps.json` / `data/devjunk.json` → `bash scripts/build-assets.sh` **và**
   `node web/scripts/sync-data.mjs` (CI `--check`). Chữ giao diện web trong `T` (`web/src/page.js`), vi / en đủ khoá như nhau.
