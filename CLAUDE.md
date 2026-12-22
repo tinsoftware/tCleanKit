@@ -27,6 +27,16 @@
   Lời cam kết: `ScopeNote` / `PrivacyNote` (`tck_brand`), Hướng dẫn mục 11. Chuyển sang ổ khác / nén / thu gọn ổ ảo **không xoá dữ liệu**
   (chép → so → liên kết; nén trong suốt) nên không đi qua `tck_clean`, nhưng luôn có đường lui (Đưa về chỗ cũ / Giải nén).
 - Không đưa dữ liệu thật của người dùng (đường dẫn, tên tài khoản Zalo) vào repo / ảnh chụp – dùng bản mẫu `TCK_DEMO=1`.
+- **Chuẩn tKit 12/2026** (bản mẫu tFolderAudit 1.0.25 – tGKIT mục 5, skill tkit-link mục 6c): bấm logo = Giới thiệu
+  (`TTckHeader.OnLogoClick`); **nút phiên bản** `BtnVer` ở đầu dãy nút bên phải, trước *Chạy quyền quản trị* (`RefreshVerBtn` / `BtnVerClick`;
+  trạng thái `UpdStateOf` trong `tck_update` từ `Settings.UpdLatest` / `UpdPub` – nhớ sau mỗi lần kiểm tra được, ngày lấy từ `published_at` /
+  `published` của `tCleanKit-update.json`): xanh `bkOk` mới nhất · cam `bkWarn` có bản mới / đang tải (`FVerDl`) / chờ khởi động lại (`FUpdZip`) ·
+  đỏ `bkErr` đã cũ (bản mới đã ra ≥ 30 ngày hoặc cách ≥ 2 bản – `UpdOldReason` thành dòng đầu bảng cập nhật) · tối chưa kiểm tra; thiếu chỗ
+  thì `LayoutHeader` lần 2 thu nút Quản trị còn biểu tượng, lần 3 thu nút phiên bản còn số. Ứng dụng liên kết cài vào thư mục chọn
+  (`KitPickDir` → `KitInstallTo`) + **Di chuyển…** (`KitMoveDialog`, chỉ khi đã có); Cài đặt › Bản quyền & cập nhật › **Thư mục cài**
+  (Mở thư mục · Di chuyển… chính tCleanKit – `SMoveSelfClick`: bản portable nhả khoá 1 phiên trước khi chép, chạy exe mới
+  `--relaunch --moved-from "<cũ>"`; bản mới `MovedCheck` (~1,5 giây) → `KitHandleMoved` → `TckAfterMove`: cài lại lịch dọn tự động,
+  ghi lại MCP cho trợ lý AI đã thêm). Thử màu nút: `TCK_DATA` với `settings.json` có `updLatest` / `updPub` (yyyy-mm-dd).
 
 ## Sản phẩm (bản 0.1 – GĐ1)
 

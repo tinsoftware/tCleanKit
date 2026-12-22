@@ -231,7 +231,7 @@ jobs:
           $sha = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLower()
           $size = (Get-Item $zip).Length
           function Write-Manifest($repo) {
-            @{ app = 'tCleanKit'; version = $ver; page = "https://github.com/$repo/releases/tag/$tag"; notes = $notes;
+            @{ app = 'tCleanKit'; version = $ver; published = (Get-Date -Format 'yyyy-MM-dd'); page = "https://github.com/$repo/releases/tag/$tag"; notes = $notes;
                assets = @(@{ name = $zip; url = "https://github.com/$repo/releases/download/$tag/$zip"; size = $size; sha256 = $sha }) } |
               ConvertTo-Json -Depth 5 | Out-File -Encoding utf8NoBOM tCleanKit-update.json
           }

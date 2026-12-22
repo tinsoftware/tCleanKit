@@ -31,6 +31,7 @@ type
     AutoUpdate, AutoInstall: Boolean;
     LastUpdCheck: Double;
     SkipVersion, Proxy: string;
+    UpdLatest, UpdPub: string;  // bản mới nhất & ngày phát hành của lần kiểm tra gần nhất – màu nút phiên bản lúc mở app
     RulesAutoUpdate: Boolean;   // tải bộ quy tắc mới từ Release chính thức (RulesUrl)
     CleanMode: Integer;
     QuarantineDays: Integer;
@@ -245,6 +246,8 @@ begin
     st.AutoInstall := o.Get('autoInstall', st.AutoInstall);
     st.LastUpdCheck := o.Get('lastUpdCheck', st.LastUpdCheck);
     st.SkipVersion := o.Get('skipVersion', st.SkipVersion);
+    st.UpdLatest := o.Get('updLatest', st.UpdLatest);
+    st.UpdPub := o.Get('updPub', st.UpdPub);
     st.Proxy := o.Get('proxy', st.Proxy);
     st.RulesAutoUpdate := o.Get('rulesAutoUpdate', st.RulesAutoUpdate);
     st.CleanMode := o.Get('cleanMode', st.CleanMode);
@@ -290,6 +293,8 @@ begin
     o.Add('autoInstall', st.AutoInstall);
     o.Add('lastUpdCheck', st.LastUpdCheck);
     o.Add('skipVersion', st.SkipVersion);
+    o.Add('updLatest', st.UpdLatest);
+    o.Add('updPub', st.UpdPub);
     o.Add('proxy', st.Proxy);
     o.Add('rulesAutoUpdate', st.RulesAutoUpdate);
     o.Add('cleanMode', st.CleanMode);

@@ -14,7 +14,7 @@ uses
   Clipbrd, Math, StrUtils, tck_field, tck_ui, tck_combo, tck_menu, tck_subnav, tck_promo, tck_brand, tck_i18n, tck_sys,
   tck_rules, tck_scan, tck_clean, tck_model, tck_jobs, tck_zalo, tck_ai, tck_soft, tck_sched, tck_stage, tck_update,
   tck_guideform, tck_dialogs, tck_mcp, tck_license, tck_pro, tck_proform, tkit_link, tck_kitlink, tck_mcpclients,
-  tck_relocate, tck_compact, tck_drive, tck_appsize, tck_installed, tck_sysapps, tck_report, tck_projscan, tck_vdisk, tck_procs, tck_clip, tck_clipform, SyncObjs;
+  tck_relocate, tck_compact, tck_drive, tck_appsize, tck_installed, tck_sysapps, tck_report, tck_projscan, tck_vdisk, tck_procs, tck_clip, tck_clipform, SyncObjs, Process;
 
 type
   { Dung lượng › Nén: một dòng thư mục }
@@ -54,7 +54,8 @@ type
   private
     Header: TTckHeader;
     HdrBar: TPanel;
-    BtnUpd, BtnAdmin, BtnLang, BtnZoom, BtnHelp, BtnAbout, BtnSettings: TTckButton;
+    BtnVer, BtnAdmin, BtnLang, BtnZoom, BtnHelp, BtnAbout, BtnSettings: TTckButton;
+    FVerFull, FVerShort, FVerDl: string;   // nút phiên bản (tGKIT mục 5): chữ đầy đủ / màn hình hẹp / tiến độ tải bản mới
     LangMenu, ZoomMenu, RepMenu, DriveMenu: TTckPopup;
     FDriveMenuPath: string;
     BtnInfoTfa: TTckButton;
@@ -168,6 +169,8 @@ type
     MExcl, MAiDirs, MMcpCfg: TMemo;
     LblUpd, LblClean, LblPro, LblRules, LblSched: TLabel;
     FKitLbl: array[0..High(KIT_APPS)] of TLabel;
+    FKitMove, FKitAbout: array[0..High(KIT_APPS)] of TTckButton;   // Di chuyển… (chỉ khi app đã có) · Giới thiệu dời sang trái khi ẩn
+    LblInstDir: TLabel;   // Cài đặt › Bản quyền & cập nhật › Thư mục cài
     FMcpCli: array of TLabel;   // Cài đặt › Trợ lý AI: trạng thái từng trợ lý AI (skill tkit-link mục 7a)
     MMcpCode: TMemo;
     // trạng thái
@@ -476,6 +479,9 @@ type
     procedure DataDirClick(Sender: TObject);
     procedure RefreshKitApps;
     procedure KitActClick(Sender: TObject);
+    procedure SInstOpenClick(Sender: TObject);
+    procedure SMoveSelfClick(Sender: TObject);
+    procedure MovedCheck;
     procedure SProActivate(Sender: TObject);
     procedure SCheckUpdate(Sender: TObject);
     procedure SCleanUpdates(Sender: TObject);
@@ -492,7 +498,8 @@ type
     procedure ManualUpdCheck(Sender: TObject);
     procedure StartUpdCheck(Manual: Boolean);
     function AutoUpdDue: Boolean;
-    procedure SetUpdButton(const Cap: string);
+    procedure RefreshVerBtn;
+    procedure BtnVerClick(Sender: TObject);
     procedure StartUpdDownload(Manual: Boolean);
     procedure UpdFinished;
     procedure UpdTick;
@@ -520,6 +527,27 @@ var
   MainForm: TMainForm;
 
 implementation
+
+var
+  GAfterMoveMsg: string = '';
+
+{ KitOnMoved của tCleanKit (skill tkit-link mục 6c): sửa phần riêng của app sau khi thư mục cài đổi chỗ –
+  lịch dọn tự động (Task Scheduler / systemd / launchd trỏ vào exe dòng lệnh mới), trợ lý AI (MCP) đã thêm }
+procedure TckAfterMove(const OldDir, NewDir: string);
+var
+  i, nm: Integer;
+  ns: Integer;
+  msg, err: string;
+begin
+  ns := 0;
+  nm := 0;
+  if SchedInstalled and SchedInstall(err) then
+    ns := 1;
+  for i := 0 to High(MCP_CLIENTS) do
+    if McpClientState(i).Configured and McpClientInstall(i, CliPath, [], msg) then
+      Inc(nm);
+  GAfterMoveMsg := Format(_('Đã sửa: %d lịch dọn tự động, %d trợ lý AI, lối tắt Desktop / Start menu.'), [ns, nm]);
+end;
 
 const
   BG_AI = 1;
@@ -679,6 +707,7 @@ begin
   FDemo := EnvUtf8('TCK_DEMO') <> '';
   FInfoRule := -1;
   FProgLock := SyncObjs.TCriticalSection.Create;
+  KitOnMoved := @TckAfterMove;   // thư mục cài vừa đổi chỗ (Di chuyển…): sửa lịch dọn tự động, trợ lý AI
   BuildUI;
   LoadSettingsUI;
   RefreshRules;
@@ -718,14 +747,19 @@ begin
   Header.Parent := Self;
   Header.Align := alTop;
   Header.OnResize := @HeaderResize;
+  Header.OnLogoClick := @AboutClick;   // Chuẩn tKit 12/2026 (tGKIT mục 5): bấm logo = Giới thiệu
+  Header.Hint := Format(_('Giới thiệu %s'), [AppName]);
+  Header.ShowHint := True;
   HdrBar := TPanel.Create(Self);
   HdrBar.Parent := Header;
   HdrBar.Align := alRight;
   HdrBar.BevelOuter := bvNone;
   HdrBar.Color := ClrNavy;
   // thanh đầu đồng bộ tGKIT: nút nền tối chỉ có biểu tượng – Ngôn ngữ · Cỡ chữ · Hướng dẫn · Giới thiệu · Cài đặt
-  BtnUpd := MkBtn(HdrBar, '', 'cloud-download', bkWarn, @UpdClick);
-  BtnUpd.Visible := False;
+  // nút phiên bản cố định ở ĐẦU dãy nút bên phải (Chuẩn tKit 12/2026): xanh mới nhất · cam có bản mới / đang tải / chờ khởi động lại ·
+  // đỏ đã cũ (bản mới đã ra ≥ 30 ngày hoặc cách ≥ 2 bản) · tối chưa kiểm tra – RefreshVerBtn
+  BtnVer := MkBtn(HdrBar, AppVersion, 'refresh-cw', bkGhost, @BtnVerClick);
+  BtnVer.ShowHint := True;
   // Chạy quyền quản trị: app KHÔNG BAO GIỜ tự nâng quyền – chỉ mở lại qua UAC khi người dùng bấm nút này (như tFolderAudit)
   BtnAdmin := MkBtn(HdrBar, '', 'shield-alert', bkWarn, @AdminClick);
   BtnAdmin.ShowHint := True;
@@ -774,7 +808,7 @@ begin
     mi.OnClick := @ZoomPick;
     ZoomMenu.Items.Add(mi);
   end;
-  LayoutHeader;
+  RefreshVerBtn;   // nút phiên bản theo lần kiểm tra trước (Store.Settings.UpdLatest) + bố cục thanh đầu
 
   // thanh trạng thái (1 dòng): trạng thái | ô giới thiệu app tinsoftware (góc phải)
   StatusBar := TPanel.Create(Self);
@@ -1983,6 +2017,10 @@ begin
       else
         b := MkBtnAt(box, KitActionCaption(ka), KIT_ACTION_ICON[ka], bkLight, @KitActClick, b.Left + b.Width + S(10), y);
       b.Tag := i * 10 + Ord(ka);
+      if ka = kaMove then
+        FKitMove[i] := b
+      else if ka = kaAbout then
+        FKitAbout[i] := b;
     end;
     Inc(y, S(44));
   end;
@@ -2024,6 +2062,14 @@ begin
   Inc(y, S(44));
   KitNote(AppName + ' ' + AppVersion + ' · ' +
     _('Bản mới lấy từ trang phát hành chính thức (GitHub Releases), kiểm tra mã SHA-256 trước khi cài.'), 22);
+  // Chuẩn tKit 12/2026 (skill tkit-link mục 6c): thư mục cài + Di chuyển… chính tCleanKit
+  Sec(_('Thư mục cài'));
+  LblInstDir := KitNote('', 40);
+  b := MkBtnAt(box, _('Mở thư mục'), 'folder-open', bkLight, @SInstOpenClick, lx, y);
+  MkBtnAt(box, _('Di chuyển…'), 'folder-input', bkLight, @SMoveSelfClick, b.Left + b.Width + S(10), y);
+  Inc(y, S(44));
+  KitNote(_('Di chuyển… chép cả thư mục cài sang chỗ mới (giữ cấu hình, giấy phép, dữ liệu portable, vùng cách ly), mở lại app ở chỗ mới rồi xoá chỗ cũ; tự sửa lối tắt, lịch dọn tự động, trợ lý AI.'), 40);
+  RefreshKitApps;
   Sec(_('Nâng cao'));
   UpdRow(_('Dọn dẹp bản cũ'), 'trash-2', @SCleanUpdates, LblClean);
   ShowLeftovers;
@@ -2039,7 +2085,7 @@ end;
 
 procedure TMainForm.LayoutHeader;
 var
-  x, pass: Integer;
+  x, pass, room: Integer;
 
   procedure Put(B: TTckButton);
   begin
@@ -2048,27 +2094,35 @@ var
     B.Height := S(34);
     B.FitWidth;
     B.SetBounds(x, S(13), B.Width, S(34));
-    Inc(x, B.Width + IfThen(B = BtnUpd, S(10), S(4)));
+    Inc(x, B.Width + S(4));
   end;
 
 begin
-  // nút Chạy quyền quản trị có chữ khi đủ chỗ (chừa S(440) cho logo + tên app), không thì chỉ biểu tượng (tên ở chú thích)
-  for pass := 0 to 1 do
+  // chừa chỗ cho logo + tên + câu giới thiệu (đo lúc vẽ; chưa vẽ thì S(440)). Thiếu chỗ: lần 1 nút Chạy quyền quản trị chỉ còn
+  // biểu tượng, lần 2 nút phiên bản thu còn biểu tượng + số phiên bản – không bao giờ ẩn hẳn (tGKIT mục 5)
+  if Header.LogoWidth > 0 then
+    room := Header.ClientWidth - Header.LogoWidth - S(12)
+  else
+    room := Header.ClientWidth - S(440);
+  for pass := 0 to 2 do
   begin
-    BtnAdmin.IconOnly := pass = 1;
+    BtnAdmin.IconOnly := pass >= 1;
+    BtnVer.Upper := False;
+    if pass = 2 then
+      BtnVer.Caption := FVerShort
+    else
+      BtnVer.Caption := FVerFull;
     x := S(10);
-    Put(BtnUpd);
+    Put(BtnVer);
     if BtnAdmin.Visible then
-    begin
       Put(BtnAdmin);
-      Inc(x, S(6));
-    end;
+    Inc(x, S(6));
     Put(BtnLang);
     Put(BtnZoom);
     Put(BtnHelp);
     Put(BtnAbout);
     Put(BtnSettings);
-    if not BtnAdmin.Visible or (x + S(2) <= Header.ClientWidth - S(440)) then
+    if x + S(2) <= room then
       Break;
   end;
   HdrBar.Width := x + S(2);
@@ -2076,8 +2130,7 @@ end;
 
 procedure TMainForm.HeaderResize(Sender: TObject);
 begin
-  if BtnAdmin.Visible then
-    LayoutHeader;
+  LayoutHeader;
 end;
 
 procedure TMainForm.StatusResize(Sender: TObject);
@@ -7109,7 +7162,22 @@ var
 begin
   for i := 0 to High(FKitLbl) do
     if FKitLbl[i] <> nil then
+    begin
       FKitLbl[i].Caption := KitStatusText(KIT_APPS[i].Key);
+      // Di chuyển… chỉ hiện khi app đã có; ẩn thì Giới thiệu dời vào chỗ đó
+      if (FKitMove[i] <> nil) and (FKitAbout[i] <> nil) then
+      begin
+        FKitMove[i].Visible := KitInstalledDir(KIT_APPS[i].Key) <> '';
+        if FKitMove[i].Visible then
+          FKitAbout[i].Left := FKitMove[i].Left + FKitMove[i].Width + S(10)
+        else
+          FKitAbout[i].Left := FKitMove[i].Left;
+      end;
+    end;
+  if LblInstDir <> nil then
+    LblInstDir.Caption := ExcludeTrailingPathDelimiter(ExtractFilePath(ExpandFileName(ParamStr(0)))) + '  ·  ' +
+      IfThen(IsPortable, _('bản portable – cấu hình nằm trong thư mục này, đi theo khi di chuyển'),
+        Format(_('cấu hình ở %s (không di chuyển)'), [ExcludeTrailingPathDelimiter(DataDir)]));
 end;
 
 procedure TMainForm.KitActClick(Sender: TObject);
@@ -7126,9 +7194,103 @@ begin
     kaOpen: KitOpenApp(KIT_APPS[k].Key, [], '');
     kaInstall: KitInstallDialog(KIT_APPS[k].Key, '', f);
     kaChoose: KitChooseExe(KIT_APPS[k].Key, f);
+    kaMove: KitMoveDialog(KIT_APPS[k].Key);
     kaAbout: OpenURL(KIT_APPS[k].Page);
   end;
   RefreshKitApps;
+end;
+
+procedure TMainForm.SInstOpenClick(Sender: TObject);
+begin
+  OpenDocument(ExtractFilePath(ExpandFileName(ParamStr(0))));
+end;
+
+{ Di chuyển… chính tCleanKit (skill tkit-link mục 6c): chép sang chỗ mới → mở bản ở chỗ mới (--relaunch --moved-from) → thoát;
+  bản mới xoá thư mục cũ & sửa đường dẫn (MovedCheck → KitHandleMoved → TckAfterMove) }
+procedure TMainForm.SMoveSelfClick(Sender: TObject);
+var
+  dst, exe, err, old: string;
+  p: TProcess;
+begin
+  if (FScanTh <> nil) or (FCleanTh <> nil) or (FBg <> nil) or (FUpd <> nil) then
+  begin
+    MessageDlg(AppName, _('Đang quét / dọn / chép – đợi xong rồi di chuyển.'), mtInformation, [mbOK], 0);
+    Exit;
+  end;
+  old := ExcludeTrailingPathDelimiter(ExtractFilePath(ExpandFileName(ParamStr(0))));
+  dst := KitPickDir('tck', ExtractFilePath(old) + AppName, Format(_('Di chuyển %s'), [AppName]), False);   {noi18n}
+  if dst = '' then
+    Exit;
+  if KitDirKind('tck', dst) <> kdEmpty then   {noi18n}
+    dst := IncludeTrailingPathDelimiter(dst) + AppName;
+  if MessageDlg(Format(_('Di chuyển %s'), [AppName]),
+    Format(_('Từ: %s'), [old]) + LineEnding + Format(_('Tới: %s'), [dst]) + LineEnding + LineEnding +
+    _('App sẽ chép cả thư mục cài sang chỗ mới, mở lại ở đó rồi xoá chỗ cũ. Lối tắt, lịch dọn tự động, trợ lý AI được sửa theo.'),
+    mtConfirmation, [mbOK, mbCancel], 0) <> mrOK then
+    Exit;
+  Store.Save;          // cấu hình portable mới nhất đi theo bản chép
+  if IsPortable then
+    ReleaseInstanceLock; // tệp khoá 1 phiên của bản portable (trong data\) phải chép được; bản thường: bản mới chờ qua --relaunch
+  Screen.Cursor := crHourGlass;
+  try
+    if not KitMoveSelfPrepare('tck', dst, nil, exe, err) then   {noi18n}
+    begin
+      Screen.Cursor := crDefault;
+      if IsPortable then
+        AcquireInstanceLock;
+      MessageDlg(Format(_('Không chuyển được %s: %s'), [AppName, err]), mtError, [mbOK], 0);
+      Exit;
+    end;
+  finally
+    Screen.Cursor := crDefault;
+  end;
+  AuditLog('self-move', old + ' -> ' + dst);   {noi18n}
+  p := TProcess.Create(nil);
+  try
+    p.Executable := exe;
+    p.Parameters.Add('--relaunch');   {noi18n}
+    p.Parameters.Add('--moved-from');   {noi18n}
+    p.Parameters.Add(old);
+    p.Options := [];
+    try
+      p.Execute;
+    except
+      on E: Exception do
+      begin
+        if IsPortable then
+          AcquireInstanceLock;
+        MessageDlg(Format(_('Đã chép sang %s nhưng không mở được app ở đó: %s'), [dst, E.Message]), mtWarning, [mbOK], 0);
+        Exit;
+      end;
+    end;
+  finally
+    p.Free;
+  end;
+  FQuit := True;
+  Close;
+end;
+
+{ vừa được Di chuyển… tới đây (chính tCleanKit hoặc app tKit khác chuyển hộ): xoá thư mục cũ & sửa đường dẫn sau khi cửa sổ
+  đã hiện (bản cũ còn đang thoát) }
+procedure TMainForm.MovedCheck;
+var
+  old: string;
+begin
+  if FDemo then
+    Exit;
+  Screen.Cursor := crHourGlass;
+  try
+    old := KitHandleMoved('tck');   {noi18n}
+  finally
+    Screen.Cursor := crDefault;
+  end;
+  if old = '' then
+    Exit;
+  RefreshKitApps;
+  AuditLog('moved', old + ' -> ' + ExtractFilePath(ExpandFileName(ParamStr(0))));   {noi18n}
+  MessageDlg(AppName, Format(_('Đã chuyển %s từ %s tới %s.'), [AppName, old,
+    ExcludeTrailingPathDelimiter(ExtractFilePath(ExpandFileName(ParamStr(0))))]) + LineEnding + LineEnding + GAfterMoveMsg,
+    mtInformation, [mbOK], 0);
 end;
 
 procedure TMainForm.SProActivate(Sender: TObject);
@@ -7260,6 +7422,7 @@ end;
 procedure TMainForm.AboutClick(Sender: TObject);
 begin
   ShowAbout(Self, @ManualUpdCheck, @HelpClick);
+  RefreshVerBtn;
 end;
 
 procedure TMainForm.SettingsClick(Sender: TObject);
@@ -7288,19 +7451,106 @@ begin
     ((Now - Store.Settings.LastUpdCheck >= 6 / 24) or (Store.Settings.LastUpdCheck > Now));
 end;
 
-procedure TMainForm.SetUpdButton(const Cap: string);
+{ nút phiên bản (Chuẩn tKit 12/2026 – tGKIT mục 5): chữ, màu, gợi ý theo tình trạng cập nhật }
+procedure TMainForm.RefreshVerBtn;
+var
+  lv, chk: string;
+  st: TUpdState;
 begin
-  BtnUpd.Caption := Cap;
-  BtnUpd.Visible := Cap <> '';
+  if BtnVer = nil then
+    Exit;
+  lv := Store.Settings.UpdLatest;
+  st := UpdStateOf(lv, Store.Settings.UpdPub);
+  if Store.Settings.LastUpdCheck > 0 then
+    chk := FormatDateTime('dd/mm/yyyy hh:nn', Store.Settings.LastUpdCheck)
+  else
+    chk := '–';
+  FVerShort := AppVersion;
+  if FUpdZip <> '' then
+  begin
+    BtnVer.Kind := bkWarn;
+    BtnVer.Icon := 'rotate-cw';
+    FVerFull := _('Khởi động lại để cập nhật');
+    FVerShort := FUpdInfo.Version;
+    BtnVer.Hint := Format(_('Đã tải bản %s – bấm để khởi động lại và dùng bản mới (đang dùng %s).'), [FUpdInfo.Version, AppVersion]);
+  end
+  else if FVerDl <> '' then
+  begin
+    BtnVer.Kind := bkWarn;
+    BtnVer.Icon := 'cloud-download';
+    FVerFull := FVerDl;
+    FVerShort := FUpdInfo.Version;
+    BtnVer.Hint := Format(_('Đang tải bản %s ở nền (đang dùng %s).'), [FUpdInfo.Version, AppVersion]);
+  end
+  else
+    case st of
+      usLatest:
+        begin
+          BtnVer.Kind := bkOk;
+          BtnVer.Icon := 'check';
+          FVerFull := AppVersion;
+          BtnVer.Hint := Format(_('Đang dùng bản mới nhất (%s) · kiểm tra lúc %s – bấm để xem Giới thiệu.'), [AppVersion, chk]);
+        end;
+      usNew:
+        begin
+          BtnVer.Kind := bkWarn;
+          BtnVer.Icon := 'cloud-download';
+          FVerFull := Format(_('Có bản %s'), [lv]);
+          FVerShort := lv;
+          BtnVer.Hint := Format(_('Có bản mới %s (đang dùng %s) – bấm để xem có gì mới và cập nhật.'), [lv, AppVersion]);
+        end;
+      usOld:
+        begin
+          BtnVer.Kind := bkErr;
+          BtnVer.Icon := 'triangle-alert';
+          FVerFull := Format(_('%s · đã cũ'), [AppVersion]);
+          BtnVer.Hint := UpdOldReason(lv, Store.Settings.UpdPub) + ' ' + _('Bấm để cập nhật.');
+        end;
+    else
+      begin
+        BtnVer.Kind := bkGhost;
+        BtnVer.Icon := 'refresh-cw';
+        FVerFull := AppVersion;
+        BtnVer.Hint := Format(_('Phiên bản %s · chưa kiểm tra bản mới – bấm để kiểm tra ngay.'), [AppVersion]);
+      end;
+    end;
   LayoutHeader;
+  BtnVer.Invalidate;
+end;
+
+procedure TMainForm.BtnVerClick(Sender: TObject);
+begin
+  if FUpdZip <> '' then
+  begin
+    UpdClick(nil);
+    Exit;
+  end;
+  if FUpd <> nil then
+  begin
+    SetStatus(IfThen(FVerDl <> '', FVerDl, _('Đang kiểm tra bản mới…')));
+    Exit;
+  end;
+  case UpdStateOf(Store.Settings.UpdLatest, Store.Settings.UpdPub) of
+    usLatest:
+      AboutClick(nil);
+    usNew, usOld:
+      if FUpdInfo.Ok and FUpdInfo.Newer then
+        UpdClick(nil)
+      else
+        StartUpdCheck(True);   // chưa có thông tin bản mới trong phiên này → hỏi lại rồi mở bảng cập nhật
+  else
+    StartUpdCheck(True);
+  end;
+  RefreshVerBtn;
 end;
 
 procedure TMainForm.StartUpdDownload(Manual: Boolean);
 begin
   if (FUpd <> nil) or (FUpdZip <> '') then
     Exit;
-  SetUpdButton(Format(_('Đang tải bản mới… %d%%'), [0]));
+  FVerDl := Format(_('Đang tải %s… %d%%'), [FUpdInfo.Version, 0]);
   FUpd := TUpdTask.Create(True, Manual, FUpdInfo);
+  RefreshVerBtn;
 end;
 
 procedure TMainForm.UpdFinished;
@@ -7314,7 +7564,7 @@ begin
     begin
       if not u.Ok then
       begin
-        SetUpdButton(Format(_('Có bản mới %s'), [FUpdInfo.Version]));
+        FVerDl := '';
         SetStatus(_('Không tải được bản mới: ') + u.Err);
         if u.Manual and (MessageDlg(AppName, _('Không tải được bản mới: ') + u.Err + LineEnding + LineEnding +
           _('Mở trang tải về để tải tay?'), mtWarning, [mbYes, mbNo], 0) = mrYes) then
@@ -7323,7 +7573,7 @@ begin
       end;
       FUpdZip := u.Zip;
       FUpdReady := True;
-      SetUpdButton(Format(_('Cài bản %s'), [FUpdInfo.Version]));
+      FVerDl := '';
       SetStatus(Format(_('Đã tải bản mới %s – sẽ khởi động lại để cài khi không quét / dọn.'), [FUpdInfo.Version]));
       Exit;
     end;
@@ -7331,6 +7581,9 @@ begin
     begin
       Store.Lock;
       Store.Settings.LastUpdCheck := Now;
+      // nhớ bản mới nhất + ngày phát hành → màu nút phiên bản ngay lần mở sau, chưa cần mạng
+      Store.Settings.UpdLatest := IfThen(u.Info.Version <> '', u.Info.Version, AppVersion);
+      Store.Settings.UpdPub := u.Info.Published;
       Store.Unlock;
       Store.Save;
     end;
@@ -7356,13 +7609,13 @@ begin
     if (not u.Manual) and (u.Info.Version = Store.Settings.SkipVersion) then
       Exit;
     FUpdInfo := u.Info;
-    SetUpdButton(Format(_('Có bản mới %s'), [u.Info.Version]));
     if u.Manual then
       UpdClick(nil)
     else if Store.Settings.AutoInstall and CanSelfUpdate and (FUpdInfo.AssetUrl <> '') then
       StartUpdDownload(False);
   finally
     u.Free;
+    RefreshVerBtn;
   end;
 end;
 
@@ -7373,7 +7626,8 @@ begin
   if (FUpd <> nil) and FUpd.Download and not FUpd.Finished and (FUpdInfo.AssetSize > 0) and (FTick mod 3 = 0) then
   begin
     pct := 100 * FileSizeOf(UpdateStageDir + SafeFileName(FUpdInfo.AssetName)) div FUpdInfo.AssetSize;
-    SetUpdButton(Format(_('Đang tải bản mới… %d%%'), [EnsureRange(pct, 0, 100)]));
+    FVerDl := Format(_('Đang tải %s… %d%%'), [FUpdInfo.Version, EnsureRange(pct, 0, 100)]);
+    RefreshVerBtn;
   end;
   if FUpdReady and (FScanTh = nil) and (FCleanTh = nil) and (FBg = nil) and Visible and
     (WindowState <> wsMinimized) and (Screen.ActiveForm = Self) then
@@ -7398,6 +7652,8 @@ begin
 end;
 
 procedure TMainForm.UpdClick(Sender: TObject);
+var
+  notes, why: string;
 begin
   if FUpd <> nil then
     Exit;
@@ -7407,7 +7663,11 @@ begin
       RestartToUpdate;
     Exit;
   end;
-  case ShowUpdateDialog(Self, FUpdInfo.Version, FUpdInfo.Notes, CanSelfUpdate and (FUpdInfo.AssetUrl <> '')) of
+  notes := FUpdInfo.Notes;
+  why := UpdOldReason(Store.Settings.UpdLatest, Store.Settings.UpdPub);   // bản đang dùng đã cũ → dòng đầu nêu lý do
+  if why <> '' then
+    notes := why + LineEnding + LineEnding + notes;
+  case ShowUpdateDialog(Self, FUpdInfo.Version, notes, CanSelfUpdate and (FUpdInfo.AssetUrl <> '')) of
     ucNow:
       if CanSelfUpdate and (FUpdInfo.AssetUrl <> '') then
         StartUpdDownload(True)
@@ -7419,7 +7679,6 @@ begin
         Store.Settings.SkipVersion := FUpdInfo.Version;
         Store.Unlock;
         Store.Save;
-        SetUpdButton('');
       end;
   end;
 end;
@@ -7533,6 +7792,8 @@ begin
     BgFinished;
   if (FUpd <> nil) and FUpd.Finished then
     UpdFinished;
+  if FTick = 5 then
+    MovedCheck;   // ~1,5 giây sau khi mở: vừa Di chuyển… tới đây thì dọn chỗ cũ, sửa lối tắt / lịch / trợ lý AI
   if (FTick = 16) and AutoUpdDue then
     StartUpdCheck(False);
   UpdTick;

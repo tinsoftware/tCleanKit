@@ -86,7 +86,16 @@ footer{margin-top:48px;padding-top:14px;border-top:1px solid var(--line);color:v
 <p>Lần đầu mở, thẻ <strong>Dọn dẹp</strong> hiện một <strong>màn hình máy tính lớn</strong> với nút cam <strong>QUÉT RÁC</strong>. Bấm nút (hoặc <strong>F5</strong>) – quét chỉ <strong>xem</strong>, chưa xoá gì.</p>
 <h2 id="2-màn-hình-chính">2. Màn hình chính</h2>
 <ul>
-<li><strong>Thanh đầu</strong> (góc phải): Ngôn ngữ · Cỡ chữ · Hướng dẫn (F1) · Giới thiệu · Cài đặt. Khi có bản mới, nút <strong>Có bản mới</strong> hiện ở đầu dãy nút.</li>
+<li><strong>Thanh đầu:</strong> bấm <strong>logo / tên tCleanKit</strong> (góc trái) để mở <strong>Giới thiệu</strong>. Góc phải, từ trái sang: <strong>nút phiên bản</strong> · <em>Chạy quyền quản trị</em> (Windows, khi chưa có quyền) · Ngôn ngữ · Cỡ chữ · Hướng dẫn (F1) · Giới thiệu · Cài đặt.</li>
+<li><strong>Nút phiên bản</strong> (luôn hiện, giống mọi app tKit) – chữ là phiên bản đang dùng, màu là tình trạng cập nhật:<ul>
+<li><strong>xanh lá</strong> ✓ – đang dùng bản mới nhất; bấm mở Giới thiệu;</li>
+<li><strong>cam</strong> – <strong>Có bản …</strong> (bấm xem có gì mới và cập nhật), <strong>Đang tải …</strong> hoặc <strong>Khởi động lại để cập nhật</strong> (đã tải xong);</li>
+<li><strong>đỏ</strong> – <strong>đã cũ</strong>: bản mới hơn đã ra từ 30 ngày hoặc cách từ 2 bản mà máy này chưa cập nhật; bấm để cập nhật;</li>
+<li><strong>tối</strong> – chưa kiểm tra (vừa cài, không có mạng, tắt tự kiểm tra); bấm để kiểm tra ngay.</li>
+</ul></li>
+</ul>
+<p>Cửa sổ hẹp thì nút chỉ còn biểu tượng + số phiên bản. tCleanKit không tự cài khi bạn chưa bấm (trừ khi bật <em>Tự cập nhật</em> trong Cài đặt).</p>
+<ul>
 <li><strong>Hàng thẻ:</strong> Dọn dẹp · Dọn tuỳ chọn · Dung lượng · AI &amp; Lập trình · Dữ liệu ứng dụng · Phần mềm · Lịch sử &amp; cách ly · Cài đặt.</li>
 <li><strong>Thanh trạng thái</strong> (dưới cùng): việc đang làm, kết quả lần quét / dọn.</li>
 </ul>
@@ -240,8 +249,8 @@ footer{margin-top:48px;padding-top:14px;border-top:1px solid var(--line);color:v
 <li><strong>Dọn dẹp &amp; an toàn:</strong> <strong>cách dọn</strong> – <em>Theo mức an toàn</em> (khuyên dùng: An toàn xoá hẳn, Cân nhắc / Chuyên gia vào cách ly) · <em>Luôn cách ly trước</em> · <em>Vào Thùng rác</em> · <em>Xoá hẳn</em>; số ngày giữ cách ly; <strong>danh sách loại trừ</strong> (không bao giờ quét / dọn – VD thư mục dự án); thư mục model AI tự thêm; thư mục dữ liệu.</li>
 <li><strong>Lịch tự động</strong> (Pro): mục 12.</li>
 <li><strong>Trợ lý AI (MCP):</strong> mục 13.</li>
-<li><strong>Ứng dụng liên kết:</strong> tìm &amp; mở các app tinsoftware khác trên máy (tFolderAudit, tNetKit, tVideoAuto) – giống hệt ở mọi app tKit.</li>
-<li><strong>Bản quyền &amp; cập nhật</strong> (giống mọi app tKit): trạng thái Pro, <strong>Kích hoạt Pro…</strong>, <strong>Mua bản quyền</strong> (máy không có Internet: Kích hoạt Pro hiện "Mã máy này" – lấy mã ở tbox.tinsoftware.net/activate bằng điện thoại hoặc máy khác); <strong>cập nhật</strong> – tự kiểm tra bản mới, tự tải &amp; khởi động lại, <strong>Kiểm tra bản mới</strong>, số bản đang dùng; <strong>Nâng cao</strong>: dọn bản cũ, proxy; <strong>bộ quy tắc dọn</strong> (tự tải bộ mới – thêm đường dẫn rác của ứng dụng mới mà không cần cập nhật app).</li>
+<li><strong>Ứng dụng liên kết:</strong> tìm &amp; mở các app tinsoftware khác trên máy (tFolderAudit, tNetKit, tVideoAuto, tMediaKit) – giống hệt ở mọi app tKit. <strong>Cài / cài lại…</strong> tải bản chính thức (kiểm tra SHA-256) và cài <strong>vào đúng thư mục bạn chọn</strong> – không lồng thêm thư mục con; gợi ý sẵn cạnh app tKit đã có (VD <code>E:\SOFTWARE\tNetKit</code> khi tCleanKit nằm ở <code>E:\SOFTWARE\tCleanKit</code>) hoặc <code>…\tinsoftware\&lt;Tên&gt;</code>. Thư mục đã có tệp khác thì hỏi cài vào thư mục con. App đã có thì có thêm <strong>Di chuyển…</strong>: chép cả thư mục cài sang chỗ mới, kiểm tra đủ tệp rồi mới xoá chỗ cũ, sửa lối tắt Desktop / Start menu (app đó tự sửa phần riêng lần mở đầu ở chỗ mới).</li>
+<li><strong>Bản quyền &amp; cập nhật</strong> (giống mọi app tKit): trạng thái Pro, <strong>Kích hoạt Pro…</strong>, <strong>Mua bản quyền</strong> (máy không có Internet: Kích hoạt Pro hiện "Mã máy này" – lấy mã ở tbox.tinsoftware.net/activate bằng điện thoại hoặc máy khác); <strong>cập nhật</strong> – tự kiểm tra bản mới, tự tải &amp; khởi động lại, <strong>Kiểm tra bản mới</strong>, số bản đang dùng; <strong>Nâng cao</strong>: dọn bản cũ, proxy; <strong>bộ quy tắc dọn</strong> (tự tải bộ mới – thêm đường dẫn rác của ứng dụng mới mà không cần cập nhật app). <strong>Thư mục cài:</strong> nơi tCleanKit đang nằm (bản portable: cấu hình đi theo thư mục này) · <strong>Mở thư mục</strong> · <strong>Di chuyển…</strong> – chép cả thư mục cài sang chỗ mới (giữ cấu hình, giấy phép, dữ liệu portable, vùng cách ly), mở lại tCleanKit ở đó rồi xoá chỗ cũ; tự sửa lối tắt, lịch dọn tự động, trợ lý AI (MCP) đã thêm. Đang quét / dọn thì đợi xong rồi di chuyển.</li>
 </ul>
 <h2 id="11-mức-an-toàn--những-gì-không-đụng-tới">11. Mức an toàn &amp; những gì không đụng tới</h2>
 <div class="tbl"><table><thead><tr><th>Mức</th><th>Ý nghĩa</th><th>Cách dọn mặc định</th></tr></thead><tbody>

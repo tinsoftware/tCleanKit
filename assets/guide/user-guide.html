@@ -86,7 +86,16 @@ footer{margin-top:48px;padding-top:14px;border-top:1px solid var(--line);color:v
 <p>On first run the <strong>Clean up</strong> tab shows a <strong>big computer screen</strong> with an orange <strong>SCAN</strong> button. Press it (or <strong>F5</strong>) – scanning only <strong>looks</strong>, it deletes nothing.</p>
 <h2 id="2-main-window">2. Main window</h2>
 <ul>
-<li><strong>Header</strong> (top right): Language · Text size · Guide (F1) · About · Settings. When an update is available, an <strong>Update</strong> button appears first.</li>
+<li><strong>Header:</strong> click the <strong>tCleanKit logo / name</strong> (top left) to open <strong>About</strong>. Top right, from left: <strong>version button</strong> · <em>Run as administrator</em> (Windows, when not elevated) · Language · Text size · Guide (F1) · About · Settings.</li>
+<li><strong>Version button</strong> (always shown, same in every tKit app) – the text is the version in use, the color is the update status:<ul>
+<li><strong>green</strong> ✓ – you have the latest version; click to open About;</li>
+<li><strong>orange</strong> – <strong>Version … available</strong> (click to see what's new and update), <strong>Downloading …</strong> or <strong>Restart to update</strong> (downloaded);</li>
+<li><strong>red</strong> – <strong>outdated</strong>: a newer version came out 30+ days ago or you are 2+ versions behind; click to update;</li>
+<li><strong>dark</strong> – not checked yet (just installed, offline, auto check off); click to check now.</li>
+</ul></li>
+</ul>
+<p>In a narrow window the button shrinks to icon + version number. tCleanKit never installs before you click (unless <em>Auto update</em> is on in Settings).</p>
+<ul>
 <li><strong>Tabs:</strong> Clean up · Custom clean · Storage · AI &amp; Developer · App data · Software · History &amp; quarantine · Settings.</li>
 <li><strong>Status bar:</strong> what is happening, result of the last scan / clean.</li>
 </ul>
@@ -238,8 +247,8 @@ footer{margin-top:48px;padding-top:14px;border-top:1px solid var(--line);color:v
 <li><strong>General:</strong> language, text size, clean-up animation, tinsoftware app promo.</li>
 <li><strong>Cleaning &amp; safety:</strong> <strong>clean mode</strong> – <em>By safety level</em> (recommended: Safe deleted, Review / Expert quarantined) · <em>Always quarantine</em> · <em>To the Recycle Bin</em> · <em>Delete</em>; quarantine days; <strong>exclusions</strong> (never scanned / cleaned); extra AI model folders; data folder.</li>
 <li><strong>Schedule</strong> (Pro): section 12. <strong>AI assistant (MCP):</strong> section 13.</li>
-<li><strong>Linked apps:</strong> find &amp; open other tinsoftware apps (tFolderAudit, tNetKit, tVideoAuto) – identical in every tKit app.</li>
-<li><strong>License &amp; updates</strong> (same in every tKit app): Pro status, <strong>Activate Pro…</strong>, <strong>Buy a license</strong> (offline computer: Activate Pro shows "This computer's machine ID" – get a key at tbox.tinsoftware.net/activate from your phone or another computer); <strong>updates</strong> – auto check, auto download &amp; restart, <strong>Check for updates</strong>, current version; <strong>Advanced</strong>: clean old versions, proxy; <strong>cleaning rules</strong> (auto-download new rules – paths for new apps without updating tCleanKit).</li>
+<li><strong>Linked apps:</strong> find &amp; open other tinsoftware apps (tFolderAudit, tNetKit, tVideoAuto, tMediaKit) – identical in every tKit app. <strong>Install / reinstall…</strong> downloads the official release (SHA-256 checked) and installs it <strong>into exactly the folder you choose</strong> – no extra subfolder; the suggestion sits next to tKit apps you already have (e.g. <code>E:\SOFTWARE\tNetKit</code> when tCleanKit is in <code>E:\SOFTWARE\tCleanKit</code>) or <code>…\tinsoftware\&lt;Name&gt;</code>. A folder holding other files asks to use a subfolder. Installed apps also get <strong>Move…</strong>: copies the whole install folder, verifies every file, then removes the old one and fixes Desktop / Start menu shortcuts (that app fixes its own settings the first time it opens in the new place).</li>
+<li><strong>License &amp; updates</strong> (same in every tKit app): Pro status, <strong>Activate Pro…</strong>, <strong>Buy a license</strong> (offline computer: Activate Pro shows "This computer's machine ID" – get a key at tbox.tinsoftware.net/activate from your phone or another computer); <strong>updates</strong> – auto check, auto download &amp; restart, <strong>Check for updates</strong>, current version; <strong>Advanced</strong>: clean old versions, proxy; <strong>cleaning rules</strong> (auto-download new rules – paths for new apps without updating tCleanKit). <strong>Install folder:</strong> where tCleanKit lives (portable: settings travel with this folder) · <strong>Open folder</strong> · <strong>Move…</strong> – copies the whole install folder to the new place (keeping settings, license, portable data, quarantine), reopens tCleanKit there and removes the old folder; shortcuts, the automatic cleanup schedule and added AI assistants (MCP) are updated. Wait for scans / cleanups to finish first.</li>
 </ul>
 <h2 id="11-safety-levels--what-is-never-touched">11. Safety levels &amp; what is never touched</h2>
 <div class="tbl"><table><thead><tr><th>Level</th><th>Meaning</th><th>Default action</th></tr></thead><tbody>

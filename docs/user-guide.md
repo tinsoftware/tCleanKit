@@ -52,8 +52,15 @@ only **looks**, it deletes nothing.
 
 ## 2. Main window
 
-- **Header** (top right): Language · Text size · Guide (F1) · About · Settings. When an update is available, an **Update** button
-  appears first.
+- **Header:** click the **tCleanKit logo / name** (top left) to open **About**. Top right, from left: **version button** ·
+  *Run as administrator* (Windows, when not elevated) · Language · Text size · Guide (F1) · About · Settings.
+- **Version button** (always shown, same in every tKit app) – the text is the version in use, the color is the update status:
+  - **green** ✓ – you have the latest version; click to open About;
+  - **orange** – **Version … available** (click to see what's new and update), **Downloading …** or **Restart to update** (downloaded);
+  - **red** – **outdated**: a newer version came out 30+ days ago or you are 2+ versions behind; click to update;
+  - **dark** – not checked yet (just installed, offline, auto check off); click to check now.
+
+  In a narrow window the button shrinks to icon + version number. tCleanKit never installs before you click (unless *Auto update* is on in Settings).
 - **Tabs:** Clean up · Custom clean · Storage · AI & Developer · App data · Software · History & quarantine · Settings.
 - **Status bar:** what is happening, result of the last scan / clean.
 
@@ -379,11 +386,19 @@ files, skipped. The lower pane shows the run's **CSV log** (each file: action, s
   quarantine* · *To the Recycle Bin* · *Delete*; quarantine days; **exclusions** (never scanned / cleaned); extra AI model folders;
   data folder.
 - **Schedule** (Pro): section 12. **AI assistant (MCP):** section 13.
-- **Linked apps:** find & open other tinsoftware apps (tFolderAudit, tNetKit, tVideoAuto) – identical in every tKit app.
+- **Linked apps:** find & open other tinsoftware apps (tFolderAudit, tNetKit, tVideoAuto, tMediaKit) – identical in every tKit app.
+  **Install / reinstall…** downloads the official release (SHA-256 checked) and installs it **into exactly the folder you choose** – no
+  extra subfolder; the suggestion sits next to tKit apps you already have (e.g. `E:\SOFTWARE\tNetKit` when tCleanKit is in
+  `E:\SOFTWARE\tCleanKit`) or `…\tinsoftware\<Name>`. A folder holding other files asks to use a subfolder. Installed apps also get
+  **Move…**: copies the whole install folder, verifies every file, then removes the old one and fixes Desktop / Start menu shortcuts
+  (that app fixes its own settings the first time it opens in the new place).
 - **License & updates** (same in every tKit app): Pro status, **Activate Pro…**, **Buy a license** (offline computer: Activate Pro
   shows "This computer's machine ID" – get a key at tbox.tinsoftware.net/activate from your phone or another computer);
   **updates** – auto check, auto download & restart, **Check for updates**, current version; **Advanced**: clean old versions,
   proxy; **cleaning rules** (auto-download new rules – paths for new apps without updating tCleanKit).
+  **Install folder:** where tCleanKit lives (portable: settings travel with this folder) · **Open folder** · **Move…** – copies the
+  whole install folder to the new place (keeping settings, license, portable data, quarantine), reopens tCleanKit there and removes the
+  old folder; shortcuts, the automatic cleanup schedule and added AI assistants (MCP) are updated. Wait for scans / cleanups to finish first.
 
 ## 11. Safety levels & what is never touched
 

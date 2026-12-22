@@ -9,7 +9,13 @@ LI	**Linux:** unzip and run `tCleanKit`. System logs / apt packages need `sudo` 
 LI	**macOS:** unzip and open `tCleanKit.app`.
 P	On first run the **Clean up** tab shows a **big computer screen** with an orange **SCAN** button. Press it (or **F5**) – scanning only **looks**, it deletes nothing.
 H2	2-main-window	2. Main window
-LI	**Header** (top right): Language · Text size · Guide (F1) · About · Settings. When an update is available, an **Update** button appears first.
+LI	**Header:** click the **tCleanKit logo / name** (top left) to open **About**. Top right, from left: **version button** · *Run as administrator* (Windows, when not elevated) · Language · Text size · Guide (F1) · About · Settings.
+LI	**Version button** (always shown, same in every tKit app) – the text is the version in use, the color is the update status:
+LI2	**green** ✓ – you have the latest version; click to open About;
+LI2	**orange** – **Version … available** (click to see what's new and update), **Downloading …** or **Restart to update** (downloaded);
+LI2	**red** – **outdated**: a newer version came out 30+ days ago or you are 2+ versions behind; click to update;
+LI2	**dark** – not checked yet (just installed, offline, auto check off); click to check now.
+P	In a narrow window the button shrinks to icon + version number. tCleanKit never installs before you click (unless *Auto update* is on in Settings).
 LI	**Tabs:** Clean up · Custom clean · Storage · AI & Developer · App data · Software · History & quarantine · Settings.
 LI	**Status bar:** what is happening, result of the last scan / clean.
 P	Shortcuts: **F5** scan · **Ctrl+Enter** clean selected · **Esc** stop scan · **Ctrl+F** filter · **F1** guide for the current tab · **Ctrl+,** settings.
@@ -132,8 +138,8 @@ H2	10-settings	10. Settings
 LI	**General:** language, text size, clean-up animation, tinsoftware app promo.
 LI	**Cleaning & safety:** **clean mode** – *By safety level* (recommended: Safe deleted, Review / Expert quarantined) · *Always quarantine* · *To the Recycle Bin* · *Delete*; quarantine days; **exclusions** (never scanned / cleaned); extra AI model folders; data folder.
 LI	**Schedule** (Pro): section 12. **AI assistant (MCP):** section 13.
-LI	**Linked apps:** find & open other tinsoftware apps (tFolderAudit, tNetKit, tVideoAuto) – identical in every tKit app.
-LI	**License & updates** (same in every tKit app): Pro status, **Activate Pro…**, **Buy a license** (offline computer: Activate Pro shows "This computer's machine ID" – get a key at tbox.tinsoftware.net/activate from your phone or another computer); **updates** – auto check, auto download & restart, **Check for updates**, current version; **Advanced**: clean old versions, proxy; **cleaning rules** (auto-download new rules – paths for new apps without updating tCleanKit).
+LI	**Linked apps:** find & open other tinsoftware apps (tFolderAudit, tNetKit, tVideoAuto, tMediaKit) – identical in every tKit app. **Install / reinstall…** downloads the official release (SHA-256 checked) and installs it **into exactly the folder you choose** – no extra subfolder; the suggestion sits next to tKit apps you already have (e.g. `E:\SOFTWARE\tNetKit` when tCleanKit is in `E:\SOFTWARE\tCleanKit`) or `…\tinsoftware\<Name>`. A folder holding other files asks to use a subfolder. Installed apps also get **Move…**: copies the whole install folder, verifies every file, then removes the old one and fixes Desktop / Start menu shortcuts (that app fixes its own settings the first time it opens in the new place).
+LI	**License & updates** (same in every tKit app): Pro status, **Activate Pro…**, **Buy a license** (offline computer: Activate Pro shows "This computer's machine ID" – get a key at tbox.tinsoftware.net/activate from your phone or another computer); **updates** – auto check, auto download & restart, **Check for updates**, current version; **Advanced**: clean old versions, proxy; **cleaning rules** (auto-download new rules – paths for new apps without updating tCleanKit). **Install folder:** where tCleanKit lives (portable: settings travel with this folder) · **Open folder** · **Move…** – copies the whole install folder to the new place (keeping settings, license, portable data, quarantine), reopens tCleanKit there and removes the old folder; shortcuts, the automatic cleanup schedule and added AI assistants (MCP) are updated. Wait for scans / cleanups to finish first.
 H2	11-safety-levels--what-is-never-touched	11. Safety levels & what is never touched
 TR	Level	Meaning	Default action
 TR	**Safe**	Caches, temp files – apps recreate them.	Delete

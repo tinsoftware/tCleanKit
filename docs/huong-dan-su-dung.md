@@ -51,8 +51,15 @@ Lần đầu mở, thẻ **Dọn dẹp** hiện một **màn hình máy tính l�
 
 ## 2. Màn hình chính
 
-- **Thanh đầu** (góc phải): Ngôn ngữ · Cỡ chữ · Hướng dẫn (F1) · Giới thiệu · Cài đặt. Khi có bản mới, nút **Có bản mới** hiện
-  ở đầu dãy nút.
+- **Thanh đầu:** bấm **logo / tên tCleanKit** (góc trái) để mở **Giới thiệu**. Góc phải, từ trái sang: **nút phiên bản** ·
+  *Chạy quyền quản trị* (Windows, khi chưa có quyền) · Ngôn ngữ · Cỡ chữ · Hướng dẫn (F1) · Giới thiệu · Cài đặt.
+- **Nút phiên bản** (luôn hiện, giống mọi app tKit) – chữ là phiên bản đang dùng, màu là tình trạng cập nhật:
+  - **xanh lá** ✓ – đang dùng bản mới nhất; bấm mở Giới thiệu;
+  - **cam** – **Có bản …** (bấm xem có gì mới và cập nhật), **Đang tải …** hoặc **Khởi động lại để cập nhật** (đã tải xong);
+  - **đỏ** – **đã cũ**: bản mới hơn đã ra từ 30 ngày hoặc cách từ 2 bản mà máy này chưa cập nhật; bấm để cập nhật;
+  - **tối** – chưa kiểm tra (vừa cài, không có mạng, tắt tự kiểm tra); bấm để kiểm tra ngay.
+
+  Cửa sổ hẹp thì nút chỉ còn biểu tượng + số phiên bản. tCleanKit không tự cài khi bạn chưa bấm (trừ khi bật *Tự cập nhật* trong Cài đặt).
 - **Hàng thẻ:** Dọn dẹp · Dọn tuỳ chọn · Dung lượng · AI & Lập trình · Dữ liệu ứng dụng · Phần mềm · Lịch sử & cách ly · Cài đặt.
 - **Thanh trạng thái** (dưới cùng): việc đang làm, kết quả lần quét / dọn.
 
@@ -379,11 +386,18 @@ cách ly, số tệp, số mục bỏ qua. Khung dưới hiện **nhật ký CSV
   thư mục dự án); thư mục model AI tự thêm; thư mục dữ liệu.
 - **Lịch tự động** (Pro): mục 12.
 - **Trợ lý AI (MCP):** mục 13.
-- **Ứng dụng liên kết:** tìm & mở các app tinsoftware khác trên máy (tFolderAudit, tNetKit, tVideoAuto) – giống hệt ở mọi app tKit.
+- **Ứng dụng liên kết:** tìm & mở các app tinsoftware khác trên máy (tFolderAudit, tNetKit, tVideoAuto, tMediaKit) – giống hệt ở mọi app tKit.
+  **Cài / cài lại…** tải bản chính thức (kiểm tra SHA-256) và cài **vào đúng thư mục bạn chọn** – không lồng thêm thư mục con; gợi ý
+  sẵn cạnh app tKit đã có (VD `E:\SOFTWARE\tNetKit` khi tCleanKit nằm ở `E:\SOFTWARE\tCleanKit`) hoặc `…\tinsoftware\<Tên>`. Thư mục
+  đã có tệp khác thì hỏi cài vào thư mục con. App đã có thì có thêm **Di chuyển…**: chép cả thư mục cài sang chỗ mới, kiểm tra đủ tệp rồi
+  mới xoá chỗ cũ, sửa lối tắt Desktop / Start menu (app đó tự sửa phần riêng lần mở đầu ở chỗ mới).
 - **Bản quyền & cập nhật** (giống mọi app tKit): trạng thái Pro, **Kích hoạt Pro…**, **Mua bản quyền** (máy không có Internet:
   Kích hoạt Pro hiện "Mã máy này" – lấy mã ở tbox.tinsoftware.net/activate bằng điện thoại hoặc máy khác); **cập nhật** – tự kiểm
   tra bản mới, tự tải & khởi động lại, **Kiểm tra bản mới**, số bản đang dùng; **Nâng cao**: dọn bản cũ, proxy; **bộ quy tắc dọn**
   (tự tải bộ mới – thêm đường dẫn rác của ứng dụng mới mà không cần cập nhật app).
+  **Thư mục cài:** nơi tCleanKit đang nằm (bản portable: cấu hình đi theo thư mục này) · **Mở thư mục** · **Di chuyển…** – chép cả thư
+  mục cài sang chỗ mới (giữ cấu hình, giấy phép, dữ liệu portable, vùng cách ly), mở lại tCleanKit ở đó rồi xoá chỗ cũ; tự sửa lối tắt,
+  lịch dọn tự động, trợ lý AI (MCP) đã thêm. Đang quét / dọn thì đợi xong rồi di chuyển.
 
 ## 11. Mức an toàn & những gì không đụng tới
 
