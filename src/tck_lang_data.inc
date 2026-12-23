@@ -3,7 +3,7 @@
 const
   EMB_LANGS = 'en';
 
-  EMB_EN: array[0..2541] of string = (
+  EMB_EN: array[0..2555] of string = (
     '  (portable – cạnh file exe)',
     '  (portable – next to the exe file)',
     '%d dự án · thư mục dựng lại được %s · trong dự án ít dùng %s.',
@@ -102,6 +102,10 @@ const
     '%s has a JSON syntax error (%s) – fix or delete the file, then try again',
     '%s đang được dùng – hãy tắt ứng dụng AI rồi thử lại.',
     '%s is in use – close the AI app and try again.',
+    '%s đã có trên máy này (phiên bản %s).',
+    '%s is already on this computer (version %s).',
+    '%s đã có trên máy này.',
+    '%s is already on this computer.',
     '%s ở ổ đĩa khác – hard link chỉ dùng được trong cùng một ổ.',
     '%s is on a different drive – hard links only work within the same drive.',
     '%s – %s',
@@ -784,6 +788,8 @@ const
     'Unused projects',
     'Dựng video, karaoke, audio & ảnh',
     'Video editing, karaoke, audio & photo',
+    'Dựng video, làm karaoke, sửa audio và ảnh trong một app – xử lý hết trên máy.',
+    'Video editing, karaoke making, audio and image editing in one app – everything processed on your computer.',
     'Enter / F3: kết quả kế',
     'Enter / F3: next match',
     'F5 quét · Ctrl+Enter dọn · Esc dừng · Ctrl+F lọc · F1 hướng dẫn · Ctrl+, cài đặt',
@@ -1778,6 +1784,10 @@ const
     'PRO features',
     'Tính năng PRO:',
     'PRO features:',
+    'Tải & cài lại',
+    'Download & reinstall',
+    'Tải & cài lại: tải bản mới nhất từ trang phát hành chính thức (kiểm tra SHA-256) và cài đè vào %s – giữ nguyên cấu hình, không cần quyền quản trị. Đóng %s trước khi cài lại.',
+    'Download & reinstall: downloads the latest version from the official release page (SHA-256 checked) and installs it over %s – settings are kept, no administrator rights needed. Close %s before reinsta''lling.',
     'Tải & cài tự động',
     'Download & install',
     'Tải & cài tự động: tải bản mới nhất từ trang phát hành chính thức (kiểm tra SHA-256), giải nén vào %s – không cần quyền quản trị.',
@@ -1904,6 +1914,8 @@ const
     'View items in tFolderAudit',
     'Xem ứng dụng khởi động cùng máy – bớt ứng dụng chạy ngầm là cách giảm RAM thật sự',
     'See startup apps – fewer background apps is the real way to reduce RAM use',
+    'Xem, tìm, ghi hình camera mọi hãng trên một màn hình (ONVIF / RTSP), sức khoẻ camera & đầu ghi.',
+    'View, search and record cameras of any brand on one screen (ONVIF / RTSP), camera & NVR health.',
     'Xong thì thoát hẳn trợ lý AI rồi mở lại.',
     'Then quit the AI assistant completely and open it again.',
     'Xong.',
@@ -2291,6 +2303,8 @@ const
     'Reading running apps…',
     'Đang ở',
     'Location',
+    'Điều khiển máy tính từ xa trong mạng nội bộ / VPN (mã hóa đầu cuối, không tài khoản), truyền tệp, trình chiếu và quay màn hình.',
+    'Remote desktop over your local network / VPN (end-to-end encrypted, no account), file transfer, presenting and screen recording.',
     'Đám mây & văn phòng',
     'Cloud & office',
     'Đã chuyển %s (%d tệp) của %s vào cách ly – hoàn tác ở Lịch sử & cách ly.',
