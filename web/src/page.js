@@ -302,7 +302,8 @@ export const artCard = (a, L) => `<a class="acard" href="${artPath(L, a)}"><h3>$
 /** trang chủ: mục Bài viết – chuyên mục + mỗi chuyên mục một bài đầu */
 function blogHome(L) {
   const u = ART_UI[L];
-  const pick = TOPICS.flatMap((tp) => ARTICLES.filter((a) => a.topic === tp.id).slice(0, 2));
+  const d = (a) => a.upd || a.date || ART_DATE;
+  const pick = TOPICS.flatMap((tp) => ARTICLES.filter((a) => a.topic === tp.id).sort((x, y) => (d(y) > d(x) ? 1 : d(y) < d(x) ? -1 : 0)).slice(0, 2));
   return `<section class="part" id="bai-viet"><h2>${ic('book-open')}${esc(u.homeH)}</h2>
 <nav class="tchips">${TOPICS.map((tp) => `<a href="${topicPath(L, tp)}">${ic(tp.icon)}<span>${esc(tp[L][0])}</span></a>`).join('')}</nav>
 <div class="agrid">${pick.map((a) => artCard(a, L)).join('')}</div><p><a class="btn sm" href="${artPath(L)}">${ic('book-open')}<span>${esc(u.homeAll)} (${ARTICLES.length})</span></a></p></section>`;
@@ -431,8 +432,9 @@ export function allPages() {
   const out = [{ vi: '/', en: '/en', pri: '1.0' }, { vi: PATHS.vi.scan, en: PATHS.en.scan, pri: '0.9' }];
   for (const r of DATA.rules) out.push({ vi: ruleUrl(r, 'vi'), en: ruleUrl(r, 'en'), pri: '0.7' });
   for (const a of DATA.apps) if (!a.generic) out.push({ vi: appUrl(a, 'vi'), en: appUrl(a, 'en'), pri: '0.6' });
-  out.push({ vi: artPath('vi'), en: artPath('en'), pri: '0.8', mod: ART_DATE });
-  for (const tp of TOPICS) out.push({ vi: topicPath('vi', tp), en: topicPath('en', tp), pri: '0.6', mod: ART_DATE });
+  const newest = (list) => list.map((a) => a.upd || a.date || ART_DATE).sort().pop() || ART_DATE;   // ngày bài mới nhất
+  out.push({ vi: artPath('vi'), en: artPath('en'), pri: '0.8', mod: newest(ARTICLES) });
+  for (const tp of TOPICS) out.push({ vi: topicPath('vi', tp), en: topicPath('en', tp), pri: '0.6', mod: newest(ARTICLES.filter((a) => a.topic === tp.id)) });
   for (const a of ARTICLES) out.push({ vi: artPath('vi', a), en: artPath('en', a), pri: '0.8', mod: a.upd || a.date || ART_DATE });
   return out;
 }
