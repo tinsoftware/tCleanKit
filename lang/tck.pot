@@ -1406,7 +1406,7 @@ msgstr ""
 msgid "Không biết app \"%s\" – dùng một trong: tfa, tnk, tva, tck."
 msgstr ""
 
-#: src/tck_kitlink.pas:80 src/tck_kitlink.pas:228 src/tkit_link.pas:665 src/tkit_link.pas:1086
+#: src/tck_kitlink.pas:80 src/tck_kitlink.pas:228 src/tkit_link.pas:665 src/tkit_link.pas:1091
 msgid "%s chưa có trên máy này."
 msgstr ""
 
@@ -5082,75 +5082,75 @@ msgstr ""
 msgid "Không chép được %s: %s"
 msgstr ""
 
-#: src/tkit_link.pas:953 src/tkit_link.pas:1386
+#: src/tkit_link.pas:953 src/tkit_link.pas:1391
 msgid "Không tạo được thư mục %s (cần quyền quản trị?)"
 msgstr ""
 
-#: src/tkit_link.pas:1092 src/tkit_link.pas:1150
+#: src/tkit_link.pas:1097 src/tkit_link.pas:1155
 msgid "Thư mục mới trùng hoặc nằm trong thư mục đang cài."
 msgstr ""
 
-#: src/tkit_link.pas:1097 src/tkit_link.pas:1155
+#: src/tkit_link.pas:1102 src/tkit_link.pas:1160
 msgid "Thư mục %s không trống – chọn thư mục trống hoặc chưa có."
 msgstr ""
 
-#: src/tkit_link.pas:1102
+#: src/tkit_link.pas:1107
 msgid "%s đang chạy – đóng app rồi thử lại."
 msgstr ""
 
-#: src/tkit_link.pas:1105 src/tkit_link.pas:1159
+#: src/tkit_link.pas:1110 src/tkit_link.pas:1164
 msgid "Đang chép %s → %s…"
 msgstr ""
 
-#: src/tkit_link.pas:1116 src/tkit_link.pas:1167
+#: src/tkit_link.pas:1121 src/tkit_link.pas:1172
 msgid "Bản chép không đủ tệp – giữ nguyên chỗ cũ."
 msgstr ""
 
-#: src/tkit_link.pas:1120
+#: src/tkit_link.pas:1125
 msgid "Đang xoá thư mục cũ…"
 msgstr ""
 
-#: src/tkit_link.pas:1122
+#: src/tkit_link.pas:1127
 msgid "Đã chuyển nhưng còn sót tệp ở %s – xoá tay giúp."
 msgstr ""
 
-#: src/tkit_link.pas:1259
+#: src/tkit_link.pas:1264
 msgid "Linux: cài bằng gói .deb / .tar.gz ở trang tải (%s)"
 msgstr ""
 
-#: src/tkit_link.pas:1263
+#: src/tkit_link.pas:1268
 msgid "Đang hỏi bản phát hành mới nhất…"
 msgstr ""
 
-#: src/tkit_link.pas:1309
+#: src/tkit_link.pas:1314
 msgid "Bản phát hành %s không có %s"
 msgstr ""
 
-#: src/tkit_link.pas:1332
+#: src/tkit_link.pas:1337
 msgid "Bản phát hành %s không có mã SHA-256 – không cài"
 msgstr ""
 
-#: src/tkit_link.pas:1338
+#: src/tkit_link.pas:1343
 msgid "Đang tải %s %s…"
 msgstr ""
 
-#: src/tkit_link.pas:1348
+#: src/tkit_link.pas:1353
 msgid "SHA-256 không khớp – gói tải về bị hỏng hoặc bị sửa, đã huỷ"
 msgstr ""
 
-#: src/tkit_link.pas:1353
+#: src/tkit_link.pas:1358
 msgid "Đang giải nén vào %s…"
 msgstr ""
 
-#: src/tkit_link.pas:1365
+#: src/tkit_link.pas:1370
 msgid "Giải nén: "
 msgstr ""
 
-#: src/tkit_link.pas:1403
+#: src/tkit_link.pas:1408
 msgid "Gói %s không có %s"
 msgstr ""
 
-#: src/tkit_link.pas:1435
+#: src/tkit_link.pas:1440
 msgid "Ứng dụng khác của tinsoftware – đã có trên máy thì bấm để mở, chưa có thì mở trang giới thiệu"
 msgstr ""
 
