@@ -3,7 +3,7 @@
 const
   EMB_LANGS = 'en';
 
-  EMB_EN: array[0..2571] of string = (
+  EMB_EN: array[0..2573] of string = (
     '  (portable – cạnh file exe)',
     '  (portable – next to the exe file)',
     '%d dự án · thư mục dựng lại được %s · trong dự án ít dùng %s.',
@@ -1926,6 +1926,8 @@ const
     'View items in tFolderAudit',
     'Xem ứng dụng khởi động cùng máy – bớt ứng dụng chạy ngầm là cách giảm RAM thật sự',
     'See startup apps – fewer background apps is the real way to reduce RAM use',
+    'Xem, tìm, ghi hình camera mọi hãng trên một màn hình (ONVIF / RTSP), sức khoẻ camera & đầu ghi.',
+    'View, search and record cameras of any brand on one screen (ONVIF / RTSP), camera & NVR health.',
     'Xong thì thoát hẳn trợ lý AI rồi mở lại.',
     'Then quit the AI assistant completely and open it again.',
     'Xong.',

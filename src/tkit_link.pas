@@ -44,7 +44,7 @@ type
   TKitTranslate = function(const S: string): string;
 
 const
-  KIT_APPS: array[0..5] of TKitAppDef = (
+  KIT_APPS: array[0..6] of TKitAppDef = (
     (Key: 'tfa'; Name: 'tFolderAudit'; Exe: 'tFolderAudit'; Cli: 'tFolderAudit-cli'; CliUnix: 'tfolderaudit-cli';
      Repo: 'tinsoftware/tFolderAudit-releases'; Page: 'https://tinsoftware.net/app/tfolderaudit'),
     (Key: 'tnk'; Name: 'tNetKit'; Exe: 'tNetKit'; Cli: 'tNetKit-cli'; CliUnix: 'tnkcli';
@@ -56,7 +56,9 @@ const
     (Key: 'tmk'; Name: 'tMediaKit'; Exe: 'tMediaKit'; Cli: 'tMediaKit-cli'; CliUnix: 'tMediaKit-cli';
      Repo: 'tinsoftware/tMediaKit-releases'; Page: 'https://tinsoftware.net/app/tmediakit'),
     (Key: 'tdk'; Name: 'tDesKit'; Exe: 'tDesKit'; Cli: 'tDesKit-cli'; CliUnix: 'tDesKit-cli';
-     Repo: 'tinsoftware/tDesKit-releases'; Page: 'https://tinsoftware.net/app/tdeskit'));
+     Repo: 'tinsoftware/tDesKit-releases'; Page: 'https://tinsoftware.net/app/tdeskit'),
+    (Key: 'tcc'; Name: 'tCamKit'; Exe: 'tCamKit'; Cli: 'tCamKit-cli'; CliUnix: 'tCamKit-cli';
+     Repo: 'tinsoftware/tCamKit-releases'; Page: 'https://tinsoftware.net/app/tcamkit'));
 
 var
   KitHttpGet: TKitHttpGet = nil;      // app nối hàm tải HTTPS của mình (bắt buộc cho KitInstall)
@@ -594,6 +596,8 @@ begin
     Result := _('Dựng video, làm karaoke, sửa audio và ảnh trong một app – xử lý hết trên máy.')
   else if SameText(Key, 'tdk') then
     Result := _('Điều khiển máy tính từ xa trong mạng nội bộ / VPN (mã hóa đầu cuối, không tài khoản), truyền tệp, trình chiếu và quay màn hình.')
+  else if SameText(Key, 'tcc') then
+    Result := _('Xem, tìm, ghi hình camera mọi hãng trên một màn hình (ONVIF / RTSP), sức khoẻ camera & đầu ghi.')
   else
     Result := '';
 end;
@@ -949,12 +953,10 @@ function KitCopyTree(const Src, Dst: string; out Files: Integer; out Bytes: Int6
       Err := Format(_('Không tạo được thư mục %s (cần quyền quản trị?)'), [D]);
       Exit;
     end;
-    if FindFirst(S + '*', faAnyFile or faSymLink{%H-}, sr) = 0 then
+    if FindFirst(S + '*', faAnyFile, sr) = 0 then
     try
       repeat
-        // thư mục liên kết (junction / symlink): không đi theo – không chép nội dung chỗ khác vào thư mục cài
-        if (sr.Name = '.') or (sr.Name = '..') or
-          (((sr.Attr and faSymLink{%H-}) <> 0) and ((sr.Attr and faDirectory) <> 0)) then
+        if (sr.Name = '.') or (sr.Name = '..') then
           Continue;
         if (sr.Attr and faDirectory) <> 0 then
         begin
@@ -985,7 +987,7 @@ begin
   d := IncludeTrailingPathDelimiter(Dir);
   if (Dir = '') or not DirectoryExists(Dir) then
     Exit;
-  if FindFirst(d + '*', faAnyFile or faSymLink{%H-}, sr) = 0 then
+  if FindFirst(d + '*', faAnyFile, sr) = 0 then
   try
     repeat
       if (sr.Name = '.') or (sr.Name = '..') then
@@ -997,11 +999,9 @@ begin
       end
       else
       begin
-        // tệp thường, hoặc liên kết (symlink / junction) – chỉ gỡ liên kết, không đụng nội dung đích
         FileSetAttr(d + sr.Name, 0);
         if not SysUtils.DeleteFile(d + sr.Name) then
-          if ((sr.Attr and faSymLink{%H-}) = 0) or not RemoveDir(d + sr.Name) then
-            Result := False;
+          Result := False;
       end;
     until FindNext(sr) <> 0;
   finally
@@ -1018,12 +1018,11 @@ var
   d: string;
 begin
   d := IncludeTrailingPathDelimiter(Dir);
-  if FindFirst(d + '*', faAnyFile or faSymLink{%H-}, sr) = 0 then
+  if FindFirst(d + '*', faAnyFile, sr) = 0 then
   try
     repeat
-      if (sr.Name = '.') or (sr.Name = '..') or
-        (((sr.Attr and faSymLink{%H-}) <> 0) and ((sr.Attr and faDirectory) <> 0)) then
-        Continue;   // cùng quy ước với KitCopyTree: thư mục liên kết không tính
+      if (sr.Name = '.') or (sr.Name = '..') then
+        Continue;
       if (sr.Attr and faDirectory) <> 0 then
         TreeStat(d + sr.Name, Files, Bytes)
       else
