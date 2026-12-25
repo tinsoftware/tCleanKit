@@ -55,7 +55,8 @@ var
 { nạp bộ quy tắc (gọi một lần lúc khởi động; gọi lại sau khi tải bản mới) }
 procedure LoadRules;
 { nạp từ chuỗi JSON – False nếu sai định dạng }
-function LoadRulesJson(const Json: string; out Err: string): Boolean;
+{ Apply = False: chỉ kiểm tra hợp lệ (bộ tải về), không thay bộ quy tắc đang dùng }
+function LoadRulesJson(const Json: string; out Err: string; Apply: Boolean = True): Boolean;
 { quy tắc chạy được trên hệ điều hành này }
 function RuleForThisOs(const R: TRule): Boolean;
 function RuleIndex(const Id: string): Integer;
@@ -124,7 +125,31 @@ begin
     Result[i] := TJSONArray(D).Items[i].AsString;
 end;
 
-function LoadRulesJson(const Json: string; out Err: string): Boolean;
+{ chặn bộ quy tắc hỏng / độc hại: đường dẫn trỏ thẳng vào gốc ổ, thư mục người dùng, tài liệu, Windows, Program Files
+  mà không có mẫu tên tệp giới hạn → từ chối cả bộ (dữ liệu người dùng không bao giờ là "rác") }
+function UnsafeRulePath(const P, Mask: string): Boolean;
+const
+  BAD: array[0..21] of string = ('', '/', '~', '%userprofile%', '%homepath%', '%systemdrive%', '%windir%', '%systemroot%',
+    '%programfiles%', '%programfiles(x86)%', '%programdata%', '%appdata%', '%localappdata%', '~/documents', '~/desktop',
+    '~/pictures', '~/videos', '~/music', '%userprofile%\documents', '%userprofile%\desktop', '%userprofile%\pictures',
+    '%onedrive%');   {noi18n}
+var
+  q, b: string;
+begin
+  q := LowerCase(Trim(P));
+  q := StringReplace(q, '/', '\', [rfReplaceAll]);
+  while (Length(q) > 1) and (q[Length(q)] = '\') do
+    Delete(q, Length(q), 1);
+  // gốc ổ: C: · C:\ · \
+  if (q = '\') or ((Length(q) = 2) and (q[1] in ['a'..'z']) and (q[2] = ':')) then
+    Exit(True);
+  for b in BAD do
+    if q = StringReplace(b, '/', '\', [rfReplaceAll]) then
+      Exit(Trim(Mask) = '');
+  Result := False;
+end;
+
+function LoadRulesJson(const Json: string; out Err: string; Apply: Boolean): Boolean;
 var
   j: TJSONData;
   o, ro: TJSONObject;
@@ -179,6 +204,12 @@ begin
       r.HowEn := ro.Get('how_en', r.HowVi);
       r.Paths := StrArr(ro.Find('paths'));
       r.Masks := ro.Get('mask', '');
+      for os in r.Paths do
+        if UnsafeRulePath(os, r.Masks) then
+        begin
+          Err := Format('unsafe path in rule %s: %s', [r.Id, os]);   {noi18n}
+          Exit;
+        end;
       r.Recurse := ro.Get('recurse', True);
       r.MinAge := ro.Get('minAge', 0);
       r.Risk := ro.Get('risk', 0);
@@ -222,6 +253,8 @@ begin
     r.Kind := rkFiles;
     r.KillBase := True;
     nr[High(nr)] := r;
+    if not Apply then
+      Exit(True);
     Rules := nr;
     Groups := nil;
     if o.Find('groups') is TJSONArray then

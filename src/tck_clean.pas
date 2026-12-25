@@ -22,6 +22,7 @@ type
     FDoneFiles: Int64;
     FLog: TStringList;
     FManifest: TStringList;
+    FManFs: TFileStream;   // manifest.tsv ghi dần từng dòng – app tắt đột ngột giữa chừng vẫn hoàn tác được
     FQDir: string;
     FCmds: Integer;
     procedure Log(const Action, RuleId, Path: string; Size: Int64; const Res: string);
@@ -76,6 +77,10 @@ uses
   {$IFDEF WINDOWS}Windows, ShellApi,{$ENDIF}
   {$IFDEF UNIX}BaseUnix,{$ENDIF}
   StrUtils, Math, DateUtils, tck_sys, tck_i18n;
+
+var
+  GQBytes: Int64 = -1;   // QuarantineBytes nhớ tạm; -1 = cần tính lại
+  GQAt: TDateTime = 0;
 
 function QuarantineRoot: string;
 begin
@@ -144,6 +149,7 @@ end;
 destructor TCleanJob.Destroy;
 begin
   FLog.Free;
+  FreeAndNil(FManFs);
   FManifest.Free;
   Errors.Free;
   FCs.Free;
@@ -177,7 +183,7 @@ end;
 { tên lưu trong kho cách ly: số thứ tự + tên gốc (tránh trùng, tránh đường dẫn dài) }
 function TCleanJob.Quarantine(const P: string; Sz: Int64; const RuleId: string): Boolean;
 var
-  dst: string;
+  dst, ln: string;
   fs, fd: TFileStream;
 begin
   Result := False;
@@ -213,7 +219,18 @@ begin
     end;
   end;
   if Result then
-    FManifest.Add(ExtractFileName(dst) + #9 + P + #9 + IntToStr(Sz) + #9 + RuleId);
+  begin
+    ln := ExtractFileName(dst) + #9 + P + #9 + IntToStr(Sz) + #9 + RuleId;
+    FManifest.Add(ln);
+    try
+      if FManFs = nil then
+        FManFs := TFileStream.Create(FQDir + 'manifest.tsv', fmCreate or fmShareDenyWrite);
+      ln := ln + LineEnding;
+      FManFs.WriteBuffer(ln[1], Length(ln));
+    except
+      // ghi dần lỗi → vẫn còn bản ghi đầy đủ lúc kết thúc
+    end;
+  end;
 end;
 
 function TCleanJob.Recycle(const P: string): Boolean;
@@ -308,10 +325,16 @@ var
   act, p, rid: string;
   ok: Boolean;
   sz: Int64;
-  b: string;
+  b, d, nb: string;
+  dirs: TStringList;
+  k: Integer;
 begin
   rid := R.Rule.Id;
   act := ActionFor(R.Rule, Mode);
+  dirs := TStringList.Create;   // thư mục cha của tệp đã dọn – chỉ những thư mục này mới được thử gỡ khi rỗng
+  dirs.Sorted := True;
+  dirs.Duplicates := dupIgnore;
+  try
   for i := 0 to R.Files.Count - 1 do
   begin
     if FCancel then
@@ -324,6 +347,13 @@ begin
     if not FileExists(p) then
     begin
       Log(act, rid, p, sz, 'gone');
+      Continue;
+    end;
+    // kiểm tra lại lúc dọn: tệp vừa được ghi sau khi quét (trẻ hơn MinAge) hoặc đã thành liên kết → bỏ qua
+    if ((R.Rule.MinAge > 0) and (FileAge(p) <> -1) and (FileDateToDateTime(FileAge(p)) > Now - R.Rule.MinAge)) or
+      ((FileGetAttr(p) and faSymLink) <> 0) then
+    begin
+      Log(act, rid, p, sz, 'skip');
       Continue;
     end;
     if act = 'quarantine' then
@@ -341,6 +371,7 @@ begin
       else
         Inc(Run.Freed, sz);
       Log(act, rid, p, sz, 'ok');
+      dirs.Add(ExcludeTrailingPathDelimiter(ExtractFilePath(p)));
     end
     else
     begin
@@ -354,10 +385,35 @@ begin
     Inc(FDoneFiles);
     FCs.Leave;
   end;
-  // dọn thư mục con rỗng còn lại (chỉ quy tắc tệp thường, không đụng thư mục gốc)
+  // thư mục rỗng còn lại: chỉ thư mục vừa có tệp được dọn, đi ngược lên tới (không gồm) thư mục gốc của quy tắc – không đụng
+  // thư mục rỗng sẵn có của người dùng (VD thư mục tự tạo trong Tải về, /var/log/<dịch vụ>); thư mục rác chọn nguyên khối
+  // (KillBase – dự án ít dùng, tệp còn sót) thì gỡ cả cây rỗng
   if (R.Rule.Kind = rkFiles) and R.Rule.Recurse then
-    for b in R.Bases do
-      RemoveEmptyDirs(b, not R.Rule.KillBase);
+  begin
+    if R.Rule.KillBase then
+      for b in R.Bases do
+        RemoveEmptyDirs(b, False)
+    else
+      for k := dirs.Count - 1 downto 0 do
+      begin
+        d := dirs[k];
+        repeat
+          nb := '';
+          for b in R.Bases do
+            if (Length(d) > Length(ExcludeTrailingPathDelimiter(b))) and
+              SameText(Copy(d, 1, Length(IncludeTrailingPathDelimiter(b))), IncludeTrailingPathDelimiter(b)) then
+              nb := b;
+          if nb = '' then
+            Break;   // tới thư mục gốc (hoặc ngoài) – dừng
+          if not SysUtils.RemoveDir(d) then
+            Break;   // còn tệp / thư mục khác – dừng
+          d := ExcludeTrailingPathDelimiter(ExtractFilePath(d));
+        until False;
+      end;
+  end;
+  finally
+    dirs.Free;
+  end;
 end;
 
 procedure TCleanJob.CleanCommand(R: TRuleResult);
@@ -466,6 +522,9 @@ begin
       Break;
     if not (r.Selected and r.Available) or r.NeedAdmin or (r.Rule.Kind = rkReport) then
       Continue;
+    // trạng thái lúc quét có thể đã cũ (quét xong vài phút / vài giờ mới bấm dọn): hỏi lại ứng dụng đang mở
+    if Length(r.Rule.Close) > 0 then
+      r.Running := RunningOf(r.Rule.Close);
     if r.Running <> '' then
     begin
       Log('skip', r.Rule.Id, '', 0, 'running: ' + r.Running);
@@ -502,6 +561,8 @@ begin
   except
     Run.Log := '';
   end;
+  FreeAndNil(FManFs);
+  GQBytes := -1;
   if FManifest.Count > 0 then
     try
       FManifest.SaveToFile(FQDir + 'manifest.tsv');
@@ -583,13 +644,41 @@ begin
   Result := SysUtils.RemoveDir(Dir);
 end;
 
+{ chuyển tệp khác ổ / khác hệ tệp (rename báo EXDEV): chép giữ ngày sửa rồi xoá bản cũ }
+function MoveByCopy(const Src, Dst: string): Boolean;
+var
+  fs, fd: TFileStream;
+begin
+  Result := False;
+  try
+    fs := TFileStream.Create(Src, fmOpenRead or fmShareDenyWrite);
+    try
+      fd := TFileStream.Create(Dst, fmCreate);
+      try
+        fd.CopyFrom(fs, 0);
+      finally
+        fd.Free;
+      end;
+    finally
+      fs.Free;
+    end;
+    FileSetDate(Dst, FileAge(Src));
+    Result := SysUtils.DeleteFile(Src);
+    if not Result then
+      SysUtils.DeleteFile(Dst);
+  except
+    SysUtils.DeleteFile(Dst);
+  end;
+end;
+
 function UndoRun(const RunId: string; out Restored, Failed: Integer): Boolean;
 var
   qd, ln, dst: string;
-  sl: TStringList;
+  sl, left: TStringList;
   parts: TStringArray;
   k: Integer;
 begin
+  GQBytes := -1;
   Restored := 0;
   Failed := 0;
   Result := False;
@@ -599,6 +688,7 @@ begin
   if not FileExists(qd + 'manifest.tsv') then
     Exit;
   sl := TStringList.Create;
+  left := TStringList.Create;
   try
     sl.LoadFromFile(qd + 'manifest.tsv');
     for ln in sl do
@@ -610,16 +700,27 @@ begin
       if FileExists(dst) then
       begin
         Inc(Failed);   // đã có tệp mới cùng tên – giữ nguyên tệp mới, tệp cũ vẫn trong cách ly
+        left.Add(ln);
         Continue;
       end;
       ForceDirectories(ExtractFileDir(dst));
-      if SysUtils.RenameFile(qd + parts[0], dst) then
+      if SysUtils.RenameFile(qd + parts[0], dst) or MoveByCopy(qd + parts[0], dst) then
         Inc(Restored)
       else
+      begin
         Inc(Failed);
+        left.Add(ln);
+      end;
     end;
+    // còn tệp chưa trả được: bảng kê chỉ giữ các dòng đó để lần sau thử lại
+    if Failed > 0 then
+      try
+        left.SaveToFile(qd + 'manifest.tsv');
+      except
+      end;
   finally
     sl.Free;
+    left.Free;
   end;
   Result := Restored > 0;
   if Failed = 0 then
@@ -628,7 +729,7 @@ begin
   try
     Store.LoadRuns;
     k := Store.RunIndex(RunId);
-    if k >= 0 then
+    if (k >= 0) and (Failed = 0) then   // còn tệp chưa trả được → vẫn cho bấm Hoàn tác lần nữa
     begin
       Store.Runs[k].Undone := True;
       Store.SaveRuns;
@@ -643,6 +744,7 @@ var
   qd: string;
   k: Integer;
 begin
+  GQBytes := -1;
   Result := 0;
   if (RunId = '') or (Pos('..', RunId) > 0) or (Pos(PathDelim, RunId) > 0) then
     Exit;
@@ -681,6 +783,7 @@ var
   d: TDateTime;
   days: Integer;
 begin
+  GQBytes := -1;
   Result := 0;
   days := Store.Settings.QuarantineDays;
   if FindFirst(QuarantineRoot + '*', faDirectory, sr) = 0 then
@@ -695,12 +798,18 @@ begin
   end;
 end;
 
+{ dung lượng đang cách ly – nhớ kết quả (đi hết kho cách ly rất chậm khi có node_modules); dọn / hoàn tác / xả thì tính lại }
 function QuarantineBytes: Int64;
 begin
-  if DirectoryExists(QuarantineRoot) then
-    Result := DirBytes(QuarantineRoot)
-  else
-    Result := 0;
+  if (GQBytes < 0) or (SecondsBetween(Now, GQAt) > 120) then
+  begin
+    if DirectoryExists(QuarantineRoot) then
+      GQBytes := DirBytes(QuarantineRoot)
+    else
+      GQBytes := 0;
+    GQAt := Now;
+  end;
+  Result := GQBytes;
 end;
 
 end.

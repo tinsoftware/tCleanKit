@@ -1,7 +1,7 @@
 // TỰ SINH – node scripts/sync-data.mjs từ ../data/rules.json + ../data/sysapps.json (dùng chung với bản máy tính). Đừng sửa tay.
 export const DATA = {
- "rulesVersion": 2,
- "rulesDate": "2026-12-16",
+ "rulesVersion": 3,
+ "rulesDate": "2026-12-25",
  "groups": [
   {
    "id": "system",
@@ -137,7 +137,8 @@ export const DATA = {
    "paths": [
     "%PROGRAMDATA%\\Microsoft\\Windows\\WER\\ReportArchive",
     "%PROGRAMDATA%\\Microsoft\\Windows\\WER\\ReportQueue",
-    "%LOCALAPPDATA%\\Microsoft\\Windows\\WER"
+    "%LOCALAPPDATA%\\Microsoft\\Windows\\WER",
+    "%PROGRAMDATA%\\Microsoft\\Windows\\WER\\Temp"
    ],
    "risk": 0
   },
@@ -338,6 +339,45 @@ export const DATA = {
    "risk": 0
   },
   {
+   "slug": "lin-shader",
+   "id": "lin.shader",
+   "group": "system",
+   "os": [
+    "linux"
+   ],
+   "vi": "Bộ nhớ đệm shader đồ hoạ (Mesa, NVIDIA)",
+   "en": "Graphics shader cache (Mesa, NVIDIA)",
+   "dvi": "Shader do driver Mesa / NVIDIA biên dịch cho game, trình duyệt. Tự tạo lại; lần mở đầu có thể giật nhẹ.",
+   "den": "Shaders compiled by Mesa / NVIDIA drivers for games and browsers. Rebuilt automatically; first launch may stutter.",
+   "how_vi": "rm -rf ~/.cache/mesa_shader_cache ~/.cache/nvidia/GLCache",
+   "how_en": "rm -rf ~/.cache/mesa_shader_cache ~/.cache/nvidia/GLCache",
+   "paths": [
+    "~/.cache/mesa_shader_cache",
+    "~/.cache/mesa_shader_cache_db",
+    "~/.cache/nvidia/GLCache"
+   ],
+   "risk": 0
+  },
+  {
+   "slug": "lin-flatpak",
+   "id": "lin.flatpak",
+   "group": "system",
+   "os": [
+    "linux"
+   ],
+   "vi": "Bộ nhớ đệm ứng dụng Flatpak",
+   "en": "Flatpak app caches",
+   "dvi": "Thư mục cache riêng của từng ứng dụng Flatpak (~/.var/app/*/cache). Ứng dụng tự tạo lại; nên đóng ứng dụng trước.",
+   "den": "Each Flatpak app's own cache folder (~/.var/app/*/cache). Apps rebuild it; close apps first.",
+   "how_vi": "Đóng ứng dụng → xoá ~/.var/app/<ứng dụng>/cache. Gỡ runtime không dùng: flatpak uninstall --unused.",
+   "how_en": "Close the app → delete ~/.var/app/<app>/cache. Remove unused runtimes: flatpak uninstall --unused.",
+   "paths": [
+    "~/.var/app/*/cache"
+   ],
+   "minAge": 2,
+   "risk": 1
+  },
+  {
    "slug": "lin-trash",
    "id": "lin.trash",
    "group": "system",
@@ -519,6 +559,39 @@ export const DATA = {
    "risk": 0,
    "close": [
     "chrome.exe"
+   ]
+  },
+  {
+   "slug": "br-shader",
+   "id": "br.shader",
+   "group": "browser",
+   "os": [
+    "win"
+   ],
+   "vi": "Bộ nhớ đệm đồ hoạ của trình duyệt (shader)",
+   "en": "Browser graphics (shader) cache",
+   "dvi": "Shader GPU do Chrome, Edge, Brave, Cốc Cốc biên dịch sẵn (GrShaderCache, ShaderCache, GraphiteDawnCache). Tự tạo lại; không đụng dữ liệu duyệt web.",
+   "den": "GPU shaders precompiled by Chrome, Edge, Brave, Cốc Cốc (GrShaderCache, ShaderCache, GraphiteDawnCache). Rebuilt automatically; browsing data untouched.",
+   "how_vi": "Đóng trình duyệt → xoá nội dung các thư mục GrShaderCache, ShaderCache trong User Data.",
+   "how_en": "Close the browser → delete the contents of GrShaderCache, ShaderCache in User Data.",
+   "paths": [
+    "%LOCALAPPDATA%\\Google\\Chrome\\User Data\\GrShaderCache",
+    "%LOCALAPPDATA%\\Google\\Chrome\\User Data\\ShaderCache",
+    "%LOCALAPPDATA%\\Google\\Chrome\\User Data\\GraphiteDawnCache",
+    "%LOCALAPPDATA%\\Microsoft\\Edge\\User Data\\GrShaderCache",
+    "%LOCALAPPDATA%\\Microsoft\\Edge\\User Data\\ShaderCache",
+    "%LOCALAPPDATA%\\Microsoft\\Edge\\User Data\\GraphiteDawnCache",
+    "%LOCALAPPDATA%\\BraveSoftware\\Brave-Browser\\User Data\\GrShaderCache",
+    "%LOCALAPPDATA%\\BraveSoftware\\Brave-Browser\\User Data\\ShaderCache",
+    "%LOCALAPPDATA%\\CocCoc\\Browser\\User Data\\GrShaderCache",
+    "%LOCALAPPDATA%\\CocCoc\\Browser\\User Data\\ShaderCache"
+   ],
+   "risk": 0,
+   "close": [
+    "chrome.exe",
+    "msedge.exe",
+    "brave.exe",
+    "browser.exe"
    ]
   },
   {
@@ -894,6 +967,29 @@ export const DATA = {
    ]
   },
   {
+   "slug": "app-teams-new",
+   "id": "app.teams.new",
+   "group": "chat",
+   "os": [
+    "win"
+   ],
+   "vi": "Microsoft Teams (mới) – bộ nhớ đệm",
+   "en": "Microsoft Teams (new) – cache",
+   "dvi": "Bộ nhớ đệm trình duyệt nhúng của Teams mới (gói Store MSTeams). Không đụng tin nhắn, tệp, đăng nhập. Đường dẫn chưa thử trên mọi máy – báo lại nếu không thấy.",
+   "den": "Embedded browser cache of new Teams (MSTeams Store package). Messages, files and sign-in are untouched. Path not verified on every PC – let us know if it is missing.",
+   "how_vi": "Cài đặt Windows › Ứng dụng › Microsoft Teams › Tuỳ chọn nâng cao › Sửa (Repair) – hoặc thoát Teams rồi xoá các thư mục Cache trong gói MSTeams.",
+   "how_en": "Windows Settings › Apps › Microsoft Teams › Advanced options › Repair – or quit Teams and delete the Cache folders in the MSTeams package.",
+   "paths": [
+    "%LOCALAPPDATA%\\Packages\\MSTeams_8wekyb3d8bbwe\\LocalCache\\Microsoft\\MSTeams\\EBWebView\\*\\Cache",
+    "%LOCALAPPDATA%\\Packages\\MSTeams_8wekyb3d8bbwe\\LocalCache\\Microsoft\\MSTeams\\EBWebView\\*\\Code Cache",
+    "%LOCALAPPDATA%\\Packages\\MSTeams_8wekyb3d8bbwe\\LocalCache\\Microsoft\\MSTeams\\EBWebView\\*\\GPUCache"
+   ],
+   "risk": 0,
+   "close": [
+    "ms-teams.exe"
+   ]
+  },
+  {
    "slug": "app-spotify",
    "id": "app.spotify",
    "group": "media",
@@ -1073,6 +1169,28 @@ export const DATA = {
    ]
   },
   {
+   "slug": "app-outlook-temp",
+   "id": "app.outlook.temp",
+   "group": "apps",
+   "os": [
+    "win"
+   ],
+   "vi": "Outlook – thư mục tạm của tệp đính kèm",
+   "en": "Outlook – attachment temp folder",
+   "dvi": "Bản tạm của tệp đính kèm đã mở xem từ Outlook (Content.Outlook). Thư và tệp gốc trong hộp thư không bị đụng tới. Chỉ tệp cũ hơn 7 ngày.",
+   "den": "Temp copies of attachments opened from Outlook (Content.Outlook). Mail and original attachments stay in the mailbox. Only files older than 7 days.",
+   "how_vi": "Đóng Outlook → mở %localappdata%\\Microsoft\\Windows\\INetCache\\Content.Outlook → xoá tệp trong thư mục con.",
+   "how_en": "Close Outlook → open %localappdata%\\Microsoft\\Windows\\INetCache\\Content.Outlook → delete files in the subfolder.",
+   "paths": [
+    "%LOCALAPPDATA%\\Microsoft\\Windows\\INetCache\\Content.Outlook"
+   ],
+   "minAge": 7,
+   "risk": 1,
+   "close": [
+    "OUTLOOK.EXE"
+   ]
+  },
+  {
    "slug": "ai-ollama-orphan",
    "id": "ai.ollama.orphan",
    "group": "ai",
@@ -1115,6 +1233,7 @@ export const DATA = {
     "~/.cache/huggingface/hub"
    ],
    "mask": "*.incomplete;*.lock",
+   "minAge": 1,
    "risk": 0
   },
   {
@@ -1293,6 +1412,49 @@ export const DATA = {
     "~/Library/Caches/Yarn"
    ],
    "risk": 0
+  },
+  {
+   "slug": "dev-bun",
+   "id": "dev.bun",
+   "group": "dev",
+   "os": [
+    "win",
+    "linux",
+    "mac"
+   ],
+   "vi": "Bun – bộ nhớ đệm",
+   "en": "Bun – cache",
+   "dvi": "Gói Bun đã tải.",
+   "den": "Downloaded Bun packages.",
+   "how_vi": "bun pm cache rm",
+   "how_en": "bun pm cache rm",
+   "paths": [
+    "%USERPROFILE%\\.bun\\install\\cache",
+    "~/.bun/install/cache"
+   ],
+   "risk": 0
+  },
+  {
+   "slug": "dev-playwright",
+   "id": "dev.playwright",
+   "group": "dev",
+   "os": [
+    "win",
+    "linux",
+    "mac"
+   ],
+   "vi": "Trình duyệt kiểm thử Playwright",
+   "en": "Playwright test browsers",
+   "dvi": "Chromium / Firefox / WebKit do Playwright tải để chạy kiểm thử – vài trăm MB mỗi phiên bản. Cài lại bằng npx playwright install.",
+   "den": "Chromium / Firefox / WebKit downloaded by Playwright for tests – hundreds of MB per version. Reinstall with npx playwright install.",
+   "how_vi": "npx playwright uninstall --all",
+   "how_en": "npx playwright uninstall --all",
+   "paths": [
+    "%LOCALAPPDATA%\\ms-playwright",
+    "~/.cache/ms-playwright",
+    "~/Library/Caches/ms-playwright"
+   ],
+   "risk": 1
   },
   {
    "slug": "dev-pnpm",
@@ -1478,6 +1640,27 @@ export const DATA = {
    "risk": 0,
    "close": [
     "Xcode"
+   ]
+  },
+  {
+   "slug": "dev-coresim",
+   "id": "dev.coresim",
+   "group": "dev",
+   "os": [
+    "mac"
+   ],
+   "vi": "Bộ nhớ đệm Simulator (Xcode)",
+   "en": "Simulator caches (Xcode)",
+   "dvi": "Bộ nhớ đệm của CoreSimulator. Tự tạo lại; không xoá máy ảo / dữ liệu ứng dụng trong simulator.",
+   "den": "CoreSimulator caches. Rebuilt automatically; simulators and their app data are kept.",
+   "how_vi": "Thoát Simulator → xoá ~/Library/Developer/CoreSimulator/Caches; simulator không dùng: xcrun simctl delete unavailable.",
+   "how_en": "Quit Simulator → delete ~/Library/Developer/CoreSimulator/Caches; unused simulators: xcrun simctl delete unavailable.",
+   "paths": [
+    "~/Library/Developer/CoreSimulator/Caches"
+   ],
+   "risk": 0,
+   "close": [
+    "Simulator"
    ]
   },
   {

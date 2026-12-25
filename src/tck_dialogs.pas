@@ -35,7 +35,7 @@ function AskText(AOwner: TComponent; const Title, Prompt: string; var Value: str
 implementation
 
 uses
-  Math, StrUtils, LCLIntf, tck_brand, tck_i18n, tck_sys, tck_license, tck_proform;
+  Math, StrUtils, LCLIntf, tck_brand, tck_i18n, tck_sys, tck_license, tck_proform, tck_guideform;
 
 { độ rộng chữ theo phông của nhãn (nhãn chưa hiện thì AutoSize chưa tính được) }
 function TextW(const Txt: string; AFont: TFont): Integer;
@@ -159,6 +159,8 @@ type
     procedure UpdClick(Sender: TObject);
     procedure ProClick(Sender: TObject);
     procedure GuideClick(Sender: TObject);
+    procedure CliGuideClick(Sender: TObject);
+    procedure DonateClick(Sender: TObject);
     procedure LinkClick(Sender: TObject);
     procedure MailClick(Sender: TObject);
     procedure CloseClick(Sender: TObject);
@@ -171,8 +173,10 @@ var
   hd: TTckHeader;
   sb: TScrollBox;
   ft: TPanel;
-  x, y, w, tw: Integer;
+  x, y, w, tw, y0: Integer;
   btn: TTckButton;
+  box, bar: TShape;
+  lbl: TLabel;
 
   function L(const Cap: string; Bold: Boolean; Clr: TColor; H: Integer): TLabel;
   begin
@@ -220,6 +224,22 @@ var
   procedure Sep;
   begin
     R(' · ', False, ClrMuted, nil);
+  end;
+
+  { biểu tượng Lucide 16px đầu dòng, chữ bắt đầu sau đó }
+  procedure Ico(const Name: string; C: Char);
+  var
+    im: TImage;
+    pg: TPortableNetworkGraphic;
+  begin
+    im := TImage.Create(Self);
+    im.Parent := sb;
+    im.SetBounds(x, y + S(3), S(16), S(16));
+    im.Stretch := True;
+    pg := tck_ui.LoadIcon(Name, C, S(16));
+    if pg <> nil then
+      im.Picture.Assign(pg);
+    Inc(x, S(24));
   end;
 
   procedure Gap;
@@ -270,16 +290,52 @@ begin
   FProLbl.OnClick := @ProClick;
   L(_('Dọn rác hệ thống, trình duyệt, Zalo và ứng dụng, cache AI & lập trình, rác máy chủ – theo bộ quy tắc có giải thích.') + ' ' +
     _('Xem trước từng tệp, cách ly để hoàn tác, hướng dẫn tự dọn, lịch dọn tự động, phần mềm cũ.'), False, ClrText, S(20));
-  // tác giả: một dòng
-  x := S(24);
+  // khối tác giả + Ủng hộ (tGKIT mục 7 – Chuẩn tKit 12/2026): nền nhạt, vạch màu thương hiệu bên trái (TShape tạo trước để nằm dưới chữ)
+  Inc(y, S(4));
+  box := TShape.Create(Self);
+  box.Parent := sb;
+  box.Shape := stRoundRect;
+  box.Brush.Color := ClrSoft;
+  box.Pen.Color := ClrLine;
+  bar := TShape.Create(Self);
+  bar.Parent := sb;
+  bar.Brush.Color := ClrPrimary;
+  bar.Pen.Style := psClear;
+  y0 := y;
+  Inc(y, S(8));
+  x := S(40);
+  Ico('code-xml', 'B');
   R(_('Phát triển bởi ') + Developer, True, ClrInk, nil);
   Sep;
   R(StringReplace(DeveloperUrl, 'https://', '', []), False, ClrPrimary, @LinkClick);
   Sep;
   R(DeveloperEmail, False, ClrPrimary, @MailClick);
+  Inc(y, S(26));
+  // Ủng hộ: đúng một dòng – không số tài khoản trong app, không nút / hộp nhắc, không liên quan Pro
+  x := S(40);
+  Ico('heart', 'R');
+  R(_('Thấy app hữu ích?'), False, ClrText, nil);
+  R(_('Ủng hộ tinsoftware'), True, ClrPrimary, @DonateClick);
+  // phần trong ngoặc không vừa dòng (cỡ chữ lớn, tiếng Anh…) → xuống dòng, thẳng hàng chữ sau biểu tượng
+  lbl := R(_('(không bắt buộc – nhưng cà phê giúp code chạy nhanh hơn)'), False, ClrMuted, nil);
+  if lbl.Left + lbl.Width > S(24) + tw - S(8) then
+  begin
+    Inc(y, S(22));
+    lbl.SetBounds(S(40) + S(24), y, lbl.Width, lbl.Height);
+  end;
+  Inc(y, S(22) + S(8));
+  box.SetBounds(S(24), y0, tw, y - y0);
+  bar.SetBounds(S(24), y0 + S(6), S(3), y - y0 - S(12));
+  Inc(y, S(10));
+  // Hướng dẫn: tiêu đề riêng, mỗi link một dòng
+  L(_('Hướng dẫn'), True, ClrInk, S(20));
+  x := S(24);
+  Ico('book-open', 'D');
+  R(_('Hướng dẫn sử dụng (F1)'), False, ClrPrimary, @GuideClick);
   Inc(y, S(24));
   x := S(24);
-  R(_('Hướng dẫn sử dụng (F1)'), False, ClrPrimary, @GuideClick);
+  Ico('square-terminal', 'D');
+  R(_('Hướng dẫn dòng lệnh'), False, ClrPrimary, @CliGuideClick);
   Inc(y, S(24));
   Gap;
   L(_('Quyền riêng tư'), True, ClrInk, S(20));
@@ -317,6 +373,17 @@ procedure TAboutForm.GuideClick(Sender: TObject);
 begin
   if Assigned(FOnGuide) then
     FOnGuide(Self);
+end;
+
+procedure TAboutForm.CliGuideClick(Sender: TObject);
+begin
+  ShowGuide(gkCli);
+end;
+
+{ trang Liên hệ & Ủng hộ chung của tinsoftware – tài khoản soạn ở Quản trị › Giới thiệu, đổi không cần phát hành lại app }
+procedure TAboutForm.DonateClick(Sender: TObject);
+begin
+  OpenURL(IfThen(IsVi, 'https://tinsoftware.net/gioi-thieu#lien-he', 'https://tinsoftware.net/en/about#lien-he'));  {noi18n}
 end;
 
 procedure TAboutForm.LinkClick(Sender: TObject);

@@ -202,15 +202,24 @@ end;
 function IsExcluded(const P: string; Excludes: TStrings): Boolean;
 var
   i: Integer;
-  np: string;
+  np, e: string;
 begin
   Result := False;
   if (Excludes = nil) or (Excludes.Count = 0) then
     Exit;
   np := NormPath(P);
   for i := 0 to Excludes.Count - 1 do
-    if (Trim(Excludes[i]) <> '') and AnsiStartsStr(NormPath(Trim(Excludes[i])), np) then
+  begin
+    if Trim(Excludes[i]) = '' then
+      Continue;
+    if AnsiStartsStr(NormPath(Trim(Excludes[i])), np) then
       Exit(True);
+    // loại trừ ghi dạng ~/… hoặc %BIEN%\… → mở rộng như đường dẫn quy tắc
+    if (Pos('%', Excludes[i]) > 0) or (Pos('~', Excludes[i]) = 1) then
+      for e in ExpandRulePath(Trim(Excludes[i])) do
+        if AnsiStartsStr(NormPath(e), np) then
+          Exit(True);
+  end;
 end;
 
 { ---------- tiến trình, quyền ---------- }
@@ -295,9 +304,7 @@ function ProcessRunning(const Name: string): Boolean;
 var
   n: string;
 begin
-  if ProcCs = nil then
-    ProcCs := SyncObjs.TCriticalSection.Create;
-  ProcCs.Enter;
+  ProcCs.Enter;   // tạo ở initialization – luồng quét và giao diện cùng gọi
   try
     if (ProcCache = nil) or (SecondsBetween(Now, ProcCacheAt) > 3) then
       RefreshProcs;
@@ -479,7 +486,8 @@ begin
       // đường dẫn trỏ thẳng vào một tệp (VD MEMORY.DMP)
       if (FindFirst(b, faAnyFile, sr) = 0) then
       begin
-        if MatchMasks(sr.Name, rl.Masks) and not IsExcluded(b, Opt.Excludes) then
+        if MatchMasks(sr.Name, rl.Masks) and not IsExcluded(b, Opt.Excludes) and
+          ((rl.MinAge <= 0) or (FileDateToDateTime(sr.Time) < Now - rl.MinAge)) then
           R.AddFile(b, sr.Size);
         SysUtils.FindClose(sr);
       end;
@@ -545,7 +553,8 @@ begin
   end;
 end;
 
-procedure CollectDigests(const Dir: string; Digests: TStringList; var N: Integer);
+{ đọc digest từ mọi manifest Ollama; N = số manifest đọc được, Bad = số tệp không đọc / không phân tích được }
+procedure CollectDigests(const Dir: string; Digests: TStringList; var N, Bad: Integer; Depth: Integer = 0);
 var
   sr: TSearchRec;
   p, txt: string;
@@ -555,14 +564,14 @@ var
   i: Integer;
   ss: TStringStream;
 begin
-  if FindFirst(IncludeTrailingPathDelimiter(Dir) + '*', faAnyFile, sr) <> 0 then
+  if (Depth > 8) or (FindFirst(IncludeTrailingPathDelimiter(Dir) + '*', faAnyFile, sr) <> 0) then
     Exit;
   repeat
-    if (sr.Name = '.') or (sr.Name = '..') then
+    if (sr.Name = '.') or (sr.Name = '..') or (sr.Attr and faSymLink <> 0) then
       Continue;
     p := IncludeTrailingPathDelimiter(Dir) + sr.Name;
     if sr.Attr and faDirectory <> 0 then
-      CollectDigests(p, Digests, N)
+      CollectDigests(p, Digests, N, Bad, Depth + 1)
     else if sr.Size < 1024 * 1024 then
     begin
       ss := TStringStream.Create('');
@@ -572,7 +581,9 @@ begin
           txt := ss.DataString;
           j := GetJSON(txt);
           try
-            if j is TJSONObject then
+            if not (j is TJSONObject) then
+              Inc(Bad)
+            else
             begin
               o := TJSONObject(j);
               Inc(N);
@@ -590,7 +601,7 @@ begin
             j.Free;
           end;
         except
-          // tệp không phải JSON – bỏ qua
+          Inc(Bad);   // manifest hỏng / đang ghi dở – không dám coi blob nào là mồ côi
         end;
       finally
         ss.Free;
@@ -605,8 +616,11 @@ var
   b, blobs, nm, dg: string;
   dig: TStringList;
   sr: TSearchRec;
-  nman: Integer;
+  nman, nbad: Integer;
+  cut: TDateTime;
 begin
+  // tệp mới hơn 1 ngày có thể đang được ollama pull ghi (lớp đã tải xong nhưng manifest chưa ghi) – không đụng
+  cut := Now - 1;
   R.Bases := RulePaths(Rules[R.RuleIdx]);
   dig := TStringList.Create;
   try
@@ -620,16 +634,19 @@ begin
       R.Available := True;
       dig.Clear;
       nman := 0;
-      CollectDigests(IncludeTrailingPathDelimiter(b) + 'manifests', dig, nman);
+      nbad := 0;
+      CollectDigests(IncludeTrailingPathDelimiter(b) + 'manifests', dig, nman, nbad);
       if FindFirst(IncludeTrailingPathDelimiter(blobs) + '*', faAnyFile, sr) = 0 then
       begin
         repeat
           if sr.Attr and (faDirectory or faSymLink) <> 0 then
             Continue;
           nm := sr.Name;
+          if FileDateToDateTime(sr.Time) > cut then
+            Continue;
           if Pos('-partial', nm) > 0 then
             R.AddFile(IncludeTrailingPathDelimiter(blobs) + nm, sr.Size)
-          else if (nman > 0) and AnsiStartsStr('sha256-', nm) then
+          else if (nman > 0) and (nbad = 0) and AnsiStartsStr('sha256-', nm) then
           begin
             // tên blob: sha256-<hex>; manifest ghi digest dạng sha256:<hex>
             dg := 'sha256:' + Copy(nm, 8, MaxInt);
@@ -639,8 +656,8 @@ begin
         until FindNext(sr) <> 0;
         SysUtils.FindClose(sr);
       end;
-      if nman = 0 then
-        R.Note := _('Không đọc được manifest nào – chỉ dọn tệp tải dở để an toàn.');
+      if (nman = 0) or (nbad > 0) then
+        R.Note := _('Không đọc được đủ manifest – chỉ dọn tệp tải dở (cũ hơn 1 ngày) để an toàn.');
     end;
   finally
     dig.Free;
@@ -821,6 +838,58 @@ begin
     Result.Selected := Result.Selected and (rl.Kind = rkCommand);
 end;
 
+{ hai quy tắc trùng chỗ (VD %ALLUSERS% của gói máy chủ gồm cả tài khoản đang dùng, mac.caches chứa cache trình duyệt):
+  tệp chỉ thuộc quy tắc đứng trước (quy tắc riêng, có danh sách ứng dụng phải đóng) – không đếm hai lần, không dọn lách
+  qua kiểm tra "ứng dụng đang mở" }
+procedure DedupResults(const Res: TRuleResults);
+var
+  seen: TStringList;
+  r: TRuleResult;
+  i, n: Integer;
+  nf: TStringList;
+  ns: array of Int64;
+begin
+  seen := TStringList.Create;
+  try
+    seen.Sorted := True;
+    seen.Duplicates := dupIgnore;
+    {$IFDEF UNIX}{$IFNDEF DARWIN}seen.CaseSensitive := True;{$ENDIF}{$ENDIF}
+    for r in Res do
+    begin
+      if (r = nil) or (r.Files.Count = 0) then
+        Continue;
+      n := 0;
+      for i := 0 to r.Files.Count - 1 do
+        if seen.IndexOf(r.Files[i]) >= 0 then
+          Inc(n);
+      if (n > 0) and (r.Count = r.Files.Count) then   // danh sách đầy đủ (không bị cắt bớt) mới tính lại được
+      begin
+        nf := TStringList.Create;
+        ns := nil;
+        SetLength(ns, r.Files.Count);
+        r.Bytes := 0;
+        r.Count := 0;
+        for i := 0 to r.Files.Count - 1 do
+          if seen.IndexOf(r.Files[i]) < 0 then
+          begin
+            nf.Add(r.Files[i]);
+            ns[nf.Count - 1] := r.Sizes[i];
+            Inc(r.Bytes, r.Sizes[i]);
+            Inc(r.Count);
+          end;
+        r.Files.Assign(nf);
+        nf.Free;
+        SetLength(ns, Max(64, r.Files.Count + 1));
+        r.Sizes := ns;
+      end;
+      for i := 0 to r.Files.Count - 1 do
+        seen.Add(r.Files[i]);
+    end;
+  finally
+    seen.Free;
+  end;
+end;
+
 procedure TScanJob.Run(const Idx: array of Integer; const Opt: TScanOptions);
 var
   i: Integer;
@@ -840,6 +909,7 @@ begin
     Inc(FDone);
     FCs.Leave;
   end;
+  DedupResults(Results);
 end;
 
 { ---------- TScanThread ---------- }
@@ -877,6 +947,9 @@ begin
   end;
   Done := True;
 end;
+
+initialization
+  ProcCs := SyncObjs.TCriticalSection.Create;
 
 finalization
   ProcCache.Free;

@@ -35,6 +35,15 @@ type
     procedure Execute; override;
   end;
 
+  { TRulesTask – tự tải bộ quy tắc mới ở nền (Cài đặt › Tự tải bộ quy tắc mới); chỉ tải tệp, kiểm tra & áp dụng ở luồng giao diện }
+  TRulesTask = class(TThread)
+  public
+    FileName: string;
+    Ok: Boolean;
+  protected
+    procedure Execute; override;
+  end;
+
   { TBgTask – chạy một thủ tục của cửa sổ ở luồng nền (thủ tục chỉ ghi vào trường riêng, không đụng điều khiển) }
   TBgProc = procedure of object;
   TBgTask = class(TThread)
@@ -234,6 +243,7 @@ type
     FProgDone, FProgTotal: Int64;
     // cập nhật
     FUpd: TUpdTask;
+    FRulesTh: TRulesTask;
     FUpdInfo: TUpdateInfo;
     FUpdZip, FApplyZip: string;
     FUpdReady, FRelaunch, FQuit: Boolean;
@@ -473,6 +483,8 @@ type
     procedure SchedApplyClick(Sender: TObject);
     procedure SchedRemoveClick(Sender: TObject);
     procedure RulesUpdateClick(Sender: TObject);
+    function InstallRulesFile(const FN: string; out Err: string): Boolean;
+    procedure RulesAutoTick;
     procedure CopyMcpClick(Sender: TObject);
     procedure McpCliClick(Sender: TObject);
     procedure McpCliRefresh;
@@ -578,6 +590,13 @@ const
   BG_ENDTASK = 26;
 
 { ---------- TUpdTask ---------- }
+
+procedure TRulesTask.Execute;
+var
+  o: string;
+begin
+  Ok := RunCapture(CurlExe, ['-fsSL', '--max-time', '30', '-o', FileName, RulesUrl], o, 60000) = 0;
+end;
 
 constructor TUpdTask.Create(ADownload, AManual: Boolean; const AInfo: TUpdateInfo);
 begin
@@ -7035,32 +7054,96 @@ var
   o, fn, err: string;
   sl: TStringList;
 begin
-  fn := DataDir + 'rules.json.new';
-  if RunCapture(CurlExe, ['-fsSL', '--max-time', '30', '-o', fn, RulesUrl], o, 60000) <> 0 then
+  // đang quét / dọn / chạy việc nền: luồng nền đang đọc Rules và FResults – không thay giữa chừng
+  if (FScanTh <> nil) or (FCleanTh <> nil) or (FBg <> nil) then
   begin
-    LblRules.Caption := _('Không tải được bộ quy tắc mới.');
+    LblRules.Caption := _('Đang quét / dọn – đợi xong rồi tải bộ quy tắc mới.');
     Exit;
   end;
+  fn := DataDir + 'rules.json.new';
+  Screen.Cursor := crHourGlass;
+  try
+    if RunCapture(CurlExe, ['-fsSL', '--max-time', '30', '-o', fn, RulesUrl], o, 60000) <> 0 then
+    begin
+      LblRules.Caption := _('Không tải được bộ quy tắc mới.');
+      Exit;
+    end;
+  finally
+    Screen.Cursor := crDefault;
+  end;
+  if not InstallRulesFile(fn, err) then
+  begin
+    LblRules.Caption := _('Bộ quy tắc tải về không hợp lệ:') + ' ' + err;
+    Exit;
+  end;
+  LoadRules;
+  LblRules.Caption := Format(_('Bộ quy tắc v%d (%s) – %d quy tắc'), [RulesVersion, RulesDate, Length(Rules) - 1]);
+  FreeResults(FResults);
+  FScanned := False;
+  RefreshRules;
+end;
+
+{ kiểm tra bộ quy tắc tải về (không thay bộ đang dùng), hợp lệ thì đặt vào DataDir/rules.json – LoadRules dùng khi mới hơn bản nhúng }
+function TMainForm.InstallRulesFile(const FN: string; out Err: string): Boolean;
+var
+  sl: TStringList;
+begin
+  Result := False;
   sl := TStringList.Create;
   try
-    sl.LoadFromFile(fn);
-    if not LoadRulesJson(sl.Text, err) then
+    try
+      sl.LoadFromFile(FN);
+    except
+      on E: Exception do
+      begin
+        Err := E.Message;
+        DeleteFile(FN);
+        Exit;
+      end;
+    end;
+    if not LoadRulesJson(sl.Text, Err, False) then
     begin
-      LblRules.Caption := _('Bộ quy tắc tải về không hợp lệ:') + ' ' + err;
-      DeleteFile(fn);
-      LoadRules;
+      DeleteFile(FN);
       Exit;
     end;
   finally
     sl.Free;
   end;
   DeleteFile(DataDir + 'rules.json');
-  RenameFile(fn, DataDir + 'rules.json');
-  LoadRules;
-  LblRules.Caption := Format(_('Bộ quy tắc v%d (%s) – %d quy tắc'), [RulesVersion, RulesDate, Length(Rules) - 1]);
-  FreeResults(FResults);
-  FScanned := False;
-  RefreshRules;
+  Result := RenameFile(FN, DataDir + 'rules.json');
+end;
+
+{ Tự tải bộ quy tắc mới (mỗi 7 ngày, ở nền): áp dụng ngay khi chưa quét & không có việc nền; đang có kết quả quét thì để lần mở sau }
+procedure TMainForm.RulesAutoTick;
+var
+  err: string;
+begin
+  if FRulesTh = nil then
+  begin
+    if (FTick = 40) and Store.Settings.RulesAutoUpdate and not FDemo and (EnvUtf8('TCK_DATA') = '') and
+      (Now - Store.Settings.LastRulesCheck >= 7) then
+    begin
+      FRulesTh := TRulesTask.Create(True);
+      FRulesTh.FileName := DataDir + 'rules.json.auto';
+      FRulesTh.Start;
+    end;
+    Exit;
+  end;
+  if not FRulesTh.Finished then
+    Exit;
+  if FRulesTh.Ok then
+  begin
+    Store.Lock;
+    Store.Settings.LastRulesCheck := Now;
+    Store.Unlock;
+    Store.Save;
+    if InstallRulesFile(FRulesTh.FileName, err) and not FScanned and (FScanTh = nil) and (FCleanTh = nil) and (FBg = nil) then
+    begin
+      LoadRules;
+      RefreshRules;
+    end;
+  end;
+  FreeAndNil(FRulesTh);
 end;
 
 procedure TMainForm.CopyMcpClick(Sender: TObject);
@@ -7797,6 +7880,7 @@ begin
   if (FTick = 16) and AutoUpdDue then
     StartUpdCheck(False);
   UpdTick;
+  RulesAutoTick;
 end;
 
 { F1: mở Hướng dẫn đúng mục của thẻ đang xem (số mục giống nhau ở bản Việt / Anh) }
@@ -7887,6 +7971,11 @@ begin
   begin
     FUpd.WaitFor;
     FreeAndNil(FUpd);
+  end;
+  if FRulesTh <> nil then
+  begin
+    FRulesTh.WaitFor;
+    FreeAndNil(FRulesTh);
   end;
   FreeResults(FResults);
   FreeAndNil(FProgLock);
