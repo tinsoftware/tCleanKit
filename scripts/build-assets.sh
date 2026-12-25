@@ -11,8 +11,9 @@ TMP=$(mktemp -d)
 python3 scripts/gen_assets.py "$TMP/lucide/package/icons"
 python3 -c "import json;json.load(open('data/rules.json'));json.load(open('data/sysapps.json'));json.load(open('data/devjunk.json'))"   # bộ quy tắc, danh mục ứng dụng cài sẵn phải là JSON hợp lệ
 rm -f assets/tck_assets.res assets/tck_data.res
-# lazres nhận tham số "file=TÊN"; chạy theo lô để tránh dòng lệnh quá dài
-xargs -a assets/gen/reslist.txt lazres assets/tck_assets.res >/dev/null
+# lazres nhận tham số "file=TÊN" và GHI ĐÈ tệp .res mỗi lần gọi → phải gọi đúng MỘT lần: nâng bộ đệm xargs (mặc định 128 KB –
+# đường dẫn dài sẽ bị chia lô, chỉ còn lô cuối) và dừng nếu vẫn bị chia
+xargs -s 2000000 -x -a assets/gen/reslist.txt lazres assets/tck_assets.res >/dev/null
 lazres assets/tck_data.res data/rules.json=RULES_JSON data/sysapps.json=SYSAPPS_JSON data/devjunk.json=DEVJUNK_JSON >/dev/null
 rm -rf "$TMP"
 ls -la assets/tck_assets.res assets/tck_data.res
