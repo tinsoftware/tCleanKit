@@ -52,7 +52,7 @@ function ProjArtCount(const P: TProjects): Integer;
 implementation
 
 uses
-  StrUtils, fpjson, jsonparser, tck_sys, tck_i18n, tck_assets, tck_rules, tck_relocate;
+  StrUtils, fpjson, jsonparser, tck_sys, tck_i18n, tck_assets, tck_rules, tck_relocate, tck_model;
 
 var
   GRules: TDevRules;
@@ -466,8 +466,9 @@ function ProjToResult(const P: TProjects; const Sel: array of Boolean): TRuleRes
     if FindFirst(IncludeTrailingPathDelimiter(D) + '*', faAnyFile or faDirectory or faSymLink{%H-}, sr) = 0 then
     begin
       repeat
-        if (sr.Name = '.') or (sr.Name = '..') or IsLinkEntry(sr.Attr) then
-          Continue;   // không đi theo liên kết
+        if (sr.Name = '.') or (sr.Name = '..') or IsLinkEntry(sr.Attr) or
+          IsExcluded(IncludeTrailingPathDelimiter(D) + sr.Name, Store.Settings.Excludes) then
+          Continue;   // không đi theo liên kết, tôn trọng danh sách loại trừ
         if (sr.Attr and faDirectory) <> 0 then
           Walk(IncludeTrailingPathDelimiter(D) + sr.Name, Depth + 1)
         else

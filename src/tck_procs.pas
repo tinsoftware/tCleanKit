@@ -954,7 +954,9 @@ begin
   begin
     k := A[i].Key;
     t := '';
-    if KeyIn(k, ['chrome', 'google chrome', 'msedge', 'microsoft edge', 'brave', 'opera', 'vivaldi', 'coccoc', 'browser']) then   {noi18n}
+    if KeyIn(k, ['msedge', 'microsoft edge']) then   {noi18n}
+      t := _('Edge vẫn chạy nền khi đã đóng: tắt Tăng tốc khởi động và "Tiếp tục chạy tiện ích nền" ở Cài đặt › Hệ thống và hiệu suất; bật Thẻ ngủ / Chế độ hiệu quả.')
+    else if KeyIn(k, ['chrome', 'google chrome', 'brave', 'opera', 'vivaldi', 'coccoc', 'browser']) then   {noi18n}
       t := _('Trình duyệt: mỗi thẻ / tiện ích là một tiến trình. Bật Tiết kiệm bộ nhớ (Cài đặt › Hiệu suất), đóng bớt thẻ, gỡ tiện ích không dùng.')
     else if KeyIn(k, ['firefox', 'firefox-esr']) then   {noi18n}
       t := _('Firefox: đóng bớt thẻ, gỡ tiện ích không dùng; about:processes cho biết thẻ nào tốn nhiều.')

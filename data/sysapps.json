@@ -1,6 +1,6 @@
 {
- "version": 1,
- "date": "2026-12-15",
+ "version": 2,
+ "date": "2026-12-25",
  "note": "Danh mục ứng dụng Windows cài sẵn (Appx) – mục đầu tiên có mẫu khớp tên gói (chữ thường, * ) thắng. level: remove · consider · keep. Dùng chung: app (tck_sysapps, nhúng SYSAPPS_JSON) và bản web (web/src/data.js – node web/scripts/sync-data.mjs).",
  "apps": [
   {
@@ -110,8 +110,8 @@
    "vi": "Microsoft Edge",
    "en": "Microsoft Edge",
    "level": "keep",
-   "why_vi": "Thành phần của Windows – gỡ có thể làm hỏng tính năng khác.",
-   "why_en": "Part of Windows – removing it can break other features."
+   "why_vi": "Trình duyệt mặc định và là thành phần của Windows – Microsoft chỉ cho gỡ ở khu vực châu Âu (EEA). Không dùng thì đặt trình duyệt khác làm mặc định, tắt Tăng tốc khởi động & chạy nền, dọn bộ nhớ đệm; không dùng script gỡ ép (hỏng WebView2, cập nhật).",
+   "why_en": "Default browser and part of Windows – Microsoft only allows removal in the EEA. If unused, set another default browser, turn off Startup boost & background running, clear its cache; avoid forced-removal scripts (they break WebView2 and updates)."
   },
   {
    "id": "windows-app-runtime",
@@ -674,8 +674,19 @@
    "vi": "Copilot",
    "en": "Copilot",
    "level": "consider",
-   "why_vi": "Trợ lý AI của Microsoft – không dùng thì gỡ được; phím Copilot trên bàn phím sẽ không mở gì.",
-   "why_en": "Microsoft's AI assistant – removable if you don't use it; the Copilot key on the keyboard will open nothing."
+   "why_vi": "Trợ lý AI của Microsoft – không dùng thì gỡ được (cài lại từ Store). Phím Copilot sẽ không mở gì – đổi chức năng phím ở Cài đặt › Cá nhân hoá › Nhập liệu văn bản. Copilot trong Edge tắt riêng trong cài đặt Edge.",
+   "why_en": "Microsoft's AI assistant – removable if unused (reinstall from the Store). The Copilot key will open nothing – remap it in Settings › Personalization › Text input. Copilot in Edge is turned off separately in Edge settings."
+  },
+  {
+   "id": "m365-copilot",
+   "match": [
+    "microsoft.microsoftofficehub"
+   ],
+   "vi": "Microsoft 365 Copilot (ứng dụng Office)",
+   "en": "Microsoft 365 Copilot (Office app)",
+   "level": "consider",
+   "why_vi": "Ứng dụng trung tâm Office / Microsoft 365 Copilot cài sẵn – chỉ là lối vào web, gỡ không ảnh hưởng Word / Excel đã cài. Cần thì cài lại từ Store.",
+   "why_en": "Preinstalled Office hub / Microsoft 365 Copilot app – just a web launcher; removing it does not affect installed Word / Excel. Reinstall from the Store if needed."
   },
   {
    "id": "outlook-new",

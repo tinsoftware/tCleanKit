@@ -857,8 +857,8 @@ var
       repeat
         if (sr.Name = '.') or (sr.Name = '..') then
           Continue;
-        if IsLinkEntry(sr.Attr) then
-          Continue   // không đi theo liên kết
+        if IsLinkEntry(sr.Attr) or IsExcluded(IncludeTrailingPathDelimiter(D) + sr.Name, Store.Settings.Excludes) then
+          Continue   // không đi theo liên kết, tôn trọng danh sách loại trừ
         else if (sr.Attr and faDirectory) <> 0 then
           Walk(IncludeTrailingPathDelimiter(D) + sr.Name, Depth + 1)
         else
@@ -882,7 +882,8 @@ begin
           Walk(L[i].Path, 0);
         end;
       lkFile:
-        Result.AddFile(L[i].Path, L[i].Bytes);
+        if not IsExcluded(L[i].Path, Store.Settings.Excludes) then
+          Result.AddFile(L[i].Path, L[i].Bytes);
     end;
   end;
   Result.Available := Result.Count > 0;

@@ -1084,11 +1084,10 @@ begin
   with TStringList.Create do
     try
       LoadFromFile(fn);
-      if not LoadRulesJson(Text, err) then
+      if not LoadRulesJson(Text, err, False) then
       begin
         WriteLn(_('Bộ quy tắc tải về không hợp lệ:') + ' ' + err);
         DeleteFile(fn);
-        LoadRules;
         Exit(1);
       end;
     finally
@@ -1209,7 +1208,10 @@ begin
   else if HasOpt('--rules') then
     Result := CmdRules
   else if HasOpt('--history') then
-    Result := CmdHistory
+  begin
+    RecoverInterruptedRuns;
+    Result := CmdHistory;
+  end
   else if HasOpt('--report') then
     Result := CmdReport
   else if HasOpt('--undo') then

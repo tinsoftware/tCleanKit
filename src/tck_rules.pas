@@ -55,7 +55,8 @@ var
 { nạp bộ quy tắc (gọi một lần lúc khởi động; gọi lại sau khi tải bản mới) }
 procedure LoadRules;
 { nạp từ chuỗi JSON – False nếu sai định dạng }
-function LoadRulesJson(const Json: string; out Err: string): Boolean;
+{ Apply = False: chỉ kiểm tra hợp lệ (bộ tải về), không thay bộ quy tắc đang dùng }
+function LoadRulesJson(const Json: string; out Err: string; Apply: Boolean = True): Boolean;
 { quy tắc chạy được trên hệ điều hành này }
 function RuleForThisOs(const R: TRule): Boolean;
 function RuleIndex(const Id: string): Integer;
@@ -91,7 +92,7 @@ function WildMatch(const S, P: string): Boolean;
 implementation
 
 uses
-  StrUtils, fpjson, jsonparser, tck_sys, tck_i18n, tck_assets;
+  StrUtils, Math, fpjson, jsonparser, tck_sys, tck_i18n, tck_assets;
 
 const
   KIND_IDS: array[TRuleKind] of string = ('files', 'recyclebin', 'command', 'docker', 'report', 'ollama-orphans',
@@ -124,7 +125,65 @@ begin
     Result[i] := TJSONArray(D).Items[i].AsString;
 end;
 
-function LoadRulesJson(const Json: string; out Err: string): Boolean;
+{ chặn bộ quy tắc hỏng / độc hại: đường dẫn trỏ vào (hoặc là thư mục cha của) gốc ổ, thư mục người dùng, Tài liệu, Màn hình nền,
+  Tải về, Ảnh, Video, Nhạc, OneDrive, Windows, Program Files… mà không có mẫu tên tệp giới hạn (mẫu * / *.* coi như không có);
+  có ".." hoặc ký tự đại diện ở 2 cấp đầu → từ chối cả bộ (dữ liệu người dùng không bao giờ là "rác") }
+function UnsafeRulePath(const P, Mask: string): Boolean;
+const
+  BAD: array[0..27] of string = ('~', '%userprofile%', '%homepath%', '%homedrive%', '%systemdrive%', '%windir%', '%systemroot%',
+    '%programfiles%', '%programfiles(x86)%', '%programw6432%', '%programdata%', '%appdata%', '%localappdata%', '%public%', '%allusers%',
+    '%onedrive%', '%onedrivecommercial%', '%onedriveconsumer%', '%userprofile%\documents', '%userprofile%\desktop',
+    '%userprofile%\pictures', '%userprofile%\videos', '%userprofile%\music', '%userprofile%\downloads', '%userprofile%\onedrive',
+    '~\documents', '~\desktop', '~\downloads');   {noi18n}
+  BAD2: array[0..15] of string = ('~\pictures', '~\videos', '~\music', '~\library', '~\onedrive', '\home', '\users', '\etc',
+    '\usr', '\var', '\opt', '\applications', '\system', '\library', 'c:\users', 'c:\windows');   {noi18n}
+var
+  q, b, m: string;
+  segs: TStringArray;
+  k: Integer;
+begin
+  q := LowerCase(Trim(P));
+  q := StringReplace(q, '/', '\', [rfReplaceAll]);
+  while Pos('\\', q) > 0 do
+    q := StringReplace(q, '\\', '\', [rfReplaceAll]);
+  while (Length(q) > 1) and (q[Length(q)] = '\') do
+    Delete(q, Length(q), 1);
+  if (q = '') or (q = '\') or (Pos('..', q) > 0) then
+    Exit(True);
+  // gốc ổ: C: · C:\
+  if (Length(q) = 2) and (q[1] in ['a'..'z']) and (q[2] = ':') then
+    Exit(True);
+  // ký tự đại diện ở 2 cấp đầu (C:\* · %USERPROFILE%\* · ~/*)
+  segs := q.Split(['\']);
+  for k := 0 to Min(1, High(segs)) do
+    if (Pos('*', segs[k]) > 0) or (Pos('?', segs[k]) > 0) then
+      Exit(True);
+  m := Trim(Mask);
+  if (m = '*') or (m = '*.*') then
+    m := '';
+  if m <> '' then
+    Exit(False);   // có mẫu tên tệp giới hạn (VD *.crdownload) – chỉ khớp loại tệp đó
+  // trùng hoặc là thư mục cha của chỗ cần bảo vệ
+  for b in BAD do
+    if (q = b) or AnsiStartsStr(q + '\', b + '\') then
+      Exit(True);
+  for b in BAD2 do
+    if (q = b) or AnsiStartsStr(q + '\', b + '\') then
+      Exit(True);
+  Result := False;
+end;
+
+function SameCmdAsCurrent(const Id, Cmd: string): Boolean;
+var
+  k: Integer;
+begin
+  for k := 0 to High(Rules) do
+    if Rules[k].Id = Id then
+      Exit(Rules[k].Cmd = Cmd);
+  Result := False;
+end;
+
+function LoadRulesJson(const Json: string; out Err: string; Apply: Boolean): Boolean;
 var
   j: TJSONData;
   o, ro: TJSONObject;
@@ -179,6 +238,12 @@ begin
       r.HowEn := ro.Get('how_en', r.HowVi);
       r.Paths := StrArr(ro.Find('paths'));
       r.Masks := ro.Get('mask', '');
+      for os in r.Paths do
+        if UnsafeRulePath(os, r.Masks) then
+        begin
+          Err := Format('unsafe path in rule %s: %s', [r.Id, os]);   {noi18n}
+          Exit;
+        end;
       r.Recurse := ro.Get('recurse', True);
       r.MinAge := ro.Get('minAge', 0);
       r.Risk := ro.Get('risk', 0);
@@ -187,6 +252,12 @@ begin
       r.Pro := ro.Get('pro', False);
       r.Close := StrArr(ro.Find('close'));
       r.Cmd := ro.Get('cmd', '');
+      // bộ tải về (Apply = False) không được thêm / đổi lệnh chạy: lệnh phải trùng đúng quy tắc cùng mã trong bộ đang dùng
+      if (not Apply) and (r.Cmd <> '') and not SameCmdAsCurrent(r.Id, r.Cmd) then
+      begin
+        Err := Format('command not allowed in downloaded rule %s', [r.Id]);   {noi18n}
+        Exit;
+      end;
       r.Needs := ro.Get('needs', '');
       kn := ro.Get('kind', 'files');
       r.Kind := rkFiles;
@@ -222,6 +293,8 @@ begin
     r.Kind := rkFiles;
     r.KillBase := True;
     nr[High(nr)] := r;
+    if not Apply then
+      Exit(True);
     Rules := nr;
     Groups := nil;
     if o.Find('groups') is TJSONArray then

@@ -572,18 +572,27 @@ end;
 
 { ---------- áp dụng ---------- }
 
+const
+  OLD_LIST = 'tCleanKit-update-old.txt';   {noi18n}
+
 procedure RemoveTree(const Dir: string);
 var
   sr: TSearchRec;
   p: string;
 begin
   p := IncludeTrailingPathDelimiter(Dir);
-  if FindFirst(p + '*', faAnyFile, sr) = 0 then
+  if FindFirst(p + '*', faAnyFile or faSymLink{%H-}, sr) = 0 then
   try
     repeat
       if (sr.Name = '.') or (sr.Name = '..') then
         Continue;
-      if (sr.Attr and faDirectory) <> 0 then
+      // liên kết (symlink / junction): chỉ gỡ liên kết, không đi vào xoá nội dung đích
+      if (sr.Attr and faSymLink) <> 0 then
+      begin
+        if not DeleteFile(p + sr.Name) then
+          RemoveDir(p + sr.Name);
+      end
+      else if (sr.Attr and faDirectory) <> 0 then
         RemoveTree(p + sr.Name)
       else
         DeleteFile(p + sr.Name);
@@ -666,6 +675,14 @@ begin
         end;
       Exit;
     end;
+    // ghi đúng các tệp *.old do lần cập nhật này tạo – lần mở sau chỉ xoá những tệp này (không đụng *.old khác của người dùng
+    // khi bản portable nằm trong thư mục chung như Tải về)
+    for i := 0 to done.Count - 1 do
+      done[i] := done[i] + '.old';
+    try
+      done.SaveToFile(ExeDir + OLD_LIST);
+    except
+    end;
   finally
     done.Free;
   end;
@@ -727,10 +744,10 @@ begin
   Result := 0;
   if DirectoryExists(P) then
   begin
-    if FindFirst(IncludeTrailingPathDelimiter(P) + '*', faAnyFile, sr) = 0 then
+    if FindFirst(IncludeTrailingPathDelimiter(P) + '*', faAnyFile or faSymLink{%H-}, sr) = 0 then
     try
       repeat
-        if (sr.Name = '.') or (sr.Name = '..') then
+        if (sr.Name = '.') or (sr.Name = '..') or ((sr.Attr and faSymLink{%H-}) <> 0) then
           Continue;
         if (sr.Attr and faDirectory) <> 0 then
           Inc(Result, PathSize(IncludeTrailingPathDelimiter(P) + sr.Name))
@@ -751,10 +768,12 @@ function UpdateLeftovers(L: TStrings): Int64;
   var
     sr: TSearchRec;
   begin
-    if FindFirst(Dir + Mask, faAnyFile, sr) = 0 then
+    if FindFirst(Dir + Mask, faAnyFile or faSymLink{%H-}, sr) = 0 then
     try
       repeat
-        if (sr.Name <> '.') and (sr.Name <> '..') then
+        // chỉ tệp thường đuôi đúng .old (mẫu *.old trên Windows còn khớp tên 8.3 của đuôi dài hơn); không thư mục, không liên kết
+        if (sr.Name <> '.') and (sr.Name <> '..') and ((sr.Attr and (faDirectory or faSymLink{%H-})) = 0) and
+          SameText(ExtractFileExt(sr.Name), '.old') then
           L.Add(Dir + sr.Name);
       until FindNext(sr) <> 0;
     finally
@@ -764,6 +783,7 @@ function UpdateLeftovers(L: TStrings): Int64;
 
 var
   i: Integer;
+  lst: TStringList;
 begin
   Result := 0;
   if OSName = 'macos' then
@@ -772,7 +792,27 @@ begin
       L.Add(MacBundle + '.old');
   end
   else
-    AddMask(ExeDir, '*.old');
+  begin
+    // chỉ *.old do tự cập nhật tạo: danh sách lần cập nhật trước + bản cũ của chính exe (bản cũ chưa có danh sách)
+    AddMask(ExeDir, ChangeFileExt(ExtractFileName(ParamStr(0)), '') + '*.old');
+    if FileExists(ExeDir + OLD_LIST) then
+    begin
+      lst := TStringList.Create;
+      try
+        try
+          lst.LoadFromFile(ExeDir + OLD_LIST);
+        except
+          lst.Clear;
+        end;
+        for i := 0 to lst.Count - 1 do
+          if SameText(ExtractFileExt(lst[i]), '.old') and SameText(ExtractFilePath(lst[i]), ExeDir) and
+            FileExists(lst[i]) and (L.IndexOf(lst[i]) < 0) then
+            L.Add(lst[i]);
+      finally
+        lst.Free;
+      end;
+    end;
+  end;
   if DirectoryExists(UpdateStageDir) then
     L.Add(ExcludeTrailingPathDelimiter(UpdateStageDir));
   for i := 0 to L.Count - 1 do
@@ -803,6 +843,17 @@ begin
           Inc(Result, sz);
       end;
     except
+    end;
+    // danh sách *.old đã xong việc khi không còn tệp nào trong đó
+    if FileExists(ExeDir + OLD_LIST) then
+    begin
+      L.Clear;
+      UpdateLeftovers(L);
+      for i := L.Count - 1 downto 0 do
+        if not SameText(ExtractFileExt(L[i]), '.old') then
+          L.Delete(i);
+      if L.Count = 0 then
+        DeleteFile(ExeDir + OLD_LIST);
     end;
   finally
     L.Free;

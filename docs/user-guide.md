@@ -375,6 +375,9 @@ files, skipped. The lower pane shows the run's **CSV log** (each file: action, s
 - **Undo**: restores every quarantined file of the run to **its original place** (never overwrites a newer file).
 - **Purge**: deletes the run's quarantined files for good. **Purge expired**: purges every run older than the retention.
 - **Deleted** files (Safe items) and **system cleanup commands** (DISM, journalctl, docker prune) cannot be undone.
+- The quarantine list is written **file by file as each one moves** – an app crash mid-cleanup can still be undone. Files that could
+  not be restored (a newer file with the same name, a removed drive…) stay in quarantine – press **Undo** again once resolved. A cleanup
+  **interrupted midway** shows up in the list as *interrupted midway* the next time the app opens – undo it as usual.
 - **Export report…**: a report of the **selected run** or **all runs** – **HTML** (opens in a browser, can be printed to PDF: totals,
   each run, each item by group) or **CSV** (opens in Excel). **Organization name on reports…** prints your company / department at the top.
   **Clean report** (Pro) removes the tCleanKit name and logo – as in every tKit app; the free edition still exports, with tCleanKit branding.
@@ -395,7 +398,8 @@ files, skipped. The lower pane shows the run's **CSV log** (each file: action, s
 - **License & updates** (same in every tKit app): Pro status, **Activate Pro…**, **Buy a license** (offline computer: Activate Pro
   shows "This computer's machine ID" – get a key at tbox.tinsoftware.net/activate from your phone or another computer);
   **updates** – auto check, auto download & restart, **Check for updates**, current version; **Advanced**: clean old versions,
-  proxy; **cleaning rules** (auto-download new rules – paths for new apps without updating tCleanKit).
+  proxy; **cleaning rules** (auto-download new rules every 7 days in the background – paths for new apps without updating tCleanKit;
+  downloaded sets are checked first, and a set with any path pointing at a drive root, the home folder, Documents, Desktop, Windows… is rejected).
   **Install folder:** where tCleanKit lives (portable: settings travel with this folder) · **Open folder** · **Move…** – copies the
   whole install folder to the new place (keeping settings, license, portable data, quarantine), reopens tCleanKit there and removes the
   old folder; shortcuts, the automatic cleanup schedule and added AI assistants (MCP) are updated. Wait for scans / cleanups to finish first.
@@ -416,8 +420,9 @@ tCleanKit **never**:
   leftover registry keys are only reported; preinstalled apps are removed only when you press Remove, with
   `Remove-AppxPackage` for the current account, and can be reinstalled from Microsoft Store (section 8);
 - touches **documents, photos, messages, passwords, cookies, history, bookmarks**;
-- deletes open files, files newer than the rule's minimum age, **excluded** paths, or follows **links** (symlinks / junctions) out
-  of a rule's folder;
+- deletes open files, files newer than the rule's minimum age (checked **again at clean time**, not only at scan time), **excluded**
+  paths (also in Unused projects and leftovers), or follows **links** (symlinks / junctions) out of a rule's folder;
+- removes **your existing empty folders** – it only removes folders that became empty because their junk was cleaned;
 - **runs as administrator on its own** – it elevates only when you press **Run as administrator** (via the Windows UAC prompt);
 - sends scan results to tinsoftware – everything runs and stays **on this PC**.
 

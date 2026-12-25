@@ -374,6 +374,9 @@ cách ly, số tệp, số mục bỏ qua. Khung dưới hiện **nhật ký CSV
 - **Xả cách ly**: xoá hẳn các tệp đang cách ly của lần dọn (lấy lại chỗ ngay, không hoàn tác được nữa). **Xả mục quá hạn**: xả mọi
   lần dọn cũ hơn số ngày giữ.
 - Tệp **xoá hẳn** (mục An toàn) và **lệnh dọn** của hệ thống (DISM, journalctl, docker prune) không hoàn tác được.
+- Bảng kê cách ly được ghi **từng tệp ngay khi chuyển** – app tắt đột ngột giữa lúc dọn vẫn hoàn tác được. Tệp chưa trả được (đã có tệp
+  mới cùng tên, ổ khác bị rút…) vẫn nằm trong cách ly – bấm **Hoàn tác** lần nữa sau khi xử lý. Lần dọn **bị ngắt giữa chừng** hiện trong
+  danh sách với nguồn *bị ngắt giữa chừng* ở lần mở app sau – hoàn tác như bình thường.
 - **Xuất báo cáo…**: báo cáo **lần dọn đang chọn** hoặc **mọi lần dọn** – **HTML** (mở bằng trình duyệt, in ra PDF được: tổng đã dọn,
   từng lần dọn, từng mục dọn theo nhóm) hoặc **CSV** (mở bằng Excel). **Tên đơn vị trên báo cáo…** in tên công ty / phòng ban ở đầu báo cáo.
   **Báo cáo sạch** (Pro) bỏ tên, logo tCleanKit – như mọi app tKit; bản miễn phí vẫn xuất được, có ghi tCleanKit.
@@ -394,7 +397,8 @@ cách ly, số tệp, số mục bỏ qua. Khung dưới hiện **nhật ký CSV
 - **Bản quyền & cập nhật** (giống mọi app tKit): trạng thái Pro, **Kích hoạt Pro…**, **Mua bản quyền** (máy không có Internet:
   Kích hoạt Pro hiện "Mã máy này" – lấy mã ở tbox.tinsoftware.net/activate bằng điện thoại hoặc máy khác); **cập nhật** – tự kiểm
   tra bản mới, tự tải & khởi động lại, **Kiểm tra bản mới**, số bản đang dùng; **Nâng cao**: dọn bản cũ, proxy; **bộ quy tắc dọn**
-  (tự tải bộ mới – thêm đường dẫn rác của ứng dụng mới mà không cần cập nhật app).
+  (tự tải bộ mới mỗi 7 ngày ở nền – thêm đường dẫn rác của ứng dụng mới mà không cần cập nhật app; bộ tải về được kiểm tra trước,
+  bộ nào có đường dẫn trỏ vào gốc ổ, thư mục người dùng, Tài liệu, Màn hình nền, Windows… bị từ chối cả bộ).
   **Thư mục cài:** nơi tCleanKit đang nằm (bản portable: cấu hình đi theo thư mục này) · **Mở thư mục** · **Di chuyển…** – chép cả thư
   mục cài sang chỗ mới (giữ cấu hình, giấy phép, dữ liệu portable, vùng cách ly), mở lại tCleanKit ở đó rồi xoá chỗ cũ; tự sửa lối tắt,
   lịch dọn tự động, trợ lý AI (MCP) đã thêm. Đang quét / dọn thì đợi xong rồi di chuyển.
@@ -414,8 +418,9 @@ tCleanKit **không bao giờ**:
   chính thức** của phần mềm / Windows (mục 8); tệp còn sót dọn vào cách ly, registry còn sót chỉ báo; ứng dụng cài sẵn chỉ gỡ khi
   bạn bấm, bằng `Remove-AppxPackage` cho tài khoản hiện tại, cài lại được từ Microsoft Store (mục 8);
 - đụng **tài liệu, ảnh, tin nhắn, mật khẩu, cookie, lịch sử, dấu trang** trình duyệt;
-- xoá tệp đang mở, tệp mới hơn tuổi tối thiểu của quy tắc, tệp trong **danh sách loại trừ**, đi theo **liên kết thư mục**
-  (symlink / junction) ra ngoài thư mục của quy tắc;
+- xoá tệp đang mở, tệp mới hơn tuổi tối thiểu của quy tắc (kiểm tra **lại lúc dọn**, không chỉ lúc quét), tệp trong **danh sách loại
+  trừ** (cả ở Dự án ít dùng và tệp còn sót), đi theo **liên kết thư mục** (symlink / junction) ra ngoài thư mục của quy tắc;
+- xoá **thư mục rỗng có sẵn** của bạn – chỉ gỡ thư mục vừa trống vì tệp rác trong đó được dọn;
 - **tự chạy quyền quản trị** – chỉ nâng quyền khi bạn bấm **Chạy quyền quản trị** (qua hộp thoại UAC của Windows);
 - gửi kết quả quét về tinsoftware – mọi thứ chạy và lưu **trên máy này**.
 

@@ -80,7 +80,7 @@ procedure DirSize(const Dir: string; out Bytes: Int64; out Big: Integer);
   begin
     if Depth > 32 then
       Exit;
-    if FindFirst(IncludeTrailingPathDelimiter(D) + '*', faAnyFile or faDirectory, sr) = 0 then
+    if FindFirst(IncludeTrailingPathDelimiter(D) + '*', faAnyFile or faSymLink{%H-}, sr) = 0 then
     begin
       repeat
         if (sr.Name = '.') or (sr.Name = '..') or ((sr.Attr and faSymLink{%H-}) <> 0) then
@@ -209,10 +209,10 @@ procedure OllamaNames(const Dir: string; Names: TStrings);
   begin
     if Depth > 6 then
       Exit;
-    if FindFirst(IncludeTrailingPathDelimiter(D) + '*', faAnyFile or faDirectory, sr) = 0 then
+    if FindFirst(IncludeTrailingPathDelimiter(D) + '*', faAnyFile or faSymLink{%H-}, sr) = 0 then
     begin
       repeat
-        if (sr.Name = '.') or (sr.Name = '..') then
+        if (sr.Name = '.') or (sr.Name = '..') or ((sr.Attr and faSymLink{%H-}) <> 0) then
           Continue;
         if (sr.Attr and faDirectory) <> 0 then
           Walk(IncludeTrailingPathDelimiter(D) + sr.Name, Rel + '/' + sr.Name, Depth + 1)
@@ -302,7 +302,7 @@ var
   begin
     if Depth > 32 then
       Exit;
-    if FindFirst(IncludeTrailingPathDelimiter(D) + '*', faAnyFile or faDirectory, sr) = 0 then
+    if FindFirst(IncludeTrailingPathDelimiter(D) + '*', faAnyFile or faSymLink{%H-}, sr) = 0 then
     begin
       repeat
         if (sr.Name = '.') or (sr.Name = '..') or ((sr.Attr and faSymLink{%H-}) <> 0) then
