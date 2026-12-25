@@ -385,6 +385,16 @@ files, skipped. The lower pane shows the run's **CSV log** (each file: action, s
 ## 10. Settings
 
 - **General:** language, text size, clean-up animation, tinsoftware app promo.
+  **Right-click menu:** adds a **t C l e a n K i t ▸** submenu when you right-click a drive / folder (Windows: Explorer – on Windows 11
+  under *Show more options*; Linux: Nautilus, Dolphin, Nemo). Written for the current account, no administrator rights, untick to remove it
+  completely; each command can be turned off. **No command deletes anything** – each just opens tCleanKit at the right place; you still
+  review and press Clean:
+  - Drives: **Scan this drive for junk** (only rules whose folders are on that drive – drive D: usually has just Downloads, moved data…) ·
+    **Find unused projects here** · **Empty Recycle Bin…** · **Which apps are using space** · **Move app data to another drive…** ·
+    **Compress Windows (Compact OS)…**.
+  - Folders / folder background: **Find unused projects here** · **Compress this folder (NTFS)…** · **Open tCleanKit**.
+  - If tCleanKit is already open the command goes to **that window** (no second window); during a scan / clean-up it asks you to wait.
+    Command line (IT roll-out): `tCleanKit-cli --explorer-menu on|off|status [--off <code,…>]`.
 - **Cleaning & safety:** **clean mode** – *By safety level* (recommended: Safe deleted, Review / Expert quarantined) · *Always
   quarantine* · *To the Recycle Bin* · *Delete*; quarantine days; **exclusions** (never scanned / cleaned); extra AI model folders;
   data folder.

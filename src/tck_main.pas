@@ -14,7 +14,7 @@ uses
   Clipbrd, Math, StrUtils, tck_field, tck_ui, tck_combo, tck_menu, tck_subnav, tck_promo, tck_brand, tck_i18n, tck_sys,
   tck_rules, tck_scan, tck_clean, tck_model, tck_jobs, tck_zalo, tck_ai, tck_soft, tck_sched, tck_stage, tck_update,
   tck_guideform, tck_dialogs, tck_mcp, tck_license, tck_pro, tck_proform, tkit_link, tck_kitlink, tck_mcpclients,
-  tck_relocate, tck_compact, tck_drive, tck_appsize, tck_installed, tck_sysapps, tck_report, tck_projscan, tck_vdisk, tck_procs, tck_clip, tck_clipform, SyncObjs, Process, fpjson, jsonparser;
+  tck_relocate, tck_compact, tck_drive, tck_appsize, tck_installed, tck_sysapps, tck_report, tck_projscan, tck_vdisk, tck_procs, tck_clip, tck_clipform, tck_xmenu, tck_single, SyncObjs, Process, fpjson, jsonparser;
 
 type
   { Dung lượng › Nén: một dòng thư mục }
@@ -173,6 +173,8 @@ type
     SetNav: TTckSubNav;
     CLang, CZoom, CMode, CSchedKind: TTckCombo;
     XPromo, XAnim, XAutoUpd, XAutoInst, XRulesUpd, XSchedOn, XSchedIdle, XSchedAc, XMcpWrite: TCheckBox;
+    XMenu: TCheckBox;                    // Cài đặt › Chung › Menu chuột phải (tck_xmenu)
+    XMenuCb: array of TCheckBox;         // từng lệnh, Tag = chỉ số trong XMenuItems
     EProxy: TEdit;
     SQuarDays, SSchedDay, SSchedHour, SSchedFree: TTckSpin;
     MExcl, MAiDirs, MMcpCfg: TMemo;
@@ -531,6 +533,8 @@ type
     procedure TestSetup;
     procedure OpenPageArg;
     procedure GoPage(const Pg: string);
+    procedure HandleArgs(const Args: TStringArray);
+    procedure StartScanDrive(const Drive: string);
   public
     constructor Create(AOwner: TComponent); override;
   end;
@@ -555,6 +559,7 @@ begin
   nm := 0;
   if SchedInstalled and SchedInstall(err) then
     ns := 1;
+  XMenuRefresh(Store.Settings.XMenuOff);   // menu chuột phải trỏ tới exe ở chỗ mới
   for i := 0 to High(MCP_CLIENTS) do
     if McpClientState(i).Configured and McpClientInstall(i, CliPath, [], msg) then
       Inc(nm);
@@ -1685,6 +1690,21 @@ begin
   Result.OnClick := Ev;
 end;
 
+{$IFDEF WINDOWS}
+{ chỗ lệnh menu chuột phải hiện – ghi sau tên lệnh trong Cài đặt }
+function XMenuWhere(const It: TXMenuItem): string;
+var
+  w: string;
+begin
+  w := '';
+  if xsDrive in It.Scopes then
+    w := _('ổ đĩa');
+  if (xsDir in It.Scopes) or (xsBack in It.Scopes) then
+    w := w + IfThen(w <> '', ' · ', '') + _('thư mục');
+  Result := '  (' + w + ')';
+end;
+{$ENDIF}
+
 procedure TMainForm.BuildSettingsTab;
 var
   box: TScrollBox;
@@ -1692,6 +1712,7 @@ var
   b: TTckButton;
   y, lx, fx, fw, i: Integer;
   ka: TKitAction;
+  its: TXMenuItemArray;
 
   function KitNote(const T: string; H: Integer): TLabel;
   begin
@@ -1904,6 +1925,26 @@ begin
   XAnim := Cb(_('Hiệu ứng thẻ Dọn dẹp (màn hình bừa bộn, robot dọn rác)'),
     _('Tắt nếu máy yếu hoặc bạn muốn giao diện tĩnh – số liệu vẫn y nguyên.'));
   XPromo := Cb(_('Hiện ô giới thiệu app tinsoftware ở thanh trạng thái'));
+  // menu chuột phải "t C l e a n K i t ▸" của trình quản lý tệp (skill tkit-link mục 7c) – mỗi lệnh chỉ mở app đúng chỗ, không xoá gì
+  if XMenuSupported then
+  begin
+    Sec(_('Menu chuột phải'));
+    XMenu := Cb(Format(_('Thêm %s vào menu chuột phải của ổ đĩa và thư mục'), [XMenuTitle]),
+      {$IFDEF WINDOWS}_('Explorer (Windows 11: Hiện thêm tuỳ chọn), chỉ tài khoản này, không cần quyền quản trị. Mỗi lệnh chỉ mở tCleanKit đúng chỗ, không xoá gì.'){$ELSE}_('Nautilus, Dolphin, Nemo – chỉ lệnh cho thư mục. Mỗi lệnh chỉ mở tCleanKit đúng chỗ, không xoá gì.'){$ENDIF});
+    its := XMenuItems;
+    SetLength(XMenuCb, 0);
+    for i := 0 to High(its) do
+    begin
+      {$IFNDEF WINDOWS}
+      if its[i].WinOnly or not (xsDir in its[i].Scopes) then
+        Continue;
+      {$ENDIF}
+      SetLength(XMenuCb, Length(XMenuCb) + 1);
+      XMenuCb[High(XMenuCb)] := Cb(its[i].Caption{$IFDEF WINDOWS} + XMenuWhere(its[i]){$ENDIF});
+      XMenuCb[High(XMenuCb)].Tag := i;
+      XMenuCb[High(XMenuCb)].Left := XMenuCb[High(XMenuCb)].Left + S(26);   // lệnh con thụt vào dưới ô chính
+    end;
+  end;
 
   Page(_('Dọn dẹp & an toàn'), 'shield-check');
   Sec(_('Cách dọn'));
@@ -6900,6 +6941,7 @@ procedure TMainForm.LoadSettingsUI;
 var
   st: TSettings;
   i: Integer;
+  its: TXMenuItemArray;
 begin
   st := Store.Settings;
   case st.Lang of
@@ -6914,6 +6956,13 @@ begin
       CZoom.ItemIndex := i;
   XAnim.Checked := st.Anim;
   XPromo.Checked := st.ShowPromo;
+  if XMenu <> nil then
+  begin
+    XMenu.Checked := XMenuInstalled;
+    its := XMenuItems;
+    for i := 0 to High(XMenuCb) do
+      XMenuCb[i].Checked := Pos(',' + its[XMenuCb[i].Tag].Key + ',', ',' + st.XMenuOff + ',') = 0;
+  end;
   XAutoUpd.Checked := st.AutoUpdate;
   XAutoInst.Checked := st.AutoInstall;
   EProxy.Text := st.Proxy;
@@ -6941,9 +6990,10 @@ end;
 procedure TMainForm.SaveSettingsClick(Sender: TObject);
 var
   st: TSettings;
-  lang: string;
+  lang, offs: string;
   zoom: Integer;
   i: Integer;
+  its: TXMenuItemArray;
 begin
   st := Store.Settings;
   case CLang.ItemIndex of
@@ -6983,11 +7033,29 @@ begin
       XMcpWrite.Checked := False;
     end;
     st.McpWrite := XMcpWrite.Checked;
+    if XMenu <> nil then
+    begin
+      its := XMenuItems;
+      offs := '';
+      for i := 0 to High(XMenuCb) do
+        if not XMenuCb[i].Checked then
+          offs := offs + IfThen(offs <> '', ',', '') + its[XMenuCb[i].Tag].Key;
+      st.XMenuOff := offs;
+    end;
   finally
     Store.Unlock;
   end;
   if not FDemo then
     Store.Save;
+  // menu chuột phải: ghi / gỡ theo ô đánh dấu (ghi lại cả khi đổi danh sách lệnh)
+  if (XMenu <> nil) and not FDemo then
+    if XMenu.Checked then
+    begin
+      if not XMenuInstall(st.XMenuOff) then
+        SetStatus(_('Không ghi được menu chuột phải.'));
+    end
+    else if XMenuInstalled then
+      XMenuRemove;
   Promo.Visible := st.ShowPromo and Promo.HasApps;
   StatusResize(nil);
   Stage.Anim := st.Anim;
@@ -7859,6 +7927,7 @@ var
   cur: string;
   files, bytes, total: Int64;
   done, tot, k: Integer;
+  ipcArgs: TStringArray;
 begin
   Inc(FTick);
   TabBar.Sync;
@@ -7909,6 +7978,16 @@ begin
     StartUpdCheck(False);
   UpdTick;
   RulesAutoTick;
+  // lệnh chuyển từ lần mở sau (menu chuột phải, tKit Link, bấm lối tắt khi app đang mở)
+  if (FTick mod 2 = 0) and SinglePoll(ipcArgs) then
+  begin
+    if WindowState = wsMinimized then
+      WindowState := wsNormal;
+    Show;
+    Application.BringToFront;
+    BringToFront;
+    HandleArgs(ipcArgs);
+  end;
 end;
 
 { F1: mở Hướng dẫn đúng mục của thẻ đang xem (số mục giống nhau ở bản Việt / Anh) }
@@ -8313,15 +8392,146 @@ end;
 
 procedure TMainForm.OpenPageArg;
 var
+  a: TStringArray;
   i: Integer;
-  pg: string;
+begin
+  a := nil;
+  SetLength(a, ParamCount);
+  for i := 1 to ParamCount do
+    a[i - 1] := ParamStr(i);
+  HandleArgs(a);
+end;
+
+{ tham số khi mở app / chuyển từ lần mở sau (menu chuột phải, tKit Link): --page <trang> [--drive <ổ>] [--root <thư mục>] }
+procedure TMainForm.HandleArgs(const Args: TStringArray);
+var
+  i: Integer;
+  pg, drv, root: string;
 begin
   pg := '';
-  for i := 1 to ParamCount - 1 do
-    if SameText(ParamStr(i), '--page') then   {noi18n}
-      pg := LowerCase(ParamStr(i + 1));
-  if pg <> '' then
+  drv := '';
+  root := '';
+  for i := 0 to High(Args) - 1 do
+    if SameText(Args[i], '--page') then   {noi18n}
+      pg := LowerCase(Args[i + 1])
+    else if SameText(Args[i], '--drive') then   {noi18n}
+      drv := Args[i + 1]
+    else if SameText(Args[i], '--root') then   {noi18n}
+      root := Args[i + 1];
+  // nền thư mục / ổ của Explorer có thể gửi "D:" hoặc "D:\" – chuẩn hoá
+  if (drv <> '') and (drv[Length(drv)] <> PathDelim) then
+    drv := drv + PathDelim;
+  if (root <> '') and (Length(root) > 3) then
+    root := ExcludeTrailingPathDelimiter(root);
+  if pg = '' then
+    Exit;
+  if (FScanTh <> nil) or (FCleanTh <> nil) or (FBg <> nil) then
+    if pg <> 'clean' then   {noi18n}
+    begin
+      SetStatus(_('Đang quét / dọn / chạy việc nền – đợi xong rồi thử lại lệnh từ menu chuột phải.'));
+      Exit;
+    end;
+  if (pg = 'scan') and (drv <> '') then   {noi18n}
+    StartScanDrive(drv)
+  else if pg = 'projects' then   {noi18n}
+  begin
+    Pages.ActivePage := TsAi;
+    AiNav.ActivePage := AiNav.PageAt(2);
+    PagesChange(nil);
+    if (root <> '') and DirectoryExists(root) and not FDemo then
+    begin
+      FProjRoot := root;
+      FProjCancel := False;
+      if StartBg(@BgProjScan, BG_PROJSCAN, Format(_('Đang tìm dự án trong %s…'), [FProjRoot])) then
+        BtnProjStop.Enabled := True;
+    end;
+  end
+  else if pg = 'compact' then   {noi18n}
+  begin
+    Pages.ActivePage := TsStorage;
+    StoNav.ActivePage := StoNav.PageAt(1);
+    PagesChange(nil);
+    if (root <> '') and DirectoryExists(root) then
+      if CompactRefuse(root) <> '' then
+        SetStatus(CompactRefuse(root))
+      else
+      begin
+        SetLength(FCompExtra, Length(FCompExtra) + 1);
+        FCompExtra[High(FCompExtra)] := root;
+        CompScanClick(nil);
+      end;
+  end
+  else if pg = 'compactos' then   {noi18n}
+  begin
+    Pages.ActivePage := TsStorage;
+    StoNav.ActivePage := StoNav.PageAt(1);
+    PagesChange(nil);
+  end
+  else if pg = 'relocate' then   {noi18n}
+  begin
+    Pages.ActivePage := TsStorage;
+    StoNav.ActivePage := StoNav.PageAt(0);
+    PagesChange(nil);
+  end
+  else if pg = 'appsize' then   {noi18n}
+  begin
+    Pages.ActivePage := TsApps;
+    AppNav.ActivePage := AppNav.PageAt(0);
+    PagesChange(nil);
+    if not FDemo then
+      AppSizeScanClick(nil);
+  end
+  else if pg = 'recycle' then   {noi18n}
+    StageShortcut(nil, SC_RECYCLE)
+  else
     GoPage(pg);
+end;
+
+{ Quét rác trên một ổ (menu chuột phải ổ đĩa): chỉ quy tắc có thư mục thật nằm trên ổ đó }
+procedure TMainForm.StartScanDrive(const Drive: string);
+var
+  idx: TIntegerArray;
+  i: Integer;
+  p: string;
+  hit: Boolean;
+begin
+  if (FScanTh <> nil) or (FCleanTh <> nil) or (FDemoMode <> 0) then
+    Exit;
+  if FDemo then
+  begin
+    StartScan;
+    Exit;
+  end;
+  idx := nil;
+  for i in ApplicableIdx do
+  begin
+    if Rules[i].Pro and not ProAllowed(pfServer) then
+      Continue;
+    hit := False;
+    for p in RulePaths(Rules[i]) do
+      if SameText(Copy(IncludeTrailingPathDelimiter(p), 1, Length(Drive)), Drive) then
+        hit := True;
+    if hit then
+    begin
+      SetLength(idx, Length(idx) + 1);
+      idx[High(idx)] := i;
+    end;
+  end;
+  Pages.ActivePage := TsClean;
+  if Length(idx) = 0 then
+  begin
+    SetStatus(Format(_('Trên ổ %s không có thư mục rác nào tCleanKit dọn được.'), [Drive]));
+    MessageDlg(AppName, Format(_('Trên ổ %s không có thư mục rác nào tCleanKit dọn được (bộ nhớ đệm, tệp tạm… thường nằm ở ổ hệ thống).'), [Drive]) +
+      LineEnding + LineEnding + _('Thử "Tìm dự án ít dùng ở đây" cho thư mục dự án trên ổ này.'), mtInformation, [mbOK], 0);
+    Exit;
+  end;
+  FreeResults(FResults);
+  FDoneNotes.Clear;
+  FDoneSize.Clear;
+  FScanned := False;
+  Stage.SetState(ssScanning);
+  SetStatus(Format(_('Đang quét rác trên ổ %s (%d nhóm)… (Esc để dừng)'), [Drive, Length(idx)]));
+  FScanTh := TScanThread.Create(idx, Store.Settings.Excludes);
 end;
 
 { mở thẻ theo tên – dùng cho --page (app tinsoftware khác gọi sang) }

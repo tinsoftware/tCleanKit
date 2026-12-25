@@ -384,6 +384,15 @@ cách ly, số tệp, số mục bỏ qua. Khung dưới hiện **nhật ký CSV
 ## 10. Cài đặt
 
 - **Chung:** ngôn ngữ, cỡ chữ, hiệu ứng thẻ Dọn dẹp, ô giới thiệu app tinsoftware.
+  **Menu chuột phải:** thêm menu con **t C l e a n K i t ▸** khi chuột phải ổ đĩa / thư mục (Windows: Explorer – Windows 11 nằm trong
+  *Hiện thêm tuỳ chọn*; Linux: Nautilus, Dolphin, Nemo). Ghi cho tài khoản đang dùng, không cần quyền quản trị, bỏ dấu là gỡ sạch; bật / tắt
+  từng lệnh. **Không lệnh nào xoá ngay** – mỗi lệnh chỉ mở tCleanKit đúng chỗ, bạn vẫn xem trước rồi mới bấm Dọn:
+  - Ổ đĩa: **Quét rác trên ổ này** (chỉ quy tắc có thư mục nằm trên ổ đó – ổ D: thường chỉ còn Tải về, dữ liệu đã chuyển sang…) ·
+    **Tìm dự án ít dùng ở đây** · **Dọn Thùng rác…** · **Ứng dụng nào đang chiếm dung lượng** · **Chuyển dữ liệu ứng dụng sang ổ khác…** ·
+    **Nén Windows (Compact OS)…**.
+  - Thư mục / nền thư mục đang mở: **Tìm dự án ít dùng ở đây** · **Nén thư mục này (NTFS)…** · **Mở tCleanKit**.
+  - tCleanKit đang mở thì lệnh chuyển sang **cửa sổ đang mở** (không mở thêm); đang quét / dọn thì báo đợi xong.
+    Dòng lệnh (IT triển khai hàng loạt): `tCleanKit-cli --explorer-menu on|off|status [--off <mã,…>]`.
 - **Dọn dẹp & an toàn:** **cách dọn** – *Theo mức an toàn* (khuyên dùng: An toàn xoá hẳn, Cân nhắc / Chuyên gia vào cách ly) ·
   *Luôn cách ly trước* · *Vào Thùng rác* · *Xoá hẳn*; số ngày giữ cách ly; **danh sách loại trừ** (không bao giờ quét / dọn – VD
   thư mục dự án); thư mục model AI tự thêm; thư mục dữ liệu.

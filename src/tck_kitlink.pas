@@ -14,7 +14,7 @@ uses
 const
   { khả năng tCleanKit nhận khi được app khác gọi (ghi danh + --capabilities) – thêm tham số mới thì thêm ở đây & bảng
     hợp đồng của skill tkit-link (bản gốc ở tFolderAudit) }
-  TCK_CAPS = 'page,scan,mcp,mcp-clients,capabilities,find-app';   {noi18n}
+  TCK_CAPS = 'page,scan,drive,root,mcp,mcp-clients,capabilities,find-app,explorer-menu';   {noi18n}
   { giá trị --page tCleanKit hiểu (bản giao diện) }
   TCK_PAGES: array[0..7] of string = ('clean', 'details', 'storage', 'ai', 'apps', 'software', 'history', 'settings');   {noi18n}  // 'system' (thẻ cũ) → Phần mềm › Ứng dụng cài sẵn (GoPage)
 

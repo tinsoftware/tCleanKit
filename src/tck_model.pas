@@ -34,6 +34,7 @@ type
     UpdLatest, UpdPub: string;  // bản mới nhất & ngày phát hành của lần kiểm tra gần nhất – màu nút phiên bản lúc mở app
     RulesAutoUpdate: Boolean;   // tải bộ quy tắc mới từ Release chính thức (RulesUrl)
     LastRulesCheck: Double;     // lần tự tải bộ quy tắc gần nhất (mỗi 7 ngày)
+    XMenuOff: string;           // menu chuột phải: mã các lệnh tắt, cách nhau dấu phẩy
     CleanMode: Integer;
     QuarantineDays: Integer;
     Excludes: TStringList;      // loại trừ – dữ liệu cá nhân (xanh lá)
@@ -247,6 +248,7 @@ begin
     st.AutoInstall := o.Get('autoInstall', st.AutoInstall);
     st.LastUpdCheck := o.Get('lastUpdCheck', st.LastUpdCheck);
     st.LastRulesCheck := o.Get('lastRulesCheck', st.LastRulesCheck);
+    st.XMenuOff := o.Get('xmenuOff', st.XMenuOff);
     st.SkipVersion := o.Get('skipVersion', st.SkipVersion);
     st.UpdLatest := o.Get('updLatest', st.UpdLatest);
     st.UpdPub := o.Get('updPub', st.UpdPub);
@@ -295,6 +297,7 @@ begin
     o.Add('autoInstall', st.AutoInstall);
     o.Add('lastUpdCheck', st.LastUpdCheck);
     o.Add('lastRulesCheck', st.LastRulesCheck);
+    o.Add('xmenuOff', st.XMenuOff);
     o.Add('skipVersion', st.SkipVersion);
     o.Add('updLatest', st.UpdLatest);
     o.Add('updPub', st.UpdPub);

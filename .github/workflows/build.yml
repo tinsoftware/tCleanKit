@@ -183,6 +183,17 @@ jobs:
           if (-not (Test-Path "$env:TEMP\a.tmp")) { throw 'hoàn tác không trả lại tệp' }
           ./bin/tCleanKit-cli.exe --zalo
           ./bin/tCleanKit-cli.exe --ai
+          # menu chuột phải (HKCU): thêm → kiểm tra khoá ổ đĩa / thư mục / nền, lệnh trỏ tới bản giao diện, mục tắt không ghi → gỡ sạch
+          ./bin/tCleanKit-cli.exe --explorer-menu on --off open
+          $k = 'HKCU:\Software\Classes\Drive\shell\tCleanKit'
+          if (-not (Test-Path "$k\shell\01scan\command")) { throw 'thiếu menu ổ đĩa' }
+          $cmd = (Get-ItemProperty "$k\shell\01scan\command").'(default)'
+          if ($cmd -notlike '*tCleanKit.exe" --page scan --drive "%1"') { throw "lệnh sai: $cmd" }
+          if (-not (Test-Path 'HKCU:\Software\Classes\Directory\Background\shell\tCleanKit\shell\01projects')) { throw 'thiếu menu nền thư mục' }
+          if ((Get-ChildItem "$k\shell").PSChildName -match 'open') { throw 'mục đã tắt vẫn được ghi' }
+          ./bin/tCleanKit-cli.exe --explorer-menu status
+          ./bin/tCleanKit-cli.exe --explorer-menu off
+          if (Test-Path $k) { throw 'gỡ menu chưa sạch' }
           $global:LASTEXITCODE = 0
       - name: Chụp ảnh giao diện
         continue-on-error: true

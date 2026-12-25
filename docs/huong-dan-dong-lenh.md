@@ -26,6 +26,7 @@ Cài đặt (cách dọn, số ngày cách ly, danh sách loại trừ, mục đ
 | `--leftovers "<tên>" [--publisher <nhà phát hành>] [--yes]` | Tìm tệp còn sót của phần mềm **đã gỡ**; `--yes` dọn vào cách ly (hoàn tác bằng `--undo`), mã thoát 3 khi thiếu `--yes`. Registry còn sót chỉ báo |
 | `--system-apps [--all] [--name <tên gói>]` | Ứng dụng Windows cài sẵn kèm lời khuyên (Gỡ được · Cân nhắc · Nên giữ) và dung lượng; `--all` cả mục Nên giữ / ngoài danh mục; `--name` tra lời khuyên một gói (mọi hệ điều hành). Gỡ trong giao diện |
 | `--startup-apps` | Ứng dụng khởi động cùng máy, đang bật / đã tắt, nơi ghi (chỉ xem) |
+| `--explorer-menu on\|off\|status [--off <mã,…>]` | Menu chuột phải **t C l e a n K i t ▸** của ổ đĩa / thư mục (Windows: Explorer, HKCU – không cần quyền quản trị; Linux: Nautilus, Dolphin, Nemo). Mã lệnh: `scan`, `projects`, `recycle`, `appsize`, `relocate`, `compact`, `compactos`, `open` |
 | `--clipboard` | Bảng tạm: loại / cỡ (không in nội dung), ứng dụng đang giữ + cách sửa, lịch sử bảng tạm; mã thoát 3 = đang bị giữ |
 | `--running [--all]` | Thời gian hoạt động, RAM, 40 ứng dụng dùng nhiều bộ nhớ nhất kèm lời khuyên (chỉ xem; `--all` cả tiến trình hệ thống) |
 | `--apps [--min <MB>]` | Ứng dụng chiếm nhiều chỗ: ứng dụng phổ biến (liên lạc, trò chơi, trình duyệt, diệt virus…) + thư mục dữ liệu lớn tự phát hiện (mặc định từ 300 MB), cách giảm dung lượng |
@@ -105,5 +106,5 @@ tCleanKit-cli --clean --rules server --mode quarantine --yes
 `--yes` it only prints the plan and exits 3). `--mode risk|quarantine|recycle|delete`, `--safe-only`, `--dry-run`. `--history`,
 `--undo <run>`, `--purge <run>|expired`. `--zalo`, `--move-zalo <dir> --to <dir>`, `--ai`, `--ai-dups`, `--ai-dedup --yes` (Pro),
 `--outdated`, `--upgrade <id>`, `--schedule install|remove|status` (Pro), `--mcp`, `--mcp-clients`, `--mcp-install <name|all>`, `--mcp-uninstall <name|all>`
-(adds / removes tcleankit in AI assistant configs, with a backup). Exit codes: 0 ok, 1 error, 2 usage, 3 needs
+(adds / removes tcleankit in AI assistant configs, with a backup), `--explorer-menu on|off|status [--off <code,…>]` (right-click menu for drives / folders). Exit codes: 0 ok, 1 error, 2 usage, 3 needs
 `--yes`, 4 Pro locked.

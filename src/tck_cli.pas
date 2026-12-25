@@ -15,7 +15,7 @@ implementation
 uses
   Classes, SysUtils, StrUtils, Math, fpjson, tck_brand, tck_sys, tck_i18n, tck_rules, tck_scan, tck_model, tck_clean,
   tck_jobs, tck_zalo, tck_ai, tck_soft, tck_sched, tck_mcp, tck_update, tck_license, tck_pro, tkit_link, tck_kitlink, tck_mcpclients,
-  tck_relocate, tck_compact, tck_appsize, tck_installed, tck_sysapps, tck_report, tck_projscan, tck_procs, tck_clip;
+  tck_relocate, tck_compact, tck_appsize, tck_installed, tck_sysapps, tck_report, tck_projscan, tck_procs, tck_clip, tck_xmenu;
 
 function HasOpt(const Name: string): Boolean;
 var
@@ -38,13 +38,13 @@ begin
 end;
 
 const
-  CLI_OPTS: array[0..52] of string = ('--scan', '--clean', '--auto', '--rules', '--explain', '--history', '--undo',
+  CLI_OPTS: array[0..53] of string = ('--scan', '--clean', '--auto', '--rules', '--explain', '--history', '--undo',
     '--purge', '--quarantine', '--disk', '--zalo', '--move-zalo', '--unmove-zalo', '--ai', '--ai-dups', '--ai-dedup',
     '--outdated', '--upgrade', '--schedule', '--mcp', '--mcp-config', '--capabilities', '--find-app', '--version',
     '--help', '-h', '--check-update', '--license', '--machine-id', '--activate', '--deactivate', '--rules-json',
     '--update-rules', '--paths', '--mcp-clients', '--mcp-install', '--mcp-uninstall', '--relocate', '--move',
     '--move-back', '--compact', '--uncompact', '--compact-info', '--compact-os', '--apps', '--installed', '--leftovers',
-    '--system-apps', '--startup-apps', '--report', '--projects', '--running', '--clipboard');   {noi18n}
+    '--system-apps', '--startup-apps', '--report', '--projects', '--running', '--clipboard', '--explorer-menu');   {noi18n}
 
 function IsCliMode: Boolean;
 var
@@ -106,6 +106,7 @@ begin
   WriteLn('  --mcp-clients                                      ' + _('liệt kê trợ lý AI trên máy (Claude Desktop, Claude Code, Cursor, VS Code…) và trạng thái'));  {noi18n}
   WriteLn('  --mcp-install <tên|all> | --mcp-uninstall <tên|all> ' + _('tự thêm / gỡ tcleankit trong cấu hình trợ lý AI (sao lưu tệp cũ)'));  {noi18n}
   WriteLn('  --capabilities | --find-app tfa|tnk|tva|tck        ' + _('tKit Link: khả năng nhận · tìm app tinsoftware khác'));  {noi18n}
+  WriteLn('  --explorer-menu on|off|status [--off <mã,…>]     ' + _('menu chuột phải của ổ đĩa / thư mục (Explorer, Nautilus, Dolphin, Nemo)'));  {noi18n}
   WriteLn;
   WriteLn(_('Bản quyền Pro (dùng thử 30 ngày; mã thoát 4 = tính năng PRO đang khoá):'));
   WriteLn('  --license | --machine-id | --activate <mã> | --deactivate');  {noi18n}
@@ -492,6 +493,49 @@ begin
       WriteLn('    ' + u.Tip);
   end;
   Result := 0;
+end;
+
+{ --explorer-menu on|off|status [--off <mã,…>] – menu chuột phải của trình quản lý tệp (IT triển khai hàng loạt) }
+function CmdExplorerMenu: Integer;
+var
+  v, off: string;
+  it: TXMenuItemArray;
+  i: Integer;
+begin
+  Result := 0;
+  v := LowerCase(OptVal('--explorer-menu'));   {noi18n}
+  off := OptVal('--off', Store.Settings.XMenuOff);   {noi18n}
+  if not XMenuSupported then
+  begin
+    WriteLn(_('Menu chuột phải chưa hỗ trợ hệ điều hành này.'));
+    Exit(1);
+  end;
+  if v = 'on' then   {noi18n}
+  begin
+    if not XMenuInstall(off) then
+    begin
+      WriteLn(_('Không ghi được menu chuột phải.'));
+      Exit(1);
+    end;
+    Store.Lock;
+    Store.Settings.XMenuOff := off;
+    Store.Unlock;
+    Store.Save;
+    WriteLn(Format(_('Đã thêm %s vào menu chuột phải.'), [XMenuTitle]));
+  end
+  else if v = 'off' then   {noi18n}
+  begin
+    XMenuRemove;
+    WriteLn(_('Đã gỡ menu chuột phải.'));
+  end
+  else
+  begin
+    WriteLn(XMenuTitle + ': ' + IfThen(XMenuInstalled, _('đã thêm'), _('chưa thêm')));
+    it := XMenuItems;
+    for i := 0 to High(it) do
+      WriteLn(Format('  %-10s %s%s', [it[i].Key, it[i].Caption,
+        IfThen(Pos(',' + it[i].Key + ',', ',' + off + ',') > 0, '  [' + _('tắt') + ']', '')]));   {noi18n}
+  end;
 end;
 
 function CmdClipboard: Integer;
@@ -1237,6 +1281,8 @@ begin
     Result := CmdRunning
   else if HasOpt('--clipboard') then
     Result := CmdClipboard
+  else if HasOpt('--explorer-menu') then
+    Result := CmdExplorerMenu
   else if HasOpt('--installed') then
     Result := CmdInstalled
   else if HasOpt('--leftovers') then

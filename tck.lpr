@@ -10,7 +10,7 @@ program tck;
 uses
   {$IFDEF UNIX}cthreads,{$ENDIF}
   Interfaces, Forms, Dialogs, SysUtils, tck_sys,
-  tck_brand, tck_cli, tck_ui, tck_i18n, tck_model, tck_update, tck_kitlink, tck_rules, tck_main;
+  tck_brand, tck_cli, tck_ui, tck_i18n, tck_model, tck_update, tck_kitlink, tck_rules, tck_single, tck_xmenu, tck_main;
 
 {$R *.res}
 
@@ -34,6 +34,16 @@ begin
   end;
 end;
 
+function RelaunchArg: Boolean;
+var
+  i: Integer;
+begin
+  Result := False;
+  for i := 1 to ParamCount do
+    if ParamStr(i) = '--relaunch' then   {noi18n}
+      Result := True;
+end;
+
 begin
   if IsCliMode then
   begin
@@ -47,11 +57,17 @@ begin
   KitLinkInit;   // tKit Link: ghi danh tCleanKit để app tinsoftware khác tìm thấy
   if not RelaunchLock then
   begin
+    // đã có cửa sổ đang chạy: chuyển lệnh (menu chuột phải, tKit Link, mở lại) sang cửa sổ đó
+    // (không áp dụng cho --relaunch: cửa sổ cũ đang thoát)
+    if not RelaunchArg and SingleSend then
+      Halt(0);
     Application.Initialize;
     MessageDlg(AppName, _('tCleanKit đang chạy.'), mtInformation, [mbOK], 0);
     Halt(0);
   end;
   CleanupUpdate;
+  SingleCleanup;
+  XMenuRefresh(Store.Settings.XMenuOff);   // menu chuột phải: exe dời chỗ / đổi ngôn ngữ → ghi lại
   UiZoom := Store.Settings.Zoom;
   RequireDerivedFormResource := False;
   // giao diện dựng bằng code đã nhân DPI qua S() – tắt tự phóng của LCL
