@@ -68,6 +68,8 @@ begin
     Result := _('dòng lệnh')
   else if R.Source = 'mcp' then   {noi18n}
     Result := _('trợ lý AI')
+  else if R.Source = 'interrupted' then   {noi18n}
+    Result := _('bị ngắt giữa chừng')
   else
     Result := _('tay');
 end;

@@ -44,7 +44,7 @@ type
   TKitTranslate = function(const S: string): string;
 
 const
-  KIT_APPS: array[0..4] of TKitAppDef = (
+  KIT_APPS: array[0..5] of TKitAppDef = (
     (Key: 'tfa'; Name: 'tFolderAudit'; Exe: 'tFolderAudit'; Cli: 'tFolderAudit-cli'; CliUnix: 'tfolderaudit-cli';
      Repo: 'tinsoftware/tFolderAudit-releases'; Page: 'https://tinsoftware.net/app/tfolderaudit'),
     (Key: 'tnk'; Name: 'tNetKit'; Exe: 'tNetKit'; Cli: 'tNetKit-cli'; CliUnix: 'tnkcli';
@@ -54,7 +54,9 @@ const
     (Key: 'tck'; Name: 'tCleanKit'; Exe: 'tCleanKit'; Cli: 'tCleanKit-cli'; CliUnix: 'tcleankit-cli';
      Repo: 'tinsoftware/tCleanKit-releases'; Page: 'https://tinsoftware.net/app/tcleankit'),
     (Key: 'tmk'; Name: 'tMediaKit'; Exe: 'tMediaKit'; Cli: 'tMediaKit-cli'; CliUnix: 'tMediaKit-cli';
-     Repo: 'tinsoftware/tMediaKit-releases'; Page: 'https://tinsoftware.net/app/tmediakit'));
+     Repo: 'tinsoftware/tMediaKit-releases'; Page: 'https://tinsoftware.net/app/tmediakit'),
+    (Key: 'tdk'; Name: 'tDesKit'; Exe: 'tDesKit'; Cli: 'tDesKit-cli'; CliUnix: 'tDesKit-cli';
+     Repo: 'tinsoftware/tDesKit-releases'; Page: 'https://tinsoftware.net/app/tdeskit'));
 
 var
   KitHttpGet: TKitHttpGet = nil;      // app nối hàm tải HTTPS của mình (bắt buộc cho KitInstall)
@@ -90,6 +92,8 @@ var
 { thư mục gợi ý khi cài: cạnh các app tKit đã có (VD E:\SOFTWARE\tFolderAudit → E:\SOFTWARE\tNetKit), không có thì
   %LOCALAPPDATA%\tinsoftware\<Tên> · ~/.local/opt/tinsoftware/<tên> }
 function KitSuggestDir(const Key: string): string;
+{ chỗ MỚI cho app Key (bỏ qua chỗ đang cài – dùng khi di chuyển) }
+function KitSuggestNewDir(const Key: string): string;
 { thư mục Dir trống / đã có app Key / có file khác }
 function KitDirKind(const Key, Dir: string): TKitDirKind;
 { như KitInstall nhưng cài THẲNG vào Dir (gói có một thư mục gốc thì bỏ cấp đó – không lồng thêm thư mục con) }
@@ -139,7 +143,8 @@ function KitStatusText(const Key: string): string;
 function KitActionCaption(A: TKitAction): string;
 { nội dung hộp thoại khi app chưa có (Purpose = câu riêng của nơi gọi, '' = dùng KitAppDesc) }
 function KitNotFoundText(const Key, Purpose: string): string;
-{ chữ 4 nút hộp thoại: 0 Tải & cài tự động · 1 Chọn đường dẫn… · 2 Mở trang tải · 3 Đóng }
+{ chữ nút hộp thoại: 0 Tải & cài tự động · 1 Chọn đường dẫn… · 2 Mở trang tải · 3 Đóng · 4 Tải & cài lại (app đã có) – đã viết "&&" sẵn cho nút
+  hộp thoại chuẩn (QuestionDlg / TButton); nút tự vẽ chữ thì đổi "&&" về "&" }
 function KitDlgCaption(I: Integer): string;
 { ô giới thiệu app khác (thanh trạng thái): NameOrKey = tên ("tNetKit") hoặc khoá ("tnk").
   Đã có trên máy → mở app, True; chưa có / không mở được → False (nơi gọi mở trang giới thiệu). }
@@ -585,6 +590,10 @@ begin
     Result := _('Tải video / playlist theo quy tắc, quản lý thư viện video và xử lý hàng loạt (cắt, đổi khung, tốc độ…).')
   else if SameText(Key, 'tck') then
     Result := _('Dọn rác hệ thống, trình duyệt, Zalo, cache AI & lập trình an toàn – xem trước, cách ly, hoàn tác.')
+  else if SameText(Key, 'tmk') then
+    Result := _('Dựng video, làm karaoke, sửa audio và ảnh trong một app – xử lý hết trên máy.')
+  else if SameText(Key, 'tdk') then
+    Result := _('Điều khiển máy tính từ xa trong mạng nội bộ / VPN (mã hóa đầu cuối, không tài khoản), truyền tệp, trình chiếu và quay màn hình.')
   else
     Result := '';
 end;
@@ -624,6 +633,7 @@ function KitNotFoundText(const Key, Purpose: string): string;
 var
   i: Integer;
   p: string;
+  f: TKitFound;
 begin
   i := KitApp(Key);
   if i < 0 then
@@ -631,6 +641,23 @@ begin
   p := Purpose;
   if p = '' then
     p := KitAppDesc(Key);
+  f := KitFind(Key);
+  if f.Ok then
+  begin
+    // nút Cài / cài lại… khi app đã có: không báo "chưa có"
+    if f.Version <> '' then
+      Result := Format(_('%s đã có trên máy này (phiên bản %s).'), [KIT_APPS[i].Name, f.Version])
+    else
+      Result := Format(_('%s đã có trên máy này.'), [KIT_APPS[i].Name]);
+    Result := Result + LineEnding + KitInstalledDir(Key);
+    {$IFNDEF LINUX}
+    Result := Result + LineEnding + LineEnding + Format(_('Tải & cài lại: tải bản mới nhất từ trang phát hành chính thức (kiểm tra SHA-256) và cài đè vào %s – giữ nguyên cấu hình, không cần quyền quản trị. Đóng %s trước khi cài lại.'),
+      [KitInstalledDir(Key), KIT_APPS[i].Name]);
+    {$ELSE}
+    Result := Result + LineEnding + LineEnding + _('Linux: cài gói .deb hoặc .tar.gz ở trang tải, rồi mở lại.');
+    {$ENDIF}
+    Exit;
+  end;
   Result := Format(_('%s chưa có trên máy này.'), [KIT_APPS[i].Name]);
   if p <> '' then
     Result := Result + LineEnding + LineEnding + p;
@@ -645,9 +672,10 @@ end;
 function KitDlgCaption(I: Integer): string;
 begin
   case I of
-    0: Result := _('Tải & cài tự động');
+    0: Result := StringReplace(_('Tải & cài tự động'), '&', '&&', [rfReplaceAll]);   // nút hộp thoại Windows: "&&" = hiện dấu &
     1: Result := _('Chọn đường dẫn…');
     2: Result := _('Mở trang tải');
+    4: Result := StringReplace(_('Tải & cài lại'), '&', '&&', [rfReplaceAll]);
   else
     Result := _('Đóng');
   end;
@@ -756,26 +784,56 @@ begin
     end;
 end;
 
-function KitSuggestDir(const Key: string): string;
+function KitSuggestNewDir(const Key: string): string;
 var
   i, j: Integer;
-  par, p: string;
+  par, p, first: string;
+
+  function IsTs(const D: string): Boolean;
+  begin
+    Result := SameText(ExtractFileName(ExcludeTrailingPathDelimiter(D)), 'tinsoftware');
+  end;
+
 begin
   i := KitApp(Key);
   if i < 0 then
     Exit(KitInstallDir(Key));
-  // 1. cạnh app đang chạy / app tKit đã ghi danh, khi app đó nằm trong thư mục riêng mang tên app
+  // 1. cạnh app tKit đã có (app đang chạy / đã ghi danh) nằm trong thư mục riêng mang tên app; ưu tiên thư mục cha tên "tinsoftware"
+  first := '';
   if AppFolderParent(ExtractFilePath(SelfExe), par) then
-    Exit(IncludeTrailingPathDelimiter(par + KIT_APPS[i].Name));
+  begin
+    if IsTs(par) then
+      Exit(IncludeTrailingPathDelimiter(par + KIT_APPS[i].Name));
+    first := par;
+  end;
   for j := 0 to High(KIT_APPS) do
     if j <> i then
     begin
-      p := RegRead(KIT_APPS[j].Name, 'Path');
-      if (p <> '') and FileExists(p) and AppFolderParent(ExtractFilePath(p), par) then
-        Exit(IncludeTrailingPathDelimiter(par + KIT_APPS[i].Name));
+      p := KitInstalledDir(KIT_APPS[j].Key);   // ghi danh, đường dẫn tự chọn, cạnh nhau…
+      if (p <> '') and AppFolderParent(p, par) then
+      begin
+        if IsTs(par) then
+          Exit(IncludeTrailingPathDelimiter(par + KIT_APPS[i].Name));
+        if first = '' then
+          first := par;
+      end;
     end;
+  if first <> '' then
+    Exit(IncludeTrailingPathDelimiter(first + KIT_APPS[i].Name));
   // 2. thư mục cha "tinsoftware" rồi tới thư mục từng app
   Result := KitInstallDir(Key);
+end;
+
+function KitSuggestDir(const Key: string): string;
+var
+  p: string;
+begin
+  // app đã có → cài lại đúng chỗ đang cài
+  p := KitInstalledDir(Key);
+  if p <> '' then
+    Result := IncludeTrailingPathDelimiter(p)
+  else
+    Result := KitSuggestNewDir(Key);
 end;
 
 function KitDirKind(const Key, Dir: string): TKitDirKind;
@@ -891,10 +949,12 @@ function KitCopyTree(const Src, Dst: string; out Files: Integer; out Bytes: Int6
       Err := Format(_('Không tạo được thư mục %s (cần quyền quản trị?)'), [D]);
       Exit;
     end;
-    if FindFirst(S + '*', faAnyFile, sr) = 0 then
+    if FindFirst(S + '*', faAnyFile or faSymLink{%H-}, sr) = 0 then
     try
       repeat
-        if (sr.Name = '.') or (sr.Name = '..') then
+        // thư mục liên kết (junction / symlink): không đi theo – không chép nội dung chỗ khác vào thư mục cài
+        if (sr.Name = '.') or (sr.Name = '..') or
+          (((sr.Attr and faSymLink{%H-}) <> 0) and ((sr.Attr and faDirectory) <> 0)) then
           Continue;
         if (sr.Attr and faDirectory) <> 0 then
         begin
@@ -925,7 +985,7 @@ begin
   d := IncludeTrailingPathDelimiter(Dir);
   if (Dir = '') or not DirectoryExists(Dir) then
     Exit;
-  if FindFirst(d + '*', faAnyFile, sr) = 0 then
+  if FindFirst(d + '*', faAnyFile or faSymLink{%H-}, sr) = 0 then
   try
     repeat
       if (sr.Name = '.') or (sr.Name = '..') then
@@ -937,9 +997,11 @@ begin
       end
       else
       begin
+        // tệp thường, hoặc liên kết (symlink / junction) – chỉ gỡ liên kết, không đụng nội dung đích
         FileSetAttr(d + sr.Name, 0);
         if not SysUtils.DeleteFile(d + sr.Name) then
-          Result := False;
+          if ((sr.Attr and faSymLink{%H-}) = 0) or not RemoveDir(d + sr.Name) then
+            Result := False;
       end;
     until FindNext(sr) <> 0;
   finally
@@ -956,11 +1018,12 @@ var
   d: string;
 begin
   d := IncludeTrailingPathDelimiter(Dir);
-  if FindFirst(d + '*', faAnyFile, sr) = 0 then
+  if FindFirst(d + '*', faAnyFile or faSymLink{%H-}, sr) = 0 then
   try
     repeat
-      if (sr.Name = '.') or (sr.Name = '..') then
-        Continue;
+      if (sr.Name = '.') or (sr.Name = '..') or
+        (((sr.Attr and faSymLink{%H-}) <> 0) and ((sr.Attr and faDirectory) <> 0)) then
+        Continue;   // cùng quy ước với KitCopyTree: thư mục liên kết không tính
       if (sr.Attr and faDirectory) <> 0 then
         TreeStat(d + sr.Name, Files, Bytes)
       else

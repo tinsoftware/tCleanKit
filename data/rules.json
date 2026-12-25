@@ -1,6 +1,6 @@
 {
- "version": 3,
- "date": "2026-12-25",
+ "version": 4,
+ "date": "2026-12-26",
  "groups": [
   {
    "id": "system",
@@ -644,6 +644,50 @@
    "on": true
   },
   {
+   "id": "br.edge.extra",
+   "group": "browser",
+   "os": [
+    "win"
+   ],
+   "vi": "Microsoft Edge – báo cáo lỗi & bộ nhớ đệm Service Worker",
+   "en": "Microsoft Edge – crash reports & Service Worker cache",
+   "dvi": "Báo cáo lỗi (Crashpad) và bộ nhớ đệm Service Worker của trang web (mọi hồ sơ). Trang web tự tải lại, Edge dựng lại bộ nhớ đệm; trang dùng ngoại tuyến (VD Outlook web) phải có mạng lần mở sau. Không đụng mật khẩu, cookie, lịch sử.",
+   "den": "Crash reports (Crashpad) and websites' Service Worker cache (all profiles). Sites reload it and Edge rebuilds the cache; offline web apps (e.g. Outlook web) need a connection next time. Passwords, cookies and history are untouched.",
+   "paths": [
+    "%LOCALAPPDATA%\\Microsoft\\Edge\\User Data\\Crashpad\\reports",
+    "%LOCALAPPDATA%\\Microsoft\\Edge\\User Data\\*\\Service Worker\\CacheStorage",
+    "%LOCALAPPDATA%\\Microsoft\\Edge\\User Data\\*\\Service Worker\\ScriptCache"
+   ],
+   "how_vi": "edge://settings/clearBrowserData → chỉ tích \"Hình ảnh và tệp được lưu trong bộ nhớ đệm\"; dữ liệu trang riêng: edge://settings/content/all.",
+   "how_en": "edge://settings/clearBrowserData → tick only \"Cached images and files\"; per-site data: edge://settings/content/all.",
+   "close": [
+    "msedge.exe"
+   ],
+   "minAge": 1,
+   "risk": 1,
+   "on": false
+  },
+  {
+   "id": "br.edge.update",
+   "group": "browser",
+   "os": [
+    "win"
+   ],
+   "vi": "Microsoft Edge – bộ cài cập nhật đã tải",
+   "en": "Microsoft Edge – downloaded update installers",
+   "dvi": "Gói cài đặt Edge / WebView2 do Edge Update tải về và đã cài xong. Cần quyền quản trị.",
+   "den": "Edge / WebView2 installer packages downloaded by Edge Update and already installed. Needs administrator rights.",
+   "paths": [
+    "%PROGRAMFILES(X86)%\\Microsoft\\EdgeUpdate\\Download"
+   ],
+   "how_vi": "Mở edge://settings/help để Edge cập nhật xong, rồi xoá nội dung thư mục Download của EdgeUpdate (quyền quản trị).",
+   "how_en": "Open edge://settings/help so Edge finishes updating, then delete the contents of EdgeUpdate's Download folder (as administrator).",
+   "minAge": 7,
+   "admin": true,
+   "risk": 1,
+   "on": false
+  },
+  {
    "id": "br.edge.unix",
    "group": "browser",
    "os": [
@@ -1177,8 +1221,8 @@
    ],
    "vi": "Outlook – thư mục tạm của tệp đính kèm",
    "en": "Outlook – attachment temp folder",
-   "dvi": "Bản tạm của tệp đính kèm đã mở xem từ Outlook (Content.Outlook). Thư và tệp gốc trong hộp thư không bị đụng tới. Chỉ tệp cũ hơn 7 ngày.",
-   "den": "Temp copies of attachments opened from Outlook (Content.Outlook). Mail and original attachments stay in the mailbox. Only files older than 7 days.",
+   "dvi": "Bản tạm của tệp đính kèm đã mở xem từ Outlook (Content.Outlook), chỉ tệp cũ hơn 14 ngày. CẨN THẬN: tệp đính kèm bạn mở ra, sửa rồi bấm Lưu thì bản đã sửa CHỈ nằm ở đây – hãy lưu lại vào thư mục của bạn trước khi dọn. Thư và tệp gốc trong hộp thư không bị đụng tới.",
+   "den": "Temp copies of attachments opened from Outlook (Content.Outlook), only files older than 14 days. CAREFUL: if you opened an attachment, edited it and pressed Save, the edited copy ONLY lives here – save it to your own folder before cleaning. Mail and original attachments in the mailbox are untouched.",
    "paths": [
     "%LOCALAPPDATA%\\Microsoft\\Windows\\INetCache\\Content.Outlook"
    ],
@@ -1187,8 +1231,8 @@
    "close": [
     "OUTLOOK.EXE"
    ],
-   "minAge": 7,
-   "risk": 1,
+   "minAge": 14,
+   "risk": 2,
    "on": false
   },
   {

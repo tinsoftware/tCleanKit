@@ -581,7 +581,7 @@ var
   p: string;
 begin
   p := IncludeTrailingPathDelimiter(Dir);
-  if FindFirst(p + '*', faAnyFile, sr) = 0 then
+  if FindFirst(p + '*', faAnyFile or faSymLink{%H-}, sr) = 0 then
   try
     repeat
       if (sr.Name = '.') or (sr.Name = '..') then
@@ -744,10 +744,10 @@ begin
   Result := 0;
   if DirectoryExists(P) then
   begin
-    if FindFirst(IncludeTrailingPathDelimiter(P) + '*', faAnyFile, sr) = 0 then
+    if FindFirst(IncludeTrailingPathDelimiter(P) + '*', faAnyFile or faSymLink{%H-}, sr) = 0 then
     try
       repeat
-        if (sr.Name = '.') or (sr.Name = '..') then
+        if (sr.Name = '.') or (sr.Name = '..') or ((sr.Attr and faSymLink{%H-}) <> 0) then
           Continue;
         if (sr.Attr and faDirectory) <> 0 then
           Inc(Result, PathSize(IncludeTrailingPathDelimiter(P) + sr.Name))
@@ -768,10 +768,12 @@ function UpdateLeftovers(L: TStrings): Int64;
   var
     sr: TSearchRec;
   begin
-    if FindFirst(Dir + Mask, faAnyFile, sr) = 0 then
+    if FindFirst(Dir + Mask, faAnyFile or faSymLink{%H-}, sr) = 0 then
     try
       repeat
-        if (sr.Name <> '.') and (sr.Name <> '..') then
+        // chỉ tệp thường đuôi đúng .old (mẫu *.old trên Windows còn khớp tên 8.3 của đuôi dài hơn); không thư mục, không liên kết
+        if (sr.Name <> '.') and (sr.Name <> '..') and ((sr.Attr and (faDirectory or faSymLink{%H-})) = 0) and
+          SameText(ExtractFileExt(sr.Name), '.old') then
           L.Add(Dir + sr.Name);
       until FindNext(sr) <> 0;
     finally

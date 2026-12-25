@@ -133,7 +133,7 @@ LI	**Quarantine**: files are **moved** to `…/quarantine/<run id>/` instead of 
 LI	**Undo**: restores every quarantined file of the run to **its original place** (never overwrites a newer file).
 LI	**Purge**: deletes the run's quarantined files for good. **Purge expired**: purges every run older than the retention.
 LI	**Deleted** files (Safe items) and **system cleanup commands** (DISM, journalctl, docker prune) cannot be undone.
-LI	The quarantine list is written **file by file as each one moves** – an app crash mid-cleanup can still be undone. Files that could not be restored (a newer file with the same name, a removed drive…) stay in quarantine – press **Undo** again once resolved.
+LI	The quarantine list is written **file by file as each one moves** – an app crash mid-cleanup can still be undone. Files that could not be restored (a newer file with the same name, a removed drive…) stay in quarantine – press **Undo** again once resolved. A cleanup **interrupted midway** shows up in the list as *interrupted midway* the next time the app opens – undo it as usual.
 LI	**Export report…**: a report of the **selected run** or **all runs** – **HTML** (opens in a browser, can be printed to PDF: totals, each run, each item by group) or **CSV** (opens in Excel). **Organization name on reports…** prints your company / department at the top. **Clean report** (Pro) removes the tCleanKit name and logo – as in every tKit app; the free edition still exports, with tCleanKit branding.
 H2	10-settings	10. Settings
 LI	**General:** language, text size, clean-up animation, tinsoftware app promo.

@@ -64,6 +64,8 @@ function UndoRun(const RunId: string; out Restored, Failed: Integer): Boolean;
 { xả cách ly của một lần dọn (xoá hẳn) }
 function PurgeRun(const RunId: string): Int64;
 { xả mọi lần dọn đã quá Store.Settings.QuarantineDays ngày; trả số byte giải phóng }
+{ lần dọn bị ngắt giữa chừng → thêm vào lịch sử (để hoàn tác được); PurgeExpired tự gọi }
+procedure RecoverInterruptedRuns;
 function PurgeExpired: Int64;
 { dung lượng đang cách ly }
 function QuarantineBytes: Int64;
@@ -305,7 +307,7 @@ var
   d: string;
 begin
   d := IncludeTrailingPathDelimiter(Dir);
-  if FindFirst(d + '*', faAnyFile or faDirectory, sr) = 0 then
+  if FindFirst(d + '*', faAnyFile or faSymLink{%H-}, sr) = 0 then
   begin
     repeat
       if (sr.Name = '.') or (sr.Name = '..') then
@@ -317,6 +319,50 @@ begin
   end;
   if not IsBase then
     SysUtils.RemoveDir(Dir);   // chỉ thành công khi thư mục rỗng
+end;
+
+{ đường dẫn là liên kết (symlink / junction), không theo liên kết }
+function IsLinkPath(const P: string): Boolean;
+{$IFDEF UNIX}
+var
+  st: BaseUnix.Stat;
+begin
+  Result := (fpLStat(P, st) = 0) and fpS_ISLNK(st.st_mode);
+end;
+{$ELSE}
+var
+  a: LongInt;
+begin
+  a := FileGetAttr(P);
+  Result := (a <> -1) and ((a and faSymLink{%H-}) <> 0);   // FILE_ATTRIBUTE_REPARSE_POINT
+end;
+{$ENDIF}
+
+{ tệp hoặc một thư mục giữa tệp và gốc quy tắc là liên kết → dọn sẽ ra ngoài thư mục của quy tắc: từ chối.
+  Windows: tệp reparse (nén WOF, OneDrive) là tệp thường – chỉ xét thư mục (như IsLinkEntry của tck_relocate) }
+function ViaLink(const P: string; const Bases: TStringArray): Boolean;
+var
+  d, b, top: string;
+begin
+  {$IFDEF UNIX}
+  if IsLinkPath(P) then
+    Exit(True);
+  {$ENDIF}
+  top := '';
+  for b in Bases do
+    if (Length(P) > Length(IncludeTrailingPathDelimiter(b))) and
+      SameText(Copy(P, 1, Length(IncludeTrailingPathDelimiter(b))), IncludeTrailingPathDelimiter(b)) then
+      top := ExcludeTrailingPathDelimiter(b);
+  if top = '' then
+    Exit(False);   // tệp lẻ / gốc không rõ – đã kiểm lúc quét
+  d := ExcludeTrailingPathDelimiter(ExtractFilePath(P));
+  while (Length(d) > Length(top)) do
+  begin
+    if IsLinkPath(d) then
+      Exit(True);
+    d := ExcludeTrailingPathDelimiter(ExtractFilePath(d));
+  end;
+  Result := False;
 end;
 
 procedure TCleanJob.CleanFiles(R: TRuleResult; Mode: Integer);
@@ -351,7 +397,7 @@ begin
     end;
     // kiểm tra lại lúc dọn: tệp vừa được ghi sau khi quét (trẻ hơn MinAge) hoặc đã thành liên kết → bỏ qua
     if ((R.Rule.MinAge > 0) and (FileAge(p) <> -1) and (FileDateToDateTime(FileAge(p)) > Now - R.Rule.MinAge)) or
-      ((FileGetAttr(p) and faSymLink) <> 0) then
+      ViaLink(p, R.Bases) then
     begin
       Log(act, rid, p, sz, 'skip');
       Continue;
@@ -507,7 +553,7 @@ end;
 procedure TCleanJob.Execute(const Results: TRuleResults; Mode: Integer);
 var
   r: TRuleResult;
-  ids: string;
+  ids, runApp: string;
 begin
   if Mode < 0 then
     Mode := Store.Settings.CleanMode;
@@ -523,12 +569,14 @@ begin
     if not (r.Selected and r.Available) or r.NeedAdmin or (r.Rule.Kind = rkReport) then
       Continue;
     // trạng thái lúc quét có thể đã cũ (quét xong vài phút / vài giờ mới bấm dọn): hỏi lại ứng dụng đang mở
+    // (biến cục bộ – không ghi vào kết quả quét mà giao diện đang đọc)
+    runApp := r.Running;
     if Length(r.Rule.Close) > 0 then
-      r.Running := RunningOf(r.Rule.Close);
-    if r.Running <> '' then
+      runApp := RunningOf(r.Rule.Close);
+    if runApp <> '' then
     begin
-      Log('skip', r.Rule.Id, '', 0, 'running: ' + r.Running);
-      Errors.Add(Format(_('%s: bỏ qua vì %s đang chạy'), [RuleName(r.Rule), r.Running]));
+      Log('skip', r.Rule.Id, '', 0, 'running: ' + runApp);
+      Errors.Add(Format(_('%s: bỏ qua vì %s đang chạy'), [RuleName(r.Rule), runApp]));
       Continue;
     end;
     if ids <> '' then
@@ -609,12 +657,14 @@ var
 begin
   Result := 0;
   d := IncludeTrailingPathDelimiter(Dir);
-  if FindFirst(d + '*', faAnyFile or faDirectory, sr) = 0 then
+  if FindFirst(d + '*', faAnyFile or faSymLink{%H-}, sr) = 0 then
   begin
     repeat
       if (sr.Name = '.') or (sr.Name = '..') then
         Continue;
-      if (sr.Attr and faDirectory) <> 0 then
+      if (sr.Attr and faSymLink{%H-}) <> 0 then
+        Continue
+      else if (sr.Attr and faDirectory) <> 0 then
         Inc(Result, DirBytes(d + sr.Name))
       else
         Inc(Result, sr.Size);
@@ -629,7 +679,7 @@ var
   d: string;
 begin
   d := IncludeTrailingPathDelimiter(Dir);
-  if FindFirst(d + '*', faAnyFile or faDirectory, sr) = 0 then
+  if FindFirst(d + '*', faAnyFile or faSymLink{%H-}, sr) = 0 then
   begin
     repeat
       if (sr.Name = '.') or (sr.Name = '..') then
@@ -777,6 +827,64 @@ begin
     TryStrToInt(Copy(Id, 14, 2), s) and TryEncodeDateTime(y, m, dd, h, n, s, 0, D);
 end;
 
+{ lần dọn bị ngắt (app tắt / mất điện giữa chừng): kho cách ly có manifest.tsv nhưng chưa có bản ghi lịch sử → thêm bản ghi
+  "bị ngắt giữa chừng" để Lịch sử & cách ly hoàn tác được (bỏ qua thư mục vừa ghi trong 10 phút – có thể đang dọn ở phiên khác) }
+procedure RecoverInterruptedRuns;
+var
+  sr: TSearchRec;
+  mf, ln: string;
+  sl, ids: TStringList;
+  parts: TStringArray;
+  ri: TRunInfo;
+begin
+  if FindFirst(QuarantineRoot + '*', faDirectory, sr) <> 0 then
+    Exit;
+  repeat
+    if (sr.Name = '.') or (sr.Name = '..') or ((sr.Attr and faDirectory) = 0) then
+      Continue;
+    mf := QuarantineRoot + sr.Name + PathDelim + 'manifest.tsv';
+    if not FileExists(mf) or (Store.RunIndex(sr.Name) >= 0) or
+      (FileDateToDateTime(FileAge(mf)) > Now - 10 / 1440) then
+      Continue;
+    ri := Default(TRunInfo);
+    ri.Id := sr.Name;
+    if not RunIdDate(sr.Name, ri.At) then
+      ri.At := FileDateToDateTime(FileAge(mf));
+    ri.Source := 'interrupted';   {noi18n}
+    sl := TStringList.Create;
+    ids := TStringList.Create;
+    try
+      ids.Sorted := True;
+      ids.Duplicates := dupIgnore;
+      try
+        sl.LoadFromFile(mf);
+      except
+        sl.Clear;
+      end;
+      for ln in sl do
+      begin
+        parts := ln.Split([#9]);
+        if Length(parts) < 3 then
+          Continue;
+        Inc(ri.Files);
+        Inc(ri.Bytes, StrToInt64Def(parts[2], 0));
+        Inc(ri.Quarantined, StrToInt64Def(parts[2], 0));
+        if Length(parts) >= 4 then
+          ids.Add(parts[3]);
+      end;
+      ids.Delimiter := ',';
+      ids.StrictDelimiter := True;
+      ri.Rules := ids.DelimitedText;
+    finally
+      sl.Free;
+      ids.Free;
+    end;
+    if ri.Files > 0 then
+      Store.AddRun(ri);
+  until FindNext(sr) <> 0;
+  SysUtils.FindClose(sr);
+end;
+
 function PurgeExpired: Int64;
 var
   sr: TSearchRec;
@@ -785,6 +893,10 @@ var
 begin
   GQBytes := -1;
   Result := 0;
+  try
+    RecoverInterruptedRuns;
+  except
+  end;
   days := Store.Settings.QuarantineDays;
   if FindFirst(QuarantineRoot + '*', faDirectory, sr) = 0 then
   begin

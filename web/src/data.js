@@ -1,7 +1,7 @@
 // TỰ SINH – node scripts/sync-data.mjs từ ../data/rules.json + ../data/sysapps.json (dùng chung với bản máy tính). Đừng sửa tay.
 export const DATA = {
- "rulesVersion": 3,
- "rulesDate": "2026-12-25",
+ "rulesVersion": 4,
+ "rulesDate": "2026-12-26",
  "groups": [
   {
    "id": "system",
@@ -643,6 +643,50 @@ export const DATA = {
    ]
   },
   {
+   "slug": "br-edge-extra",
+   "id": "br.edge.extra",
+   "group": "browser",
+   "os": [
+    "win"
+   ],
+   "vi": "Microsoft Edge – báo cáo lỗi & bộ nhớ đệm Service Worker",
+   "en": "Microsoft Edge – crash reports & Service Worker cache",
+   "dvi": "Báo cáo lỗi (Crashpad) và bộ nhớ đệm Service Worker của trang web (mọi hồ sơ). Trang web tự tải lại, Edge dựng lại bộ nhớ đệm; trang dùng ngoại tuyến (VD Outlook web) phải có mạng lần mở sau. Không đụng mật khẩu, cookie, lịch sử.",
+   "den": "Crash reports (Crashpad) and websites' Service Worker cache (all profiles). Sites reload it and Edge rebuilds the cache; offline web apps (e.g. Outlook web) need a connection next time. Passwords, cookies and history are untouched.",
+   "how_vi": "edge://settings/clearBrowserData → chỉ tích \"Hình ảnh và tệp được lưu trong bộ nhớ đệm\"; dữ liệu trang riêng: edge://settings/content/all.",
+   "how_en": "edge://settings/clearBrowserData → tick only \"Cached images and files\"; per-site data: edge://settings/content/all.",
+   "paths": [
+    "%LOCALAPPDATA%\\Microsoft\\Edge\\User Data\\Crashpad\\reports",
+    "%LOCALAPPDATA%\\Microsoft\\Edge\\User Data\\*\\Service Worker\\CacheStorage",
+    "%LOCALAPPDATA%\\Microsoft\\Edge\\User Data\\*\\Service Worker\\ScriptCache"
+   ],
+   "minAge": 1,
+   "risk": 1,
+   "close": [
+    "msedge.exe"
+   ]
+  },
+  {
+   "slug": "br-edge-update",
+   "id": "br.edge.update",
+   "group": "browser",
+   "os": [
+    "win"
+   ],
+   "vi": "Microsoft Edge – bộ cài cập nhật đã tải",
+   "en": "Microsoft Edge – downloaded update installers",
+   "dvi": "Gói cài đặt Edge / WebView2 do Edge Update tải về và đã cài xong. Cần quyền quản trị.",
+   "den": "Edge / WebView2 installer packages downloaded by Edge Update and already installed. Needs administrator rights.",
+   "how_vi": "Mở edge://settings/help để Edge cập nhật xong, rồi xoá nội dung thư mục Download của EdgeUpdate (quyền quản trị).",
+   "how_en": "Open edge://settings/help so Edge finishes updating, then delete the contents of EdgeUpdate's Download folder (as administrator).",
+   "paths": [
+    "%PROGRAMFILES(X86)%\\Microsoft\\EdgeUpdate\\Download"
+   ],
+   "minAge": 7,
+   "risk": 1,
+   "admin": true
+  },
+  {
    "slug": "br-edge-unix",
    "id": "br.edge.unix",
    "group": "browser",
@@ -1177,15 +1221,15 @@ export const DATA = {
    ],
    "vi": "Outlook – thư mục tạm của tệp đính kèm",
    "en": "Outlook – attachment temp folder",
-   "dvi": "Bản tạm của tệp đính kèm đã mở xem từ Outlook (Content.Outlook). Thư và tệp gốc trong hộp thư không bị đụng tới. Chỉ tệp cũ hơn 7 ngày.",
-   "den": "Temp copies of attachments opened from Outlook (Content.Outlook). Mail and original attachments stay in the mailbox. Only files older than 7 days.",
+   "dvi": "Bản tạm của tệp đính kèm đã mở xem từ Outlook (Content.Outlook), chỉ tệp cũ hơn 14 ngày. CẨN THẬN: tệp đính kèm bạn mở ra, sửa rồi bấm Lưu thì bản đã sửa CHỈ nằm ở đây – hãy lưu lại vào thư mục của bạn trước khi dọn. Thư và tệp gốc trong hộp thư không bị đụng tới.",
+   "den": "Temp copies of attachments opened from Outlook (Content.Outlook), only files older than 14 days. CAREFUL: if you opened an attachment, edited it and pressed Save, the edited copy ONLY lives here – save it to your own folder before cleaning. Mail and original attachments in the mailbox are untouched.",
    "how_vi": "Đóng Outlook → mở %localappdata%\\Microsoft\\Windows\\INetCache\\Content.Outlook → xoá tệp trong thư mục con.",
    "how_en": "Close Outlook → open %localappdata%\\Microsoft\\Windows\\INetCache\\Content.Outlook → delete files in the subfolder.",
    "paths": [
     "%LOCALAPPDATA%\\Microsoft\\Windows\\INetCache\\Content.Outlook"
    ],
-   "minAge": 7,
-   "risk": 1,
+   "minAge": 14,
+   "risk": 2,
    "close": [
     "OUTLOOK.EXE"
    ]
@@ -1792,8 +1836,8 @@ export const DATA = {
    "pro": true
   }
  ],
- "appsVersion": 1,
- "appsDate": "2026-12-15",
+ "appsVersion": 2,
+ "appsDate": "2026-12-25",
  "apps": [
   {
    "id": "microsoft-store",
@@ -1902,8 +1946,8 @@ export const DATA = {
    "vi": "Microsoft Edge",
    "en": "Microsoft Edge",
    "level": "keep",
-   "why_vi": "Thành phần của Windows – gỡ có thể làm hỏng tính năng khác.",
-   "why_en": "Part of Windows – removing it can break other features."
+   "why_vi": "Trình duyệt mặc định và là thành phần của Windows – Microsoft chỉ cho gỡ ở khu vực châu Âu (EEA). Không dùng thì đặt trình duyệt khác làm mặc định, tắt Tăng tốc khởi động & chạy nền, dọn bộ nhớ đệm; không dùng script gỡ ép (hỏng WebView2, cập nhật).",
+   "why_en": "Default browser and part of Windows – Microsoft only allows removal in the EEA. If unused, set another default browser, turn off Startup boost & background running, clear its cache; avoid forced-removal scripts (they break WebView2 and updates)."
   },
   {
    "id": "windows-app-runtime",
@@ -2466,8 +2510,19 @@ export const DATA = {
    "vi": "Copilot",
    "en": "Copilot",
    "level": "consider",
-   "why_vi": "Trợ lý AI của Microsoft – không dùng thì gỡ được; phím Copilot trên bàn phím sẽ không mở gì.",
-   "why_en": "Microsoft's AI assistant – removable if you don't use it; the Copilot key on the keyboard will open nothing."
+   "why_vi": "Trợ lý AI của Microsoft – không dùng thì gỡ được (cài lại từ Store). Phím Copilot sẽ không mở gì – đổi chức năng phím ở Cài đặt › Cá nhân hoá › Nhập liệu văn bản. Copilot trong Edge tắt riêng trong cài đặt Edge.",
+   "why_en": "Microsoft's AI assistant – removable if unused (reinstall from the Store). The Copilot key will open nothing – remap it in Settings › Personalization › Text input. Copilot in Edge is turned off separately in Edge settings."
+  },
+  {
+   "id": "m365-copilot",
+   "match": [
+    "microsoft.microsoftofficehub"
+   ],
+   "vi": "Microsoft 365 Copilot (ứng dụng Office)",
+   "en": "Microsoft 365 Copilot (Office app)",
+   "level": "consider",
+   "why_vi": "Ứng dụng trung tâm Office / Microsoft 365 Copilot cài sẵn – chỉ là lối vào web, gỡ không ảnh hưởng Word / Excel đã cài. Cần thì cài lại từ Store.",
+   "why_en": "Preinstalled Office hub / Microsoft 365 Copilot app – just a web launcher; removing it does not affect installed Word / Excel. Reinstall from the Store if needed."
   },
   {
    "id": "outlook-new",

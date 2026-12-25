@@ -375,7 +375,8 @@ cách ly, số tệp, số mục bỏ qua. Khung dưới hiện **nhật ký CSV
   lần dọn cũ hơn số ngày giữ.
 - Tệp **xoá hẳn** (mục An toàn) và **lệnh dọn** của hệ thống (DISM, journalctl, docker prune) không hoàn tác được.
 - Bảng kê cách ly được ghi **từng tệp ngay khi chuyển** – app tắt đột ngột giữa lúc dọn vẫn hoàn tác được. Tệp chưa trả được (đã có tệp
-  mới cùng tên, ổ khác bị rút…) vẫn nằm trong cách ly – bấm **Hoàn tác** lần nữa sau khi xử lý.
+  mới cùng tên, ổ khác bị rút…) vẫn nằm trong cách ly – bấm **Hoàn tác** lần nữa sau khi xử lý. Lần dọn **bị ngắt giữa chừng** hiện trong
+  danh sách với nguồn *bị ngắt giữa chừng* ở lần mở app sau – hoàn tác như bình thường.
 - **Xuất báo cáo…**: báo cáo **lần dọn đang chọn** hoặc **mọi lần dọn** – **HTML** (mở bằng trình duyệt, in ra PDF được: tổng đã dọn,
   từng lần dọn, từng mục dọn theo nhóm) hoặc **CSV** (mở bằng Excel). **Tên đơn vị trên báo cáo…** in tên công ty / phòng ban ở đầu báo cáo.
   **Báo cáo sạch** (Pro) bỏ tên, logo tCleanKit – như mọi app tKit; bản miễn phí vẫn xuất được, có ghi tCleanKit.

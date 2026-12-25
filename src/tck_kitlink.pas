@@ -228,7 +228,7 @@ begin
     MessageDlg(Format(_('%s chưa có trên máy này.'), [KIT_APPS[i].Name]), mtInformation, [mbOK], 0);
     Exit;
   end;
-  dst := KitPickDir(Key, KitSuggestDir(Key), Format(_('Di chuyển %s'), [KIT_APPS[i].Name]), False);
+  dst := KitPickDir(Key, KitSuggestNewDir(Key), Format(_('Di chuyển %s'), [KIT_APPS[i].Name]), False);
   if dst = '' then
     Exit;
   if KitDirKind(Key, dst) <> kdEmpty then
@@ -266,9 +266,9 @@ function KitInstallDialog(const Key, Purpose: string; out F: TKitFound): Boolean
 var
   i: Integer;
   r: TModalResult;
-  msg, err, dir: string;
+  msg, err, dir, cap0: string;
   sy: TSay;
-  ok: Boolean;
+  ok, have: Boolean;
 begin
   Result := False;
   F := Default(TKitFound);
@@ -276,16 +276,26 @@ begin
   if i < 0 then
     Exit;
   msg := KitNotFoundText(Key, Purpose);
+  have := KitInstalledDir(Key) <> '';
+  if have then
+    cap0 := KitDlgCaption(4)   // Tải & cài lại – app đã có
+  else
+    cap0 := KitDlgCaption(0);
   {$IFDEF LINUX}
   r := QuestionDlg(KIT_APPS[i].Name, msg, mtInformation,
     [mrRetry, KitDlgCaption(1), mrAll, KitDlgCaption(2), mrCancel, KitDlgCaption(3)], 0);
   {$ELSE}
   r := QuestionDlg(KIT_APPS[i].Name, msg, mtInformation,
-    [mrYes, KitDlgCaption(0), mrRetry, KitDlgCaption(1), mrAll, KitDlgCaption(2), mrCancel, KitDlgCaption(3)], 0);
+    [mrYes, cap0, mrRetry, KitDlgCaption(1), mrAll, KitDlgCaption(2), mrCancel, KitDlgCaption(3)], 0);
   {$ENDIF}
   case r of
     mrYes:
       begin
+        // cài đè lên app đang mở: tệp bị khoá → nhắc đóng trước
+        while have and KitAppRunning(Key) do
+          if MessageDlg(Format(_('%s đang mở – đóng %s rồi bấm Thử lại.'), [KIT_APPS[i].Name, KIT_APPS[i].Name]),
+            mtWarning, [mbRetry, mbCancel], 0) <> mrRetry then
+            Exit;
         // cài vào đúng thư mục người dùng chọn (gợi ý cạnh app tKit đã có / …\tinsoftware\<Tên>) – không lồng thêm cấp
         dir := KitPickDir(Key, KitSuggestDir(Key), Format(_('Cài %s'), [KIT_APPS[i].Name]), True);
         if dir = '' then

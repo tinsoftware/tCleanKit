@@ -299,7 +299,7 @@ var
   sr: TSearchRec;
   p: string;
 begin
-  if FindFirst(IncludeTrailingPathDelimiter(Dir) + '*', faAnyFile or faDirectory, sr) = 0 then
+  if FindFirst(IncludeTrailingPathDelimiter(Dir) + '*', faAnyFile or faSymLink{%H-}, sr) = 0 then
   begin
     try
       repeat

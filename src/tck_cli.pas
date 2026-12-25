@@ -1208,7 +1208,10 @@ begin
   else if HasOpt('--rules') then
     Result := CmdRules
   else if HasOpt('--history') then
-    Result := CmdHistory
+  begin
+    RecoverInterruptedRuns;
+    Result := CmdHistory;
+  end
   else if HasOpt('--report') then
     Result := CmdReport
   else if HasOpt('--undo') then

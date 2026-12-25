@@ -410,8 +410,14 @@ begin
   Lock;
   try
     LoadRuns;
-    SetLength(Runs, Length(Runs) + 1);
-    Runs[High(Runs)] := R;
+    // lần dọn đã được khôi phục từ kho cách ly (app tắt giữa chừng) rồi chạy xong: thay bản ghi cũ
+    if RunIndex(R.Id) >= 0 then
+      Runs[RunIndex(R.Id)] := R
+    else
+    begin
+      SetLength(Runs, Length(Runs) + 1);
+      Runs[High(Runs)] := R;
+    end;
     SaveRuns;
   finally
     Unlock;

@@ -23,6 +23,9 @@ mkdir -p "$HOME/.local/share/Trash/info"; printf '[Trash Info]\nPath=/tmp/old.tx
 # không được đụng: tài liệu của người dùng
 mk "$HOME/Documents/bao-cao.docx" 1000
 mk "$HOME/.config/google-chrome/Default/Login Data" 1000
+# liên kết trong thư mục cache trỏ ra tài liệu: quét / dọn KHÔNG được đi theo (Linux / macOS cần faSymLink trong FindFirst)
+mk "$HOME/Private/khong-xoa.txt" 2000
+ln -s "$HOME/Private" "$HOME/.cache/pip/http-v2/link-ra-ngoai"
 
 "$CLI" --version
 "$CLI" --rules --lang vi > "$T/rules.txt"
@@ -196,5 +199,8 @@ rc=0; "$CLI" --lang vi --clipboard > "$T/clip.txt" || rc=$?
 [ $rc -eq 0 ] || [ $rc -eq 3 ] || fail '--clipboard lỗi'
 grep -q "^Bảng tạm:" "$T/clip.txt" || fail '--clipboard thiếu dòng Bảng tạm'
 [ -d "$P/old/node_modules" ] || fail '--projects không được xoá gì'
+
+[ -f "$HOME/Private/khong-xoa.txt" ] || fail 'dọn đã đi theo liên kết và xoá tệp ngoài thư mục quy tắc'
+[ -f "$HOME/Documents/bao-cao.docx" ] || fail 'đã đụng tài liệu người dùng'
 
 echo "OK – mọi bước chạy đúng"

@@ -14,7 +14,7 @@ uses
   Clipbrd, Math, StrUtils, tck_field, tck_ui, tck_combo, tck_menu, tck_subnav, tck_promo, tck_brand, tck_i18n, tck_sys,
   tck_rules, tck_scan, tck_clean, tck_model, tck_jobs, tck_zalo, tck_ai, tck_soft, tck_sched, tck_stage, tck_update,
   tck_guideform, tck_dialogs, tck_mcp, tck_license, tck_pro, tck_proform, tkit_link, tck_kitlink, tck_mcpclients,
-  tck_relocate, tck_compact, tck_drive, tck_appsize, tck_installed, tck_sysapps, tck_report, tck_projscan, tck_vdisk, tck_procs, tck_clip, tck_clipform, SyncObjs, Process;
+  tck_relocate, tck_compact, tck_drive, tck_appsize, tck_installed, tck_sysapps, tck_report, tck_projscan, tck_vdisk, tck_procs, tck_clip, tck_clipform, SyncObjs, Process, fpjson, jsonparser;
 
 type
   { Dung lượng › Nén: một dòng thư mục }
@@ -595,7 +595,9 @@ procedure TRulesTask.Execute;
 var
   o: string;
 begin
-  Ok := RunCapture(CurlExe, ['-fsSL', '--max-time', '30', '-o', FileName, RulesUrl], o, 60000) = 0;
+  Ok := RunCapture(CurlExe, ['-fsSL', '--max-time', '15', '-o', FileName, RulesUrl], o, 20000) = 0;
+  if not Ok then
+    DeleteFile(FileName);   // không để lại tệp tải dở
 end;
 
 constructor TUpdTask.Create(ADownload, AManual: Boolean; const AInfo: TUpdateInfo);
@@ -7113,6 +7115,31 @@ begin
   Result := RenameFile(FN, DataDir + 'rules.json');
 end;
 
+function RulesDateOfFile(const FN: string): string;
+var
+  sl: TStringList;
+  j: TJSONData;
+begin
+  Result := '';
+  sl := TStringList.Create;
+  try
+    try
+      sl.LoadFromFile(FN);
+      j := GetJSON(sl.Text);
+      try
+        if j is TJSONObject then
+          Result := TJSONObject(j).Get('date', '');
+      finally
+        j.Free;
+      end;
+    except
+      Result := '';
+    end;
+  finally
+    sl.Free;
+  end;
+end;
+
 { Tự tải bộ quy tắc mới (mỗi 7 ngày, ở nền): áp dụng ngay khi chưa quét & không có việc nền; đang có kết quả quét thì để lần mở sau }
 procedure TMainForm.RulesAutoTick;
 var
@@ -7137,11 +7164,12 @@ begin
     Store.Settings.LastRulesCheck := Now;
     Store.Unlock;
     Store.Save;
-    if InstallRulesFile(FRulesTh.FileName, err) and not FScanned and (FScanTh = nil) and (FCleanTh = nil) and (FBg = nil) then
-    begin
-      LoadRules;
-      RefreshRules;
-    end;
+    // chỉ đặt tệp cho lần mở sau (LoadRules dùng khi mới hơn bản nhúng) – không thay bộ quy tắc giữa phiên: các thẻ khác đang giữ
+    // kết quả quét theo chỉ số quy tắc; bộ tải về không mới hơn bộ đang dùng thì bỏ
+    if RulesDateOfFile(FRulesTh.FileName) > RulesDate then
+      InstallRulesFile(FRulesTh.FileName, err)
+    else
+      DeleteFile(FRulesTh.FileName);
   end;
   FreeAndNil(FRulesTh);
 end;
