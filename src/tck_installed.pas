@@ -846,6 +846,7 @@ end;
 function LeftoversToResult(const L: TLeftovers; const Sel: array of Boolean): TRuleResult;
 var
   i: Integer;
+  lt: string;
 
   procedure Walk(const D: string; Depth: Integer);
   var
@@ -877,7 +878,9 @@ begin
       Continue;
     case L[i].Kind of
       lkDir:
-        if not ProtectedPath(L[i].Path, True) then   // chốt chặn cuối: gốc ổ / thư mục người dùng / Program Files…
+        // chốt chặn cuối: gốc ổ / thư mục người dùng / Program Files…; thư mục gốc là liên kết (InstallLocation là junction /
+        // symlink sang ổ khác) → Walk sẽ đi vào và cách ly dữ liệu ở đích – bỏ qua
+        if not ProtectedPath(L[i].Path, True) and not LinkTarget(L[i].Path, lt) then
         begin
           SetLength(Result.Bases, Length(Result.Bases) + 1);
           Result.Bases[High(Result.Bases)] := L[i].Path;

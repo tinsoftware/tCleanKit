@@ -185,7 +185,7 @@ msgstr "To the Recycle Bin"
 msgid "Chạy lệnh dọn"
 msgstr "Run cleanup command"
 
-#: src/tck_clean.pas:579
+#: src/tck_clean.pas:627
 msgid "%s: bỏ qua vì %s đang chạy"
 msgstr "%s: skipped because %s is running"
 
@@ -1349,23 +1349,23 @@ msgstr "Could not start the uninstaller (%s)."
 msgid "Khoá registry – chỉ báo, tCleanKit không xoá registry"
 msgstr "Registry key – reported only, tCleanKit does not clean the registry"
 
-#: src/tck_installed.pas:788 src/tck_main.pas:4239
+#: src/tck_installed.pas:789 src/tck_main.pas:4239
 msgid "Thư mục cài đặt còn lại"
 msgstr "Remaining install folder"
 
-#: src/tck_installed.pas:807
+#: src/tck_installed.pas:808
 msgid "Trùng tên phần mềm"
 msgstr "Named after the program"
 
-#: src/tck_installed.pas:818 src/tck_main.pas:4240 src/tck_main.pas:4241
+#: src/tck_installed.pas:819 src/tck_main.pas:4240 src/tck_main.pas:4241
 msgid "Nhà phát hành › tên phần mềm"
 msgstr "Publisher › program name"
 
-#: src/tck_installed.pas:825
+#: src/tck_installed.pas:826
 msgid "Lối tắt còn lại"
 msgstr "Leftover shortcut"
 
-#: src/tck_installed.pas:982
+#: src/tck_installed.pas:987
 msgid "Dữ liệu có thể mồ côi"
 msgstr "Possibly orphaned data"
 
@@ -3141,7 +3141,7 @@ msgstr "Could not open the system's task manager."
 msgid "Chọn thư mục chứa dự án"
 msgstr "Choose the folder that contains your projects"
 
-#: src/tck_main.pas:4670 src/tck_main.pas:8496
+#: src/tck_main.pas:4670 src/tck_main.pas:8503
 msgid "Đang tìm dự án trong %s…"
 msgstr "Looking for projects in %s…"
 
@@ -4077,23 +4077,23 @@ msgstr "Reopen tCleanKit as administrator? Windows will ask you to confirm (UAC)
 msgid "Chạy tCleanKit bằng sudo hoặc dùng cách tự dọn trong thẻ Dọn tuỳ chọn."
 msgstr "Run tCleanKit with sudo or use the manual steps in Custom clean."
 
-#: src/tck_main.pas:8482
+#: src/tck_main.pas:8489
 msgid "Đang quét / dọn / chạy việc nền – đợi xong rồi thử lại lệnh từ menu chuột phải."
 msgstr "A scan, clean-up or background job is running – wait until it finishes, then try the right-click command again."
 
-#: src/tck_main.pas:8576
+#: src/tck_main.pas:8583
 msgid "Trên ổ %s không có thư mục rác nào tCleanKit dọn được."
 msgstr "Drive %s has no junk folders tCleanKit can clean."
 
-#: src/tck_main.pas:8577
+#: src/tck_main.pas:8584
 msgid "Trên ổ %s không có thư mục rác nào tCleanKit dọn được (bộ nhớ đệm, tệp tạm… thường nằm ở ổ hệ thống)."
 msgstr "Drive %s has no junk folders tCleanKit can clean (caches, temporary files… usually live on the system drive)."
 
-#: src/tck_main.pas:8578
+#: src/tck_main.pas:8585
 msgid "Thử \"Tìm dự án ít dùng ở đây\" cho thư mục dự án trên ổ này."
 msgstr "Try \"Find unused projects here\" for project folders on this drive."
 
-#: src/tck_main.pas:8586
+#: src/tck_main.pas:8593
 msgid "Đang quét rác trên ổ %s (%d nhóm)… (Esc để dừng)"
 msgstr "Scanning junk on drive %s (%d groups)… (Esc to stop)"
 
@@ -4745,15 +4745,15 @@ msgstr "Created %s with %s %s – %s"
 msgid "Chưa có lần dọn nào để lập báo cáo."
 msgstr "There are no clean-up runs to report yet."
 
-#: src/tck_rules.pas:483
+#: src/tck_rules.pas:487
 msgid "An toàn"
 msgstr "Safe"
 
-#: src/tck_rules.pas:484 src/tck_sysapps.pas:170
+#: src/tck_rules.pas:488 src/tck_sysapps.pas:170
 msgid "Cân nhắc"
 msgstr "Review"
 
-#: src/tck_rules.pas:486
+#: src/tck_rules.pas:490
 msgid "Chuyên gia"
 msgstr "Expert"
 

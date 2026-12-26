@@ -186,7 +186,7 @@ msgstr ""
 msgid "Chạy lệnh dọn"
 msgstr ""
 
-#: src/tck_clean.pas:579
+#: src/tck_clean.pas:627
 msgid "%s: bỏ qua vì %s đang chạy"
 msgstr ""
 
@@ -1350,23 +1350,23 @@ msgstr ""
 msgid "Khoá registry – chỉ báo, tCleanKit không xoá registry"
 msgstr ""
 
-#: src/tck_installed.pas:788 src/tck_main.pas:4239
+#: src/tck_installed.pas:789 src/tck_main.pas:4239
 msgid "Thư mục cài đặt còn lại"
 msgstr ""
 
-#: src/tck_installed.pas:807
+#: src/tck_installed.pas:808
 msgid "Trùng tên phần mềm"
 msgstr ""
 
-#: src/tck_installed.pas:818 src/tck_main.pas:4240 src/tck_main.pas:4241
+#: src/tck_installed.pas:819 src/tck_main.pas:4240 src/tck_main.pas:4241
 msgid "Nhà phát hành › tên phần mềm"
 msgstr ""
 
-#: src/tck_installed.pas:825
+#: src/tck_installed.pas:826
 msgid "Lối tắt còn lại"
 msgstr ""
 
-#: src/tck_installed.pas:982
+#: src/tck_installed.pas:987
 msgid "Dữ liệu có thể mồ côi"
 msgstr ""
 
@@ -3142,7 +3142,7 @@ msgstr ""
 msgid "Chọn thư mục chứa dự án"
 msgstr ""
 
-#: src/tck_main.pas:4670 src/tck_main.pas:8496
+#: src/tck_main.pas:4670 src/tck_main.pas:8503
 msgid "Đang tìm dự án trong %s…"
 msgstr ""
 
@@ -4078,23 +4078,23 @@ msgstr ""
 msgid "Chạy tCleanKit bằng sudo hoặc dùng cách tự dọn trong thẻ Dọn tuỳ chọn."
 msgstr ""
 
-#: src/tck_main.pas:8482
+#: src/tck_main.pas:8489
 msgid "Đang quét / dọn / chạy việc nền – đợi xong rồi thử lại lệnh từ menu chuột phải."
 msgstr ""
 
-#: src/tck_main.pas:8576
+#: src/tck_main.pas:8583
 msgid "Trên ổ %s không có thư mục rác nào tCleanKit dọn được."
 msgstr ""
 
-#: src/tck_main.pas:8577
+#: src/tck_main.pas:8584
 msgid "Trên ổ %s không có thư mục rác nào tCleanKit dọn được (bộ nhớ đệm, tệp tạm… thường nằm ở ổ hệ thống)."
 msgstr ""
 
-#: src/tck_main.pas:8578
+#: src/tck_main.pas:8585
 msgid "Thử \"Tìm dự án ít dùng ở đây\" cho thư mục dự án trên ổ này."
 msgstr ""
 
-#: src/tck_main.pas:8586
+#: src/tck_main.pas:8593
 msgid "Đang quét rác trên ổ %s (%d nhóm)… (Esc để dừng)"
 msgstr ""
 
@@ -4746,15 +4746,15 @@ msgstr ""
 msgid "Chưa có lần dọn nào để lập báo cáo."
 msgstr ""
 
-#: src/tck_rules.pas:483
+#: src/tck_rules.pas:487
 msgid "An toàn"
 msgstr ""
 
-#: src/tck_rules.pas:484 src/tck_sysapps.pas:170
+#: src/tck_rules.pas:488 src/tck_sysapps.pas:170
 msgid "Cân nhắc"
 msgstr ""
 
-#: src/tck_rules.pas:486
+#: src/tck_rules.pas:490
 msgid "Chuyên gia"
 msgstr ""
 
