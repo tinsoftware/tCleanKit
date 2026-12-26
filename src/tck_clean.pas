@@ -249,6 +249,41 @@ begin
   end;
 end;
 
+{ Windows: ổ rời / ổ mạng / CD / RAM disk không có Thùng rác – FOF_ALLOWUNDO ở đó là xoá hẳn }
+function NoRecycleBin(const P: string): Boolean;
+{$IFDEF WINDOWS}
+var
+  t: UINT;
+begin
+  if Copy(P, 1, 2) = '\\' then
+    Exit(True);   // UNC
+  t := GetDriveTypeW(PWideChar(UnicodeString(UTF8Decode(ExtractFileDrive(P) + '\'))));
+  Result := t in [DRIVE_REMOVABLE, DRIVE_REMOTE, DRIVE_CDROM, DRIVE_RAMDISK];
+end;
+{$ELSE}
+begin
+  Result := False;
+end;
+{$ENDIF}
+
+{$IFNDEF WINDOWS}{$IFNDEF DARWIN}
+{ freedesktop.org Trash: Path= trong .trashinfo phải mã hoá kiểu URL (%XX theo byte UTF-8) – tên có "%", xuống dòng, dấu
+  cách… để nguyên thì trình quản lý tệp khôi phục sai chỗ / không đọc được mục }
+function TrashEscape(const P: string): string;
+const
+  HEX: array[0..15] of Char = '0123456789ABCDEF';
+var
+  c: Char;
+begin
+  Result := '';
+  for c in P do
+    if c in ['A'..'Z', 'a'..'z', '0'..'9', '-', '_', '.', '~', '/'] then
+      Result := Result + c
+    else
+      Result := Result + '%' + HEX[Ord(c) shr 4] + HEX[Ord(c) and 15];
+end;
+{$ENDIF}{$ENDIF}
+
 function TCleanJob.Recycle(const P: string): Boolean;
 {$IFDEF WINDOWS}
 var
@@ -295,7 +330,7 @@ begin
     Inc(n);
     name := ChangeFileExt(base, '') + '.' + IntToStr(n) + ExtractFileExt(base);
   end;
-  info := '[Trash Info]' + LineEnding + 'Path=' + P + LineEnding + 'DeletionDate=' +
+  info := '[Trash Info]' + LineEnding + 'Path=' + TrashEscape(P) + LineEnding + 'DeletionDate=' +
     FormatDateTime('yyyy-mm-dd"T"hh:nn:ss', Now) + LineEnding;
   sl := TStringList.Create;
   try
@@ -382,7 +417,7 @@ end;
 procedure TCleanJob.CleanFiles(R: TRuleResult; Mode: Integer);
 var
   i: Integer;
-  act, p, rid: string;
+  act, a, p, rid: string;
   ok: Boolean;
   sz: Int64;
   b, d, nb: string;
@@ -416,21 +451,34 @@ begin
       Log(act, rid, p, sz, 'skip');
       Continue;
     end;
-    if act = 'quarantine' then
+    a := act;
+    if a = 'quarantine' then
       ok := Quarantine(p, sz, rid, R.Rule.Risk = 0)
-    else if act = 'recycle' then
-      ok := Recycle(p)
+    else if a = 'recycle' then
+    begin
+      // ổ không có Thùng rác (USB, ổ mạng – SHFileOperation sẽ xoá hẳn mà vẫn báo thành công) hoặc Thùng rác khác hệ tệp
+      // (Linux / macOS: đổi tên sang ~/.local/share/Trash báo lỗi) → cách ly thay vì xoá hẳn / bỏ qua: vẫn hoàn tác được
+      if NoRecycleBin(p) then
+        ok := False
+      else
+        ok := Recycle(p);
+      if not ok and FileExists(p) then
+      begin
+        a := 'quarantine';
+        ok := Quarantine(p, sz, rid, R.Rule.Risk = 0);
+      end;
+    end
     else
       ok := SysUtils.DeleteFile(p);
     if ok then
     begin
       Inc(Run.Files);
       Inc(Run.Bytes, sz);
-      if act = 'quarantine' then
+      if a = 'quarantine' then
         Inc(Run.Quarantined, sz)
       else
         Inc(Run.Freed, sz);
-      Log(act, rid, p, sz, 'ok');
+      Log(a, rid, p, sz, 'ok');
       dirs.Add(ExcludeTrailingPathDelimiter(ExtractFilePath(p)));
     end
     else

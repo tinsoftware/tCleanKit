@@ -74,6 +74,9 @@ function RelaunchAsAdmin(const Params: string): Boolean;
 function DiskFreeOf(const Dir: string; out Total: Int64): Int64;
 { curl có sẵn (Windows 10+ / macOS / Linux) }
 function CurlExe: string;
+{ thay FN bằng Tmp (đã ghi xong) trong một bước: Windows MoveFileExW REPLACE_EXISTING | WRITE_THROUGH, Unix rename –
+  không có lúc nào FN bị xoá mà bản mới chưa vào chỗ (mất điện giữa chừng vẫn còn bản cũ hoặc bản mới) }
+function ReplaceFileWith(const Tmp, FN: string): Boolean;
 
 implementation
 
@@ -640,6 +643,20 @@ begin
   {$ELSE}
   RunCapture('xdg-open', [PathOrUrl], o, 5000);
   {$ENDIF}
+  {$ENDIF}
+end;
+
+function ReplaceFileWith(const Tmp, FN: string): Boolean;
+{$IFDEF WINDOWS}
+const
+  MOVEFILE_WRITE_THROUGH = 8;   // FPC chưa khai báo
+{$ENDIF}
+begin
+  {$IFDEF WINDOWS}
+  Result := MoveFileExW(PWideChar(UnicodeString(UTF8Decode(Tmp))), PWideChar(UnicodeString(UTF8Decode(FN))),
+    MOVEFILE_REPLACE_EXISTING or MOVEFILE_WRITE_THROUGH);
+  {$ELSE}
+  Result := SysUtils.RenameFile(Tmp, FN);   // rename() thay tệp đích nguyên tử
   {$ENDIF}
 end;
 

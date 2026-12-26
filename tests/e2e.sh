@@ -101,6 +101,30 @@ echo '== không đụng dữ liệu người dùng'
 [ -f "$HOME/Documents/bao-cao.docx" ] || fail 'mất tài liệu người dùng!'
 [ -f "$HOME/.config/google-chrome/Default/Login Data" ] || fail 'mất Login Data của Chrome!'
 
+echo '== chốt chặn đường dẫn thật: biến môi trường trỏ vào gốc ổ / thư mục người dùng → quy tắc bỏ qua (quét chỉ đọc)'
+cat > "$T/rules-bad.json" <<'EOF2'
+{"version":1,"date":"2000-01-01","groups":[{"id":"system","vi":"Hệ thống","en":"System"}],"rules":[
+{"id":"x.root","group":"system","os":["linux","mac"],"vi":"Gốc","paths":["%TCK_E2E_ROOT%"],"risk":0,"on":true},
+{"id":"x.home","group":"system","os":["linux","mac"],"vi":"Nhà","paths":["%TCK_E2E_HOME%"],"risk":0,"on":true},
+{"id":"x.ok","group":"system","os":["linux","mac"],"vi":"Được","paths":["%TCK_E2E_HOME%/.cache/thumbnails"],"risk":0,"on":true}]}
+EOF2
+mk "$HOME/.cache/thumbnails/large/c.png" 1000
+TCK_RULES="$T/rules-bad.json" TCK_E2E_ROOT=/ TCK_E2E_HOME="$HOME" "$CLI" --scan --json --rules x.root,x.home,x.ok > "$T/bad.json"
+python3 - "$T/bad.json" <<'EOF2'
+import json, sys
+d = {r['id']: r for r in json.load(open(sys.argv[1]))['rules']}
+assert d['x.root']['bytes'] <= 0 and d['x.home']['bytes'] <= 0, 'quy tắc trỏ vào / hoặc HOME vẫn quét được: %r' % d
+assert d['x.ok']['bytes'] > 0, 'quy tắc hợp lệ không quét được: %r' % d['x.ok']
+EOF2
+# dọn chỉ với HOME tạm của bài thử (không bao giờ trỏ vào / thật)
+TCK_RULES="$T/rules-bad.json" TCK_E2E_HOME="$HOME" "$CLI" --clean --rules x.home --yes > /dev/null || true
+[ -f "$HOME/Documents/bao-cao.docx" ] || fail 'chốt chặn hỏng: mất tài liệu người dùng!'
+
+echo '== Thùng rác (freedesktop): Path= trong .trashinfo mã hoá URL'
+mk "$HOME/.cache/thumbnails/large/có dấu %.png" 1000
+"$CLI" --clean --rules lin.thumbs --mode recycle --yes > /dev/null
+grep -rq '^Path=.*/c%C3%B3%20d%E1%BA%A5u%20%25\.png$' "$HOME/.local/share/Trash/info/" || fail '.trashinfo chưa mã hoá đường dẫn'
+
 echo '== MCP: plan_clean → clean_confirm'
 mk "$HOME/.cache/thumbnails/large/c.png" 300000
 out=$( { printf '%s\n' \

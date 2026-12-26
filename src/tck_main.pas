@@ -8970,9 +8970,10 @@ var
   i: Integer;
 begin
   a := nil;
-  SetLength(a, ParamCount);
-  for i := 1 to ParamCount do
-    a[i - 1] := ParamStr(i);
+  // Arg của tck_sys (UTF-8 từ dòng lệnh UTF-16): ParamStr trên Windows là bảng mã ANSI – --root "D:\Dự án" hỏng dấu
+  SetLength(a, ArgCount);
+  for i := 1 to ArgCount do
+    a[i - 1] := Arg(i);
   HandleArgs(a);
 end;
 
@@ -8992,11 +8993,17 @@ begin
       drv := Args[i + 1]
     else if SameText(Args[i], '--root') then   {noi18n}
       root := Args[i + 1];
+  // menu chuột phải gửi --drive "%1" / --root "%V": với gốc ổ thành "D:\" – quy tắc tách tham số của Windows coi \" là dấu
+  // nháy thật nên nhận được D:" (đường dẫn Windows không bao giờ chứa ") → bỏ dấu nháy rồi mới chuẩn hoá
+  drv := Trim(StringReplace(drv, '"', '', [rfReplaceAll]));
+  root := Trim(StringReplace(root, '"', '', [rfReplaceAll]));
   // nền thư mục / ổ của Explorer có thể gửi "D:" hoặc "D:\" – chuẩn hoá
   if (drv <> '') and (drv[Length(drv)] <> PathDelim) then
     drv := drv + PathDelim;
   if (root <> '') and (Length(root) > 3) then
-    root := ExcludeTrailingPathDelimiter(root);
+    root := ExcludeTrailingPathDelimiter(root)
+  else if (Length(root) = 2) and (root[2] = ':') then
+    root := root + PathDelim;   // "D:" = thư mục hiện hành của ổ D, không phải gốc ổ
   if pg = '' then
     Exit;
   if (FScanTh <> nil) or (FCleanTh <> nil) or (FBg <> nil) then
