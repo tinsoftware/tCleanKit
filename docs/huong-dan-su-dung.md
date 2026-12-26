@@ -403,6 +403,13 @@ cách ly, số tệp, số mục bỏ qua. Khung dưới hiện **nhật ký CSV
   sẵn cạnh app tKit đã có (VD `E:\SOFTWARE\tNetKit` khi tCleanKit nằm ở `E:\SOFTWARE\tCleanKit`) hoặc `…\tinsoftware\<Tên>`. Thư mục
   đã có tệp khác thì hỏi cài vào thư mục con. App đã có thì có thêm **Di chuyển…**: chép cả thư mục cài sang chỗ mới, kiểm tra đủ tệp rồi
   mới xoá chỗ cũ, sửa lối tắt Desktop / Start menu (app đó tự sửa phần riêng lần mở đầu ở chỗ mới).
+  Cuối trang: **Trình duyệt – extension tKit tinsoftware** – bấm **KẾT NỐI TRÌNH DUYỆT** để extension tKit tinsoftware (Chrome, Edge,
+  Brave, Cốc Cốc, Firefox) gọi được tCleanKit trên máy này (chỉ ghi cho tài khoản của bạn, không cần quyền quản trị, không mở cổng mạng);
+  **Gỡ kết nối** để bỏ. Nút trong popup của extension: **Quét nhanh rác** (chỉ đọc, tối đa ~10 giây, các nhóm đang chọn – trừ Docker /
+  lệnh hệ thống), **Dọn rác máy tính** (mở tCleanKit ở thẻ Dọn dẹp), **Dọn bộ nhớ đệm trình duyệt** (mở Dọn tuỳ chọn lọc nhóm Trình duyệt);
+  popup cũng hiện lần dọn / lần quét gần nhất. **Extension không xoá gì** – bạn chọn & bấm Dọn trong cửa sổ tCleanKit như thường
+  (vào cách ly, hoàn tác được). Di chuyển… tCleanKit tự ghi lại đường dẫn cho trình duyệt đã kết nối. Dòng lệnh:
+  `tCleanKit-cli --browser-status | --browser-install [chrome,edge,…] | --browser-uninstall [ds]`.
 - **Bản quyền & cập nhật** (giống mọi app tKit): trạng thái Pro, **Kích hoạt Pro…**, **Mua bản quyền** (máy không có Internet:
   Kích hoạt Pro hiện "Mã máy này" – lấy mã ở tbox.tinsoftware.net/activate bằng điện thoại hoặc máy khác); **cập nhật** – tự kiểm
   tra bản mới, tự tải & khởi động lại, **Kiểm tra bản mới**, số bản đang dùng; **Nâng cao**: dọn bản cũ, proxy; **bộ quy tắc dọn**

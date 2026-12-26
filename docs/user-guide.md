@@ -405,6 +405,13 @@ files, skipped. The lower pane shows the run's **CSV log** (each file: action, s
   `E:\SOFTWARE\tCleanKit`) or `…\tinsoftware\<Name>`. A folder holding other files asks to use a subfolder. Installed apps also get
   **Move…**: copies the whole install folder, verifies every file, then removes the old one and fixes Desktop / Start menu shortcuts
   (that app fixes its own settings the first time it opens in the new place).
+  At the bottom: **Browser – tKit tinsoftware extension** – click **CONNECT BROWSERS** so the tKit tinsoftware extension (Chrome, Edge,
+  Brave, Cốc Cốc, Firefox) can call tCleanKit on this computer (written for your account only, no admin rights, no network port);
+  **Disconnect** removes it. Extension popup buttons: **Quick junk scan** (read-only, about 10 seconds at most, the selected groups –
+  except Docker / system commands), **Clean up this computer** (opens tCleanKit on the Clean up tab), **Clean browser cache** (opens
+  Custom clean filtered to the Browsers group); the popup also shows the last clean / last scan. **The extension deletes nothing** – you
+  pick & click Clean in the tCleanKit window as usual (to quarantine, can be undone). Move… re-writes the path for connected browsers.
+  Command line: `tCleanKit-cli --browser-status | --browser-install [chrome,edge,…] | --browser-uninstall [list]`.
 - **License & updates** (same in every tKit app): Pro status, **Activate Pro…**, **Buy a license** (offline computer: Activate Pro
   shows "This computer's machine ID" – get a key at tbox.tinsoftware.net/activate from your phone or another computer);
   **updates** – auto check, auto download & restart, **Check for updates**, current version; **Advanced**: clean old versions,

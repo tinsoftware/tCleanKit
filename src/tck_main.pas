@@ -14,7 +14,7 @@ uses
   Clipbrd, Math, StrUtils, tck_field, tck_ui, tck_combo, tck_menu, tck_subnav, tck_promo, tck_brand, tck_i18n, tck_sys,
   tck_rules, tck_scan, tck_clean, tck_model, tck_jobs, tck_zalo, tck_ai, tck_soft, tck_sched, tck_stage, tck_update,
   tck_guideform, tck_dialogs, tck_mcp, tck_license, tck_pro, tck_proform, tkit_link, tck_kitlink, tck_mcpclients,
-  tck_relocate, tck_compact, tck_drive, tck_appsize, tck_installed, tck_sysapps, tck_report, tck_projscan, tck_vdisk, tck_procs, tck_clip, tck_clipform, tck_xmenu, tck_single, SyncObjs, Process, fpjson, jsonparser;
+  tck_relocate, tck_compact, tck_drive, tck_appsize, tck_installed, tck_sysapps, tck_report, tck_projscan, tck_vdisk, tck_procs, tck_clip, tck_clipform, tck_xmenu, tck_single, tkit_browser, SyncObjs, Process, fpjson, jsonparser;
 
 type
   { Dung lượng › Nén: một dòng thư mục }
@@ -180,6 +180,7 @@ type
     MExcl, MAiDirs, MMcpCfg: TMemo;
     LblUpd, LblClean, LblPro, LblRules, LblSched: TLabel;
     FKitLbl: array[0..High(KIT_APPS)] of TLabel;
+    FBrowserLbl: TLabel;   // Ứng dụng liên kết › Trình duyệt (extension tKit tinsoftware – tkit_browser, skill tkit-link mục 7d)
     FKitMove, FKitAbout: array[0..High(KIT_APPS)] of TTckButton;   // Di chuyển… (chỉ khi app đã có) · Giới thiệu dời sang trái khi ẩn
     LblInstDir: TLabel;   // Cài đặt › Bản quyền & cập nhật › Thư mục cài
     FMcpCli: array of TLabel;   // Cài đặt › Trợ lý AI: trạng thái từng trợ lý AI (skill tkit-link mục 7a)
@@ -492,6 +493,9 @@ type
     procedure McpCliRefresh;
     procedure DataDirClick(Sender: TObject);
     procedure RefreshKitApps;
+    procedure RefreshBrowser;
+    procedure BrowserConnectClick(Sender: TObject);
+    procedure BrowserRemoveClick(Sender: TObject);
     procedure KitActClick(Sender: TObject);
     procedure SInstOpenClick(Sender: TObject);
     procedure SMoveSelfClick(Sender: TObject);
@@ -560,6 +564,7 @@ begin
   if SchedInstalled and SchedInstall(err) then
     ns := 1;
   XMenuRefresh(Store.Settings.XMenuOff);   // menu chuột phải trỏ tới exe ở chỗ mới
+  KitBrowserRefresh('tck', CliPath);   // extension trình duyệt: ghi lại đường dẫn bản dòng lệnh mới   {noi18n}
   for i := 0 to High(MCP_CLIENTS) do
     if McpClientState(i).Configured and McpClientInstall(i, CliPath, [], msg) then
       Inc(nm);
@@ -2087,6 +2092,16 @@ begin
     Inc(y, S(44));
   end;
   RefreshKitApps;
+  { extension trình duyệt tKit tinsoftware (Native Messaging – tkit_browser, giống hệt mọi app tKit – skill tkit-link mục 7d) }
+  Sec(_('Trình duyệt – extension tKit tinsoftware'));
+  KitNote(_('Kết nối để extension tKit tinsoftware (Chrome, Edge, Brave, Cốc Cốc, Firefox) gọi được tCleanKit trên máy này.') + ' ' +
+    _('Nút trong popup: quét nhanh rác (chỉ đọc), mở tCleanKit ở Dọn dẹp / bộ nhớ đệm trình duyệt. Extension không xoá gì và không đọc lịch sử duyệt web.'), 40);
+  FBrowserLbl := KitNote('', 22);
+  b := MkBtnAt(box, _('Kết nối trình duyệt'), 'link', bkPrimary, @BrowserConnectClick, lx, y);
+  b.Upper := True;
+  MkBtnAt(box, _('Gỡ kết nối'), 'x', bkLight, @BrowserRemoveClick, b.Left + b.Width + S(10), y);
+  Inc(y, S(48));
+  RefreshBrowser;
 
   { Bản quyền & cập nhật – bố cục giống tFolderAudit (trang cuối của Cài đặt) }
   Page(_('Bản quyền & cập nhật'), 'badge-check');
@@ -7359,6 +7374,42 @@ begin
         Format(_('cấu hình ở %s (không di chuyển)'), [ExcludeTrailingPathDelimiter(DataDir)]));
 end;
 
+procedure TMainForm.RefreshBrowser;
+begin
+  if FBrowserLbl <> nil then
+    FBrowserLbl.Caption := KitBrowserSummary('tck');   {noi18n}
+end;
+
+procedure TMainForm.BrowserConnectClick(Sender: TObject);
+var
+  msg: string;
+  n: Integer;
+begin
+  n := KitBrowserInstallAll('tck', CliPath, msg);   {noi18n}
+  RefreshBrowser;
+  if n > 0 then
+    AskConfirm(Self, _('Trình duyệt – extension tKit tinsoftware'), Format(_('Đã kết nối %d trình duyệt. Cài extension tKit tinsoftware rồi bấm Làm mới trong extension.'), [n]) +
+      LineEnding + LineEnding + Trim(msg), '', '')
+  else
+    AskConfirm(Self, _('Trình duyệt – extension tKit tinsoftware'), Trim(msg), '', '');
+end;
+
+procedure TMainForm.BrowserRemoveClick(Sender: TObject);
+var
+  b: TKitBrowser;
+  m, all: string;
+begin
+  all := '';
+  for b := Low(TKitBrowser) to High(TKitBrowser) do
+    if KitBrowserState('tck', b).Registered then   {noi18n}
+    begin
+      KitBrowserUninstall('tck', b, m);   {noi18n}
+      all := all + m + LineEnding;
+    end;
+  RefreshBrowser;
+  AskConfirm(Self, _('Trình duyệt – extension tKit tinsoftware'), IfThen(all <> '', Trim(all), _('Chưa kết nối trình duyệt nào.')), '', '');
+end;
+
 procedure TMainForm.KitActClick(Sender: TObject);
 var
   k, a: Integer;
@@ -8483,6 +8534,8 @@ begin
   end
   else if pg = 'recycle' then   {noi18n}
     StageShortcut(nil, SC_RECYCLE)
+  else if pg = 'browser' then   {noi18n}
+    StageShortcut(nil, SC_BROWSER)   // extension tKit tinsoftware (tck.browsers): Dọn tuỳ chọn lọc nhóm Trình duyệt
   else
     GoPage(pg);
 end;

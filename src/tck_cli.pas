@@ -15,7 +15,7 @@ implementation
 uses
   Classes, SysUtils, StrUtils, Math, fpjson, tck_brand, tck_sys, tck_i18n, tck_rules, tck_scan, tck_model, tck_clean,
   tck_jobs, tck_zalo, tck_ai, tck_soft, tck_sched, tck_mcp, tck_update, tck_license, tck_pro, tkit_link, tck_kitlink, tck_mcpclients,
-  tck_relocate, tck_compact, tck_appsize, tck_installed, tck_sysapps, tck_report, tck_projscan, tck_procs, tck_clip, tck_xmenu;
+  tck_relocate, tck_compact, tck_appsize, tck_installed, tck_sysapps, tck_report, tck_projscan, tck_procs, tck_clip, tck_xmenu, tkit_browser;
 
 function HasOpt(const Name: string): Boolean;
 var
@@ -38,13 +38,14 @@ begin
 end;
 
 const
-  CLI_OPTS: array[0..53] of string = ('--scan', '--clean', '--auto', '--rules', '--explain', '--history', '--undo',
+  CLI_OPTS: array[0..56] of string = ('--scan', '--clean', '--auto', '--rules', '--explain', '--history', '--undo',
     '--purge', '--quarantine', '--disk', '--zalo', '--move-zalo', '--unmove-zalo', '--ai', '--ai-dups', '--ai-dedup',
     '--outdated', '--upgrade', '--schedule', '--mcp', '--mcp-config', '--capabilities', '--find-app', '--version',
     '--help', '-h', '--check-update', '--license', '--machine-id', '--activate', '--deactivate', '--rules-json',
     '--update-rules', '--paths', '--mcp-clients', '--mcp-install', '--mcp-uninstall', '--relocate', '--move',
     '--move-back', '--compact', '--uncompact', '--compact-info', '--compact-os', '--apps', '--installed', '--leftovers',
-    '--system-apps', '--startup-apps', '--report', '--projects', '--running', '--clipboard', '--explorer-menu');   {noi18n}
+    '--system-apps', '--startup-apps', '--report', '--projects', '--running', '--clipboard', '--explorer-menu', '--browser-status',
+    '--browser-install', '--browser-uninstall');   {noi18n}
 
 function IsCliMode: Boolean;
 var
@@ -107,6 +108,8 @@ begin
   WriteLn('  --mcp-install <tên|all> | --mcp-uninstall <tên|all> ' + _('tự thêm / gỡ tcleankit trong cấu hình trợ lý AI (sao lưu tệp cũ)'));  {noi18n}
   WriteLn('  --capabilities | --find-app tfa|tnk|tva|tck        ' + _('tKit Link: khả năng nhận · tìm app tinsoftware khác'));  {noi18n}
   WriteLn('  --explorer-menu on|off|status [--off <mã,…>]     ' + _('menu chuột phải của ổ đĩa / thư mục (Explorer, Nautilus, Dolphin, Nemo)'));  {noi18n}
+  WriteLn('  --browser-status | --browser-install [chrome,edge,…] | --browser-uninstall [ds]');  {noi18n}
+  WriteLn('                                                     ' + _('extension trình duyệt tKit tinsoftware: trạng thái · kết nối · gỡ kết nối'));  {noi18n}
   WriteLn;
   WriteLn(_('Bản quyền Pro (dùng thử 30 ngày; mã thoát 4 = tính năng PRO đang khoá):'));
   WriteLn('  --license | --machine-id | --activate <mã> | --deactivate');  {noi18n}
@@ -1206,6 +1209,56 @@ begin
     WriteLn(_('Thoát hẳn trợ lý AI (Claude Desktop: chuột phải biểu tượng ở khay hệ thống › Quit) rồi mở lại để nhận máy chủ MCP.'));
 end;
 
+{ extension trình duyệt tKit tinsoftware (skill tkit-link mục 7d): --browser-status · --browser-install [chrome,edge,…] ·
+  --browser-uninstall [ds] – không ghi danh sách = mọi trình duyệt có trên máy }
+function CmdBrowser: Integer;
+var
+  b: TKitBrowser;
+  st: TKitBrowserState;
+  lst, m, exe: string;
+  ok: Boolean;
+begin
+  Result := 0;
+  if HasOpt('--browser-install') then
+    lst := LowerCase(OptVal('--browser-install'))
+  else if HasOpt('--browser-uninstall') then
+    lst := LowerCase(OptVal('--browser-uninstall'))
+  else
+    lst := '';
+  if (lst <> '') and (lst[1] = '-') then
+    lst := '';
+  exe := CliPath;
+  if not FileExists(exe) then
+    exe := ExpandFileName(ParamStr(0));
+  for b := Low(TKitBrowser) to High(TKitBrowser) do
+  begin
+    st := KitBrowserState('tck', b);   {noi18n}
+    if HasOpt('--browser-status') then
+    begin
+      WriteLn(Format('%-15s %s', [KIT_BROWSER_NAMES[b], IfThen(not st.Present, _('không có'), IfThen(st.Registered,   {noi18n}
+        _('đã kết nối'), _('chưa kết nối')))]));
+      if st.Registered then
+        WriteLn('                ' + st.Detail);   {noi18n}
+      Continue;
+    end;
+    // có danh sách → đúng các trình duyệt đó (kể cả chưa thấy thư mục)
+    if lst = '' then
+    begin
+      if not st.Present then
+        Continue;
+    end
+    else if Pos(LowerCase(StringReplace(StringReplace(KIT_BROWSER_NAMES[b], 'Google ', '', []), 'Microsoft ', '', [])), lst) = 0 then   {noi18n}
+      Continue;
+    if HasOpt('--browser-install') then
+      ok := KitBrowserInstall('tck', exe, b, m)   {noi18n}
+    else
+      ok := KitBrowserUninstall('tck', b, m);   {noi18n}
+    WriteLn(m);
+    if not ok then
+      Result := 1;
+  end;
+end;
+
 function RunCli: Integer;
 var
   u: TUpdateInfo;
@@ -1229,6 +1282,8 @@ begin
     Help
   else if HasOpt('--mcp-clients') or HasOpt('--mcp-install') or HasOpt('--mcp-uninstall') then
     Result := CmdMcpClients
+  else if HasOpt('--browser-status') or HasOpt('--browser-install') or HasOpt('--browser-uninstall') then
+    Result := CmdBrowser
   else if HasOpt('--mcp-config') then
     WriteLn(McpConfigSnippet)
   else if HasOpt('--mcp') then

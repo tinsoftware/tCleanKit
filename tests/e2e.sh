@@ -200,6 +200,23 @@ rc=0; "$CLI" --lang vi --clipboard > "$T/clip.txt" || rc=$?
 grep -q "^Bảng tạm:" "$T/clip.txt" || fail '--clipboard thiếu dòng Bảng tạm'
 [ -d "$P/old/node_modules" ] || fail '--projects không được xoá gì'
 
+echo '== extension trình duyệt tKit tinsoftware (--browser-install vào HOME tạm, chương trình nhận Native Messaging)'
+H7=$T/home7; mkdir -p "$H7/.config/google-chrome" "$H7/.mozilla"
+B="env HOME=$H7 XDG_CONFIG_HOME="
+$B "$CLI" --lang vi --browser-status > "$T/bs.txt" || fail '--browser-status lỗi'
+grep -q '^Google Chrome *chưa kết nối' "$T/bs.txt" && grep -q '^Microsoft Edge *không có' "$T/bs.txt" || { cat "$T/bs.txt"; fail '--browser-status sai'; }
+$B "$CLI" --lang vi --browser-install > "$T/bi.txt" || { cat "$T/bi.txt"; fail '--browser-install lỗi'; }
+MF="$H7/.config/google-chrome/NativeMessagingHosts/net.tinsoftware.tck.json"
+python3 -c "import json,sys; d=json.load(open(sys.argv[1])); assert d['name']=='net.tinsoftware.tck' and d['type']=='stdio' and d['allowed_origins']==['chrome-extension://nijjajgpikhdjfnophlofihfamkgcmfd/'] and d['path'].endswith(('tckcli','tCleanKit-cli')), d" "$MF" || fail '--browser-install: tệp khai báo Chrome sai'
+[ -f "$H7/.mozilla/native-messaging-hosts/net.tinsoftware.tck.json" ] || fail '--browser-install: thiếu tệp khai báo Firefox'
+[ ! -e "$H7/.config/microsoft-edge" ] || fail '--browser-install: không được tạo thư mục trình duyệt không có'
+$B "$CLI" --lang vi --browser-install chromium > "$T/bi2.txt" || fail '--browser-install chromium lỗi'
+[ -f "$H7/.config/chromium/NativeMessagingHosts/net.tinsoftware.tck.json" ] || fail '--browser-install chromium: thiếu tệp khai báo'
+$B "$CLI" --lang vi --browser-status | grep -q '^Google Chrome *đã kết nối' || fail '--browser-status sau khi kết nối sai'
+$B "$CLI" --lang vi --browser-uninstall > /dev/null || fail '--browser-uninstall lỗi'
+[ ! -f "$MF" ] || fail '--browser-uninstall không gỡ tệp khai báo'
+python3 "$ROOT/scripts/test_nativehost.py" "$CLI" "$T/nh" || fail 'chương trình nhận Native Messaging (scripts/test_nativehost.py)'
+
 [ -f "$HOME/Private/khong-xoa.txt" ] || fail 'dọn đã đi theo liên kết và xoá tệp ngoài thư mục quy tắc'
 [ -f "$HOME/Documents/bao-cao.docx" ] || fail 'đã đụng tài liệu người dùng'
 
