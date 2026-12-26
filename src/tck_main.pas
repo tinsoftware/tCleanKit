@@ -14,7 +14,7 @@ uses
   Clipbrd, Math, StrUtils, tck_field, tck_ui, tck_combo, tck_menu, tck_subnav, tck_promo, tck_brand, tck_i18n, tck_sys,
   tck_rules, tck_scan, tck_clean, tck_model, tck_jobs, tck_zalo, tck_ai, tck_soft, tck_sched, tck_stage, tck_update,
   tck_guideform, tck_dialogs, tck_mcp, tck_license, tck_pro, tck_proform, tkit_link, tck_kitlink, tck_mcpclients,
-  tck_relocate, tck_compact, tck_drive, tck_appsize, tck_installed, tck_sysapps, tck_report, tck_projscan, tck_vdisk, tck_procs, tck_clip, tck_clipform, tck_xmenu, tck_single, tkit_browser, SyncObjs, Process, fpjson, jsonparser;
+  tck_relocate, tck_compact, tck_drive, tck_appsize, tck_installed, tck_sysapps, tck_report, tck_projscan, tck_vdisk, tck_procs, tck_clip, tck_clipform, tck_xmenu, tck_single, tkit_browser, tck_undelete, tck_restore, SyncObjs, Process, fpjson, jsonparser;
 
 type
   { Dung lượng › Nén: một dòng thư mục }
@@ -167,6 +167,16 @@ type
     FStart: TStartupItems;
     // Lịch sử
     LvRuns: TListView;
+    HistNav: TTckSubNav;                 // Lịch sử: Các lần dọn · Tìm & khôi phục · Tìm tệp đã xoá
+    LvRest: TListView;
+    ERestFind: TEdit;
+    LblRest: TLabel;
+    FRest: TCleanedItems;
+    FUdBox: TScrollBox;
+    LblUdDrive, LblUdCmd: TLabel;
+    CUdSrc: TTckCombo;
+    EUdDst, EUdFlt: TEdit;
+    XUdExt: TCheckBox;
     MLog: TMemo;
     LblHist: TLabel;
     // Cài đặt
@@ -174,6 +184,7 @@ type
     CLang, CZoom, CMode, CSchedKind: TTckCombo;
     XPromo, XAnim, XAutoUpd, XAutoInst, XRulesUpd, XSchedOn, XSchedIdle, XSchedAc, XMcpWrite: TCheckBox;
     XMenu: TCheckBox;                    // Cài đặt › Chung › Menu chuột phải (tck_xmenu)
+    XSafeKeep: TCheckBox;                // mục An toàn cũng vào cách ly 1 ngày (Settings.SafeKeepDay)
     XMenuCb: array of TCheckBox;         // từng lệnh, Tag = chỉ số trong XMenuItems
     EProxy: TEdit;
     SQuarDays, SSchedDay, SSchedHour, SSchedFree: TTckSpin;
@@ -470,6 +481,22 @@ type
     procedure RefreshHistory;
     procedure RunSelect(Sender: TObject; Item: TListItem; Selected: Boolean);
     procedure UndoClick(Sender: TObject);
+    procedure BuildRestorePage(pg: TPanel);
+    procedure BuildUndeletePage(pg: TPanel);
+    procedure RestFindClick(Sender: TObject);
+    procedure RestFindKey(Sender: TObject; var Key: Word; Shift: TShiftState);
+    procedure RestRunClick(Sender: TObject);
+    procedure RestRecycleClick(Sender: TObject);
+    procedure ShowRest;
+    procedure HistNavChange(Sender: TObject);
+    procedure UdRefresh(Sender: TObject);
+    procedure UdRecycleClick(Sender: TObject);
+    procedure UdCloudClick(Sender: TObject);
+    procedure UdPrevClick(Sender: TObject);
+    procedure UdHistClick(Sender: TObject);
+    procedure UdDstPickClick(Sender: TObject);
+    procedure UdRunClick(Sender: TObject);
+    procedure UdStoreClick(Sender: TObject);
     procedure PurgeClick(Sender: TObject);
     procedure PurgeOldClick(Sender: TObject);
     procedure OpenLogClick(Sender: TObject);
@@ -1626,11 +1653,14 @@ procedure TMainForm.BuildHistTab;
 var
   bar, bot: TPanel;
   sp: TSplitter;
-  tp: TPanel;
+  tp, pg: TPanel;
 begin
   TsHist := Pages.AddTabSheet;
   TsHist.Caption := _('Lịch sử & cách ly');
-  bar := MkBar(TsHist);
+  HistNav := TTckSubNav.CreateNav(Self, TsHist, True);
+  HistNav.OnChange := @HistNavChange;
+  pg := HistNav.AddPage(_('Các lần dọn'), 'history');
+  bar := MkBar(pg);
   MkBtn(bar, _('Hoàn tác'), 'undo-2', bkPrimary, @UndoClick).Hint :=
     _('Trả các tệp đang cách ly của lần dọn đã chọn về chỗ cũ');
   MkBtn(bar, _('Xả cách ly'), 'trash-2', bkLight, @PurgeClick).Hint :=
@@ -1640,11 +1670,11 @@ begin
   MkBtn(bar, _('Thư mục cách ly'), 'folder-open', bkLight, @OpenQuarClick);
   BtnReport := MkBtn(bar, _('Xuất báo cáo…'), 'file-down', bkLight, @ReportClick);
   BtnReport.Hint := _('Báo cáo các lần dọn: HTML (mở bằng trình duyệt, in ra PDF được) hoặc CSV');
-  LblHist := MkNote(TsHist, '');
+  LblHist := MkNote(pg, '');
   LblHist.Font.Color := ClrText;
   LblHist.BorderSpacing.Top := S(4);
   tp := TPanel.Create(Self);
-  tp.Parent := TsHist;
+  tp.Parent := pg;
   tp.Align := alTop;
   tp.Top := 10000;
   tp.Height := S(260);
@@ -1656,12 +1686,12 @@ begin
     _('Bỏ qua'), _('Tình trạng'), _('Mã lần dọn')], [140, 80, 100, 120, 110, 70, 70, 140, 140]);
   LvRuns.OnSelectItem := @RunSelect;
   sp := TSplitter.Create(Self);
-  sp.Parent := TsHist;
+  sp.Parent := pg;
   sp.Align := alTop;
   sp.Top := 10001;
   sp.Height := S(6);
   bot := TPanel.Create(Self);
-  bot.Parent := TsHist;
+  bot.Parent := pg;
   bot.Align := alClient;
   bot.BevelOuter := bvNone;
   bot.Color := clWhite;
@@ -1680,6 +1710,8 @@ begin
   MLog.Font.Name := 'DejaVu Sans Mono';   {noi18n}
   {$ENDIF}
   MLog.Font.Size := FS(8);
+  BuildRestorePage(HistNav.AddPage(_('Tìm & khôi phục'), 'undo-2'));
+  BuildUndeletePage(HistNav.AddPage(_('Tìm tệp đã xoá'), 'life-buoy'));
 end;
 
 function MkBtnAt(P: TWinControl; const Cap, Ico: string; K: TBtnKind; Ev: TNotifyEvent; X, Y: Integer): TTckButton;
@@ -1956,6 +1988,8 @@ begin
   CMode := Co(_('Tệp đã chọn sẽ'), [_('Theo mức an toàn (khuyên dùng)'), _('Luôn cách ly trước'), _('Vào Thùng rác của hệ điều hành'),
     _('Xoá hẳn')], _('Theo mức an toàn: mục An toàn (bộ nhớ đệm, tệp tạm) xoá hẳn; mục Cân nhắc / Chuyên gia vào cách ly để hoàn tác được.'));
   SQuarDays := Sp(_('Giữ cách ly (ngày)'), 1, 90, _('Quá hạn thì tự xả (xoá hẳn) để lấy lại chỗ. Trước đó bấm Hoàn tác ở thẻ Lịch sử & cách ly.'));
+  XSafeKeep := Cb(_('Giữ cả mục An toàn trong cách ly 1 ngày'),
+    _('Bộ nhớ đệm, tệp tạm vào cách ly thay vì xoá hẳn – lấy lại được trong 24 giờ (Lịch sử › Tìm & khôi phục), sau đó tự xả. Chỗ trống có sau 1 ngày.'));
   Sec(_('Loại trừ'));
   MExcl := Me(_('Không bao giờ quét / dọn'), 110, _('Mỗi dòng một thư mục hoặc tệp (VD dự án đang làm, thư mục bộ đệm bạn muốn giữ). Dữ liệu cá nhân – chỉ lưu trên máy này.'));
   MExcl.Font.Color := HexToColor(HexMy);
@@ -4640,6 +4674,486 @@ begin
 end;
 
 
+{ ---------- Lịch sử › Tìm & khôi phục (tck_restore) ---------- }
+
+procedure TMainForm.BuildRestorePage(pg: TPanel);
+var
+  bar, bot: TPanel;
+  b: TTckButton;
+begin
+  bar := MkBar(pg);
+  ERestFind := TEdit.Create(Self);
+  ERestFind.Parent := bar;
+  ERestFind.TextHint := _('Tên tệp hoặc thư mục (để trống = tất cả)');
+  ERestFind.SetBounds(S(10), S(10), S(260), S(30));
+  ERestFind.OnKeyDown := @RestFindKey;
+  bar.Tag := ERestFind.Left + ERestFind.Width + S(6);
+  b := MkBtn(bar, _('Tìm'), 'search', bkLight, @RestFindClick);
+  b := MkBtn(bar, _('Khôi phục'), 'undo-2', bkPrimary, @RestRunClick);
+  b.Upper := True;
+  b.FitWidth;
+  b.Tag := 0;
+  b.Hint := _('Trả các tệp đã tích về đúng chỗ cũ');
+  b := MkBtn(bar, _('Khôi phục vào thư mục…'), 'folder-input', bkLight, @RestRunClick);
+  b.Tag := 1;
+  MkBtn(bar, _('Mở Thùng rác'), 'trash-2', bkLight, @RestRecycleClick);
+  LblRest := MkNote(pg, _('Tệp đang cách ly trả lại được từng tệp, về chỗ cũ hoặc thư mục khác – không ghi đè: trùng tên thì đặt tên mới.') + ' ' +
+    _('Mục An toàn (bộ nhớ đệm, tệp tạm) xoá hẳn vì ứng dụng tự tạo lại – muốn giữ 1 ngày: Cài đặt › Dọn dẹp & an toàn.'));
+  LblRest.Font.Color := ClrText;
+  LblRest.BorderSpacing.Top := S(4);
+  bot := TPanel.Create(Self);
+  bot.Parent := pg;
+  bot.Align := alClient;
+  bot.BevelOuter := bvNone;
+  bot.Color := clWhite;
+  bot.BorderSpacing.Around := S(10);
+  LvRest := MkList(bot, [_('Tệp'), _('Thư mục'), _('Dung lượng'), _('Lần dọn'), _('Tình trạng')], [220, 380, 90, 130, 220]);
+  LvRest.Checkboxes := True;
+end;
+
+procedure TMainForm.HistNavChange(Sender: TObject);
+begin
+  if HistNav.ActivePage = HistNav.PageAt(1) then
+  begin
+    if (LvRest.Items.Count = 0) then
+      RestFindClick(nil);
+  end
+  else if HistNav.ActivePage = HistNav.PageAt(2) then
+    UdRefresh(nil);
+end;
+
+procedure TMainForm.RestFindKey(Sender: TObject; var Key: Word; Shift: TShiftState);
+begin
+  if Key = VK_RETURN then
+  begin
+    Key := 0;
+    RestFindClick(nil);
+  end;
+end;
+
+procedure TMainForm.RestFindClick(Sender: TObject);
+var
+  tr: Boolean;
+  q, n: Integer;
+  i: Integer;
+  qb: Int64;
+begin
+  if FDemo then
+  begin
+    SetLength(FRest, 4);
+    FillChar(FRest[0], 0, 0);
+    for i := 0 to 3 do
+    begin
+      FRest[i] := Default(TCleanedItem);
+      FRest[i].RunId := '20261226-093012';   {noi18n}
+      FRest[i].At := Now - 0.2;
+    end;
+    FRest[0].Path := 'C:\Users\An\Projects\web-shop\node_modules';   {noi18n}
+    FRest[0].Size := 412 * 1024 * 1024;
+    FRest[0].State := csQuarantine;
+    FRest[1].Path := 'C:\Users\An\AppData\Local\Zalo\cache\img-2026.jpg';   {noi18n}
+    FRest[1].Size := 2 * 1024 * 1024;
+    FRest[1].State := csQuarantine;
+    FRest[2].Path := 'C:\Users\An\AppData\Local\Temp\setup-log.txt';   {noi18n}
+    FRest[2].Size := 48 * 1024;
+    FRest[2].State := csDeleted;
+    FRest[3].Path := 'C:\Users\An\Downloads\installer-old.exe';   {noi18n}
+    FRest[3].Size := 96 * 1024 * 1024;
+    FRest[3].State := csRecycle;
+    ShowRest;
+    Exit;
+  end;
+  Screen.Cursor := crHourGlass;
+  try
+    FRest := ListCleaned(ERestFind.Text, 5000, tr);
+  finally
+    Screen.Cursor := crDefault;
+  end;
+  ShowRest;
+  q := 0;
+  qb := 0;
+  for i := 0 to High(FRest) do
+    if FRest[i].State = csQuarantine then
+    begin
+      Inc(q);
+      Inc(qb, FRest[i].Size);
+    end;
+  n := Length(FRest);
+  SetStatus(Format(_('%d tệp đã dọn khớp – %d tệp (%s) còn lấy lại được.'), [n, q, HumanBytes(qb)]) +
+    IfThen(tr, ' ' + _('Chỉ hiện 5000 tệp đầu – gõ tên để thu hẹp.'), ''));
+end;
+
+procedure TMainForm.ShowRest;
+var
+  i: Integer;
+  it: TListItem;
+begin
+  LvRest.Items.BeginUpdate;
+  try
+    LvRest.Items.Clear;
+    for i := 0 to High(FRest) do
+    begin
+      it := LvRest.Items.Add;
+      it.Caption := ExtractFileName(FRest[i].Path);
+      it.SubItems.Add(ExtractFileDir(FRest[i].Path));
+      it.SubItems.Add(HumanBytes(FRest[i].Size));
+      it.SubItems.Add(FormatDateTime('dd/mm/yyyy hh:nn', FRest[i].At));   {noi18n}
+      it.SubItems.Add(CleanedStateName(FRest[i].State));
+    end;
+  finally
+    LvRest.Items.EndUpdate;
+  end;
+end;
+
+procedure TMainForm.RestRunClick(Sender: TObject);
+var
+  idx: array of Integer;
+  k, r, ok, sk, fl, other: Integer;
+  tot: Int64;
+  dir: string;
+  d: TSelectDirectoryDialog;
+begin
+  idx := nil;
+  tot := 0;
+  other := 0;
+  for k := 0 to LvRest.Items.Count - 1 do
+    if LvRest.Items[k].Checked then
+    begin
+      r := ListRow(LvRest.Items[k]);
+      if (r < 0) or (r > High(FRest)) then
+        Continue;
+      if FRest[r].State <> csQuarantine then
+      begin
+        Inc(other);
+        Continue;
+      end;
+      SetLength(idx, Length(idx) + 1);
+      idx[High(idx)] := r;
+      Inc(tot, FRest[r].Size);
+    end;
+  if Length(idx) = 0 then
+  begin
+    if other > 0 then
+      SetStatus(_('Các tệp đã tích không còn trong cách ly – tệp trong Thùng rác: bấm Mở Thùng rác; tệp đã xoá hẳn: xem trang Tìm tệp đã xoá.'))
+    else
+      SetStatus(_('Tích các tệp "Đang cách ly" cần lấy lại.'));
+    Exit;
+  end;
+  dir := '';
+  if (Sender is TComponent) and (TComponent(Sender).Tag = 1) then
+  begin
+    d := TSelectDirectoryDialog.Create(Self);
+    try
+      d.Title := _('Chọn thư mục nhận tệp khôi phục');
+      if not d.Execute then
+        Exit;
+      dir := d.FileName;
+    finally
+      d.Free;
+    end;
+  end;
+  if not AskConfirm(Self, _('Khôi phục'), Format(_('Trả %d tệp (%s) %s?'), [Length(idx), HumanBytes(tot),
+    IfThen(dir = '', _('về chỗ cũ'), Format(_('vào %s'), [dir]))]) +
+    IfThen(other > 0, LineEnding + LineEnding + Format(_('%d tệp đã tích không còn trong cách ly nên bỏ qua.'), [other]), ''),
+    _('Khôi phục'), 'undo-2') then
+    Exit;
+  if FDemo then
+  begin
+    SetStatus(_('Bản mẫu: không khôi phục thật.'));
+    Exit;
+  end;
+  RestoreItems(FRest, idx, dir, rcKeepBoth, ok, sk, fl);
+  AuditLog('restore-files', Format('%d ok, %d skipped, %d failed', [ok, sk, fl]));   {noi18n}
+  ShowRest;
+  RefreshHistory;
+  SetStatus(Format(_('Đã khôi phục %d tệp.'), [ok]) +
+    IfThen(sk > 0, ' ' + Format(_('%d tệp bỏ qua vì chỗ cũ đã có tệp cùng tên (vẫn trong cách ly).'), [sk]), '') +
+    IfThen(fl > 0, ' ' + Format(_('%d tệp không trả được (thiếu quyền / đường dẫn không còn).'), [fl]), ''));
+end;
+
+procedure TMainForm.RestRecycleClick(Sender: TObject);
+begin
+  if not OpenRecycleBinUi then
+    SetStatus(_('Không mở được Thùng rác.'));
+end;
+
+{ ---------- Lịch sử › Tìm tệp đã xoá (tck_undelete) ---------- }
+
+procedure TMainForm.BuildUndeletePage(pg: TPanel);
+var
+  y, w: Integer;
+  b: TTckButton;
+  c: Char;
+
+  function Lbl(const T: string; Bold: Boolean; Clr: TColor; Gap: Integer = 6): TLabel;
+  var
+    bm: TBitmap;
+  begin
+    Result := TLabel.Create(Self);
+    Result.Parent := FUdBox;
+    Result.ShowAccelChar := False;
+    Result.WordWrap := True;
+    Result.AutoSize := False;
+    Result.Caption := T;
+    Result.Font.Color := Clr;
+    if Bold then
+    begin
+      Result.Font.Name := UIFontHead;
+      Result.Font.Style := [fsBold];
+      Result.Font.Size := FS(10);
+    end;
+    // đo trước (tGKIT mục 7): nhãn chưa hiện thì AutoSize chưa tính được
+    bm := TBitmap.Create;
+    try
+      bm.Canvas.Font.Assign(Result.Font);
+      Result.SetBounds(S(20), y, w, Max(1, (bm.Canvas.TextWidth(T) div Max(1, w - S(20))) + 1) * (bm.Canvas.TextHeight('Ây') + S(2)));   {noi18n}
+    finally
+      bm.Free;
+    end;
+    Inc(y, Result.Height + S(Gap));
+  end;
+
+  function Btn(const Cap, Ico: string; K: TBtnKind; Ev: TNotifyEvent; X: Integer; ATag: Integer = 0): TTckButton;
+  begin
+    Result := MkBtnAt(FUdBox, Cap, Ico, K, Ev, X, y);
+    Result.Tag := ATag;
+  end;
+
+  function Ed(X, AW: Integer; const Hint: string): TEdit;
+  begin
+    Result := TEdit.Create(Self);
+    Result.Parent := FUdBox;
+    Result.TextHint := Hint;
+    Result.SetBounds(X, y, AW, S(30));
+    Result.OnChange := @UdRefresh;
+  end;
+
+begin
+  FUdBox := TScrollBox.Create(Self);
+  FUdBox.Parent := pg;
+  FUdBox.Align := alClient;
+  FUdBox.BorderStyle := bsNone;
+  FUdBox.Color := clWhite;
+  FUdBox.HorzScrollBar.Visible := False;
+  FUdBox.VertScrollBar.Tracking := True;
+  w := Min(S(860), Screen.Width - S(360));   // vừa màn hình 1280 (thanh trang con bên trái + thanh cuộn)
+  y := S(14);
+  Lbl(_('Tệp bị xoá ngoài tCleanKit (Shift+Delete, đã làm trống Thùng rác…)'), True, ClrInk);
+  Lbl(_('tCleanKit không tự quét ổ để cứu tệp – làm lần lượt các bước dưới, thấy thì dừng. Quan trọng: ngừng chép / cài thêm vào ổ có tệp bị xoá, mỗi lần ghi có thể đè mất dữ liệu.'), False, ClrText, 10);
+  LblUdDrive := Lbl(' ', False, ClrInk, 14);
+  LblUdDrive.Height := LblUdDrive.Height * 2;
+  Inc(y, LblUdDrive.Height div 2);
+
+  Lbl('1. ' + _('Thùng rác'), True, ClrInk);
+  Lbl(_('Tệp xoá bằng phím Delete nằm ở đây cho tới khi làm trống. Thùng rác của mọi người dùng / máy chủ: tFolderAudit.'), False, ClrText);
+  Btn(_('Mở Thùng rác'), 'trash-2', bkLight, @UdRecycleClick, S(20));
+  Inc(y, S(46));
+
+  Lbl('2. ' + _('Thùng rác trên đám mây'), True, ClrInk);
+  Lbl(_('Tệp trong thư mục OneDrive / Google Drive bị xoá vẫn nằm trong thùng rác trên web khoảng 30 ngày (tài khoản công ty có thể lâu hơn).'), False, ClrText);
+  b := Btn('OneDrive', 'cloud', bkLight, @UdCloudClick, S(20), 0);   {noi18n}
+  Btn('Google Drive', 'cloud', bkLight, @UdCloudClick, b.Left + b.Width + S(8), 1);   {noi18n}
+  Inc(y, S(46));
+
+  Lbl('3. ' + _('Phiên bản trước / bản sao lưu'), True, ClrInk);
+  {$IFDEF WINDOWS}
+  Lbl(_('Nếu có bật Lịch sử tệp (File History) hoặc điểm khôi phục / bản sao bóng (Shadow Copy): chuột phải thư mục từng chứa tệp › Thuộc tính › thẻ "Phiên bản trước" – mở phiên bản cũ rồi chép tệp ra.'), False, ClrText);
+  b := Btn(_('Phiên bản trước của thư mục…'), 'history', bkLight, @UdPrevClick, S(20));
+  Btn(_('Lịch sử tệp'), 'archive', bkLight, @UdHistClick, b.Left + b.Width + S(8));
+  {$ELSE}
+  {$IFDEF DARWIN}
+  Lbl(_('Có Time Machine: mở thư mục từng chứa tệp trong Finder rồi mở Time Machine để quay về thời điểm trước khi xoá.'), False, ClrText);
+  Btn('Time Machine', 'history', bkLight, @UdPrevClick, S(20));   {noi18n}
+  {$ELSE}
+  Lbl(_('Có Timeshift / ảnh chụp Btrfs, Snapper hoặc bản sao lưu (Déjà Dup…): mở công cụ đó và chép tệp từ bản trước khi xoá.'), False, ClrText);
+  Dec(y, S(46));
+  {$ENDIF}
+  {$ENDIF}
+  Inc(y, S(46));
+
+  Lbl('4. ' + _('Cứu tệp đã xoá khỏi ổ'), True, ClrInk);
+  {$IFDEF WINDOWS}
+  Lbl(_('Windows File Recovery (winfr) – công cụ miễn phí của Microsoft, chỉ có dòng lệnh. tCleanKit dựng sẵn câu lệnh, chạy trong cửa sổ dòng lệnh quyền quản trị để bạn thấy tiến độ.'), False, ClrText);
+  CUdSrc := TTckCombo.Create(Self);
+  CUdSrc.Parent := FUdBox;
+  CUdSrc.Style := csDropDownList;
+  for c := 'C' to 'Z' do
+    if DirectoryExists(c + ':\') then
+      CUdSrc.Items.Add(c + ':');
+  CUdSrc.ItemIndex := Max(0, CUdSrc.Items.IndexOf(UpperCase(Copy(GetEnvironmentVariable('SystemDrive'), 1, 2))));   {noi18n}
+  CUdSrc.SetBounds(S(20), y, S(90), S(30));
+  CUdSrc.OnChange := @UdRefresh;
+  EUdDst := Ed(S(120), S(300), _('Thư mục nhận ở ổ KHÁC, VD E:\Khoi-phuc'));
+  b := MkBtnAt(FUdBox, '', 'folder-open', bkLight, @UdDstPickClick, S(426), y);
+  b.IconOnly := True;
+  b.Hint := _('Chọn thư mục nhận');
+  b.ShowHint := True;
+  EUdFlt := Ed(S(470), S(250), _('Lọc: *.docx hoặc \Users\Ten\Documents\'));
+  Inc(y, S(40));
+  XUdExt := TCheckBox.Create(Self);
+  XUdExt.Parent := FUdBox;
+  XUdExt.Caption := _('Quét kỹ (/extensive) – ổ đã format, USB / thẻ nhớ FAT / exFAT, xoá đã lâu; chậm hơn');
+  XUdExt.SetBounds(S(20), y, w, S(22));
+  XUdExt.OnChange := @UdRefresh;
+  Inc(y, S(30));
+  LblUdCmd := Lbl(' ', False, ClrMuted);
+  LblUdCmd.Font.Name := {$IFDEF WINDOWS}'Consolas'{$ELSE}'DejaVu Sans Mono'{$ENDIF};   {noi18n}
+  b := Btn(_('Chạy Windows File Recovery'), 'life-buoy', bkPrimary, @UdRunClick, S(20));
+  Btn(_('Tải từ Microsoft Store'), 'download', bkLight, @UdStoreClick, b.Left + b.Width + S(8));
+  Inc(y, S(46));
+  Lbl(_('Khôi phục cần quyền quản trị (Windows hỏi). Tệp tìm được ghi vào thư mục nhận, tên tệp có thể khác bản gốc.'), False, ClrMuted);
+  {$ELSE}
+  Lbl(_('Ổ HDD / USB / thẻ nhớ: dùng công cụ cứu dữ liệu chuyên dụng của hệ điều hành (VD PhotoRec / TestDisk trên Linux – cài từ kho gói), ghi tệp tìm được sang ổ khác. tCleanKit không tự quét ổ.'), False, ClrText);
+  {$ENDIF}
+  Inc(y, S(10));
+  Lbl(_('Tệp do tCleanKit dọn: xem trang Tìm & khôi phục – tệp đang cách ly trả lại được ngay.'), False, ClrMuted);
+end;
+
+procedure TMainForm.UdRefresh(Sender: TObject);
+var
+  k: TDriveKind;
+  tr: Integer;
+  drv, t, cmd, err: string;
+begin
+  if LblUdDrive = nil then
+    Exit;
+  {$IFDEF WINDOWS}
+  if (CUdSrc <> nil) and (CUdSrc.ItemIndex >= 0) then
+    drv := CUdSrc.Items[CUdSrc.ItemIndex] + '\'
+  else
+    drv := GetEnvironmentVariable('SystemDrive') + '\';   {noi18n}
+  {$ELSE}
+  drv := GetUserDir;
+  {$ENDIF}
+  if FDemo then
+  begin
+    k := dkSsd;
+    tr := 1;
+  end
+  else
+    k := DriveKindOf(drv, tr);
+  case k of
+    dkSsd:
+      if tr = 0 then
+        t := Format(_('Ổ %s là SSD, TRIM đang tắt – còn cơ hội nếu tệp chưa bị ghi đè.'), [DriveRootOf(drv)])
+      else
+        t := Format(_('Ổ %s là SSD (có TRIM): tệp xoá hẳn thường bị xoá thật sau ít giây / phút – các bước 1–3 có hy vọng hơn, cứu từ ổ gần như không được. Đây là cách SSD hoạt động, phần mềm nào cũng vậy.'), [DriveRootOf(drv)]);
+    dkHdd:
+      t := Format(_('Ổ %s là ổ đĩa quay (HDD) – còn cơ hội cứu nếu chưa ghi thêm nhiều dữ liệu. USB / thẻ nhớ / ổ ngoài cũng vậy.'), [DriveRootOf(drv)]);
+  else
+    t := Format(_('Không rõ loại ổ %s. SSD (có TRIM): gần như không cứu được từ ổ; HDD / USB / thẻ nhớ: còn cơ hội nếu chưa ghi đè.'), [DriveRootOf(drv)]);
+  end;
+  LblUdDrive.Caption := t;
+  if k = dkSsd then
+    LblUdDrive.Font.Color := ClrWarn
+  else
+    LblUdDrive.Font.Color := ClrInk;
+  {$IFDEF WINDOWS}
+  if LblUdCmd <> nil then
+  begin
+    cmd := WinfrCommand(drv, EUdDst.Text, EUdFlt.Text, XUdExt.Checked, err);
+    if cmd <> '' then
+      LblUdCmd.Caption := cmd
+    else
+      LblUdCmd.Caption := err;
+  end;
+  {$ENDIF}
+  if (cmd = '') and (err = '') then;
+end;
+
+procedure TMainForm.UdRecycleClick(Sender: TObject);
+begin
+  RestRecycleClick(nil);
+end;
+
+procedure TMainForm.UdCloudClick(Sender: TObject);
+begin
+  if TComponent(Sender).Tag = 0 then
+    OpenURL('https://onedrive.live.com/?v=recyclebin')   {noi18n}
+  else
+    OpenURL('https://drive.google.com/drive/trash');   {noi18n}
+end;
+
+procedure TMainForm.UdPrevClick(Sender: TObject);
+var
+  d: TSelectDirectoryDialog;
+begin
+  {$IFDEF WINDOWS}
+  d := TSelectDirectoryDialog.Create(Self);
+  try
+    d.Title := _('Chọn thư mục từng chứa tệp bị xoá');
+    if not d.Execute then
+      Exit;
+    if not OpenPreviousVersions(d.FileName) then
+      SetStatus(_('Không mở được hộp Thuộc tính – chuột phải thư mục trong Explorer › Thuộc tính › Phiên bản trước.'));
+  finally
+    d.Free;
+  end;
+  {$ELSE}
+  if d = nil then;
+  OpenPreviousVersions('');
+  {$ENDIF}
+end;
+
+procedure TMainForm.UdHistClick(Sender: TObject);
+begin
+  if not OpenFileHistory then
+    SetStatus(_('Không mở được Lịch sử tệp.'));
+end;
+
+procedure TMainForm.UdDstPickClick(Sender: TObject);
+var
+  d: TSelectDirectoryDialog;
+begin
+  d := TSelectDirectoryDialog.Create(Self);
+  try
+    d.Title := _('Chọn thư mục nhận tệp khôi phục (ở ổ khác)');
+    if d.Execute then
+      EUdDst.Text := d.FileName;   // OnChange → UdRefresh
+  finally
+    d.Free;
+  end;
+end;
+
+procedure TMainForm.UdRunClick(Sender: TObject);
+var
+  cmd, err, drv: string;
+begin
+  {$IFDEF WINDOWS}
+  if WinfrPath = '' then
+  begin
+    if AskConfirm(Self, 'Windows File Recovery', _('Máy chưa có Windows File Recovery. Mở Microsoft Store để tải (miễn phí, của Microsoft)?'),   {noi18n}
+      _('Mở Microsoft Store'), 'download') then
+      UdStoreClick(nil);
+    Exit;
+  end;
+  drv := CUdSrc.Items[Max(0, CUdSrc.ItemIndex)];
+  cmd := WinfrCommand(drv, EUdDst.Text, EUdFlt.Text, XUdExt.Checked, err);
+  if cmd = '' then
+  begin
+    SetStatus(err);
+    Exit;
+  end;
+  ForceDirectories(Trim(EUdDst.Text));
+  if not AskConfirm(Self, 'Windows File Recovery', _('Chạy câu lệnh sau trong cửa sổ dòng lệnh có quyền quản trị?') + LineEnding + LineEnding + cmd +   {noi18n}
+    LineEnding + LineEnding + _('winfr chỉ đọc ổ nguồn và ghi tệp tìm được vào thư mục nhận. Windows sẽ hỏi quyền quản trị; winfr hỏi "Continue? (y/n)" – gõ y.'),
+    _('Chạy'), 'life-buoy') then
+    Exit;
+  if FDemo then
+    Exit;
+  AuditLog('winfr', cmd);   {noi18n}
+  if not RunWinfr(cmd) then
+    SetStatus(_('Không chạy được (đã huỷ hộp hỏi quyền quản trị?).'));
+  {$ELSE}
+  if (cmd = '') and (err = '') and (drv = '') then;
+  {$ENDIF}
+end;
+
+procedure TMainForm.UdStoreClick(Sender: TObject);
+begin
+  OpenURL(WinfrStoreUrl);
+end;
+
 { ---------- AI & Lập trình › Dự án ít dùng ---------- }
 
 procedure TMainForm.BgProjScan;
@@ -6971,6 +7485,7 @@ begin
       CZoom.ItemIndex := i;
   XAnim.Checked := st.Anim;
   XPromo.Checked := st.ShowPromo;
+  XSafeKeep.Checked := st.SafeKeepDay;
   if XMenu <> nil then
   begin
     XMenu.Checked := XMenuInstalled;
@@ -7022,6 +7537,7 @@ begin
   try
     st.Anim := XAnim.Checked;
     st.ShowPromo := XPromo.Checked;
+    st.SafeKeepDay := XSafeKeep.Checked;
     st.AutoUpdate := XAutoUpd.Checked;
     st.AutoInstall := XAutoInst.Checked;
     st.Proxy := Trim(EProxy.Text);
@@ -8185,6 +8701,13 @@ begin
   v := EnvUtf8('TCK_STOPAGE');
   if v <> '' then
     StoNav.ActivePage := StoNav.PageAt(EnsureRange(StrToIntDef(v, 0), 0, StoNav.Count - 1));
+  // TCK_HISTPAGE=0..2 – Các lần dọn · Tìm & khôi phục (bảng mẫu) · Tìm tệp đã xoá
+  v := EnvUtf8('TCK_HISTPAGE');
+  if v <> '' then
+  begin
+    HistNav.ActivePage := HistNav.PageAt(EnsureRange(StrToIntDef(v, 0), 0, HistNav.Count - 1));
+    HistNavChange(nil);
+  end;
   // TCK_STAGE=idle|scan|messy|clean|done – dựng sẵn trạng thái thẻ Dọn dẹp (bản mẫu TCK_DEMO=1, không đụng ổ đĩa)
   v := LowerCase(EnvUtf8('TCK_STAGE'));
   if FDemo and (v <> '') and (v <> 'idle') then

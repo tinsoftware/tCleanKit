@@ -35,6 +35,7 @@ type
     RulesAutoUpdate: Boolean;   // tải bộ quy tắc mới từ Release chính thức (RulesUrl)
     LastRulesCheck: Double;     // lần tự tải bộ quy tắc gần nhất (mỗi 7 ngày)
     XMenuOff: string;           // menu chuột phải: mã các lệnh tắt, cách nhau dấu phẩy
+    SafeKeepDay: Boolean;       // mục An toàn cũng vào cách ly, tự xả sau 1 ngày (lấy lại được trong ngày)
     CleanMode: Integer;
     QuarantineDays: Integer;
     Excludes: TStringList;      // loại trừ – dữ liệu cá nhân (xanh lá)
@@ -249,6 +250,7 @@ begin
     st.LastUpdCheck := o.Get('lastUpdCheck', st.LastUpdCheck);
     st.LastRulesCheck := o.Get('lastRulesCheck', st.LastRulesCheck);
     st.XMenuOff := o.Get('xmenuOff', st.XMenuOff);
+    st.SafeKeepDay := o.Get('safeKeepDay', st.SafeKeepDay);
     st.SkipVersion := o.Get('skipVersion', st.SkipVersion);
     st.UpdLatest := o.Get('updLatest', st.UpdLatest);
     st.UpdPub := o.Get('updPub', st.UpdPub);
@@ -298,6 +300,7 @@ begin
     o.Add('lastUpdCheck', st.LastUpdCheck);
     o.Add('lastRulesCheck', st.LastRulesCheck);
     o.Add('xmenuOff', st.XMenuOff);
+    o.Add('safeKeepDay', st.SafeKeepDay);
     o.Add('skipVersion', st.SkipVersion);
     o.Add('updLatest', st.UpdLatest);
     o.Add('updPub', st.UpdPub);

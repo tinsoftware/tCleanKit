@@ -368,7 +368,9 @@ from the publisher; the package manager verifies hashes.
 
 ## 9. History & quarantine
 
-Every run (manual, scheduled, command line, AI assistant) is recorded: time, source, cleaned, freed right away, in quarantine,
+Three sub-pages: **Runs** · **Find & restore** · **Find deleted files**.
+
+**Runs:** every run (manual, scheduled, command line, AI assistant) is recorded: time, source, cleaned, freed right away, in quarantine,
 files, skipped. The lower pane shows the run's **CSV log** (each file: action, size, rule).
 
 - **Quarantine**: files are **moved** to `…/quarantine/<run id>/` instead of deleted. Kept **7 days** (Settings) then purged.
@@ -381,6 +383,26 @@ files, skipped. The lower pane shows the run's **CSV log** (each file: action, s
 - **Export report…**: a report of the **selected run** or **all runs** – **HTML** (opens in a browser, can be printed to PDF: totals,
   each run, each item by group) or **CSV** (opens in Excel). **Organization name on reports…** prints your company / department at the top.
   **Clean report** (Pro) removes the tCleanKit name and logo – as in every tKit app; the free edition still exports, with tCleanKit branding.
+
+**Find & restore:** type a file / folder name (empty = all) → **Find** across every run. The *Status* column says whether a file can come back:
+*Quarantined – restorable* · *In the Recycle Bin* (press **Open Recycle Bin**) · *Deleted* (Safe items – apps recreate them) · *Restored / purged*.
+Tick files, then **Restore** (to where they were) or **Restore to folder…**. Nothing is ever overwritten: if a file with the same name exists,
+the restored one is named `name (restored).ext`. Restoring every file of a run marks the run *undone*.
+To be able to get caches / temporary files back too: Settings › Cleaning & safety › **Keep Safe items in quarantine for 1 day too** (space is freed after 1 day).
+Command line: `tCleanKit-cli --restore <name> [--to <folder>] --yes`.
+
+**Find deleted files** (deleted outside tCleanKit – Shift+Delete, emptied Recycle Bin…): tCleanKit **does not scan drives to recover files**; it
+walks you through the official ways and opens the right tool. The top line shows the **drive type**: on an SSD with TRIM, deleted files are
+usually erased for real within seconds / minutes – recovering from the drive almost never works (for any software); HDDs / USB sticks / memory
+cards have a chance if not overwritten. **Stop copying / installing onto that drive.**
+1. **Recycle Bin** (Recycle Bins of all users / servers: tFolderAudit).
+2. **Cloud recycle bin** – OneDrive, Google Drive (about 30 days).
+3. **Previous versions** – Windows: File History, restore points / shadow copies: **Previous versions of a folder…** opens the Properties of the
+   folder that held the file (*Previous Versions* tab) · macOS: Time Machine · Linux: Timeshift / Btrfs snapshots / backups.
+4. **Windows File Recovery** (`winfr`, Microsoft's free tool from Microsoft Store): pick the drive, a **target folder on another drive** (required),
+   a filter (`*.docx`, `\Users\Name\Documents\`), *Thorough scan* (`/extensive` – formatted drives, FAT / exFAT USB sticks / memory cards, files
+   deleted long ago). tCleanKit shows the command, asks again, then runs it in an administrator command window – you see the progress and type
+   `y` when winfr asks. Linux: the OS's recovery tools (PhotoRec / TestDisk).
 
 ## 10. Settings
 
@@ -396,7 +418,7 @@ files, skipped. The lower pane shows the run's **CSV log** (each file: action, s
   - If tCleanKit is already open the command goes to **that window** (no second window); during a scan / clean-up it asks you to wait.
     Command line (IT roll-out): `tCleanKit-cli --explorer-menu on|off|status [--off <code,…>]`.
 - **Cleaning & safety:** **clean mode** – *By safety level* (recommended: Safe deleted, Review / Expert quarantined) · *Always
-  quarantine* · *To the Recycle Bin* · *Delete*; quarantine days; **exclusions** (never scanned / cleaned); extra AI model folders;
+  quarantine* · *To the Recycle Bin* · *Delete*; quarantine days; **Keep Safe items in quarantine for 1 day too** (restorable for 24 hours, then purged); **exclusions** (never scanned / cleaned); extra AI model folders;
   data folder.
 - **Schedule** (Pro): section 12. **AI assistant (MCP):** section 13.
 - **Linked apps:** find & open other tinsoftware apps (tFolderAudit, tNetKit, tVideoAuto, tMediaKit) – identical in every tKit app.

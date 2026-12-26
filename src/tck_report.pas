@@ -10,7 +10,7 @@ unit tck_report;
 interface
 
 uses
-  tck_model;
+  SysUtils, tck_model;
 
 type
   TReportFmt = (rfHtml, rfCsv);
@@ -40,10 +40,13 @@ function RunSourceName(const R: TRunInfo): string;
 { tình trạng: đã hoàn tác · đã xả cách ly · hoàn tác được · xong }
 function RunStatusName(const R: TRunInfo): string;
 
+{ một dòng CSV của nhật ký dọn (time,action,rule,path,size,result) – dùng chung với tck_restore }
+function SplitCsv(const L: string): TStringArray;
+
 implementation
 
 uses
-  Classes, SysUtils, StrUtils, tck_sys, tck_i18n, tck_brand, tck_pro, tck_rules;
+  Classes, StrUtils, tck_sys, tck_i18n, tck_brand, tck_pro, tck_rules;
 
 
 function ReportFmtOf(const FileName: string): TReportFmt;
