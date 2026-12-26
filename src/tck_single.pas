@@ -48,8 +48,9 @@ begin
     ForceDirectories(IpcDir);
     sl := TStringList.Create;
     try
-      for i := 1 to ParamCount do
-        sl.Add(ParamStr(i));
+      // Arg (UTF-16 → UTF-8): ParamStr trên Windows là bảng mã ANSI – thư mục "D:\Dự án" thành "D:\D? án"
+      for i := 1 to ArgCount do
+        sl.Add(Arg(i));
       fn := IpcDir + FormatDateTime('yyyymmddhhnnsszzz', Now) + '-' + IntToStr(GetProcessID) + EXT;
       tmp := fn + '.tmp';
       sl.SaveToFile(tmp);
