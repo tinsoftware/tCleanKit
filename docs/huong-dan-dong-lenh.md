@@ -27,6 +27,7 @@ Cài đặt (cách dọn, số ngày cách ly, danh sách loại trừ, mục đ
 | `--system-apps [--all] [--name <tên gói>]` | Ứng dụng Windows cài sẵn kèm lời khuyên (Gỡ được · Cân nhắc · Nên giữ) và dung lượng; `--all` cả mục Nên giữ / ngoài danh mục; `--name` tra lời khuyên một gói (mọi hệ điều hành). Gỡ trong giao diện |
 | `--startup-apps` | Ứng dụng khởi động cùng máy, đang bật / đã tắt, nơi ghi (chỉ xem) |
 | `--explorer-menu on\|off\|status [--off <mã,…>]` | Menu chuột phải **t C l e a n K i t ▸** của ổ đĩa / thư mục (Windows: Explorer, HKCU – không cần quyền quản trị; Linux: Nautilus, Dolphin, Nemo). Mã lệnh: `scan`, `projects`, `recycle`, `appsize`, `relocate`, `compact`, `compactos`, `open` |
+| `--browser-status` · `--browser-install [chrome,edge,chromium,brave,cốc cốc,firefox]` · `--browser-uninstall [ds]` | Extension trình duyệt **tKit tinsoftware**: trạng thái từng trình duyệt · kết nối (không ghi danh sách = mọi trình duyệt có trên máy; chỉ của tài khoản hiện tại – HKCU / thư mục home) · gỡ kết nối. Extension chỉ quét chỉ đọc / mở tCleanKit, không xoá gì |
 | `--restore <tên> [--to <thư mục>] [--yes]` | Tìm tệp đã dọn có tên / đường dẫn chứa `<tên>` qua mọi lần dọn, in tình trạng (đang cách ly · Thùng rác · đã xoá hẳn · đã trả lại / đã xả); `--yes` trả các tệp đang cách ly về chỗ cũ hoặc vào `--to` – không ghi đè, trùng tên thì đặt tên mới. Thiếu `--yes` → mã thoát 3 |
 | `--clipboard` | Bảng tạm: loại / cỡ (không in nội dung), ứng dụng đang giữ + cách sửa, lịch sử bảng tạm; mã thoát 3 = đang bị giữ |
 | `--running [--all]` | Thời gian hoạt động, RAM, 40 ứng dụng dùng nhiều bộ nhớ nhất kèm lời khuyên (chỉ xem; `--all` cả tiến trình hệ thống) |
@@ -107,5 +108,5 @@ tCleanKit-cli --clean --rules server --mode quarantine --yes
 `--yes` it only prints the plan and exits 3). `--mode risk|quarantine|recycle|delete`, `--safe-only`, `--dry-run`. `--history`,
 `--undo <run>`, `--restore <name> [--to <folder>] --yes` (restore single quarantined files, never overwrites), `--purge <run>|expired`. `--zalo`, `--move-zalo <dir> --to <dir>`, `--ai`, `--ai-dups`, `--ai-dedup --yes` (Pro),
 `--outdated`, `--upgrade <id>`, `--schedule install|remove|status` (Pro), `--mcp`, `--mcp-clients`, `--mcp-install <name|all>`, `--mcp-uninstall <name|all>`
-(adds / removes tcleankit in AI assistant configs, with a backup), `--explorer-menu on|off|status [--off <code,…>]` (right-click menu for drives / folders). Exit codes: 0 ok, 1 error, 2 usage, 3 needs
+(adds / removes tcleankit in AI assistant configs, with a backup), `--explorer-menu on|off|status [--off <code,…>]` (right-click menu for drives / folders), `--browser-status`, `--browser-install [list]`, `--browser-uninstall [list]` (tKit tinsoftware browser extension – read-only scan / open tCleanKit, deletes nothing). Exit codes: 0 ok, 1 error, 2 usage, 3 needs
 `--yes`, 4 Pro locked.

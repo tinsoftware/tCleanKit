@@ -76,6 +76,10 @@ function ExpandRulePath(const P: string): TStringArray;
 function ExpandGlobDirs(const P: string): TStringArray;
 { các đường dẫn có thật của quy tắc (đã thay biến, mở rộng *) }
 function RulePaths(const R: TRule): TStringArray;
+{ chốt chặn sau khi thay biến: đường dẫn THẬT (đã mở rộng) không được là gốc ổ / "\" / tương đối / thư mục người dùng hay thư mục
+  cha của nó; Strict (quy tắc không có mẫu tên tệp, thư mục còn sót sau khi gỡ) còn chặn thư mục Windows, Program Files, ProgramData,
+  AppData gốc, Tài liệu / Màn hình nền / Tải về / Ảnh…, /usr /etc /var… – VD %TEMP% đặt sai thành "C:\", HOME trống → "~" thành "/" }
+function ProtectedPath(const P: string; Strict: Boolean): Boolean;
 var
   { thư mục thêm cho loại quy tắc (VD Zalo: vị trí lưu trữ / tệp tải về người dùng đã đổi sang ổ khác) – tck_zalo gán }
   RuleExtraPaths: function(K: TRuleKind): TStringArray = nil;
@@ -585,7 +589,11 @@ begin
   s := StringReplace(s, '/', '\', [rfReplaceAll]);
   {$ENDIF}
   if (s <> '') and (s[1] = '~') then
+  begin
+    if HomeDir = '' then
+      Exit(nil);   // HOME / USERPROFILE trống: "~/.cache" không được thành "/.cache"
     s := HomeDir + Copy(s, 2, MaxInt);
+  end;
   // %ALLUSERS% → mỗi hồ sơ một đường dẫn
   if Pos('%ALLUSERS%', UpperCase(s)) > 0 then
   begin
@@ -681,13 +689,104 @@ begin
     end;
 end;
 
+{ chuẩn hoá để so sánh chốt chặn: bỏ khoảng trắng, dấu phân cách thừa ở cuối, chữ thường (Windows / macOS) }
+function NormProt(const P: string): string;
+begin
+  Result := Trim(P);
+  {$IFDEF WINDOWS}
+  Result := StringReplace(Result, '/', '\', [rfReplaceAll]);
+  {$ENDIF}
+  {$IF defined(WINDOWS) or defined(DARWIN)}
+  Result := LowerCase(Result);
+  {$ENDIF}
+  while (Length(Result) > 1) and (Result[Length(Result)] = PathDelim) do
+    Delete(Result, Length(Result), 1);
+end;
+
+function ProtectedPath(const P: string; Strict: Boolean): Boolean;
+var
+  q, h, x, rest: string;
+  prot: TStringList;
+  k: Integer;
+
+  procedure Add(const D: string);
+  begin
+    if Trim(D) <> '' then
+      prot.Add(NormProt(D));
+  end;
+
+begin
+  q := NormProt(P);
+  if q = '' then
+    Exit(True);
+  if Pos(PathDelim + '..' + PathDelim, PathDelim + q + PathDelim) > 0 then
+    Exit(True);
+  {$IFDEF WINDOWS}
+  // \\?\C:\… · \\?\UNC\máy\chia-sẻ\… → dạng thường
+  if Copy(q, 1, 8) = '\\?\unc\' then
+    q := '\\' + Copy(q, 9, MaxInt)
+  else if Copy(q, 1, 4) = '\\?\' then
+    q := Copy(q, 5, MaxInt);
+  if Copy(q, 1, 2) = '\\' then
+  begin
+    // UNC: phải sâu hơn \\máy\chia-sẻ
+    rest := Copy(q, 3, MaxInt);
+    k := Pos('\', rest);
+    if (k = 0) or (PosEx('\', rest, k + 1) = 0) then
+      Exit(True);
+  end
+  else if not ((Length(q) >= 3) and (q[1] in ['a'..'z']) and (q[2] = ':') and (q[3] = '\')) then
+    Exit(True)   // tương đối / "\" / "C:" – không biết trỏ vào đâu
+  else if Length(q) <= 3 then
+    Exit(True);  // gốc ổ C:\
+  {$ELSE}
+  if (q[1] <> '/') or (q = '/') then
+    Exit(True);
+  {$ENDIF}
+  prot := TStringList.Create;
+  try
+    h := HomeDir;
+    if h = '' then
+      Exit(True);   // không biết thư mục người dùng → không dọn gì
+    Add(h);
+    if Strict then
+    begin
+      {$IFDEF WINDOWS}
+      for x in ['WINDIR', 'SystemRoot', 'ProgramFiles', 'ProgramFiles(x86)', 'ProgramW6432', 'ProgramData', 'APPDATA',
+        'LOCALAPPDATA', 'PUBLIC', 'OneDrive', 'OneDriveConsumer', 'OneDriveCommercial'] do   {noi18n}
+        Add(EnvUtf8(x));
+      if EnvUtf8('SystemDrive') <> '' then
+        Add(EnvUtf8('SystemDrive') + '\Users');   {noi18n}
+      for x in ['Documents', 'Desktop', 'Downloads', 'Pictures', 'Videos', 'Music', 'OneDrive', 'Favorites', 'Contacts',
+        'Saved Games', 'AppData', 'AppData\Local', 'AppData\Roaming', 'AppData\LocalLow'] do   {noi18n}
+        Add(h + '\' + x);
+      {$ELSE}
+      for x in ['/home', '/root', '/usr', '/etc', '/var', '/opt', '/boot', '/bin', '/sbin', '/lib', '/lib64', '/srv',
+        '/mnt', '/media', '/Applications', '/System', '/Library', '/Users', '/Volumes', '/private'] do   {noi18n}
+        Add(x);
+      for x in ['Documents', 'Desktop', 'Downloads', 'Pictures', 'Videos', 'Movies', 'Music', 'Public', 'Templates',
+        'Library', '.config', '.local', '.local/share', '.ssh', '.gnupg'] do   {noi18n}
+        Add(h + '/' + x);
+      {$ENDIF}
+    end;
+    // trùng hoặc là thư mục cha của chỗ cần bảo vệ
+    for k := 0 to prot.Count - 1 do
+      if (q = prot[k]) or AnsiStartsStr(q + PathDelim, prot[k] + PathDelim) then
+        Exit(True);
+  finally
+    prot.Free;
+  end;
+  Result := False;
+end;
+
 function RulePaths(const R: TRule): TStringArray;
 var
   i, j, k, n: Integer;
   ex, gl: TStringArray;
-  dup: Boolean;
+  dup, strict: Boolean;
 begin
   Result := nil;
+  strict := (Trim(R.Masks) = '') or (Trim(R.Masks) = '*') or (Trim(R.Masks) = '*.*');
   for i := 0 to High(R.Paths) do
   begin
     ex := ExpandRulePath(R.Paths[i]);
@@ -696,7 +795,7 @@ begin
       gl := ExpandGlobDirs(ex[j]);
       for k := 0 to High(gl) do
       begin
-        dup := False;
+        dup := ProtectedPath(gl[k], strict);   // đường dẫn thật trỏ vào chỗ không được dọn → bỏ
         for n := 0 to High(Result) do
           if SameFileName(Result[n], gl[k]) then
             dup := True;
@@ -713,7 +812,7 @@ begin
     gl := RuleExtraPaths(R.Kind);
     for k := 0 to High(gl) do
     begin
-      dup := False;
+      dup := ProtectedPath(gl[k], strict);
       for n := 0 to High(Result) do
         if SameFileName(Result[n], gl[k]) then
           dup := True;

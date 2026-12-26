@@ -486,7 +486,8 @@ begin
   for i := 0 to High(P) do
     for j := 0 to High(P[i].Arts) do
     begin
-      if (k <= High(Sel)) and Sel[k] and DirectoryExists(P[i].Arts[j].Path) then
+      if (k <= High(Sel)) and Sel[k] and DirectoryExists(P[i].Arts[j].Path) and
+        not ProtectedPath(P[i].Arts[j].Path, True) then
       begin
         SetLength(Result.Bases, Length(Result.Bases) + 1);
         Result.Bases[High(Result.Bases)] := P[i].Arts[j].Path;

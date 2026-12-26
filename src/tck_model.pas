@@ -177,6 +177,9 @@ var
   ss: TStringStream;
 begin
   Result := nil;
+  // bản cũ (trước khi ghi nguyên tử) có thể bị tắt giữa lúc xoá và đổi tên – chỉ còn .tmp
+  if not FileExists(FN) and FileExists(FN + '.tmp') then
+    Exit(ReadJson(FN + '.tmp'));
   if not FileExists(FN) then
     Exit;
   ss := TStringStream.Create('');
@@ -201,9 +204,9 @@ begin
   try
     tmp := FN + '.tmp';
     ss.SaveToFile(tmp);
-    if FileExists(FN) then
-      DeleteFile(FN);
-    RenameFile(tmp, FN);
+    // không xoá bản cũ trước (mất điện / app bị tắt giữa lúc xoá và đổi tên → mất cài đặt, lịch sử dọn)
+    if not ReplaceFileWith(tmp, FN) then
+      raise EWriteError.CreateFmt('cannot replace %s', [FN]);   {noi18n}
   finally
     ss.Free;
   end;

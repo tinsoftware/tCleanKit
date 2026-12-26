@@ -783,7 +783,8 @@ begin
       if o.Key <> App.Key then
         names.Add(NormAppName(o.Name));
     // 1. thư mục cài đặt khai báo còn lại
-    if (App.Location <> '') and DirectoryExists(App.Location) and (Length(App.Location) > 3) and
+    //    (InstallLocation khai sai thành "C:\Program Files", thư mục người dùng, Màn hình nền… → không bao giờ đưa vào danh sách)
+    if (App.Location <> '') and DirectoryExists(App.Location) and not ProtectedPath(App.Location, True) and
       not Taken(App.Location, '') then
       AddDir(App.Location, _('Thư mục cài đặt còn lại'));
     // 2. thư mục trùng tên ứng dụng / nhà phát hành › ứng dụng
@@ -845,6 +846,7 @@ end;
 function LeftoversToResult(const L: TLeftovers; const Sel: array of Boolean): TRuleResult;
 var
   i: Integer;
+  lt: string;
 
   procedure Walk(const D: string; Depth: Integer);
   var
@@ -876,6 +878,9 @@ begin
       Continue;
     case L[i].Kind of
       lkDir:
+        // chốt chặn cuối: gốc ổ / thư mục người dùng / Program Files…; thư mục gốc là liên kết (InstallLocation là junction /
+        // symlink sang ổ khác) → Walk sẽ đi vào và cách ly dữ liệu ở đích – bỏ qua
+        if not ProtectedPath(L[i].Path, True) and not LinkTarget(L[i].Path, lt) then
         begin
           SetLength(Result.Bases, Length(Result.Bases) + 1);
           Result.Bases[High(Result.Bases)] := L[i].Path;
