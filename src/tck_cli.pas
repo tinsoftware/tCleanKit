@@ -15,7 +15,7 @@ implementation
 uses
   Classes, SysUtils, StrUtils, Math, fpjson, tck_brand, tck_sys, tck_i18n, tck_rules, tck_scan, tck_model, tck_clean,
   tck_jobs, tck_zalo, tck_ai, tck_soft, tck_sched, tck_mcp, tck_update, tck_license, tck_pro, tkit_link, tck_kitlink, tck_mcpclients,
-  tck_relocate, tck_compact, tck_appsize, tck_installed, tck_sysapps, tck_report, tck_projscan, tck_procs, tck_clip, tck_xmenu;
+  tck_relocate, tck_compact, tck_appsize, tck_installed, tck_sysapps, tck_report, tck_projscan, tck_procs, tck_clip, tck_xmenu, tck_restore;
 
 function HasOpt(const Name: string): Boolean;
 var
@@ -38,13 +38,13 @@ begin
 end;
 
 const
-  CLI_OPTS: array[0..53] of string = ('--scan', '--clean', '--auto', '--rules', '--explain', '--history', '--undo',
+  CLI_OPTS: array[0..54] of string = ('--scan', '--clean', '--auto', '--rules', '--explain', '--history', '--undo',
     '--purge', '--quarantine', '--disk', '--zalo', '--move-zalo', '--unmove-zalo', '--ai', '--ai-dups', '--ai-dedup',
     '--outdated', '--upgrade', '--schedule', '--mcp', '--mcp-config', '--capabilities', '--find-app', '--version',
     '--help', '-h', '--check-update', '--license', '--machine-id', '--activate', '--deactivate', '--rules-json',
     '--update-rules', '--paths', '--mcp-clients', '--mcp-install', '--mcp-uninstall', '--relocate', '--move',
     '--move-back', '--compact', '--uncompact', '--compact-info', '--compact-os', '--apps', '--installed', '--leftovers',
-    '--system-apps', '--startup-apps', '--report', '--projects', '--running', '--clipboard', '--explorer-menu');   {noi18n}
+    '--system-apps', '--startup-apps', '--report', '--projects', '--running', '--clipboard', '--explorer-menu', '--restore');   {noi18n}
 
 function IsCliMode: Boolean;
 var
@@ -70,6 +70,7 @@ begin
   WriteLn('  tCleanKit-cli --rules | --explain <mã>             ' + _('danh sách quy tắc · giải thích & cách tự dọn'));  {noi18n}
   WriteLn('  tCleanKit-cli --paths <mã>                         ' + _('đường dẫn thật của quy tắc trên máy này'));  {noi18n}
   WriteLn('  tCleanKit-cli --history | --undo <mã lần dọn>      ' + _('lịch sử dọn · trả lại tệp đang cách ly'));  {noi18n}
+  WriteLn('  tCleanKit-cli --restore <tên> [--to <thư mục>] [--yes]  ' + _('tìm tệp đã dọn, trả từng tệp đang cách ly (trùng tên → đặt tên mới)'));  {noi18n}
   WriteLn('  tCleanKit-cli --quarantine | --purge [mã|expired]  ' + _('xem / xả cách ly (xoá hẳn)'));  {noi18n}
   WriteLn('  tCleanKit-cli --report <tệp.html|tệp.csv> [--run <mã>] [--clean-report] [--org "<tên đơn vị>"]');  {noi18n}
   WriteLn('                                                     ' + _('báo cáo các lần dọn (--clean-report: báo cáo sạch, PRO)'));  {noi18n}
@@ -385,6 +386,46 @@ begin
   end;
   WriteLn(Format(_('Đã trả lại %d tệp, %d tệp không trả được (đã có tệp mới cùng tên).'), [ok, fail]));
   Result := IfThen(fail = 0, 0, 1);
+end;
+
+{ --restore <chuỗi trong đường dẫn> [--to <thư mục>] [--yes]: liệt kê tệp đã dọn khớp; --yes trả các tệp đang cách ly }
+function CmdRestore: Integer;
+var
+  it: TCleanedItems;
+  tr: Boolean;
+  i, ok, sk, fl: Integer;
+  idx: array of Integer;
+  q: string;
+begin
+  q := OptVal('--restore');
+  if StartsStr('-', q) then
+    q := '';
+  it := ListCleaned(q, 5000, tr);
+  idx := nil;
+  for i := 0 to High(it) do
+  begin
+    WriteLn(Format('%-30s %10s  %s', [CleanedStateName(it[i].State), HumanBytes(it[i].Size), it[i].Path]));   {noi18n}
+    if it[i].State = csQuarantine then
+    begin
+      SetLength(idx, Length(idx) + 1);
+      idx[High(idx)] := i;
+    end;
+  end;
+  if Length(idx) = 0 then
+  begin
+    WriteLn(_('Không có tệp đang cách ly nào khớp để trả lại.'));
+    Exit(1);
+  end;
+  if not HasOpt('--yes') then
+  begin
+    WriteLn(Format(_('Thêm --yes để trả %d tệp đang cách ly.'), [Length(idx)]));
+    Exit(3);
+  end;
+  RestoreItems(it, idx, OptVal('--to'), rcKeepBoth, ok, sk, fl);
+  AuditLog('restore-files', Format('cli: %d ok, %d failed', [ok, fl]));   {noi18n}
+  WriteLn(Format(_('Đã khôi phục %d tệp.'), [ok]) + IfThen(fl > 0, ' ' +
+    Format(_('%d tệp không trả được (thiếu quyền / đường dẫn không còn).'), [fl]), ''));
+  Result := IfThen(fl = 0, 0, 1);
 end;
 
 function CmdPurge: Integer;
@@ -1258,6 +1299,8 @@ begin
   end
   else if HasOpt('--report') then
     Result := CmdReport
+  else if HasOpt('--restore') then
+    Result := CmdRestore
   else if HasOpt('--undo') then
     Result := CmdUndo
   else if HasOpt('--purge') then

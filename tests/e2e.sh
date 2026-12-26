@@ -59,6 +59,20 @@ ls "$TCK_DATA"/clean-log/*.csv > /dev/null || fail 'thiếu nhật ký CSV'
 [ -f "$HOME/.cache/thumbnails/large/a.png" ] || fail 'hoàn tác không trả lại tệp'
 [ -f "$HOME/.cache/pip/http-v2/x/y.body" ] || fail 'hoàn tác không trả lại tệp pip'
 
+echo '== tìm & khôi phục từng tệp (--restore): trùng tên không ghi đè, trả vào thư mục khác'
+"$CLI" --clean --rules lin.thumbs,ai.pip --mode quarantine --yes > /dev/null
+set +e; "$CLI" --restore a.png > /dev/null; rc=$?; set -e
+[ $rc -eq 3 ] || fail "--restore thiếu --yes phải trả mã 3, được $rc"
+mkdir -p "$HOME/.cache/thumbnails/large" && echo moi > "$HOME/.cache/thumbnails/large/a.png"
+"$CLI" --restore thumbnails/large/a.png --yes > /dev/null || fail '--restore lỗi'
+[ "$(cat "$HOME/.cache/thumbnails/large/a.png")" = moi ] || fail '--restore ghi đè tệp đang có'
+ls "$HOME/.cache/thumbnails/large/" | grep -q '(' || fail '--restore không đặt tên mới khi trùng'
+[ ! -f "$HOME/.cache/pip/http-v2/x/y.body" ] || fail '--restore trả cả tệp không chọn'
+mkdir -p "$T/nhan"
+"$CLI" --restore y.body --to "$T/nhan" --yes > /dev/null || fail '--restore --to lỗi'
+[ -f "$T/nhan/y.body" ] || fail '--restore --to không trả vào thư mục chọn'
+rm -f "$HOME/.cache/thumbnails/large/a.png"
+
 echo '== dọn theo mức an toàn (An toàn xoá hẳn) + Thùng rác'
 "$CLI" --clean --rules dev.npm,lin.trash --yes
 [ ! -f "$HOME/.npm/_cacache/content-v2/sha512/aa/bb" ] || fail 'npm cache còn'
