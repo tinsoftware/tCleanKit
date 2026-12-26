@@ -26,7 +26,7 @@ type
     FQDir: string;
     FCmds: Integer;
     procedure Log(const Action, RuleId, Path: string; Size: Int64; const Res: string);
-    function Quarantine(const P: string; Sz: Int64; const RuleId: string): Boolean;
+    function Quarantine(const P: string; Sz: Int64; const RuleId: string; Safe: Boolean = False): Boolean;
     function Recycle(const P: string): Boolean;
     procedure RemoveEmptyDirs(const Dir: string; IsBase: Boolean);
     procedure CleanFiles(R: TRuleResult; Mode: Integer);
@@ -72,6 +72,12 @@ function QuarantineBytes: Int64;
 { hành động sẽ làm với tệp của quy tắc theo cách dọn: 'delete' | 'quarantine' | 'recycle' }
 function ActionFor(const R: TRule; Mode: Integer): string;
 function ActionName(const A: string): string;
+{ dùng chung với tck_restore (trả từng tệp) }
+function KillDir(const Dir: string): Boolean;
+function MoveByCopy(const Src, Dst: string): Boolean;
+function RunIdDate(const Id: string; out D: TDateTime): Boolean;
+{ kho cách ly vừa đổi (trả / xả một phần) – QuarantineBytes tính lại }
+procedure QuarantineChanged;
 
 implementation
 
@@ -87,6 +93,11 @@ var
 function QuarantineRoot: string;
 begin
   Result := DataDir + 'quarantine' + PathDelim;
+end;
+
+procedure QuarantineChanged;
+begin
+  GQBytes := -1;
 end;
 
 function LogDir: string;
@@ -107,7 +118,8 @@ begin
     CM_RECYCLE: Result := 'recycle';
     CM_DELETE: Result := 'delete';
   else
-    if R.Risk = 0 then
+    // mục An toàn: xoá hẳn – trừ khi bật "Giữ cả mục An toàn trong cách ly 1 ngày" (SafeKeepDay)
+    if (R.Risk = 0) and not Store.Settings.SafeKeepDay then
       Result := 'delete'
     else
       Result := 'quarantine';
@@ -183,7 +195,7 @@ begin
 end;
 
 { tên lưu trong kho cách ly: số thứ tự + tên gốc (tránh trùng, tránh đường dẫn dài) }
-function TCleanJob.Quarantine(const P: string; Sz: Int64; const RuleId: string): Boolean;
+function TCleanJob.Quarantine(const P: string; Sz: Int64; const RuleId: string; Safe: Boolean): Boolean;
 var
   dst, ln: string;
   fs, fd: TFileStream;
@@ -223,6 +235,8 @@ begin
   if Result then
   begin
     ln := ExtractFileName(dst) + #9 + P + #9 + IntToStr(Sz) + #9 + RuleId;
+    if Safe then
+      ln := ln + #9 + 'safe';   // mục An toàn giữ 1 ngày – PurgeExpired xả sau 1 ngày {noi18n}
     FManifest.Add(ln);
     try
       if FManFs = nil then
@@ -439,7 +453,7 @@ begin
     end;
     a := act;
     if a = 'quarantine' then
-      ok := Quarantine(p, sz, rid)
+      ok := Quarantine(p, sz, rid, R.Rule.Risk = 0)
     else if a = 'recycle' then
     begin
       // ổ không có Thùng rác (USB, ổ mạng – SHFileOperation sẽ xoá hẳn mà vẫn báo thành công) hoặc Thùng rác khác hệ tệp
@@ -451,7 +465,7 @@ begin
       if not ok and FileExists(p) then
       begin
         a := 'quarantine';
-        ok := Quarantine(p, sz, rid);
+        ok := Quarantine(p, sz, rid, R.Rule.Risk = 0);
       end;
     end
     else
@@ -933,6 +947,73 @@ begin
   SysUtils.FindClose(sr);
 end;
 
+{ mục An toàn giữ 1 ngày (Settings.SafeKeepDay – cột 5 'safe' trong manifest.tsv): quá 1 ngày thì xoá hẳn riêng các tệp đó }
+function PurgeSafeLines(const RunId: string): Int64;
+var
+  qd: string;
+  sl, left: TStringList;
+  ln: string;
+  parts: TStringArray;
+  k, nLeft: Integer;
+  sz: Int64;
+begin
+  Result := 0;
+  nLeft := -1;
+  qd := QuarantineRoot + RunId + PathDelim;
+  if not FileExists(qd + 'manifest.tsv') then
+    Exit;
+  sl := TStringList.Create;
+  left := TStringList.Create;
+  try
+    try
+      sl.LoadFromFile(qd + 'manifest.tsv');
+    except
+      Exit;
+    end;
+    for ln in sl do
+    begin
+      parts := ln.Split([#9]);
+      if (Length(parts) >= 5) and (parts[4] = 'safe') and (Pos('..', parts[0]) = 0) and (Pos(PathDelim, parts[0]) = 0) then   {noi18n}
+      begin
+        sz := FileSizeOf(qd + parts[0]);
+        if (not FileExists(qd + parts[0])) or SysUtils.DeleteFile(qd + parts[0]) then
+        begin
+          if sz > 0 then
+            Inc(Result, sz);
+          Continue;
+        end;
+      end;
+      left.Add(ln);
+    end;
+    if left.Count = sl.Count then
+      Exit;
+    nLeft := left.Count;
+    if nLeft = 0 then
+      KillDir(qd)
+    else
+      left.SaveToFile(qd + 'manifest.tsv');
+  finally
+    sl.Free;
+    left.Free;
+  end;
+  GQBytes := -1;
+  Store.Lock;
+  try
+    Store.LoadRuns;
+    k := Store.RunIndex(RunId);
+    if k >= 0 then
+    begin
+      Store.Runs[k].Quarantined := Max(0, Store.Runs[k].Quarantined - Result);
+      Inc(Store.Runs[k].Freed, Result);
+      if nLeft = 0 then
+        Store.Runs[k].Purged := True;
+      Store.SaveRuns;
+    end;
+  finally
+    Store.Unlock;
+  end;
+end;
+
 function PurgeExpired: Int64;
 var
   sr: TSearchRec;
@@ -952,7 +1033,9 @@ begin
       if (sr.Name = '.') or (sr.Name = '..') or ((sr.Attr and faDirectory) = 0) then
         Continue;
       if RunIdDate(sr.Name, d) and (DaysBetween(Now, d) >= days) then
-        Inc(Result, PurgeRun(sr.Name));
+        Inc(Result, PurgeRun(sr.Name))
+      else if RunIdDate(sr.Name, d) and (Now - d >= 1) then
+        Inc(Result, PurgeSafeLines(sr.Name));
     until FindNext(sr) <> 0;
     SysUtils.FindClose(sr);
   end;
