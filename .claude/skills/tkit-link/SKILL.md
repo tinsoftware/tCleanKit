@@ -96,8 +96,14 @@ Gọi sớm lúc khởi động, ở **cả bản giao diện lẫn bản dòng 
 | tMediaKit | – | `tMediaKit "<file>"` | mở file bằng giao diện, app tự chọn chế độ (`ModeOfFile`) |
 | tMediaKit | `mode` | `"<file>" --mode tvid\|tkar\|taud\|tpix` | mở file thẳng vào chế độ đó (đang chạy → chuyển sang cửa sổ đang mở) |
 | tMediaKit | `mcp` | (dòng lệnh) `--mcp [--mcp-roots <ds>]` | máy chủ MCP cho trợ lý AI – công cụ media chỉ tạo file mới, không ghi đè, không xoá |
+| tMediaKit | `page` | `--page tvid\|tkar\|taud\|tpix` | mở thẳng chế độ không cần tệp (như `--mode`) – từ bản có extension |
+| extension → tMediaKit | (Native Messaging `net.tinsoftware.tmk`) | `tmk.open {value, mode?}` · `tmk.home` · `tkit.open {page}` · `tkit.status` | **extension tKit tinsoftware** (mục 7d, `tmk_nativehost`): `tmk.open` – chuột phải chữ chọn / link / trang (`match: path`): tệp media `C:\…`, UNC, `file:///…` → kiểm tồn tại + `ModeOfFile` → mở `"<tệp>" [--mode …]` (không có → `not_found`, loại lạ → `bad_params`); `tmk.home` (popup) mở Trang chính; `tkit.status` đọc `recent.txt`. Không sửa / xoá tệp |
 | tDesKit | `mode` | `--mode tremote\|trecord\|tshare` | mở thẳng chế độ: điều khiển từ xa · quay màn hình · trình chiếu / truyền tệp |
 | tDesKit | `connect`, `discover`, `send-file` | (dòng lệnh) `--connect <ID \| alias \| IP>` · `--discover` · `--connect … --send <tệp>` | kết nối / tìm máy tDesKit trong mạng / gửi tệp sang máy kia |
+| tDesKit | `page`, `connect` (giao diện) | `--page tremote\|trecord\|tshare\|ttvkit` · `--mode tremote --connect <x>` | bản giao diện: `--connect` **chỉ điền sẵn** địa chỉ, người dùng tự bấm Kết nối (máy kia vẫn hỏi). **`--mode` phải đứng đầu** – tham số 1 là `--connect` thì chạy chế độ dòng lệnh (kết nối ngầm). App đang chạy → chuyển qua `open-request.txt` |
+| extension → tDesKit | (Native Messaging `net.tinsoftware.tdk`) | `tdk.connect {value}` · `tdk.tremote` / `trecord` / `tshare` · `tdk.discover` · `tkit.open {page}` · `tkit.status` | **extension tKit tinsoftware** (mục 7d, `tdk_nativehost`): `tdk.connect` (chữ chọn, tự kiểm IPv4[:cổng] / ID 9 số / tên máy) → `--mode tremote --connect <x>`; nút popup mở chế độ; `tdk.discover` (read, ~1,5 s) bảng tên · IP · ID; `tkit.status` đọc `remote.json`. Không tự kết nối, không trả ID / mật khẩu / mã truy cập |
+| tCamKit | `page`, `camera`, `add-camera` | `--page live\|scan\|rec\|tool\|health\|overview\|events` · `--camera <IP \| tên máy \| URL>` | mở thẳng trang; `--camera` chọn thiết bị đã có theo địa chỉ, chưa có → hộp Thêm camera điền sẵn (không lưu tài khoản) – từ bản có extension |
+| extension → tCamKit | (Native Messaging `net.tinsoftware.tcc`) | `tcc.open {value}` · `tcc.live` / `find` / `rec` / `health` · `tcc.status` · `tkit.open {page}` | **extension tKit tinsoftware** (mục 7d, `tcc_nativehost`): `tcc.open` (chữ chọn / trang, `match: ipOrHost`; URL camera / rtsp → chỉ lấy host, bỏ tài khoản) → `--camera <host>`; nút popup mở trang; `tcc.status` số thiết bị / kênh đã thêm (không dò mạng). Không trả mật khẩu / RTSP có mật khẩu |
 | tNetKit → tDesKit | `connect` | (gợi ý) thiết bị đang có tDesKit (cổng 47590) › *Điều khiển bằng tDesKit* → `tDesKit --connect <IP>` | **Làm ở lần build sau của tNetKit** |
 | tNetKit → tFolderAudit | `access-check` · `recent-growth` | **Máy này › Chia sẻ** (chuột phải) › *Kiểm tra truy cập bằng tFolderAudit* → `"\\máy\chia sẻ" --page access` · cảnh báo **ổ sắp đầy** của máy trạm › *Xem ai vừa làm đầy ổ* → `"\\máy\C$" --page growth` · tFA bản cũ (không có cap) → mở thường. **Làm ở lần build sau của tNetKit** | |
 | tFolderAudit → tCleanKit | `page` | Ổ đĩa › Thùng rác › **Dọn rác khác…** → `--page clean` · Bảo mật › Dấu hiệu bất thường › *Nén NTFS* → gợi ý **tCleanKit › Dung lượng › Nén** (`--page storage`) · chuột phải thư mục rác / cache trong cây (`CleanKitPageFor`: Temp, Cache, Logs… → `clean`; `.ollama`, `huggingface`, `node_modules`, `.npm`, `pip`, `.gradle`, `.nuget`, `.cache`… → `ai`; `Zalo`, `ZaloPC` → `apps`) › **Dọn bằng tCleanKit…** · không có cap → mở thường | tFA chỉ chỉ chỗ – không tự xoá thay tCleanKit |
@@ -355,13 +361,12 @@ Mỗi app làm xong: đánh ✔ + số phiên bản ở bảng này **trong bả
 - Giao diện: cuối trang Cài đặt › Ứng dụng liên kết – khối **Trình duyệt – extension tKit tinsoftware**: dòng trạng thái `KitBrowserSummary`,
   nút **KẾT NỐI TRÌNH DUYỆT** (`KitBrowserInstallAll`) · **Gỡ kết nối**; dòng lệnh `--browser-status` / `--browser-install [ds]` / `--browser-uninstall [ds]`;
   sau Di chuyển… gọi `KitBrowserRefresh`. Chỉ đăng ký khi người dùng bấm. Bản đầu tiên: tNetKit (`tnk.ping/ports/vendor/whois/dns/device`).
-- **Đã dùng:** tNetKit (`tnk_nativehost`) · **tFolderAudit** (`tfa_nativehost`: `tfa.open`, `tfa.downloads` – chỉ mở bản giao diện với tham số mục 5;
-  bản giao diện `tFolderAudit.exe` cũng nhận làm chương trình nhận khi máy chỉ có exe đó) · **tCleanKit** (`tck_nativehost`: `tck.clean`,
-  `tck.browsers` – mở bản giao diện bằng `KitNativeLaunch`; `tck.scan` – quét chỉ đọc giới hạn 10 giây; không lệnh nào xoá). Ngữ cảnh mới tFA cần extension hỗ trợ: `contexts: popup`
+- **Đã dùng:** tNetKit (`tnk_nativehost`) · tVideoAuto (`tva_nativehost`) · tCleanKit (`tck_nativehost`) · tMediaKit (`tmk_nativehost`) · tDesKit (`tdk_nativehost`) · tCamKit (`tcc_nativehost`) · **tFolderAudit** (`tfa_nativehost`: `tfa.open`, `tfa.downloads` – chỉ mở bản giao diện với tham số mục 5;
+  bản giao diện `tFolderAudit.exe` cũng nhận làm chương trình nhận khi máy chỉ có exe đó). Ngữ cảnh mới tFA cần extension hỗ trợ: `contexts: popup`
   (nút trong popup, không cần chọn chữ) · `match: path` (đường dẫn Windows / UNC / `file://`).
-- Windows: trình duyệt có thể chạy chương trình nhận trong một Job – mở app chính bằng `CreateProcessW` + `CREATE_BREAKAWAY_FROM_JOB` (bị từ chối
-  thì dự phòng `KitLaunch`) để cửa sổ app không bị đóng theo khi cổng nối đóng (tFA làm trong `tfa_nativehost.LaunchGui`; `tkit.open` của
-  `tkit_browser` hiện dùng `KitLaunch` – cần thử trên Windows thật, nếu cửa sổ bị đóng theo thì chuyển cách này vào bản gốc `tkit_browser`).
+- Windows: trình duyệt có thể chạy chương trình nhận trong một Job – mở app chính bằng **`KitNativeLaunch`** (bản gốc `tkit_browser`:
+  `CreateProcessW` + `CREATE_BREAKAWAY_FROM_JOB` + `AllowSetForegroundWindow`, bị từ chối thì dự phòng `KitLaunch`); `tkit.open` đã dùng sẵn. Chưa thử trên Windows thật.
+- Bản giao diện nhận `--page` cho mọi trang khai trong `pages` (tkit.open gửi `--page <trang>`).
 
 ## 8. Kiểm tra trước khi commit
 
