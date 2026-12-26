@@ -783,7 +783,8 @@ begin
       if o.Key <> App.Key then
         names.Add(NormAppName(o.Name));
     // 1. thư mục cài đặt khai báo còn lại
-    if (App.Location <> '') and DirectoryExists(App.Location) and (Length(App.Location) > 3) and
+    //    (InstallLocation khai sai thành "C:\Program Files", thư mục người dùng, Màn hình nền… → không bao giờ đưa vào danh sách)
+    if (App.Location <> '') and DirectoryExists(App.Location) and not ProtectedPath(App.Location, True) and
       not Taken(App.Location, '') then
       AddDir(App.Location, _('Thư mục cài đặt còn lại'));
     // 2. thư mục trùng tên ứng dụng / nhà phát hành › ứng dụng
@@ -876,6 +877,7 @@ begin
       Continue;
     case L[i].Kind of
       lkDir:
+        if not ProtectedPath(L[i].Path, True) then   // chốt chặn cuối: gốc ổ / thư mục người dùng / Program Files…
         begin
           SetLength(Result.Bases, Length(Result.Bases) + 1);
           Result.Bases[High(Result.Bases)] := L[i].Path;
