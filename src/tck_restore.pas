@@ -63,6 +63,8 @@ begin
   if not FileExists(Result) and not DirectoryExists(Result) then
     Exit;
   ext := ExtractFileExt(P);
+  if ext = ExtractFileName(P) then
+    ext := '';   // tệp ẩn ".bashrc" – không có phần đuôi → ".bashrc (khôi phục)"
   base := Copy(P, 1, Length(P) - Length(ext));
   tag := _('khôi phục');
   Result := base + ' (' + tag + ')' + ext;
@@ -74,14 +76,16 @@ begin
   end;
 end;
 
-{ bảng kê cách ly của một lần dọn: đường dẫn gốc → tên trong kho (Objects không dùng) }
-procedure LoadManifest(const RunId: string; Map: TStringList);
+{ bảng kê cách ly của một lần dọn: Map (đã sắp xếp, phân biệt hoa thường – Linux có A.tmp và a.tmp khác nhau) đường dẫn gốc →
+  Objects = chỉ số trong QNames. Tra bằng Find – O(log n), lần dọn node_modules 20 000 tệp không treo }
+procedure LoadManifest(const RunId: string; Map, QNames: TStringList);
 var
   sl: TStringList;
   ln: string;
   parts: TStringArray;
 begin
   Map.Clear;
+  QNames.Clear;
   if not FileExists(QuarantineRoot + RunId + PathDelim + 'manifest.tsv') then
     Exit;
   sl := TStringList.Create;
@@ -94,22 +98,32 @@ begin
     for ln in sl do
     begin
       parts := ln.Split([#9]);
-      if Length(parts) >= 2 then
-        Map.Values[parts[1]] := parts[0];
+      if (Length(parts) >= 2) and SafeQName(parts[0]) then
+        Map.AddObject(parts[1], TObject(PtrInt(QNames.Add(parts[0]))));
     end;
   finally
     sl.Free;
   end;
 end;
 
+function NewPathList: TStringList;
+begin
+  Result := TStringList.Create;
+  Result.CaseSensitive := True;
+  Result.Sorted := True;
+  Result.Duplicates := dupAccept;
+end;
+
 function ListCleaned(const Filter: string; MaxItems: Integer; out Truncated: Boolean): TCleanedItems;
 var
   runs: TRunArray;
   i, j, n: Integer;
-  sl, man, seen: TStringList;
+  sl, man, qn: TStringList;
+  used: array of Boolean;
   f: TStringArray;
   flt, act: string;
   it: TCleanedItem;
+  k, m: Integer;
 
   function Want(const P: string): Boolean;
   begin
@@ -141,16 +155,16 @@ begin
     Store.Unlock;
   end;
   sl := TStringList.Create;
-  man := TStringList.Create;
-  seen := TStringList.Create;
+  man := NewPathList;
+  qn := TStringList.Create;
   try
-    man.NameValueSeparator := #1;   // đường dẫn có thể chứa '='
     for i := High(runs) downto 0 do
     begin
       if Truncated then
         Break;
-      LoadManifest(runs[i].Id, man);
-      seen.Clear;
+      LoadManifest(runs[i].Id, man, qn);
+      used := nil;
+      SetLength(used, qn.Count);
       sl.Clear;
       if (runs[i].Log <> '') and FileExists(runs[i].Log) then
         try
@@ -160,6 +174,10 @@ begin
         end;
       for j := 1 to sl.Count - 1 do
       begin
+        if Truncated then
+          Break;
+        if (flt <> '') and (Pos(flt, LowerCase(sl[j])) = 0) then
+          Continue;   // lọc nhanh trước khi tách cột
         f := SplitCsv(sl[j]);
         if (Length(f) < 6) or (f[5] <> 'ok') then   {noi18n}
           Continue;
@@ -178,25 +196,35 @@ begin
           it.State := csDeleted
         else if act = 'recycle' then   {noi18n}
           it.State := csRecycle
-        else if man.IndexOfName(f[3]) >= 0 then
-        begin
-          it.State := csQuarantine;
-          it.QName := man.Values[f[3]];
-          seen.Add(f[3]);
-        end
         else
+        begin
           it.State := csGone;
+          // cùng đường dẫn có thể vào cách ly nhiều lần trong một lần dọn (hiếm) – lấy dòng chưa dùng
+          if man.Find(f[3], k) then
+            for m := k to man.Count - 1 do
+            begin
+              if man[m] <> f[3] then
+                Break;
+              if not used[PtrInt(man.Objects[m])] then
+              begin
+                used[PtrInt(man.Objects[m])] := True;
+                it.State := csQuarantine;
+                it.QName := qn[PtrInt(man.Objects[m])];
+                Break;
+              end;
+            end;
+        end;
         Add(it);
       end;
       // còn trong bảng kê mà nhật ký thiếu (lần dọn bị ngắt trước khi ghi nhật ký)
       for j := 0 to man.Count - 1 do
-        if (seen.IndexOf(man.Names[j]) < 0) and Want(man.Names[j]) then
+        if not used[PtrInt(man.Objects[j])] and Want(man[j]) then
         begin
           it := Default(TCleanedItem);
           it.RunId := runs[i].Id;
           it.At := runs[i].At;
-          it.Path := man.Names[j];
-          it.QName := man.ValueFromIndex[j];
+          it.Path := man[j];
+          it.QName := qn[PtrInt(man.Objects[j])];
           it.Size := FileSizeOf(QuarantineRoot + runs[i].Id + PathDelim + it.QName);
           it.State := csQuarantine;
           Add(it);
@@ -205,7 +233,7 @@ begin
   finally
     sl.Free;
     man.Free;
-    seen.Free;
+    qn.Free;
   end;
   SetLength(Result, n);
 end;
@@ -213,16 +241,19 @@ end;
 procedure RestoreItems(var Items: TCleanedItems; const Idx: array of Integer; const ToDir: string; Conflict: TRestoreConflict;
   out Restored, Skipped, Failed: Integer);
 var
-  runIds: TStringList;
+  runIds, byQ, outL: TStringList;
   r, i, k, j, left: Integer;
   qd, dst: string;
   sl: TStringList;
+  gone: array of Boolean;
   back: Int64;
+  h: PtrInt;
 begin
   Restored := 0;
   Skipped := 0;
   Failed := 0;
   runIds := TStringList.Create;
+  h := QuarLock;   // cùng lúc tCleanKit-cli --auto có thể đang xả / ghi bảng kê
   try
     runIds.Sorted := True;
     runIds.Duplicates := dupIgnore;
@@ -231,32 +262,33 @@ begin
         runIds.Add(Items[i].RunId);
     for r := 0 to runIds.Count - 1 do
     begin
-      if (Pos('..', runIds[r]) > 0) or (Pos(PathDelim, runIds[r]) > 0) then
+      if (Pos('..', runIds[r]) > 0) or (Pos(PathDelim, runIds[r]) > 0) or (Pos('/', runIds[r]) > 0) then
         Continue;
       qd := QuarantineRoot + runIds[r] + PathDelim;
       sl := TStringList.Create;
+      byQ := NewPathList;
       try
         try
-          sl.LoadFromFile(qd + 'manifest.tsv');
+          sl.LoadFromFile(qd + 'manifest.tsv');   // đọc lại ngay lúc trả – không dùng bản cũ trong danh sách tìm
         except
           Continue;
         end;
+        // tên trong kho → số dòng (tra nhanh); dòng đã trả đánh dấu rồi ghi lại một lần
+        for j := 0 to sl.Count - 1 do
+          byQ.AddObject(Copy(sl[j], 1, Pos(#9, sl[j] + #9) - 1), TObject(PtrInt(j)));
+        gone := nil;
+        SetLength(gone, sl.Count);
         back := 0;
         for i in Idx do
         begin
           if (i < 0) or (i > High(Items)) or (Items[i].State <> csQuarantine) or (Items[i].RunId <> runIds[r]) then
             Continue;
-          if (Items[i].QName = '') or (Pos(PathDelim, Items[i].QName) > 0) or (Pos('..', Items[i].QName) > 0) then
-            Continue;
-          k := -1;
-          for j := 0 to sl.Count - 1 do
-            if Copy(sl[j], 1, Length(Items[i].QName) + 1) = Items[i].QName + #9 then
-              k := j;
-          if (k < 0) or not FileExists(qd + Items[i].QName) then
+          if not SafeQName(Items[i].QName) or not byQ.Find(Items[i].QName, k) or not FileExists(qd + Items[i].QName) then
           begin
-            Inc(Failed);
+            Inc(Failed);   // bảng kê đã đổi (tiến trình khác đã trả / xả) hoặc tên không hợp lệ – báo, không bỏ qua im lặng
             Continue;
           end;
+          k := PtrInt(byQ.Objects[k]);
           if ToDir = '' then
             dst := Items[i].Path
           else
@@ -275,21 +307,30 @@ begin
             Inc(Restored);
             Inc(back, Items[i].Size);
             Items[i].State := csGone;
-            sl.Delete(k);
+            gone[k] := True;
           end
           else
             Inc(Failed);
         end;
-        left := sl.Count;
+        outL := TStringList.Create;
         try
-          if left = 0 then
-            KillDir(qd)
-          else
-            sl.SaveToFile(qd + 'manifest.tsv');
-        except
+          for j := 0 to sl.Count - 1 do
+            if not gone[j] then
+              outL.Add(sl[j]);
+          left := outL.Count;
+          try
+            if left = 0 then
+              KillDir(qd)
+            else if left < sl.Count then
+              outL.SaveToFile(qd + 'manifest.tsv');
+          except
+          end;
+        finally
+          outL.Free;
         end;
       finally
         sl.Free;
+        byQ.Free;
       end;
       // lịch sử: bớt phần đang cách ly; trả hết thì coi như đã hoàn tác
       Store.Lock;
@@ -308,6 +349,7 @@ begin
       end;
     end;
   finally
+    QuarUnlock(h);
     runIds.Free;
   end;
   QuarantineChanged;

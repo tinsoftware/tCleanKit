@@ -53,13 +53,14 @@ begin
     Result := IncludeTrailingPathDelimiter(Result);
   {$ELSE}
   Result := '/';
-  if RunCapture('df', ['-P', Path], o, 5000) = 0 then   {noi18n}
+  // --output=target: điểm gắn có dấu cách ("/media/u/My Disk") vẫn đủ
+  if RunCapture('df', ['--output=target', Path], o, 5000) = 0 then   {noi18n}
   begin
     sl := TStringList.Create;
     try
       sl.Text := o;
       if sl.Count >= 2 then
-        Result := Trim(Copy(sl[1], LastDelimiter(' ', TrimRight(sl[1])) + 1, MaxInt));
+        Result := Trim(sl[1]);
     finally
       sl.Free;
     end;
@@ -285,12 +286,14 @@ end;
 
 function WinfrCommand(const SrcDrive, DstDir, Filter: string; Extensive: Boolean; out Err: string): string;
 var
-  src, dst, flt: string;
+  src, dst, flt, exe: string;
 begin
   Result := '';
   Err := '';
   src := UpperCase(Copy(Trim(SrcDrive), 1, 2));
   dst := ExcludeTrailingPathDelimiter(Trim(DstDir));
+  if (Length(dst) = 2) and (dst[2] = ':') then
+    dst := dst + '\';   // gốc ổ "E:\" là thư mục nhận hợp lệ
   flt := Trim(Filter);
   if (Length(src) <> 2) or not (src[1] in ['A'..'Z']) or (src[2] <> ':') then
     Err := _('Chọn ổ có tệp bị xoá.')
@@ -300,12 +303,21 @@ begin
     Err := _('Thư mục nhận phải ở ổ KHÁC ổ cần cứu – ghi vào chính ổ đó có thể đè mất tệp đang cần lấy lại.')
   else if (Length(dst) < 3) or (dst[2] <> ':') then
     Err := _('Thư mục nhận phải là đường dẫn đầy đủ, VD E:\Khoi-phuc.')
-  else if (Pos('"', dst) > 0) or (Pos('"', flt) > 0) or (Pos('&', flt) > 0) or (Pos('|', flt) > 0) or (Pos('<', flt) > 0) or
+  else if (Pos('"', dst) > 0) or (Pos('%', dst) > 0) or (Pos('^', dst) > 0) or (Pos('"', flt) > 0) or (Pos('&', flt) > 0) or (Pos('|', flt) > 0) or (Pos('<', flt) > 0) or
     (Pos('>', flt) > 0) or (Pos('^', flt) > 0) or (Pos('%', flt) > 0) then
     Err := _('Đường dẫn / mẫu tên có ký tự không dùng được (" & | < > ^ %).');
   if Err <> '' then
     Exit;
-  Result := 'winfr ' + src + ' "' + dst + '" ' + IfThen(Extensive, '/extensive', '/regular');   {noi18n}
+  // dấu \ ngay trước " đóng bị Windows hiểu là \" (nháy thường) → nhân đôi: "E:\" → "E:\\", "\Users\An\" → "\Users\An\\"
+  if dst[Length(dst)] = '\' then
+    dst := dst + '\';
+  if (flt <> '') and (flt[Length(flt)] = '\') then
+    flt := flt + '\';
+  // đường dẫn đầy đủ của winfr: cửa sổ quản trị chạy bằng tài khoản quản trị khác (UAC hỏi mật khẩu) không thấy bí danh WindowsApps của người dùng
+  exe := WinfrPath;
+  if exe = '' then
+    exe := 'winfr';   {noi18n}
+  Result := IfThen(Pos(' ', exe) > 0, '"' + exe + '"', exe) + ' ' + src + ' "' + dst + '" ' + IfThen(Extensive, '/extensive', '/regular');   {noi18n}
   if flt <> '' then
     Result := Result + ' /n "' + flt + '"';   {noi18n}
 end;

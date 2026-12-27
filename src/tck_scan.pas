@@ -99,6 +99,9 @@ function ParseHumanSize(const S: string): Int64;
 function RuleCmdExe(const R: TRule): string;
 function RuleCmdArgs(const R: TRule): TStringArray;
 
+{ tệp hai quy tắc cùng nhận thuộc quy tắc có thư mục gốc dài nhất chứa nó (riêng nhất) – bỏ khỏi quy tắc kia }
+procedure DedupResults(const Res: TRuleResults);
+
 implementation
 
 uses
@@ -873,77 +876,137 @@ procedure DedupResults(const Res: TRuleResults);
         Result := Length(IncludeTrailingPathDelimiter(b));
   end;
 
+  function Under(const A, B: string): Boolean;   // A nằm trong (hoặc trùng) B
+  var
+    nb: string;
+  begin
+    nb := IncludeTrailingPathDelimiter(B);
+    Result := SameText(Copy(IncludeTrailingPathDelimiter(A), 1, Length(nb)), nb);
+  end;
+
+  { hai kết quả có thể nhận cùng tệp: có thư mục gốc nằm trong nhau (tệp lẻ cũng là "gốc") }
+  function Overlap(X, Y: TRuleResult): Boolean;
+  var
+    a, b: string;
+  begin
+    Result := False;
+    for a in X.Bases do
+      for b in Y.Bases do
+        if Under(a, b) or Under(b, a) then
+          Exit(True);
+  end;
+
 var
-  best: TStringList;   // đường dẫn → (chỉ số kết quả + 1) * 65536 + độ dài gốc
+  all: TStringList;     // mọi tệp của các kết quả chồng nhau; Objects = chỉ số vào mảng own
+  ownK, ownI, ownBl: array of Integer;
+  keep: array of array of Boolean;
+  part: array of Boolean;
   r: TRuleResult;
-  i, k, n, bl, cur: Integer;
+  i, k, j, n, g, w, total: Integer;
   nf: TStringList;
   ns: array of Int64;
-  code: PtrInt;
 begin
-  best := TStringList.Create;
+  // lượt 0: chỉ các quy tắc có thư mục gốc chồng nhau mới có thể trùng tệp – phần lớn không chồng, bỏ qua hẳn
+  part := nil;
+  SetLength(part, Length(Res));
+  for k := 0 to High(Res) do
+    if (Res[k] <> nil) and (Res[k].Files.Count > 0) and (Res[k].Count = Res[k].Files.Count) then
+      for j := 0 to High(Res) do
+        if (j <> k) and (Res[j] <> nil) and (Res[j].Files.Count > 0) and Overlap(Res[k], Res[j]) then
+        begin
+          part[k] := True;
+          Break;
+        end;
+  total := 0;
+  for k := 0 to High(Res) do
+    if part[k] then
+      Inc(total, Res[k].Files.Count);
+  if total = 0 then
+    Exit;
+  // lượt 1: gom một lần rồi sắp xếp một lần – O(n log n) (chèn từng tệp vào danh sách đã sắp là O(n²): 1 triệu tệp > 2 phút)
+  SetLength(ownK, total);
+  SetLength(ownI, total);
+  SetLength(ownBl, total);
+  SetLength(keep, Length(Res));
+  all := TStringList.Create;
   try
-    best.Sorted := True;
-    best.Duplicates := dupIgnore;
-    {$IFDEF UNIX}{$IFNDEF DARWIN}best.CaseSensitive := True;{$ENDIF}{$ENDIF}
-    // lượt 1: ai sở hữu từng tệp
+    {$IFDEF UNIX}{$IFNDEF DARWIN}all.CaseSensitive := True;{$ENDIF}{$ENDIF}
+    all.Capacity := total;
+    n := 0;
     for k := 0 to High(Res) do
-    begin
-      r := Res[k];
-      if (r = nil) or (r.Files.Count = 0) then
-        Continue;
-      for i := 0 to r.Files.Count - 1 do
+      if part[k] then
       begin
-        bl := Min(BaseLen(r, r.Files[i]), 65535);
-        n := best.IndexOf(r.Files[i]);
-        if n < 0 then
-          best.AddObject(r.Files[i], TObject(PtrInt((k + 1) * 65536 + bl)))
-        else
+        r := Res[k];
+        SetLength(keep[k], r.Files.Count);
+        for i := 0 to r.Files.Count - 1 do
         begin
-          cur := PtrInt(Pointer(best.Objects[n])) and $FFFF;
-          if bl > cur then
-            best.Objects[n] := TObject(PtrInt((k + 1) * 65536 + bl));
-        end;
-      end;
-    end;
-    // lượt 2: bỏ tệp khỏi các quy tắc không sở hữu
-    for k := 0 to High(Res) do
-    begin
-      r := Res[k];
-      if (r = nil) or (r.Files.Count = 0) or (r.Count <> r.Files.Count) then
-        Continue;   // danh sách bị cắt bớt – không tính lại được
-      n := 0;
-      for i := 0 to r.Files.Count - 1 do
-      begin
-        code := PtrInt(Pointer(best.Objects[best.IndexOf(r.Files[i])]));
-        if (code shr 16) - 1 <> k then
+          keep[k][i] := True;
+          ownK[n] := k;
+          ownI[n] := i;
+          ownBl[n] := BaseLen(r, r.Files[i]);
+          all.AddObject(r.Files[i], TObject(PtrInt(n)));
           Inc(n);
-      end;
-      if n = 0 then
-        Continue;
-      nf := TStringList.Create;
-      ns := nil;
-      SetLength(ns, r.Files.Count);
-      r.Bytes := 0;
-      r.Count := 0;
-      for i := 0 to r.Files.Count - 1 do
-      begin
-        code := PtrInt(Pointer(best.Objects[best.IndexOf(r.Files[i])]));
-        if (code shr 16) - 1 = k then
-        begin
-          nf.Add(r.Files[i]);
-          ns[nf.Count - 1] := r.Sizes[i];
-          Inc(r.Bytes, r.Sizes[i]);
-          Inc(r.Count);
         end;
       end;
-      r.Files.Assign(nf);
-      nf.Free;
-      SetLength(ns, Max(64, r.Files.Count + 1));
-      r.Sizes := ns;
+    all.Sort;
+    // lượt 2: mỗi nhóm cùng đường dẫn – thuộc quy tắc có gốc dài nhất (riêng nhất); bằng nhau thì quy tắc đứng trước
+    g := 0;
+    while g < all.Count do
+    begin
+      j := g;
+      while (j + 1 < all.Count) and ((all.Strings[j + 1] = all.Strings[g]) or
+        (not all.CaseSensitive and SameText(all.Strings[j + 1], all.Strings[g]))) do
+        Inc(j);
+      if j > g then
+      begin
+        w := PtrInt(all.Objects[g]);
+        for i := g + 1 to j do
+        begin
+          n := PtrInt(all.Objects[i]);
+          if (ownBl[n] > ownBl[w]) or ((ownBl[n] = ownBl[w]) and (ownK[n] < ownK[w])) then
+            w := n;
+        end;
+        for i := g to j do
+        begin
+          n := PtrInt(all.Objects[i]);
+          if n <> w then
+            keep[ownK[n]][ownI[n]] := False;
+        end;
+      end;
+      g := j + 1;
     end;
   finally
-    best.Free;
+    all.Free;
+  end;
+  // lượt 3: bỏ tệp khỏi các quy tắc không sở hữu
+  for k := 0 to High(Res) do
+  begin
+    if not part[k] then
+      Continue;
+    r := Res[k];
+    n := 0;
+    for i := 0 to r.Files.Count - 1 do
+      if not keep[k][i] then
+        Inc(n);
+    if n = 0 then
+      Continue;
+    nf := TStringList.Create;
+    ns := nil;
+    SetLength(ns, r.Files.Count);
+    r.Bytes := 0;
+    r.Count := 0;
+    for i := 0 to r.Files.Count - 1 do
+      if keep[k][i] then
+      begin
+        nf.Add(r.Files[i]);
+        ns[nf.Count - 1] := r.Sizes[i];
+        Inc(r.Bytes, r.Sizes[i]);
+        Inc(r.Count);
+      end;
+    r.Files.Assign(nf);
+    nf.Free;
+    SetLength(ns, Max(64, r.Files.Count + 1));
+    r.Sizes := ns;
   end;
 end;
 
@@ -966,7 +1029,8 @@ begin
     Inc(FDone);
     FCs.Leave;
   end;
-  DedupResults(Results);
+  if not FCancel then   // đã bấm dừng: trả kết quả ngay, không gộp tệp trùng
+    DedupResults(Results);
 end;
 
 { ---------- TScanThread ---------- }

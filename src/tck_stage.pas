@@ -740,6 +740,11 @@ begin
       SetLength(FParts, Length(FParts) - 1);
     end;
   end;
+  // chỉ còn rác nhấp nhô nhẹ (bừa bộn / sạch bong, hết pháo giấy): 10 hình/giây là đủ mượt – đỡ tốn CPU / pin khi ngồi xem kết quả
+  if (FState in [ssMessy, ssSpotless]) and (Length(FParts) = 0) then
+    FTimer.Interval := 100
+  else
+    FTimer.Interval := 33;
   Invalidate;
 end;
 

@@ -78,6 +78,11 @@ function MoveByCopy(const Src, Dst: string): Boolean;
 function RunIdDate(const Id: string; out D: TDateTime): Boolean;
 { kho cách ly vừa đổi (trả / xả một phần) – QuarantineBytes tính lại }
 procedure QuarantineChanged;
+{ tên tệp trong kho cách ly hợp lệ (cột 1 của manifest.tsv): chỉ là tên, không thư mục / '..' / ổ – bảng kê bị sửa không chuyển được tệp ngoài kho }
+function SafeQName(const Q: string): Boolean;
+{ khoá kho cách ly giữa các tiến trình – mọi chỗ đọc-sửa-ghi manifest.tsv (hoàn tác, trả từng tệp, xả) }
+function QuarLock: PtrInt;
+procedure QuarUnlock(H: PtrInt);
 
 implementation
 
@@ -98,6 +103,22 @@ end;
 procedure QuarantineChanged;
 begin
   GQBytes := -1;
+end;
+
+function SafeQName(const Q: string): Boolean;
+begin
+  Result := (Q <> '') and (Q <> '.') and (Q <> '..') and (Pos('/', Q) = 0) and (Pos('\', Q) = 0) and (Pos(':', Q) = 0) and
+    (Q = ExtractFileName(Q));
+end;
+
+function QuarLock: PtrInt;
+begin
+  Result := DataFileLock('quarantine');   {noi18n}
+end;
+
+procedure QuarUnlock(H: PtrInt);
+begin
+  DataFileUnlock(H);
 end;
 
 function LogDir: string;
@@ -416,6 +437,7 @@ end;
 
 procedure TCleanJob.CleanFiles(R: TRuleResult; Mode: Integer);
 var
+  safeKeep: Boolean;
   i: Integer;
   act, a, p, rid: string;
   ok: Boolean;
@@ -426,6 +448,8 @@ var
 begin
   rid := R.Rule.Id;
   act := ActionFor(R.Rule, Mode);
+  // 'safe' (xả sau 1 ngày) CHỈ khi cách ly vì "Giữ cả mục An toàn 1 ngày" – chọn Luôn cách ly thì giữ đủ số ngày như mục khác
+  safeKeep := (R.Rule.Risk = 0) and (Mode = CM_BY_RISK) and Store.Settings.SafeKeepDay;
   dirs := TStringList.Create;   // thư mục cha của tệp đã dọn – chỉ những thư mục này mới được thử gỡ khi rỗng
   dirs.Sorted := True;
   dirs.Duplicates := dupIgnore;
@@ -444,6 +468,12 @@ begin
       Log(act, rid, p, sz, 'gone');
       Continue;
     end;
+    // tên có tab / xuống dòng làm lệch cột manifest.tsv / nhật ký → hoàn tác sai chỗ: bỏ qua
+    if (Pos(#9, p) > 0) or (Pos(#10, p) > 0) or (Pos(#13, p) > 0) then
+    begin
+      Log(act, rid, StringReplace(StringReplace(p, #9, ' ', [rfReplaceAll]), #10, ' ', [rfReplaceAll]), sz, 'skip');
+      Continue;
+    end;
     // kiểm tra lại lúc dọn: tệp vừa được ghi sau khi quét (trẻ hơn MinAge) hoặc đã thành liên kết → bỏ qua
     if ((R.Rule.MinAge > 0) and (FileAge(p) <> -1) and (FileDateToDateTime(FileAge(p)) > Now - R.Rule.MinAge)) or
       ViaLink(p, R.Bases) then
@@ -453,7 +483,7 @@ begin
     end;
     a := act;
     if a = 'quarantine' then
-      ok := Quarantine(p, sz, rid, R.Rule.Risk = 0)
+      ok := Quarantine(p, sz, rid, safeKeep)
     else if a = 'recycle' then
     begin
       // ổ không có Thùng rác (USB, ổ mạng – SHFileOperation sẽ xoá hẳn mà vẫn báo thành công) hoặc Thùng rác khác hệ tệp
@@ -465,7 +495,7 @@ begin
       if not ok and FileExists(p) then
       begin
         a := 'quarantine';
-        ok := Quarantine(p, sz, rid, R.Rule.Risk = 0);
+        ok := Quarantine(p, sz, rid, False);
       end;
     end
     else
@@ -783,7 +813,7 @@ begin
   end;
 end;
 
-function UndoRun(const RunId: string; out Restored, Failed: Integer): Boolean;
+function UndoRunUnlocked(const RunId: string; out Restored, Failed: Integer): Boolean;
 var
   qd, ln, dst: string;
   sl, left: TStringList;
@@ -809,6 +839,12 @@ begin
       if Length(parts) < 2 then
         Continue;
       dst := parts[1];
+      if not SafeQName(parts[0]) then
+      begin
+        Inc(Failed);   // bảng kê bị sửa: tên ngoài kho cách ly – không chuyển
+        left.Add(ln);
+        Continue;
+      end;
       if FileExists(dst) then
       begin
         Inc(Failed);   // đã có tệp mới cùng tên – giữ nguyên tệp mới, tệp cũ vẫn trong cách ly
@@ -851,7 +887,7 @@ begin
   end;
 end;
 
-function PurgeRun(const RunId: string): Int64;
+function PurgeRunUnlocked(const RunId: string): Int64;
 var
   qd: string;
   k: Integer;
@@ -973,7 +1009,7 @@ begin
     for ln in sl do
     begin
       parts := ln.Split([#9]);
-      if (Length(parts) >= 5) and (parts[4] = 'safe') and (Pos('..', parts[0]) = 0) and (Pos(PathDelim, parts[0]) = 0) then   {noi18n}
+      if (Length(parts) >= 5) and (parts[4] = 'safe') and SafeQName(parts[0]) then   {noi18n}
       begin
         sz := FileSizeOf(qd + parts[0]);
         if (not FileExists(qd + parts[0])) or SysUtils.DeleteFile(qd + parts[0]) then
@@ -1014,7 +1050,7 @@ begin
   end;
 end;
 
-function PurgeExpired: Int64;
+function PurgeExpiredUnlocked: Int64;
 var
   sr: TSearchRec;
   d: TDateTime;
@@ -1033,7 +1069,7 @@ begin
       if (sr.Name = '.') or (sr.Name = '..') or ((sr.Attr and faDirectory) = 0) then
         Continue;
       if RunIdDate(sr.Name, d) and (DaysBetween(Now, d) >= days) then
-        Inc(Result, PurgeRun(sr.Name))
+        Inc(Result, PurgeRunUnlocked(sr.Name))
       else if RunIdDate(sr.Name, d) and (Now - d >= 1) then
         Inc(Result, PurgeSafeLines(sr.Name));
     until FindNext(sr) <> 0;
@@ -1043,16 +1079,66 @@ end;
 
 { dung lượng đang cách ly – nhớ kết quả (đi hết kho cách ly rất chậm khi có node_modules); dọn / hoàn tác / xả thì tính lại }
 function QuarantineBytes: Int64;
+var
+  i: Integer;
 begin
+  // cộng từ lịch sử (đã cập nhật khi dọn / trả / xả) – không duyệt cả kho cách ly trên luồng giao diện
+  // (node_modules đã cách ly có thể hàng trăm nghìn tệp → treo cửa sổ mỗi lần làm mới Lịch sử)
   if (GQBytes < 0) or (SecondsBetween(Now, GQAt) > 120) then
   begin
-    if DirectoryExists(QuarantineRoot) then
-      GQBytes := DirBytes(QuarantineRoot)
-    else
-      GQBytes := 0;
+    GQBytes := 0;
+    Store.Lock;
+    try
+      Store.LoadRuns;   // tiến trình khác (dọn tự động, dòng lệnh) có thể vừa thêm lần dọn
+      for i := 0 to High(Store.Runs) do
+        if not Store.Runs[i].Undone and not Store.Runs[i].Purged and (Store.Runs[i].Quarantined > 0) and
+          DirectoryExists(QuarantineRoot + Store.Runs[i].Id) then
+          Inc(GQBytes, Store.Runs[i].Quarantined);
+    finally
+      Store.Unlock;
+    end;
     GQAt := Now;
   end;
   Result := GQBytes;
+end;
+
+
+{ ---------- khoá kho cách ly quanh các thao tác đọc-sửa-ghi manifest.tsv ---------- }
+
+function UndoRun(const RunId: string; out Restored, Failed: Integer): Boolean;
+var
+  h: PtrInt;
+begin
+  h := QuarLock;
+  try
+    Result := UndoRunUnlocked(RunId, Restored, Failed);
+  finally
+    QuarUnlock(h);
+  end;
+end;
+
+function PurgeRun(const RunId: string): Int64;
+var
+  h: PtrInt;
+begin
+  h := QuarLock;
+  try
+    Result := PurgeRunUnlocked(RunId);
+  finally
+    QuarUnlock(h);
+  end;
+end;
+
+function PurgeExpired: Int64;
+var
+  h: PtrInt;
+begin
+  h := QuarLock;
+  try
+    Result := PurgeExpiredUnlocked;
+  finally
+    QuarUnlock(h);
+  end;
 end;
 
 end.

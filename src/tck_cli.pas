@@ -403,7 +403,15 @@ begin
   q := OptVal('--restore');
   if StartsStr('-', q) then
     q := '';
+  // trả mọi tệp đang cách ly của mọi lần dọn phải nói rõ --all (gõ nhầm "--restore --yes" không trả cả kho)
+  if (Trim(q) = '') and HasOpt('--yes') and not HasOpt('--all') then
+  begin
+    WriteLn(_('Ghi tên tệp / thư mục cần trả (VD --restore bao-cao.docx), hoặc thêm --all để trả mọi tệp đang cách ly.'));
+    Exit(2);
+  end;
   it := ListCleaned(q, 5000, tr);
+  if tr then
+    WriteLn(_('Chỉ hiện 5000 tệp đầu – gõ tên để thu hẹp.'));
   idx := nil;
   for i := 0 to High(it) do
   begin

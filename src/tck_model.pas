@@ -78,7 +78,10 @@ type
 
   TStore = class
   private
-    FCs: TCriticalSection;
+    FCs: SyncObjs.TCriticalSection;
+    FDepth: Integer;      // Lock lồng nhau trong cùng tiến trình – khoá tệp chỉ lấy ở lần ngoài cùng
+    FFileLock: PtrInt;
+    FRunsBad: Boolean;    // runs.json có mà đọc hỏng → SaveRuns giữ bản cũ (.bad-…) trước khi ghi
   public
     Settings: TSettings;
     Runs: TRunArray;
@@ -106,6 +109,10 @@ function NewRunId: string;
 procedure AuditLog(const Action, Detail: string);
 function AuditFile: string;
 function TotalFreed: Int64;
+
+{ khoá giữa các tiến trình: tệp DataDir/<Name>.lock (chờ tối đa 10 giây; -1 = không lấy được – vẫn làm tiếp) }
+function DataFileLock(const Name: string): PtrInt;
+procedure DataFileUnlock(H: PtrInt);
 
 implementation
 
@@ -151,7 +158,8 @@ end;
 
 constructor TStore.Create;
 begin
-  FCs := TCriticalSection.Create;
+  FCs := SyncObjs.TCriticalSection.Create;
+  FFileLock := -1;
   Settings := TSettings.Create;
 end;
 
@@ -162,13 +170,56 @@ begin
   inherited Destroy;
 end;
 
+{ khoá giữa các tiến trình (giao diện · tCleanKit-cli --auto theo lịch · MCP · extension cùng ghi DataDir):
+  tệp DataDir/<Name>.lock mở độc quyền; chờ tối đa 10 giây rồi làm tiếp (không treo vì tiến trình khác chết giữa chừng –
+  hệ điều hành tự nhả khoá khi tiến trình thoát) }
+function DataFileLock(const Name: string): PtrInt;
+var
+  fn: string;
+  t: Integer;
+  h: THandle;
+begin
+  Result := -1;
+  fn := DataDir + Name + '.lock';
+  ForceDirectories(DataDir);
+  if not FileExists(fn) then
+  begin
+    h := FileCreate(fn);
+    if h <> THandle(-1) then
+      FileClose(h);
+  end;
+  // fmShareExclusive: Windows mở độc quyền, Unix flock(LOCK_EX | LOCK_NB) – tiến trình khác chờ; hệ điều hành tự nhả khi thoát
+  for t := 1 to 200 do
+  begin
+    h := FileOpen(fn, fmOpenReadWrite or fmShareExclusive);
+    if h <> THandle(-1) then
+      Exit(PtrInt(h));
+    Sleep(50);
+  end;
+end;
+
+procedure DataFileUnlock(H: PtrInt);
+begin
+  if H >= 0 then
+    FileClose(THandle(H));
+end;
+
 procedure TStore.Lock;
 begin
   FCs.Enter;
+  Inc(FDepth);
+  if FDepth = 1 then
+    FFileLock := DataFileLock('store');   {noi18n}
 end;
 
 procedure TStore.Unlock;
 begin
+  if FDepth = 1 then
+  begin
+    DataFileUnlock(FFileLock);
+    FFileLock := -1;
+  end;
+  Dec(FDepth);
   FCs.Leave;
 end;
 
@@ -202,7 +253,7 @@ var
 begin
   ss := TStringStream.Create(S);
   try
-    tmp := FN + '.tmp';
+    tmp := FN + '.' + IntToStr(GetProcessID) + '.tmp';   // mỗi tiến trình một tệp tạm – không ghi chồng nhau
     ss.SaveToFile(tmp);
     // không xoá bản cũ trước (mất điện / app bị tắt giữa lúc xoá và đổi tên → mất cài đặt, lịch sử dọn)
     if not ReplaceFileWith(tmp, FN) then
@@ -350,6 +401,7 @@ begin
   Runs := nil;
   j := ReadJson(DataDir + 'runs.json');
   try
+    FRunsBad := not (j is TJSONArray) and (FileSizeOf(DataDir + 'runs.json') > 2);
     if not (j is TJSONArray) then
       Exit;
     a := TJSONArray(j);
@@ -385,6 +437,12 @@ var
   o: TJSONObject;
   i: Integer;
 begin
+  // runs.json đọc hỏng (ghi dở, sửa tay…) → giữ lại bản đó trước khi ghi đè bằng danh sách ngắn hơn
+  if FRunsBad then
+  begin
+    SysUtils.RenameFile(DataDir + 'runs.json', DataDir + 'runs.json.bad-' + FormatDateTime('yyyymmdd-hhnnss', Now));   {noi18n}
+    FRunsBad := False;
+  end;
   a := TJSONArray.Create;
   try
     // giữ 200 lần gần nhất

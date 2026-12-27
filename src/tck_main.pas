@@ -237,6 +237,18 @@ type
     // AI & Lập trình › Dự án ít dùng
     FProj: TProjects;
     FProjRoot, FProjMsg: string;
+    // việc nền của Lịch sử (BG_UNDO / BG_PURGE / BG_RESTFIND / BG_RESTORE)
+    FQRun: string;
+    FQOk, FQFail, FQSkip: Integer;
+    FQBytes: Int64;
+    FQStage, FQSilent, FRestTr: Boolean;
+    FRestQ, FRestDir: string;
+    FRestNew: TCleanedItems;
+    FRestIdx: array of Integer;
+    FRestSearched: Boolean;
+    FStartPurge: Boolean;
+    FPrevStatus: string;
+    FRulesDlOk: Boolean;
     FProjCancel: Boolean;
     FProjSel: array of Boolean;
     LvProj: TListView;
@@ -380,6 +392,12 @@ type
     procedure ProjOpenClick(Sender: TObject);
     procedure ProjSelect(Sender: TObject; Item: TListItem; Selected: Boolean);
     procedure BgProjScan;
+    procedure BgUndo;
+    procedure BgPurge;
+    procedure BgRestFind;
+    procedure BgRestore;
+    procedure BgRulesDl;
+    procedure RulesDlFinished;
     procedure BgProjClean;
     procedure ShowProj;
     procedure DemoProj;
@@ -440,6 +458,7 @@ type
     function WinLike: Boolean;
     // AI
     procedure AiScanClick(Sender: TObject);
+    procedure AiStopClick(Sender: TObject);
     procedure AiDupsClick(Sender: TObject);
     procedure AiDedupClick(Sender: TObject);
     procedure AiAddDirClick(Sender: TObject);
@@ -625,6 +644,11 @@ const
   BG_ORPHCLEAN = 24;
   BG_RUNLIST = 25;
   BG_ENDTASK = 26;
+  BG_UNDO = 27;       // hoàn tác một lần dọn (khác ổ → chép từng tệp, có thể lâu)
+  BG_PURGE = 28;      // xả cách ly một lần dọn / mọi lần quá hạn (FQRun = '')
+  BG_RESTFIND = 29;   // Lịch sử › Tìm & khôi phục – đọc nhật ký + bảng kê mọi lần dọn
+  BG_RESTORE = 30;    // trả từng tệp đang cách ly
+  BG_RULESDL = 31;    // Cài đặt › Tải bộ quy tắc mới (mất mạng không treo cửa sổ)
 
 { ---------- TUpdTask ---------- }
 
@@ -776,8 +800,8 @@ begin
   Timer.Interval := 300;
   Timer.OnTimer := @TimerTick;
   Timer.Enabled := True;
-  if not FDemo then
-    PurgeExpired;
+  // xả cách ly quá hạn ở nền – ngày một lần dọn lớn hết hạn không làm cửa sổ mở chậm hàng chục giây
+  FStartPurge := not FDemo;   // xả quá hạn khi rảnh (TimerTick) – không chặn lệnh menu chuột phải / tKit Link lúc mở
   TestSetup;
   OpenPageArg;
 end;
@@ -1187,6 +1211,10 @@ begin
   BtnAiDedup := MkBtn(bar, _('Gộp bản trùng') + ProSuffix, 'link', bkLight, @AiDedupClick);
   BtnAiDedup.Hint := _('Gộp các bản model giống hệt nhau bằng hard link: ổ đĩa chỉ giữ một bản, mọi ứng dụng vẫn thấy tệp ở chỗ cũ.');
   BtnAiDedup.ShowHint := True;
+  b := MkBtn(bar, '', 'x', bkLight, @AiStopClick);
+  b.IconOnly := True;
+  b.Hint := _('Dừng so / gộp model (gộp xong nhóm đang làm rồi dừng)');
+  b.ShowHint := True;
   MkBtn(bar, _('Thêm thư mục model…'), 'folder-plus', bkLight, @AiAddDirClick);
   b := MkBtn(bar, '', 'folder-open', bkLight, @AiOpenClick);
   b.IconOnly := True;
@@ -2614,7 +2642,7 @@ begin
   Pages.ActivePage := TsClean;
   PushFound;
   Stage.SetState(ssCleaning);
-  SetStatus(_('Đang dọn…'));
+  SetStatus(_('Đang dọn… (Esc để dừng)'));
   if FDemo then
   begin
     FDemoMode := 2;
@@ -2764,21 +2792,15 @@ begin
 end;
 
 procedure TMainForm.StageUndo(Sender: TObject);
-var
-  ok, fail: Integer;
 begin
   if FDemo or (FLastRun.Id = '') then
     Exit;
   if not AskConfirm(Self, _('Hoàn tác'), Format(_('Trả %s đang cách ly của lần dọn vừa rồi về chỗ cũ?'),
     [HumanBytes(FLastRun.Quarantined)]), _('Hoàn tác'), 'undo-2') then
     Exit;
-  UndoRun(FLastRun.Id, ok, fail);
-  Store.LoadRuns;
-  RefreshHistory;
-  RefreshDisks;
-  RefreshIdle;
-  Stage.SetState(ssIdle);
-  SetStatus(Format(_('Đã trả lại %d tệp, %d tệp không trả được (đã có tệp mới cùng tên).'), [ok, fail]));
+  FQRun := FLastRun.Id;
+  FQStage := True;
+  StartBg(@BgUndo, BG_UNDO, _('Đang trả tệp về chỗ cũ…'));
 end;
 
 procedure TMainForm.StageRescan(Sender: TObject);
@@ -3633,8 +3655,11 @@ var
 begin
   FAiSaved := 0;
   FAiErr := '';
+  FCancelAi := False;
   for g in FAiDups do
   begin
+    if FCancelAi then
+      Break;   // dừng giữa hai nhóm – nhóm đang gộp luôn làm trọn (tự hoàn lại khi lỗi)
     Inc(FAiSaved, AiDedupGroup(FAiFiles, g, err));
     if err <> '' then
       FAiErr := err;
@@ -3690,6 +3715,15 @@ begin
   else
     LblAi.Caption := Format(_('%d kho · %d tệp model. Bấm Tìm model trùng để xem bản giống hệt nhau ở nhiều nơi.'),
       [Length(FAiStores), Length(FAiFiles)]);
+end;
+
+procedure TMainForm.AiStopClick(Sender: TObject);
+begin
+  if (FBg <> nil) and (FBgKind in [BG_AI, BG_DUPS, BG_DEDUP]) then
+  begin
+    FCancelAi := True;
+    SetStatus(_('Đang dừng…'));
+  end;
 end;
 
 procedure TMainForm.AiScanClick(Sender: TObject);
@@ -4715,7 +4749,7 @@ procedure TMainForm.HistNavChange(Sender: TObject);
 begin
   if HistNav.ActivePage = HistNav.PageAt(1) then
   begin
-    if (LvRest.Items.Count = 0) then
+    if not FRestSearched then   // tìm tự động một lần; tìm không thấy gì thì không tìm lại mỗi lần đổi trang
       RestFindClick(nil);
   end
   else if HistNav.ActivePage = HistNav.PageAt(2) then
@@ -4733,10 +4767,7 @@ end;
 
 procedure TMainForm.RestFindClick(Sender: TObject);
 var
-  tr: Boolean;
-  q, n: Integer;
   i: Integer;
-  qb: Int64;
 begin
   if FDemo then
   begin
@@ -4763,24 +4794,9 @@ begin
     ShowRest;
     Exit;
   end;
-  Screen.Cursor := crHourGlass;
-  try
-    FRest := ListCleaned(ERestFind.Text, 5000, tr);
-  finally
-    Screen.Cursor := crDefault;
-  end;
-  ShowRest;
-  q := 0;
-  qb := 0;
-  for i := 0 to High(FRest) do
-    if FRest[i].State = csQuarantine then
-    begin
-      Inc(q);
-      Inc(qb, FRest[i].Size);
-    end;
-  n := Length(FRest);
-  SetStatus(Format(_('%d tệp đã dọn khớp – %d tệp (%s) còn lấy lại được.'), [n, q, HumanBytes(qb)]) +
-    IfThen(tr, ' ' + _('Chỉ hiện 5000 tệp đầu – gõ tên để thu hẹp.'), ''));
+  FRestQ := ERestFind.Text;
+  FRestSearched := True;
+  StartBg(@BgRestFind, BG_RESTFIND, _('Đang tìm trong các lần dọn…'));
 end;
 
 procedure TMainForm.ShowRest;
@@ -4808,7 +4824,7 @@ end;
 procedure TMainForm.RestRunClick(Sender: TObject);
 var
   idx: array of Integer;
-  k, r, ok, sk, fl, other: Integer;
+  k, r, other: Integer;
   tot: Int64;
   dir: string;
   d: TSelectDirectoryDialog;
@@ -4862,13 +4878,9 @@ begin
     SetStatus(_('Bản mẫu: không khôi phục thật.'));
     Exit;
   end;
-  RestoreItems(FRest, idx, dir, rcKeepBoth, ok, sk, fl);
-  AuditLog('restore-files', Format('%d ok, %d skipped, %d failed', [ok, sk, fl]));   {noi18n}
-  ShowRest;
-  RefreshHistory;
-  SetStatus(Format(_('Đã khôi phục %d tệp.'), [ok]) +
-    IfThen(sk > 0, ' ' + Format(_('%d tệp bỏ qua vì chỗ cũ đã có tệp cùng tên (vẫn trong cách ly).'), [sk]), '') +
-    IfThen(fl > 0, ' ' + Format(_('%d tệp không trả được (thiếu quyền / đường dẫn không còn).'), [fl]), ''));
+  FRestIdx := idx;
+  FRestDir := dir;
+  StartBg(@BgRestore, BG_RESTORE, Format(_('Đang khôi phục %d tệp…'), [Length(idx)]));
 end;
 
 procedure TMainForm.RestRecycleClick(Sender: TObject);
@@ -5134,13 +5146,13 @@ begin
     SetStatus(err);
     Exit;
   end;
-  ForceDirectories(Trim(EUdDst.Text));
   if not AskConfirm(Self, 'Windows File Recovery', _('Chạy câu lệnh sau trong cửa sổ dòng lệnh có quyền quản trị?') + LineEnding + LineEnding + cmd +   {noi18n}
     LineEnding + LineEnding + _('winfr chỉ đọc ổ nguồn và ghi tệp tìm được vào thư mục nhận. Windows sẽ hỏi quyền quản trị; winfr hỏi "Continue? (y/n)" – gõ y.'),
     _('Chạy'), 'life-buoy') then
     Exit;
   if FDemo then
     Exit;
+  ForceDirectories(Trim(EUdDst.Text));   // tạo thư mục nhận chỉ sau khi người dùng đồng ý
   AuditLog('winfr', cmd);   {noi18n}
   if not RunWinfr(cmd) then
     SetStatus(_('Không chạy được (đã huỷ hộp hỏi quyền quản trị?).'));
@@ -5155,6 +5167,30 @@ begin
 end;
 
 { ---------- AI & Lập trình › Dự án ít dùng ---------- }
+
+procedure TMainForm.BgUndo;
+begin
+  UndoRun(FQRun, FQOk, FQFail);
+end;
+
+procedure TMainForm.BgPurge;
+begin
+  if FQRun = '' then
+    FQBytes := PurgeExpired
+  else
+    FQBytes := PurgeRun(FQRun);
+end;
+
+procedure TMainForm.BgRestFind;
+begin
+  FRestNew := ListCleaned(FRestQ, 5000, FRestTr);
+end;
+
+procedure TMainForm.BgRestore;
+begin
+  FRestNew := Copy(FRest);
+  RestoreItems(FRestNew, FRestIdx, FRestDir, rcKeepBoth, FQOk, FQSkip, FQFail);
+end;
 
 procedure TMainForm.BgProjScan;
 begin
@@ -6477,11 +6513,13 @@ end;
 procedure TMainForm.BgZaloMove;
 begin
   FMoveOk := ZaloMove(FMoveSrc, FMoveDst, nil, FMoveErr);
+  FZalo := ZaloScan;   // quét lại ngay trong luồng nền (dữ liệu Zalo hàng chục GB – không treo cửa sổ)
 end;
 
 procedure TMainForm.BgZaloBack;
 begin
   FMoveOk := ZaloUnmove(FMoveSrc, nil, FMoveErr);
+  FZalo := ZaloScan;
 end;
 
 procedure TMainForm.ZaloMoveClick(Sender: TObject);
@@ -6699,6 +6737,8 @@ procedure TMainForm.RunSelect(Sender: TObject; Item: TListItem; Selected: Boolea
 var
   k: Integer;
   sl: TStringList;
+  f: TextFile;
+  ln: string;
 begin
   if not Selected then
     Exit;
@@ -6706,11 +6746,24 @@ begin
   MLog.Lines.Clear;
   if (k < 0) or not FileExists(Store.Runs[k].Log) then
     Exit;
+  // chỉ đọc 500 dòng đầu – nhật ký lần dọn node_modules có thể hàng chục MB
   sl := TStringList.Create;
   try
-    sl.LoadFromFile(Store.Runs[k].Log);
-    while sl.Count > 500 do
-      sl.Delete(sl.Count - 1);
+    AssignFile(f, Store.Runs[k].Log);
+    {$I-}
+    Reset(f);
+    {$I+}
+    if IOResult = 0 then
+    begin
+      while not EOF(f) and (sl.Count < 500) do
+      begin
+        ReadLn(f, ln);
+        sl.Add(ln);
+      end;
+      if not EOF(f) then
+        sl.Add('…');
+      CloseFile(f);
+    end;
     MLog.Lines.Assign(sl);
   finally
     sl.Free;
@@ -6719,7 +6772,7 @@ end;
 
 procedure TMainForm.UndoClick(Sender: TObject);
 var
-  k, ok, fail: Integer;
+  k: Integer;
 begin
   k := SelRun;
   if k < 0 then
@@ -6736,18 +6789,14 @@ begin
     [HumanBytes(Store.Runs[k].Quarantined), FormatDateTime('dd/mm/yyyy hh:nn', Store.Runs[k].At)]), _('Hoàn tác'),
     'undo-2') then
     Exit;
-  UndoRun(Store.Runs[k].Id, ok, fail);
-  Store.LoadRuns;
-  RefreshHistory;
-  RefreshDisks;
-  RefreshIdle;
-  SetStatus(Format(_('Đã trả lại %d tệp, %d tệp không trả được (đã có tệp mới cùng tên).'), [ok, fail]));
+  FQRun := Store.Runs[k].Id;
+  FQStage := False;
+  StartBg(@BgUndo, BG_UNDO, _('Đang trả tệp về chỗ cũ…'));
 end;
 
 procedure TMainForm.PurgeClick(Sender: TObject);
 var
   k: Integer;
-  b: Int64;
 begin
   k := SelRun;
   if k < 0 then
@@ -6755,22 +6804,16 @@ begin
   if not AskConfirm(Self, _('Xả cách ly'), Format(_('Xoá hẳn các tệp đang cách ly của lần dọn %s? Sau đó không hoàn tác được nữa.'),
     [FormatDateTime('dd/mm/yyyy hh:nn', Store.Runs[k].At)]), _('Xả cách ly'), 'trash-2', True) then
     Exit;
-  b := PurgeRun(Store.Runs[k].Id);
-  Store.LoadRuns;
-  RefreshHistory;
-  RefreshDisks;
-  SetStatus(Format(_('Đã xả cách ly, giải phóng %s.'), [HumanBytes(b)]));
+  FQRun := Store.Runs[k].Id;
+  FQSilent := False;
+  StartBg(@BgPurge, BG_PURGE, _('Đang xả cách ly…'));
 end;
 
 procedure TMainForm.PurgeOldClick(Sender: TObject);
-var
-  b: Int64;
 begin
-  b := PurgeExpired;
-  Store.LoadRuns;
-  RefreshHistory;
-  RefreshDisks;
-  SetStatus(Format(_('Đã xả cách ly, giải phóng %s.'), [HumanBytes(b)]));
+  FQRun := '';
+  FQSilent := False;
+  StartBg(@BgPurge, BG_PURGE, _('Đang xả cách ly quá hạn…'));
 end;
 
 procedure TMainForm.OpenLogClick(Sender: TObject);
@@ -7242,7 +7285,7 @@ begin
   Result := FBg = nil;
   if not Result then
   begin
-    SetStatus(_('Đang bận một việc khác – chờ xong rồi thử lại.'));
+    SetStatus(Format(_('Đang bận: %s – chờ xong (hoặc bấm Dừng ở trang đó) rồi thử lại.'), [FBgMsg]));
     Exit;
   end;
   FBgKind := Kind;
@@ -7286,7 +7329,6 @@ begin
           SetStatus(_('Xong. Mở lại Zalo và kiểm tra tin nhắn, ảnh cũ.'))
         else
           SetStatus(_('Lỗi:') + ' ' + FMoveErr);
-        FZalo := ZaloScan;
         ShowZalo;
         RefreshDisks;
       end;
@@ -7415,6 +7457,57 @@ begin
         RefreshDisks;
         RefreshIdle;
       end;
+    BG_UNDO:
+      begin
+        Store.LoadRuns;
+        RefreshHistory;
+        RefreshDisks;
+        RefreshIdle;
+        if FQStage then
+          Stage.SetState(ssIdle);
+        SetStatus(Format(_('Đã trả lại %d tệp, %d tệp không trả được (đã có tệp cùng tên ở chỗ cũ, thiếu quyền hoặc ổ không còn).'),
+          [FQOk, FQFail]));
+      end;
+    BG_PURGE:
+      begin
+        Store.LoadRuns;
+        RefreshHistory;
+        RefreshDisks;
+        if not FQSilent or (FQBytes > 0) then
+          SetStatus(Format(_('Đã xả cách ly, giải phóng %s.'), [HumanBytes(FQBytes)]))
+        else
+          SetStatus(FPrevStatus);   // không có gì quá hạn: giữ nguyên dòng trạng thái trước đó
+      end;
+    BG_RESTFIND:
+      begin
+        FRest := FRestNew;
+        FRestNew := nil;
+        ShowRest;
+        FQOk := 0;
+        FQBytes := 0;
+        for i := 0 to High(FRest) do
+          if FRest[i].State = csQuarantine then
+          begin
+            Inc(FQOk);
+            Inc(FQBytes, FRest[i].Size);
+          end;
+        SetStatus(Format(_('%d tệp đã dọn khớp – %d tệp (%s) còn lấy lại được.'), [Length(FRest), FQOk, HumanBytes(FQBytes)]) +
+          IfThen(FRestTr, ' ' + _('Chỉ hiện 5000 tệp đầu – gõ tên để thu hẹp.'), ''));
+      end;
+    BG_RESTORE:
+      begin
+        FRest := FRestNew;
+        FRestNew := nil;
+        AuditLog('restore-files', Format('%d ok, %d skipped, %d failed', [FQOk, FQSkip, FQFail]));   {noi18n}
+        ShowRest;
+        Store.LoadRuns;
+        RefreshHistory;
+        RefreshDisks;
+        SetStatus(Format(_('Đã khôi phục %d tệp.'), [FQOk]) +
+          IfThen(FQSkip > 0, ' ' + Format(_('%d tệp bỏ qua vì chỗ cũ đã có tệp cùng tên (vẫn trong cách ly).'), [FQSkip]), '') +
+          IfThen(FQFail > 0, ' ' + Format(_('%d tệp không trả được (thiếu quyền / đường dẫn không còn).'), [FQFail]), ''));
+      end;
+    BG_RULESDL: RulesDlFinished;
     BG_APPSIZE:
       begin
         FAppScanned := True;
@@ -7651,9 +7744,6 @@ begin
 end;
 
 procedure TMainForm.RulesUpdateClick(Sender: TObject);
-var
-  o, fn, err: string;
-  sl: TStringList;
 begin
   // đang quét / dọn / chạy việc nền: luồng nền đang đọc Rules và FResults – không thay giữa chừng
   if (FScanTh <> nil) or (FCleanTh <> nil) or (FBg <> nil) then
@@ -7661,16 +7751,33 @@ begin
     LblRules.Caption := _('Đang quét / dọn – đợi xong rồi tải bộ quy tắc mới.');
     Exit;
   end;
+  LblRules.Caption := _('Đang tải bộ quy tắc mới…');
+  StartBg(@BgRulesDl, BG_RULESDL, _('Đang tải bộ quy tắc mới…'));
+end;
+
+procedure TMainForm.BgRulesDl;
+var
+  o: string;
+begin
+  FRulesDlOk := RunCapture(CurlExe, ['-fsSL', '--max-time', '30', '-o', DataDir + 'rules.json.new', RulesUrl], o, 60000) = 0;   {noi18n}
+end;
+
+{ tải xong (BgFinished): kiểm tra, cài, nạp lại – trên luồng giao diện như trước }
+procedure TMainForm.RulesDlFinished;
+var
+  fn, err: string;
+begin
   fn := DataDir + 'rules.json.new';
-  Screen.Cursor := crHourGlass;
-  try
-    if RunCapture(CurlExe, ['-fsSL', '--max-time', '30', '-o', fn, RulesUrl], o, 60000) <> 0 then
-    begin
-      LblRules.Caption := _('Không tải được bộ quy tắc mới.');
-      Exit;
-    end;
-  finally
-    Screen.Cursor := crDefault;
+  if not FRulesDlOk then
+  begin
+    LblRules.Caption := _('Không tải được bộ quy tắc mới.');
+    SetStatus(LblRules.Caption);
+    Exit;
+  end;
+  if (FScanTh <> nil) or (FCleanTh <> nil) then
+  begin
+    LblRules.Caption := _('Đang quét / dọn – đợi xong rồi tải bộ quy tắc mới.');
+    Exit;
   end;
   if not InstallRulesFile(fn, err) then
   begin
@@ -8545,6 +8652,14 @@ begin
     StartUpdCheck(False);
   UpdTick;
   RulesAutoTick;
+  if FStartPurge and (FTick >= 10) and (FBg = nil) and (FScanTh = nil) and (FCleanTh = nil) then
+  begin
+    FStartPurge := False;
+    FQRun := '';
+    FQSilent := True;
+    FPrevStatus := LblStatus.Caption;
+    StartBg(@BgPurge, BG_PURGE, _('Đang xả cách ly quá hạn…'));
+  end;
   // lệnh chuyển từ lần mở sau (menu chuột phải, tKit Link, bấm lối tắt khi app đang mở)
   if (FTick mod 2 = 0) and SinglePoll(ipcArgs) then
   begin
@@ -8590,6 +8705,16 @@ begin
     Key := 0;
     StopScan;
   end
+  else if (Key = VK_ESCAPE) and (FCleanTh <> nil) and not FCleanTh.Done then
+  begin
+    Key := 0;
+    // dừng sau tệp đang làm – tệp đã dọn vẫn ghi lịch sử, hoàn tác được
+    if MessageDlg(AppName, _('Dừng dọn? Tệp đã dọn vẫn ghi lịch sử, hoàn tác được.'), mtConfirmation, [mbYes, mbNo], 0) = mrYes then
+    begin
+      FCleanTh.Job.Cancel;
+      SetStatus(_('Đang dừng…'));
+    end;
+  end
   else if (Key = VK_F) and (Shift = [ssCtrl]) then
   begin
     Key := 0;
@@ -8626,10 +8751,23 @@ begin
     CanClose := False;
     Exit;
   end;
+  // việc đang sửa đổi dữ liệu và không dừng giữa chừng được: trả tệp, cập nhật / gỡ phần mềm, thu gọn ổ ảo, gộp model
+  if (FBg <> nil) and not FBg.Done and (FBgKind in [BG_UNDO, BG_RESTORE, BG_SOFTUP, BG_UNINST, BG_VDISK]) then
+  begin
+    MessageDlg(AppName, Format(_('Đang làm dở: %s – việc này không dừng giữa chừng được. Hãy chờ xong rồi thoát.'), [FBgMsg]),
+      mtWarning, [mbOK], 0);
+    CanClose := False;
+    Exit;
+  end;
   if FBg <> nil then
   begin
+    // việc chỉ đọc (quét, liệt kê) – đặt mọi cờ dừng để thoát nhanh
     FCancelAi := True;
     FCancelComp := True;
+    FAppCancel := True;
+    FProjCancel := True;
+    FInstCancel := True;
+    FSysCancel := True;
     FBg.WaitFor;
     FreeAndNil(FBg);
   end;

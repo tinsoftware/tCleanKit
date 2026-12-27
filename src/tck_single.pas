@@ -83,10 +83,34 @@ var
 begin
   Result := False;
   Args := nil;
-  if FindFirst(IpcDir + '*' + EXT, faAnyFile, sr) <> 0 then
+  fn := '';
+  if FindFirst(IpcDir + '*' + EXT, faAnyFile, sr) = 0 then
+  begin
+    repeat
+      if (sr.Attr and faDirectory) <> 0 then
+        Continue;   // thư mục tên *.args không chặn các lệnh sau
+      // tệp không đọc được quá 30 giây (hỏng / sai quyền) → bỏ, không chặn hàng đợi mãi
+      if (Now - FileDateToDateTime(sr.Time)) * 86400 > 30 then
+      begin
+        sl := TStringList.Create;
+        try
+          try
+            sl.LoadFromFile(IpcDir + sr.Name);
+          except
+            SysUtils.DeleteFile(IpcDir + sr.Name);
+            Continue;
+          end;
+        finally
+          sl.Free;
+        end;
+      end;
+      fn := IpcDir + sr.Name;
+      Break;
+    until FindNext(sr) <> 0;
+    SysUtils.FindClose(sr);
+  end;
+  if fn = '' then
     Exit;
-  fn := IpcDir + sr.Name;
-  SysUtils.FindClose(sr);
   sl := TStringList.Create;
   try
     try

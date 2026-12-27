@@ -56,6 +56,14 @@ begin
   Result := KitMenuTitle(AppName);
 end;
 
+function GuiExe: string; forward;
+
+{ chữ ký của menu đã ghi: exe · ngôn ngữ · cấu trúc · lệnh tắt – khác thì ghi lại (exe dời chỗ, đổi ngôn ngữ, bật / tắt lệnh) }
+function MenuSig(const Off: string): string;
+begin
+  Result := GuiExe + '|' + CurLang + '|' + IntToStr(MENU_REV) + '|' + LowerCase(StringReplace(Off, ' ', '', [rfReplaceAll]));
+end;
+
 function XMenuSupported: Boolean;
 begin
   {$IF DEFINED(WINDOWS) OR DEFINED(LINUX)}
@@ -168,6 +176,7 @@ begin
         r.WriteString('Icon', '"' + exe + '",0');
         r.WriteString('SubCommands', '');
         r.WriteInteger('tckMenuRev', MENU_REV);
+        r.WriteString('tckSig', MenuSig(Off));
         r.CloseKey;
         shown := False;
         n := 0;
@@ -203,34 +212,24 @@ end;
 procedure XMenuRefresh(const Off: string);
 var
   r: TRegistry;
-  cur, cmd: string;
-  rev: Integer;
+  sig: string;
 begin
   if not XMenuInstalled then
     Exit;
-  cur := '';
-  cmd := '';
-  rev := 0;
+  sig := '';
   r := TRegistry.Create(KEY_READ);
   try
     r.RootKey := HKEY_CURRENT_USER;
     if r.OpenKeyReadOnly(BASES[1] + XKEY) then
     begin
-      cur := r.ReadString('MUIVerb');
-      if r.ValueExists('tckMenuRev') then
-        rev := r.ReadInteger('tckMenuRev');
-      r.CloseKey;
-    end;
-    if r.OpenKeyReadOnly(BASES[1] + XKEY + '\shell\01projects\command') then
-    begin
-      cmd := r.ReadString('');
+      if r.ValueExists('tckSig') then
+        sig := r.ReadString('tckSig');
       r.CloseKey;
     end;
   finally
     r.Free;
   end;
-  // exe dời chỗ / đổi ngôn ngữ / đổi cấu trúc menu → ghi lại
-  if (rev <> MENU_REV) or (cur <> XMenuTitle) or ((cmd <> '') and (Pos('"' + GuiExe + '"', cmd) <> 1)) then
+  if sig <> MenuSig(Off) then
     XMenuInstall(Off);
 end;
 {$ENDIF}
@@ -262,7 +261,13 @@ end;
 { Exec của tệp .desktop: đường dẫn trong ngoặc kép (chuẩn freedesktop – không nhận nháy đơn) }
 function DQuote(const S: string): string;
 begin
-  Result := '"' + StringReplace(StringReplace(S, '\', '\\', [rfReplaceAll]), '"', '\"', [rfReplaceAll]) + '"';
+  // chuẩn Desktop Entry: trong "…" thoát " ` $ \ bằng \; % viết %% (mã trường); \ của giá trị chuỗi nhân đôi thêm lần nữa
+  Result := StringReplace(S, '\', '\\', [rfReplaceAll]);
+  Result := StringReplace(Result, '"', '\"', [rfReplaceAll]);
+  Result := StringReplace(Result, '`', '\`', [rfReplaceAll]);
+  Result := StringReplace(Result, '$', '\$', [rfReplaceAll]);
+  Result := StringReplace(Result, '\', '\\', [rfReplaceAll]);
+  Result := '"' + StringReplace(Result, '%', '%%', [rfReplaceAll]) + '"';
 end;
 
 function ShQuote(const S: string): string;
@@ -377,7 +382,8 @@ begin
   begin
     WriteText(DolphinFile, '[Desktop Entry]' + LineEnding + 'Type=Service' + LineEnding +   {noi18n}
       'MimeType=inode/directory;' + LineEnding + 'X-KDE-Submenu=' + XMenuTitle + LineEnding +   {noi18n}
-      'X-TCK-Rev=' + IntToStr(MENU_REV) + LineEnding + 'Actions=' + acts + ';' + LineEnding + dol);   {noi18n}
+      'X-TCK-Rev=' + IntToStr(MENU_REV) + LineEnding + 'X-TCK-Sig=' + MenuSig(Off) + LineEnding +   {noi18n}
+      'Actions=' + acts + ';' + LineEnding + dol);   {noi18n}
     MakeExec(DolphinFile);   // KDE 6 chỉ nhận tệp servicemenu có quyền chạy
   end;
   Result := XMenuInstalled or (Length(it) = 0);
@@ -398,8 +404,7 @@ begin
     except
       sl.Clear;
     end;
-    if (Pos(DQuote(GuiExe), sl.Text) = 0) or (Pos('X-TCK-Rev=' + IntToStr(MENU_REV), sl.Text) = 0) or
-      not DirectoryExists(NautilusDir) then   {noi18n}
+    if (Pos('X-TCK-Sig=' + MenuSig(Off) + LineEnding, sl.Text) = 0) or not DirectoryExists(NautilusDir) then   {noi18n}
       XMenuInstall(Off);
   finally
     sl.Free;
