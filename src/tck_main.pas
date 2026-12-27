@@ -249,6 +249,8 @@ type
     FStartPurge: Boolean;
     FPrevStatus: string;
     FRulesDlOk: Boolean;
+    FBgR: TBgTask;         // khe thứ hai: liệt kê chỉ đọc chạy song song với việc nền dài (chuyển, nén, cập nhật…)
+    FBgRMsg: string;
     FProjCancel: Boolean;
     FProjSel: array of Boolean;
     LvProj: TListView;
@@ -526,6 +528,8 @@ type
     // nền chung
     function StartBg(AProc: TBgProc; Kind: Integer; const Msg: string): Boolean;
     procedure BgFinished;
+    procedure BgDone(t: TBgTask);
+    function BgCanRun(Kind: Integer): Boolean;
     // cài đặt
     procedure LoadSettingsUI;
     procedure SaveSettingsClick(Sender: TObject);
@@ -4317,6 +4321,8 @@ end;
 
 procedure TMainForm.AppScanCur(const Cur: string);
 begin
+  if (FBgR <> nil) and (TThread.CurrentThread = FBgR) then
+    Exit;   // việc ở khe thứ hai không ghi đè tiến độ của việc chính
   FProgLock.Enter;
   try
     FProgCur := Cur;
@@ -5936,6 +5942,8 @@ end;
 
 procedure TMainForm.OnBgProg(const Cur: string; Done, Total: Int64);
 begin
+  if (FBgR <> nil) and (TThread.CurrentThread = FBgR) then
+    Exit;
   FProgLock.Enter;
   try
     FProgCur := Cur;
@@ -7280,12 +7288,51 @@ end;
 
 { ---------- việc nền ---------- }
 
+{ nhóm dữ liệu của việc nền – hai việc cùng nhóm không chạy cùng lúc (VD liệt kê Zalo khi đang chuyển Zalo) }
+function BgFamily(K: Integer): Integer;
+begin
+  case K of
+    BG_RELSCAN, BG_RELMOVE, BG_RELBACK: Result := 1;
+    BG_ZALO, BG_MOVE, BG_BACK: Result := 2;
+    BG_INSTLIST, BG_UNINST, BG_LEFTCLEAN, BG_ORPHCLEAN, BG_APPSIZE: Result := 3;
+    BG_SYSLIST, BG_SYSREMOVE: Result := 4;
+    BG_RUNLIST, BG_ENDTASK: Result := 5;
+    BG_AI, BG_DUPS, BG_DEDUP: Result := 6;
+    BG_COMPSCAN, BG_COMP, BG_COMPOS: Result := 7;
+    BG_PROJSCAN, BG_PROJCLEAN: Result := 8;
+    BG_RESTFIND, BG_RESTORE, BG_UNDO, BG_PURGE: Result := 9;
+    BG_SOFT, BG_SOFTUP: Result := 10;
+  else
+    Result := 100 + K;
+  end;
+end;
+
+const
+  // liệt kê chỉ đọc – được chạy ở khe thứ hai khi khe chính đang bận việc khác nhóm
+  BG_READ_KINDS = [BG_RELSCAN, BG_ZALO, BG_INSTLIST, BG_SYSLIST, BG_RUNLIST, BG_AI, BG_COMPSCAN, BG_PROJSCAN, BG_APPSIZE,
+    BG_RESTFIND, BG_SOFT];
+
+function TMainForm.BgCanRun(Kind: Integer): Boolean;
+begin
+  Result := (FBg = nil) or ((Kind in BG_READ_KINDS) and (FBgR = nil) and (BgFamily(Kind) <> BgFamily(FBgKind)));
+end;
+
 function TMainForm.StartBg(AProc: TBgProc; Kind: Integer; const Msg: string): Boolean;
 begin
-  Result := FBg = nil;
+  // khe chính bận → liệt kê chỉ đọc khác nhóm chạy song song ở khe thứ hai
+  if (FBg <> nil) and BgCanRun(Kind) then
+  begin
+    FBgRMsg := Msg;
+    SetStatus(Msg);
+    Screen.Cursor := crAppStart;
+    FBgR := TBgTask.Create(AProc, Kind);
+    Exit(True);
+  end;
+  Result := (FBg = nil) and ((FBgR = nil) or (BgFamily(Kind) <> BgFamily(FBgR.Tag)));
   if not Result then
   begin
-    SetStatus(Format(_('Đang bận: %s – chờ xong (hoặc bấm Dừng ở trang đó) rồi thử lại.'), [FBgMsg]));
+    SetStatus(Format(_('Đang bận: %s – chờ xong (hoặc bấm Dừng ở trang đó) rồi thử lại.'),
+      [IfThen(FBg <> nil, FBgMsg, FBgRMsg)]));
     Exit;
   end;
   FBgKind := Kind;
@@ -7303,12 +7350,19 @@ end;
 procedure TMainForm.BgFinished;
 var
   t: TBgTask;
-  i: Integer;
 begin
   t := FBg;
   FBg := nil;
+  BgDone(t);
+end;
+
+procedure TMainForm.BgDone(t: TBgTask);
+var
+  i: Integer;
+begin
   t.WaitFor;
-  Screen.Cursor := crDefault;
+  if (FBg = nil) and (FBgR = nil) then
+    Screen.Cursor := crDefault;
   if t.Err <> '' then
     SetStatus(_('Lỗi:') + ' ' + t.Err)
   else
@@ -8567,9 +8621,9 @@ begin
   if (Pages.ActivePage = TsRules) and (FInfoRule < 0) then
     ShowRuleInfo(-1);
   // lần đầu mở thẻ Dung lượng: tự đo (chỉ đọc)
-  if (Pages.ActivePage = TsStorage) and not FRelScanned and not FDemo and (FBg = nil) then
+  if (Pages.ActivePage = TsStorage) and not FRelScanned and not FDemo and BgCanRun(BG_RELSCAN) then
     RelScanClick(nil);
-  if (Pages.ActivePage = TsApps) and not FAppScanned and not FDemo and (FBg = nil) then
+  if (Pages.ActivePage = TsApps) and not FAppScanned and not FDemo and BgCanRun(BG_APPSIZE) then
     AppSizeScanClick(nil);
   if Pages.ActivePage = TsSoft then
     SoftNavChange(nil);
@@ -8580,7 +8634,7 @@ procedure TMainForm.SoftNavChange(Sender: TObject);
 begin
   if (Pages.ActivePage <> TsSoft) or FDemo then
     Exit;
-  if (SoftNav.ActivePage = PgInst) and not FInstScanned and (FBg = nil) then
+  if (SoftNav.ActivePage = PgInst) and not FInstScanned and BgCanRun(BG_INSTLIST) then
     InstScanClick(nil)
   else if SoftNav.ActivePage = PgStart then
   begin
@@ -8590,14 +8644,15 @@ begin
       ShowStartup;
     end;
   end
-  else if (SoftNav.ActivePage = PgSysApps) and not FSysScanned and SysAppsSupported and (FBg = nil) then
+  else if (SoftNav.ActivePage = PgSysApps) and not FSysScanned and SysAppsSupported and BgCanRun(BG_SYSLIST) then
     SysScanClick(nil)
-  else if (SoftNav.ActivePage = PgRun) and not FRunShown and (FBg = nil) then
+  else if (SoftNav.ActivePage = PgRun) and not FRunShown and BgCanRun(BG_RUNLIST) then
     RunRefreshClick(nil);
 end;
 
 procedure TMainForm.TimerTick(Sender: TObject);
 var
+  bt: TBgTask;
   cur: string;
   files, bytes, total: Int64;
   done, tot, k: Integer;
@@ -8644,6 +8699,12 @@ begin
   end;
   if (FBg <> nil) and FBg.Done then
     BgFinished;
+  if (FBgR <> nil) and FBgR.Done then
+  begin
+    bt := FBgR;
+    FBgR := nil;
+    BgDone(bt);
+  end;
   if (FUpd <> nil) and FUpd.Finished then
     UpdFinished;
   if FTick = 5 then
@@ -8759,7 +8820,7 @@ begin
     CanClose := False;
     Exit;
   end;
-  if FBg <> nil then
+  if (FBg <> nil) or (FBgR <> nil) then
   begin
     // việc chỉ đọc (quét, liệt kê) – đặt mọi cờ dừng để thoát nhanh
     FCancelAi := True;
@@ -8768,8 +8829,16 @@ begin
     FProjCancel := True;
     FInstCancel := True;
     FSysCancel := True;
-    FBg.WaitFor;
-    FreeAndNil(FBg);
+    if FBg <> nil then
+    begin
+      FBg.WaitFor;
+      FreeAndNil(FBg);
+    end;
+    if FBgR <> nil then
+    begin
+      FBgR.WaitFor;
+      FreeAndNil(FBgR);
+    end;
   end;
   if not FDemo then
     Store.Save;
@@ -9069,7 +9138,7 @@ begin
     SetStatus(BtnAdmin.Hint);
     Exit;
   end;
-  if ((FScanTh <> nil) or (FCleanTh <> nil) or ((FBg <> nil) and not FBg.Done)) then
+  if ((FScanTh <> nil) or (FCleanTh <> nil) or ((FBg <> nil) and not FBg.Done) or (FBgR <> nil)) then
   begin
     SetStatus(_('Đang quét / dọn / chạy việc khác – chờ xong rồi mở lại với quyền quản trị.'));
     Exit;
@@ -9144,7 +9213,7 @@ begin
     root := root + PathDelim;   // "D:" = thư mục hiện hành của ổ D, không phải gốc ổ
   if pg = '' then
     Exit;
-  if (FScanTh <> nil) or (FCleanTh <> nil) or (FBg <> nil) then
+  if (FScanTh <> nil) or (FCleanTh <> nil) or (FBg <> nil) or (FBgR <> nil) then
     if pg <> 'clean' then   {noi18n}
     begin
       SetStatus(_('Đang quét / dọn / chạy việc nền – đợi xong rồi thử lại lệnh từ menu chuột phải.'));

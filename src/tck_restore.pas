@@ -25,6 +25,7 @@ type
     RuleId: string;
     State: TCleanedState;
     QName: string;   // tên trong kho cách ly (csQuarantine)
+    QPath: string;   // đường dẫn thật của tệp đã cách ly (kho chung hoặc kho trên ổ chứa tệp)
   end;
   TCleanedItems = array of TCleanedItem;
   TRestoreConflict = (rcKeepBoth, rcSkip);
@@ -78,7 +79,7 @@ end;
 
 { bảng kê cách ly của một lần dọn: Map (đã sắp xếp, phân biệt hoa thường – Linux có A.tmp và a.tmp khác nhau) đường dẫn gốc →
   Objects = chỉ số trong QNames. Tra bằng Find – O(log n), lần dọn node_modules 20 000 tệp không treo }
-procedure LoadManifest(const RunId: string; Map, QNames: TStringList);
+procedure LoadManifest(const RunId: string; Map, QNames, QPaths: TStringList);
 var
   sl: TStringList;
   ln: string;
@@ -86,6 +87,7 @@ var
 begin
   Map.Clear;
   QNames.Clear;
+  QPaths.Clear;
   if not FileExists(QuarantineRoot + RunId + PathDelim + 'manifest.tsv') then
     Exit;
   sl := TStringList.Create;
@@ -98,8 +100,11 @@ begin
     for ln in sl do
     begin
       parts := ln.Split([#9]);
-      if (Length(parts) >= 2) and SafeQName(parts[0]) then
+      if (Length(parts) >= 2) and (QFileOf(RunId, parts) <> '') then
+      begin
+        QPaths.Add(QFileOf(RunId, parts));
         Map.AddObject(parts[1], TObject(PtrInt(QNames.Add(parts[0]))));
+      end;
     end;
   finally
     sl.Free;
@@ -118,7 +123,7 @@ function ListCleaned(const Filter: string; MaxItems: Integer; out Truncated: Boo
 var
   runs: TRunArray;
   i, j, n: Integer;
-  sl, man, qn: TStringList;
+  sl, man, qn, qp: TStringList;
   used: array of Boolean;
   f: TStringArray;
   flt, act: string;
@@ -157,12 +162,13 @@ begin
   sl := TStringList.Create;
   man := NewPathList;
   qn := TStringList.Create;
+  qp := TStringList.Create;
   try
     for i := High(runs) downto 0 do
     begin
       if Truncated then
         Break;
-      LoadManifest(runs[i].Id, man, qn);
+      LoadManifest(runs[i].Id, man, qn, qp);
       used := nil;
       SetLength(used, qn.Count);
       sl.Clear;
@@ -210,6 +216,7 @@ begin
                 used[PtrInt(man.Objects[m])] := True;
                 it.State := csQuarantine;
                 it.QName := qn[PtrInt(man.Objects[m])];
+                it.QPath := qp[PtrInt(man.Objects[m])];
                 Break;
               end;
             end;
@@ -225,7 +232,8 @@ begin
           it.At := runs[i].At;
           it.Path := man[j];
           it.QName := qn[PtrInt(man.Objects[j])];
-          it.Size := FileSizeOf(QuarantineRoot + runs[i].Id + PathDelim + it.QName);
+          it.QPath := qp[PtrInt(man.Objects[j])];
+          it.Size := FileSizeOf(it.QPath);
           it.State := csQuarantine;
           Add(it);
         end;
@@ -234,6 +242,7 @@ begin
     sl.Free;
     man.Free;
     qn.Free;
+    qp.Free;
   end;
   SetLength(Result, n);
 end;
@@ -248,6 +257,8 @@ var
   gone: array of Boolean;
   back: Int64;
   h: PtrInt;
+  src: string;
+  vols: TStringArray;
 begin
   Restored := 0;
   Skipped := 0;
@@ -273,6 +284,7 @@ begin
         except
           Continue;
         end;
+        vols := VolStoresOf(runIds[r]);
         // tên trong kho → số dòng (tra nhanh); dòng đã trả đánh dấu rồi ghi lại một lần
         for j := 0 to sl.Count - 1 do
           byQ.AddObject(Copy(sl[j], 1, Pos(#9, sl[j] + #9) - 1), TObject(PtrInt(j)));
@@ -283,12 +295,17 @@ begin
         begin
           if (i < 0) or (i > High(Items)) or (Items[i].State <> csQuarantine) or (Items[i].RunId <> runIds[r]) then
             Continue;
-          if not SafeQName(Items[i].QName) or not byQ.Find(Items[i].QName, k) or not FileExists(qd + Items[i].QName) then
+          src := '';
+          if SafeQName(Items[i].QName) and byQ.Find(Items[i].QName, k) then
+          begin
+            k := PtrInt(byQ.Objects[k]);
+            src := QFileOf(runIds[r], sl[k].Split([#9]));   // đọc lại từ bảng kê hiện tại – không tin đường dẫn cũ trong danh sách
+          end;
+          if (src = '') or not FileExists(src) then
           begin
             Inc(Failed);   // bảng kê đã đổi (tiến trình khác đã trả / xả) hoặc tên không hợp lệ – báo, không bỏ qua im lặng
             Continue;
           end;
-          k := PtrInt(byQ.Objects[k]);
           if ToDir = '' then
             dst := Items[i].Path
           else
@@ -302,7 +319,7 @@ begin
             else
               dst := FreeName(dst);
           ForceDirectories(ExtractFileDir(dst));
-          if SysUtils.RenameFile(qd + Items[i].QName, dst) or MoveByCopy(qd + Items[i].QName, dst) then
+          if SysUtils.RenameFile(src, dst) or MoveByCopy(src, dst) then
           begin
             Inc(Restored);
             Inc(back, Items[i].Size);
@@ -320,7 +337,11 @@ begin
           left := outL.Count;
           try
             if left = 0 then
-              KillDir(qd)
+            begin
+              for src in vols do
+                KillVolStore(src);
+              KillDir(qd);
+            end
             else if left < sl.Count then
               outL.SaveToFile(qd + 'manifest.tsv');
           except

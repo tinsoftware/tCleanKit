@@ -130,7 +130,7 @@ P	**Updates** – old software often has **security holes**. **Check for updates
 H2	9-history--quarantine	9. History & quarantine
 P	Three sub-pages: **Runs** · **Find & restore** · **Find deleted files**.
 P	**Runs:** every run (manual, scheduled, command line, AI assistant) is recorded: time, source, cleaned, freed right away, in quarantine, files, skipped. The lower pane shows the run's **CSV log** (each file: action, size, rule).
-LI	**Quarantine**: files are **moved** to `…/quarantine/<run id>/` instead of deleted. Kept **7 days** (Settings) then purged.
+LI	**Quarantine**: files are **moved** to `…/quarantine/<run id>/` instead of deleted. Kept **7 days** (Settings) then purged. Files on **another drive** (e.g. `node_modules` on D:) are quarantined **on that drive** – hidden folder `D:\.tck-quarantine\<run id>` – moved instantly, never copied onto the system drive. If that folder can't be created (read-only drive, RAM disk) they are copied to the main quarantine when there is room; otherwise the file is **left as is** (the log says `no-space`). Quarantined space is freed when purged.
 LI	**Undo**: restores every quarantined file of the run to **its original place** (never overwrites a newer file).
 LI	**Purge**: deletes the run's quarantined files for good. **Purge expired**: purges every run older than the retention.
 LI	**Deleted** files (Safe items) and **system cleanup commands** (DISM, journalctl, docker prune) cannot be undone.

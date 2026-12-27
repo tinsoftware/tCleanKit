@@ -131,7 +131,7 @@ P	**Cập nhật** – phần mềm lâu không cập nhật thường có **l�
 H2	9-lịch-sử--cách-ly	9. Lịch sử & cách ly
 P	Ba trang con: **Các lần dọn** · **Tìm & khôi phục** · **Tìm tệp đã xoá**.
 P	**Các lần dọn:** mỗi lần dọn (bằng tay, tự động, dòng lệnh, trợ lý AI) được ghi lại: thời gian, nguồn, dung lượng đã dọn, giải phóng ngay, đang cách ly, số tệp, số mục bỏ qua. Khung dưới hiện **nhật ký CSV** của lần dọn đang chọn (từng tệp: thao tác, kích thước, quy tắc).
-LI	**Cách ly** (quarantine): tệp được **chuyển** vào `…/quarantine/<mã lần dọn>/` thay vì xoá. Giữ **7 ngày** (đổi ở Cài đặt) rồi tự xả.
+LI	**Cách ly** (quarantine): tệp được **chuyển** vào `…/quarantine/<mã lần dọn>/` thay vì xoá. Giữ **7 ngày** (đổi ở Cài đặt) rồi tự xả. Tệp ở **ổ khác** (VD `node_modules` trên ổ D:) được cách ly **ngay trên ổ đó** – thư mục ẩn `D:\.tck-quarantine\<mã lần dọn>` – chuyển tức thì, không chép rác sang ổ hệ thống. Ổ không tạo được thư mục đó (chỉ đọc, ổ RAM) thì chép vào kho chung nếu đủ chỗ; không đủ chỗ thì **để nguyên tệp** (nhật ký ghi `no-space`). Chỗ trống của mục đang cách ly có lại khi xả.
 LI	**Hoàn tác**: trả mọi tệp đang cách ly của lần dọn về **đúng chỗ cũ**. Tệp mới cùng tên đã có ở chỗ cũ thì không ghi đè.
 LI	**Xả cách ly**: xoá hẳn các tệp đang cách ly của lần dọn (lấy lại chỗ ngay, không hoàn tác được nữa). **Xả mục quá hạn**: xả mọi lần dọn cũ hơn số ngày giữ.
 LI	Tệp **xoá hẳn** (mục An toàn) và **lệnh dọn** của hệ thống (DISM, journalctl, docker prune) không hoàn tác được.
