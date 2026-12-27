@@ -65,6 +65,7 @@ export function renderArticle(lang, a, basic = {}, zones = null) {
   const btns = `${a.web ? `<a class="btn pri" href="${PATHS[L].scan}">${ic('folder-search')}<span>${esc(u.tryWeb)}</span></a>` : ''}<a class="btn${a.web ? '' : ' pri'}" href="${intro}">${ic('download')}<span>${esc(u.desk)}</span></a>`;
   const body = `<div class="art">${crumbsNav(L, [[u.hub, artPath(L)], [tp[L][0], topicPath(L, tp)]])}
 <article><h1>${esc(c.title)}</h1><p class="lead">${esc(c.lead)}</p>
+${c.ans ? `<div class="box ans" id="tra-loi-nhanh"><b>${ic('sparkles')}${esc(u.ans)}</b><p>${esc(c.ans)}</p></div>` : ''}
 <p class="ameta">${ic('calendar')}<span>${esc(u.upd)} <time datetime="${upd}">${fmtDate(upd, L)}</time></span><span class="tag">${esc(a.web ? u.web : u.pc)}</span></p>${zone(zones, 'top')}
 <nav class="toc box"><b>${esc(u.toc)}</b><ol>${c.s.map(([h], i) => `<li><a href="#m${i + 1}">${esc(h)}</a></li>`).join('')}<li><a href="#hoi-dap">${esc(u.faq)}</a></li></ol></nav>
 ${c.s.map(sectionHtml).join('')}
@@ -77,6 +78,8 @@ ${more.length ? `<section class="arel"><h2>${esc(u.more)}</h2><ul>${more.map((x)
   const ld = [
     { '@type': 'TechArticle', '@id': canon + '#article', headline: c.title, name: c.name, description: c.desc, inLanguage: L, url: canon, image: SITE + '/og-' + L + '.png',
       datePublished: date, dateModified: upd, author: { '@id': ORG_ID }, publisher: { '@id': ORG_ID }, mainEntityOfPage: canon, articleSection: tp[L][0],
+      // AIO: câu trả lời ngắn cho trợ lý AI / AI Overviews trích dẫn; speakable chỉ vùng tiêu đề + trả lời nhanh
+      ...(c.ans ? { abstract: c.ans, speakable: { '@type': 'SpeakableSpecification', cssSelector: ['h1', '.ans p'] } } : {}),
       about: { '@type': 'SoftwareApplication', name: 'tCleanKit', url: intro, applicationCategory: 'UtilitiesApplication', operatingSystem: 'Windows, macOS, Linux' } },
     { '@type': 'FAQPage', '@id': canon + '#faq', mainEntity: c.faq.map(([q, x]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: x } })) },
     crumbsLd(L, [{ name: u.hub, item: SITE + artPath(L) }, { name: tp[L][0], item: SITE + topicPath(L, tp) }, { name: c.name, item: canon }]),

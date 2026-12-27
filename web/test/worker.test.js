@@ -184,6 +184,19 @@ test('blog: bài đủ trường, slug không trùng, rel / rules / chủ đề 
     }
     assert.equal(a.vi.s.length, a.en.s.length, a.id + ' số phần vi / en');
     assert.equal(a.vi.faq.length, a.en.faq.length, a.id + ' hỏi đáp vi / en');
+    // AIO: "Trả lời nhanh" có thì đủ hai ngôn ngữ, ngắn gọn để trợ lý AI trích nguyên câu
+    assert.equal(!!a.vi.ans, !!a.en.ans, a.id + ' ans vi / en');
+    for (const L of ['vi', 'en']) if (a[L].ans) assert.ok(a[L].ans.length >= 40 && a[L].ans.length <= 320, `${a.id} ${L} ans ${a[L].ans.length}`);
+  }
+});
+
+test('blog AIO: bài có ans hiện ô Trả lời nhanh + JSON-LD abstract / speakable', async () => {
+  const a = ARTICLES.find((x) => x.vi.ans);
+  assert.ok(a, 'chưa có bài nào có ans');
+  for (const L of ['vi', 'en']) {
+    const h = await (await get(artPath(L, a))).text();
+    assert.ok(h.includes('class="box ans"'), L);
+    assert.ok(h.includes('"abstract"') && h.includes('SpeakableSpecification'), L);
   }
 });
 

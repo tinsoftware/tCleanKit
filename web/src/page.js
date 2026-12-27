@@ -459,6 +459,8 @@ export function llmsTxt() {
   const t = T.vi;
   const rules = DATA.rules.map((r) => `- ${r.vi} / ${r.en} (${osList(r, t)}, ${t.risk[r.risk || 0]}): ${SITE}${ruleUrl(r, 'vi')}`).join('\n');
   const apps = DATA.apps.filter((a) => !a.generic).map((a) => `- ${a.vi} – ${t.level[a.level]}: ${SITE}${appUrl(a, 'vi')}`).join('\n');
-  const arts = ARTICLES.map((a) => `- ${a.vi.title}: ${SITE}${artPath('vi', a)} · ${a.en.title}: ${SITE}${artPath('en', a)}`).join('\n');
+  // AIO: bài có "Trả lời nhanh" kèm luôn câu trả lời – trợ lý AI đọc llms.txt có ngay câu trả lời chuẩn + nguồn
+  const arts = ARTICLES.map((a) => `- ${a.vi.title}: ${SITE}${artPath('vi', a)} · ${a.en.title}: ${SITE}${artPath('en', a)}` +
+    (a.vi.ans ? `\n  - Trả lời nhanh: ${a.vi.ans}\n  - Quick answer: ${a.en.ans}` : '')).join('\n');
   return `# tCleanKit – cẩm nang tự dọn máy tính (bản web)\n\n> ${t.desc}\n\n- Trang (tiếng Việt): ${SITE}/\n- Page (English): ${SITE}/en\n- Trang giới thiệu & tải bản máy tính: ${INTRO_URL}\n- Quét thư mục tìm rác (chạy trên trình duyệt, chỉ đọc): ${SITE}${PATHS.vi.scan} · ${SITE}${PATHS.en.scan}\n\n## Cẩm nang dọn dẹp\n\n${rules}\n\n## Có nên gỡ ứng dụng Windows cài sẵn\n\n${apps}\n\n## Blog – bài viết hướng dẫn\n\n${arts}\n`;
 }

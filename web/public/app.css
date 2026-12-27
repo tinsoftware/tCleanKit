@@ -95,7 +95,8 @@ details.jg>.note{margin:0 14px 8px}details.jg>.note+.scroll,details.jg .scroll{p
 .asec{margin:22px 0}.asec h2{font-size:21px;margin:0 0 8px}.asec p,.asec li{line-height:1.65}.asec ul,.asec ol{padding-left:22px}.asec li{margin:5px 0}
 .asec pre.code{padding-right:14px;word-break:normal}
 .tip{display:flex;gap:8px;align-items:flex-start;background:var(--soft);border-radius:10px;padding:10px 12px}.tip .ic{color:var(--c);margin-top:3px;flex:none}
-.cta{margin:22px 0;border-color:var(--c)}.cta h2{font-size:19px;margin:0 0 8px}.cta p{margin:0 0 8px}.cta .row{margin-top:6px}
+.cta{margin:22px 0;border-color:var(--c)}
+.ans{margin:0 0 18px;border-left:4px solid var(--c);background:var(--soft)}.ans b{display:flex;align-items:center;gap:6px;color:var(--c)}.ans p{margin:6px 0 0;font-size:16px}.cta h2{font-size:19px;margin:0 0 8px}.cta p{margin:0 0 8px}.cta .row{margin-top:6px}
 .arel{margin-top:26px}.arel h2{font-size:19px;margin:0 0 10px}.arel ul{padding-left:20px}.arel li{margin:4px 0}
 .tchips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px}.tchips a{display:inline-flex;gap:6px;align-items:center;border:1px solid var(--line);background:var(--card);border-radius:99px;padding:6px 12px;font-size:14px;text-decoration:none;color:var(--ink)}
 .tchips a .ic{color:var(--c)}.tchips a:hover,.tchips a[aria-current]{border-color:var(--c)}.tchips a[aria-current]{color:var(--c);font-weight:700}
