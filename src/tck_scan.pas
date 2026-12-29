@@ -458,7 +458,7 @@ begin
     repeat
       if FCancel then
         Break;
-      if (sr.Name = '.') or (sr.Name = '..') then
+      if (sr.Name = '.') or (sr.Name = '..') or (sr.Name = '.tck-quarantine') then
         Continue;
       p := IncludeTrailingPathDelimiter(Dir) + sr.Name;
       if sr.Attr and faSymLink <> 0 then
@@ -587,7 +587,7 @@ begin
   if (Depth > 8) or (FindFirst(IncludeTrailingPathDelimiter(Dir) + '*', faAnyFile or faSymLink{%H-}, sr) <> 0) then
     Exit;
   repeat
-    if (sr.Name = '.') or (sr.Name = '..') or (sr.Attr and faSymLink <> 0) then
+    if (sr.Name = '.') or (sr.Name = '..') or (sr.Name = '.tck-quarantine') or (sr.Attr and faSymLink <> 0) then
       Continue;
     p := IncludeTrailingPathDelimiter(Dir) + sr.Name;
     if sr.Attr and faDirectory <> 0 then

@@ -3,7 +3,7 @@
 const
   EMB_LANGS = 'en';
 
-  EMB_EN: array[0..2885] of string = (
+  EMB_EN: array[0..2889] of string = (
     '  (portable – cạnh file exe)',
     '  (portable – next to the exe file)',
     '%d dự án · thư mục dựng lại được %s · trong dự án ít dùng %s.',
@@ -18,6 +18,8 @@ const
     '%d stores · %d model files. Press Find duplicate models to see identical copies in different places.',
     '%d ký tự',
     '%d characters',
+    '%d lần dọn có tệp cách ly trên ổ đang không cắm / không truy cập được – giữ nguyên, lần xả sau làm tiếp.',
+    '%d clean-ups have quarantined files on a drive that is unplugged / unreachable – kept as is, the next purge will continue.',
     '%d máy',
     '%d computers',
     '%d mục cần quyền quản trị – bấm Chạy quyền quản trị trên thanh đầu nếu muốn dọn cả các mục đó.',
@@ -1035,6 +1037,8 @@ const
     'Cancel',
     'Kho',
     'Store',
+    'Kho cách ly đang được tiến trình khác dùng (dọn tự động / dòng lệnh) – thử lại sau ít phút.',
+    'The quarantine is in use by another process (scheduled cleanup / command line) – try again in a few minutes.',
     'Kho gói NuGet (.NET)',
     'NuGet package store (.NET)',
     'Kho hơn 100 tiện ích trên trình duyệt',

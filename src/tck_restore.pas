@@ -263,8 +263,11 @@ begin
   Restored := 0;
   Skipped := 0;
   Failed := 0;
-  runIds := TStringList.Create;
   h := QuarLock;   // cùng lúc tCleanKit-cli --auto có thể đang xả / ghi bảng kê
+  QuarBusy := h < 0;
+  if QuarBusy then
+    Exit;   // chưa có khoá → không trả tệp (tránh hai bên cùng ghi bảng kê)
+  runIds := TStringList.Create;
   try
     runIds.Sorted := True;
     runIds.Duplicates := dupIgnore;
@@ -354,20 +357,7 @@ begin
         byQ.Free;
       end;
       // lịch sử: bớt phần đang cách ly; trả hết thì coi như đã hoàn tác
-      Store.Lock;
-      try
-        Store.LoadRuns;
-        k := Store.RunIndex(runIds[r]);
-        if k >= 0 then
-        begin
-          Store.Runs[k].Quarantined := Max(0, Store.Runs[k].Quarantined - back);
-          if left = 0 then
-            Store.Runs[k].Undone := True;
-          Store.SaveRuns;
-        end;
-      finally
-        Store.Unlock;
-      end;
+      Store.PatchRun(runIds[r], -back, 0, left = 0, False);
     end;
   finally
     QuarUnlock(h);

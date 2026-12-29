@@ -30,6 +30,7 @@ type
     FCmds: Integer;
     procedure Log(const Action, RuleId, Path: string; Size: Int64; const Res: string);
     function StoreFor(const P: string): string;
+    procedure DropEmptyStores;
     function Quarantine(const P: string; Sz: Int64; const RuleId: string; Safe: Boolean = False): Boolean;
     function Recycle(const P: string): Boolean;
     procedure RemoveEmptyDirs(const Dir: string; IsBase: Boolean);
@@ -87,6 +88,11 @@ function SafeQName(const Q: string): Boolean;
 { khoá kho cách ly giữa các tiến trình – mọi chỗ đọc-sửa-ghi manifest.tsv (hoàn tác, trả từng tệp, xả) }
 function QuarLock: PtrInt;
 procedure QuarUnlock(H: PtrInt);
+var
+  { thao tác cách ly gần nhất không làm vì tiến trình khác đang giữ kho (chờ 10 giây không được) }
+  QuarBusy: Boolean = False;
+  { lần xả gần nhất bỏ qua lần dọn có kho trên ổ đang không cắm / không truy cập được }
+  QuarOffline: Integer = 0;
 { đường dẫn tệp đã cách ly theo một dòng manifest.tsv (cột 1 tên, cột 6 kho trên ổ khác nếu có) – '' nếu dòng không hợp lệ }
 function QFileOf(const RunId: string; const Parts: TStringArray): string;
 { các kho trên ổ khác của một lần dọn (cột 6 của manifest.tsv) · gỡ một kho (và .tck-quarantine nếu đã rỗng) }
@@ -260,12 +266,15 @@ begin
     d := ExcludeTrailingPathDelimiter(ExtractFileDir(d));
   if d = '' then
     Exit('/');
+  // đi lên khi thư mục cha cùng thiết bị (st_dev); thư mục cha của "/x" là "/" (ExtractFileDir cho '' → coi là '/')
   repeat
     up := ExcludeTrailingPathDelimiter(ExtractFileDir(d));
-    if (up = '') or (up = d) or (fpStat(PChar(IfThen(up = '', '/', up)), su) <> 0) or (su.st_dev <> st.st_dev) then
+    if up = '' then
+      up := '/';
+    if (up = d) or (fpStat(PChar(up), su) <> 0) or (su.st_dev <> st.st_dev) then
       Break;
     d := up;
-  until False;
+  until d = '/';
   Result := IncludeTrailingPathDelimiter(d);
 end;
 {$ENDIF}
@@ -279,8 +288,67 @@ begin
   Result := (fpStatFS(PChar(Dir), @sf) = 0) and ((sf.fstype = $01021994) or (sf.fstype = $858458F6));   // TMPFS · RAMFS
 end;
 {$ELSE}
+{$IFDEF WINDOWS}
+begin
+  Result := GetDriveTypeW(PWideChar(UnicodeString(IncludeTrailingPathDelimiter(Dir)))) = DRIVE_RAMDISK;   // ImDisk / ổ RAM
+end;
+{$ELSE}
 begin
   Result := False;
+end;
+{$ENDIF}
+{$ENDIF}
+
+{ gốc ổ không an toàn làm kho: Unix – thư mục ai cũng ghi được hoặc có sticky bit (/tmp, /var/tmp trên phân vùng riêng) }
+function UnsafeStoreRoot(const Root: string): Boolean;
+{$IFDEF UNIX}
+var
+  st: Stat;
+begin
+  Result := (fpStat(PChar(ExcludeTrailingPathDelimiter(Root) + IfThen(Root = '/', '/', '')), st) <> 0) or
+    ((st.st_mode and (S_IWOTH or S_ISVTX)) <> 0);
+end;
+{$ELSE}
+begin
+  Result := False;
+end;
+{$ENDIF}
+
+{ cùng một ổ với DataDir: Unix so st_dev (không so chuỗi gốc), Windows so gốc ổ }
+function SameVolumeAs(const A, B: string): Boolean;
+{$IFDEF UNIX}
+var
+  sa, sb: Stat;
+  x, y: string;
+begin
+  x := ExcludeTrailingPathDelimiter(A);
+  y := ExcludeTrailingPathDelimiter(B);
+  while (x <> '') and (fpStat(PChar(x), sa) <> 0) do
+    x := ExcludeTrailingPathDelimiter(ExtractFileDir(x));
+  while (y <> '') and (fpStat(PChar(y), sb) <> 0) do
+    y := ExcludeTrailingPathDelimiter(ExtractFileDir(y));
+  Result := (x <> '') and (y <> '') and (sa.st_dev = sb.st_dev);
+end;
+{$ELSE}
+begin
+  Result := SameText(VolumeRootOf(A), VolumeRootOf(B));
+end;
+{$ENDIF}
+
+{ kho chỉ người dùng hiện tại đọc / ghi được – người dùng khác trên cùng ổ không xem / tráo được tệp đã cách ly }
+function ProtectStore(const D: string): Boolean;
+{$IFDEF WINDOWS}
+var
+  o: string;
+begin
+  // icacls (công cụ có sẵn của Windows): bỏ kế thừa quyền từ gốc ổ, chỉ tài khoản này + SYSTEM + Administrators
+  Result := RunCapture('icacls', [ExcludeTrailingPathDelimiter(D), '/inheritance:r', '/grant:r',
+    SysUtils.GetEnvironmentVariable('USERDOMAIN') + '\' + SysUtils.GetEnvironmentVariable('USERNAME') + ':(OI)(CI)F',
+    '*S-1-5-18:(OI)(CI)F', '*S-1-5-32-544:(OI)(CI)F'], o, 15000) = 0;   {noi18n}
+end;
+{$ELSE}
+begin
+  Result := fpChmod(PChar(ExcludeTrailingPathDelimiter(D)), &700) = 0;
 end;
 {$ENDIF}
 
@@ -290,8 +358,12 @@ var
   x: string;
 begin
   x := ExcludeTrailingPathDelimiter(D);
-  Result := (x <> '') and (Pos('..', x) = 0) and (ExtractFileName(x) = RunId) and
-    (ExtractFileName(ExtractFileDir(x)) = VOL_QDIR) and not IsLinkPath(x) and not IsLinkPath(ExtractFileDir(x));
+  // đường dẫn tuyệt đối, đúng <gốc ổ của chính nó>/.tck-quarantine/<lần dọn> – bảng kê bị sửa không trỏ được tới thư mục khác
+  Result := (x <> '') and (Pos('..', x) = 0) and (x = ExpandFileName(x)) and (ExtractFileName(x) = RunId) and
+    (ExtractFileName(ExtractFileDir(x)) = VOL_QDIR) and
+    // ổ còn cắm: kho phải nằm ngay gốc ổ; ổ đang vắng (USB rút, ổ mạng mất) chỉ kiểm hình dạng – để lần xả sau còn nhận ra
+    (not DirectoryExists(x) or (IncludeTrailingPathDelimiter(ExtractFileDir(x)) = VolumeRootOf(x) + VOL_QDIR + PathDelim)) and
+    not IsLinkPath(x) and not IsLinkPath(ExtractFileDir(x));
 end;
 
 function QFileOf(const RunId: string; const Parts: TStringArray): string;
@@ -351,34 +423,56 @@ end;
 
 function TCleanJob.StoreFor(const P: string): string;
 var
-  vr, d: string;
+  vr, d, q: string;
   k: Integer;
+  fresh: Boolean;
 begin
   Result := '';
+  if SameVolumeAs(ExtractFileDir(P), DataDir) then
+    Exit;   // cùng ổ với kho chung: đổi tên tức thì
   vr := VolumeRootOf(ExtractFileDir(P));
-  if FDataVol = '' then
-    FDataVol := VolumeRootOf(DataDir);
-  {$IFDEF WINDOWS}
-  if SameText(vr, FDataVol) then
-  {$ELSE}
-  if vr = FDataVol then
-  {$ENDIF}
-    Exit;
   if FVolStore = nil then
     FVolStore := TStringList.Create;
   k := FVolStore.IndexOfName(vr);
   if k >= 0 then
     Exit(FVolStore.ValueFromIndex[k]);
-  // <gốc ổ>/.tck-quarantine/<lần dọn>/ – ổ chỉ đọc / không có quyền ghi gốc / tmpfs → '' (kho chung, có kiểm chỗ trống)
-  d := vr + VOL_QDIR + PathDelim + Run.Id + PathDelim;
-  if IsRamFs(vr) or not ForceDirectories(d) or IsLinkPath(ExcludeTrailingPathDelimiter(vr + VOL_QDIR)) then
-    d := ''
+  // <gốc ổ>/.tck-quarantine/<lần dọn>/ – chỉ khi: không phải ổ RAM, gốc không phải thư mục ai cũng ghi (/tmp), .tck-quarantine
+  // không phải liên kết, thư mục lần dọn MỚI tạo (không dùng thư mục người khác dựng sẵn), đặt được quyền chỉ chủ sở hữu
+  q := vr + VOL_QDIR;
+  d := q + PathDelim + Run.Id + PathDelim;
+  fresh := not DirectoryExists(d);
+  if IsRamFs(vr) or UnsafeStoreRoot(vr) or not fresh or (DirectoryExists(q) and IsLinkPath(q)) or not ForceDirectories(d) or
+    IsLinkPath(q) or not ProtectStore(d) then
+  begin
+    if fresh and DirectoryExists(d) then
+    begin
+      SysUtils.RemoveDir(ExcludeTrailingPathDelimiter(d));
+      SysUtils.RemoveDir(q);
+    end;
+    d := '';
+  end
   {$IFDEF WINDOWS}
   else
-    FileSetAttr(vr + VOL_QDIR, faHidden or faDirectory)
+    FileSetAttr(q, faHidden or faDirectory)
   {$ENDIF};
   FVolStore.Add(vr + '=' + d);
   Result := d;
+end;
+
+{ cuối lần dọn: kho trên ổ không có tệp nào (tệp đều không chuyển được) → gỡ, không để thư mục ẩn rỗng }
+procedure TCleanJob.DropEmptyStores;
+var
+  k: Integer;
+  d: string;
+begin
+  if FVolStore = nil then
+    Exit;
+  for k := 0 to FVolStore.Count - 1 do
+  begin
+    d := FVolStore.ValueFromIndex[k];
+    if (d <> '') and SysUtils.RemoveDir(ExcludeTrailingPathDelimiter(d)) then
+      SysUtils.RemoveDir(ExtractFileDir(ExcludeTrailingPathDelimiter(d)));
+  end;
 end;
 
 function TCleanJob.Quarantine(const P: string; Sz: Int64; const RuleId: string; Safe: Boolean): Boolean;
@@ -399,16 +493,15 @@ begin
     dst := vs + IntToStr(FManifest.Count + 1) + '_' + SafeFileName(ExtractFileName(P), 80)
   else
     dst := FQDir + IntToStr(FManifest.Count + 1) + '_' + SafeFileName(ExtractFileName(P), 80);
-  // không đổi tên được (khác ổ, không có kho trên ổ đó) → phải chép: kiểm chỗ trống ổ chứa kho chung trước
-  if (vs = '') and (Sz > 0) and (DiskFreeOf(FQDir, tot) >= 0) and (DiskFreeOf(FQDir, tot) < Sz + Int64(512) * 1024 * 1024) and
-    not SameText(VolumeRootOf(ExtractFileDir(P)), VolumeRootOf(FQDir)) then
-  begin
-    FNoSpace := True;
-    Exit;
-  end;
-  // cùng ổ đĩa: đổi tên tức thì; khác ổ: chép rồi xoá
+  // cùng ổ đĩa: đổi tên tức thì (không cần chỗ trống); khác ổ: chép rồi xoá
   if SysUtils.RenameFile(P, dst) then
     Result := True
+  else if (vs = '') and (Sz > 0) and (DiskFreeOf(FQDir, tot) >= 0) and (DiskFreeOf(FQDir, tot) < Sz + Int64(512) * 1024 * 1024) then
+  begin
+    // phải chép sang kho chung mà ổ đó không đủ chỗ → để nguyên tệp (không làm đầy ổ hệ thống), nhật ký no-space
+    FNoSpace := True;
+    Exit;
+  end
   else
   begin
     try
@@ -626,21 +719,23 @@ var
   dirs: TStringList;
   k: Integer;
   {$IFDEF WINDOWS}
+  batchAt: TDateTime;
   batch: TStringList;   // Thùng rác theo lô (Windows): một lần SHFileOperation cho nhiều tệp – 100 000 tệp không mất hàng chục phút
   batchSz: array of Int64;
   {$ENDIF}
 
-  procedure Finish(const Path: string; Size: Int64; const Act: string; Ok: Boolean);
+  // DoneAct: việc đã làm được (có thể khác act – VD Thùng rác lỗi → cách ly); lỗi thì ghi theo việc định làm (act)
+  procedure Finish(const Path: string; Size: Int64; const DoneAct: string; Ok: Boolean);
   begin
     if Ok then
     begin
       Inc(Run.Files);
       Inc(Run.Bytes, Size);
-      if Act = 'quarantine' then
+      if DoneAct = 'quarantine' then
         Inc(Run.Quarantined, Size)
       else
         Inc(Run.Freed, Size);
-      Log(Act, rid, Path, Size, 'ok');
+      Log(DoneAct, rid, Path, Size, 'ok');
       dirs.Add(ExcludeTrailingPathDelimiter(ExtractFilePath(Path)));
     end
     else
@@ -675,6 +770,7 @@ var
     op.wFunc := FO_DELETE;
     op.pFrom := PWideChar(w);
     op.fFlags := FOF_ALLOWUNDO or FOF_NOCONFIRMATION or FOF_SILENT or FOF_NOERRORUI;
+    batchAt := Now;
     SHFileOperationW(@op);
     // kết quả từng tệp: không còn = đã vào Thùng rác; còn (lô dừng giữa chừng, tệp bị khoá) → thử riêng rồi cách ly như trước
     for q := 0 to batch.Count - 1 do
@@ -682,6 +778,14 @@ var
       FNoSpace := False;
       if not FileExists(batch[q]) then
         Finish(batch[q], batchSz[q], 'recycle', True)
+      else if (FileAge(batch[q]) <> -1) and (FileDateToDateTime(FileAge(batch[q])) > batchAt) then
+      begin
+        // ứng dụng vừa tạo lại tệp cùng tên sau khi lô chạy – tệp mới, không dọn
+        Log(act, rid, batch[q], batchSz[q], 'skip');
+        FCs.Enter;
+        Inc(FDoneFiles);
+        FCs.Leave;
+      end
       else if Recycle(batch[q]) then
         Finish(batch[q], batchSz[q], 'recycle', True)
       else
@@ -710,7 +814,12 @@ begin
   for i := 0 to R.Files.Count - 1 do
   begin
     if FCancel then
+    begin
+      {$IFDEF WINDOWS}
+      FlushBatch;   // lô đang chờ: làm nốt cho nhật ký / tiến độ khớp (tối đa 199 tệp đã chọn)
+      {$ENDIF}
       Exit;
+    end;
     p := R.Files[i];
     sz := R.Sizes[i];
     FCs.Enter;
@@ -960,6 +1069,7 @@ begin
     except
     end;
   if (ids <> '') and ((Run.Files > 0) or (Run.Failed > 0) or (FCmds > 0)) then
+    DropEmptyStores;
     Store.AddRun(Run);
 end;
 
@@ -1070,7 +1180,6 @@ var
   vols: TStringArray;
   sl, left: TStringList;
   parts: TStringArray;
-  k: Integer;
 begin
   GQBytes := -1;
   Restored := 0;
@@ -1131,30 +1240,27 @@ begin
     for src in vols do
       KillVolStore(src);
   end;
-  Store.Lock;
-  try
-    Store.LoadRuns;
-    k := Store.RunIndex(RunId);
-    if (k >= 0) and (Failed = 0) then   // còn tệp chưa trả được → vẫn cho bấm Hoàn tác lần nữa
-    begin
-      Store.Runs[k].Undone := True;
-      Store.SaveRuns;
-    end;
-  finally
-    Store.Unlock;
-  end;
+  if Failed = 0 then   // còn tệp chưa trả được → vẫn cho bấm Hoàn tác lần nữa
+    Store.PatchRun(RunId, 0, 0, True, False);
 end;
 
 function PurgeRunUnlocked(const RunId: string): Int64;
 var
   qd, v: string;
-  k: Integer;
 begin
   GQBytes := -1;
   Result := 0;
   if (RunId = '') or (Pos('..', RunId) > 0) or (Pos(PathDelim, RunId) > 0) then
     Exit;
   qd := QuarantineRoot + RunId;
+  // ổ chứa kho đang không truy cập được (USB rút ra, ổ mạng mất kết nối, BitLocker chưa mở) → giữ nguyên cả lần dọn,
+  // lần xả sau làm tiếp – không xoá bảng kê rồi bỏ sót thư mục ẩn trên ổ đó
+  for v in VolStoresOf(RunId) do
+    if not DirectoryExists(ExtractFileDir(ExtractFileDir(v))) then
+    begin
+      Inc(QuarOffline);
+      Exit;
+    end;
   // kho trên các ổ khác (đọc trước khi gỡ manifest ở kho chung)
   for v in VolStoresOf(RunId) do
     if DirectoryExists(v) then
@@ -1167,18 +1273,7 @@ begin
     Inc(Result, DirBytes(qd));
     KillDir(qd);
   end;
-  Store.Lock;
-  try
-    Store.LoadRuns;
-    k := Store.RunIndex(RunId);
-    if k >= 0 then
-    begin
-      Store.Runs[k].Purged := True;
-      Store.SaveRuns;
-    end;
-  finally
-    Store.Unlock;
-  end;
+  Store.PatchRun(RunId, 0, 0, False, True);
 end;
 
 function RunIdDate(const Id: string; out D: TDateTime): Boolean;
@@ -1206,7 +1301,7 @@ begin
     if (sr.Name = '.') or (sr.Name = '..') or ((sr.Attr and faDirectory) = 0) then
       Continue;
     mf := QuarantineRoot + sr.Name + PathDelim + 'manifest.tsv';
-    if not FileExists(mf) or (Store.RunIndex(sr.Name) >= 0) or
+    if not FileExists(mf) or Store.HasRunInFile(sr.Name) or
       (FileDateToDateTime(FileAge(mf)) > Now - 10 / 1440) then
       Continue;
     ri := Default(TRunInfo);
@@ -1255,7 +1350,7 @@ var
   sl, left: TStringList;
   ln: string;
   parts: TStringArray;
-  k, nLeft: Integer;
+  nLeft: Integer;
   v: string;
   sz: Int64;
 begin
@@ -1275,6 +1370,12 @@ begin
     for ln in sl do
     begin
       parts := ln.Split([#9]);
+      // tệp ở ổ đang không truy cập được: giữ dòng (không tính là đã xả)
+      if (Length(parts) >= 6) and (parts[5] <> '') and not DirectoryExists(ExtractFileDir(ExtractFileDir(parts[5]))) then
+      begin
+        left.Add(ln);
+        Continue;
+      end;
       if (Length(parts) >= 5) and (parts[4] = 'safe') and (QFileOf(RunId, parts) <> '') then   {noi18n}
       begin
         sz := FileSizeOf(QFileOf(RunId, parts));
@@ -1303,21 +1404,7 @@ begin
     left.Free;
   end;
   GQBytes := -1;
-  Store.Lock;
-  try
-    Store.LoadRuns;
-    k := Store.RunIndex(RunId);
-    if k >= 0 then
-    begin
-      Store.Runs[k].Quarantined := Max(0, Store.Runs[k].Quarantined - Result);
-      Inc(Store.Runs[k].Freed, Result);
-      if nLeft = 0 then
-        Store.Runs[k].Purged := True;
-      Store.SaveRuns;
-    end;
-  finally
-    Store.Unlock;
-  end;
+  Store.PatchRun(RunId, -Result, Result, False, nLeft = 0);
 end;
 
 function PurgeExpiredUnlocked: Int64;
@@ -1351,22 +1438,18 @@ end;
 function QuarantineBytes: Int64;
 var
   i: Integer;
+  runs: TRunArray;
 begin
   // cộng từ lịch sử (đã cập nhật khi dọn / trả / xả) – không duyệt cả kho cách ly trên luồng giao diện
   // (node_modules đã cách ly có thể hàng trăm nghìn tệp → treo cửa sổ mỗi lần làm mới Lịch sử)
   if (GQBytes < 0) or (SecondsBetween(Now, GQAt) > 120) then
   begin
     GQBytes := 0;
-    Store.Lock;
-    try
-      Store.LoadRuns;   // tiến trình khác (dọn tự động, dòng lệnh) có thể vừa thêm lần dọn
-      for i := 0 to High(Store.Runs) do
-        if not Store.Runs[i].Undone and not Store.Runs[i].Purged and (Store.Runs[i].Quarantined > 0) and
-          DirectoryExists(QuarantineRoot + Store.Runs[i].Id) then
-          Inc(GQBytes, Store.Runs[i].Quarantined);
-    finally
-      Store.Unlock;
-    end;
+    runs := Store.ReadRunsFile;   // bản riêng – tiến trình khác (dọn tự động, dòng lệnh) có thể vừa thêm lần dọn
+    for i := 0 to High(runs) do
+      if not runs[i].Undone and not runs[i].Purged and (runs[i].Quarantined > 0) and
+        DirectoryExists(QuarantineRoot + runs[i].Id) then
+        Inc(GQBytes, runs[i].Quarantined);
     GQAt := Now;
   end;
   Result := GQBytes;
@@ -1379,7 +1462,13 @@ function UndoRun(const RunId: string; out Restored, Failed: Integer): Boolean;
 var
   h: PtrInt;
 begin
+  Restored := 0;
+  Failed := 0;
+  Result := False;
   h := QuarLock;
+  QuarBusy := h < 0;
+  if QuarBusy then
+    Exit;   // tiến trình khác (dọn tự động, dòng lệnh) đang sửa kho cách ly – không làm khi chưa có khoá
   try
     Result := UndoRunUnlocked(RunId, Restored, Failed);
   finally
@@ -1391,7 +1480,12 @@ function PurgeRun(const RunId: string): Int64;
 var
   h: PtrInt;
 begin
+  Result := 0;
+  QuarOffline := 0;
   h := QuarLock;
+  QuarBusy := h < 0;
+  if QuarBusy then
+    Exit;
   try
     Result := PurgeRunUnlocked(RunId);
   finally
@@ -1403,7 +1497,12 @@ function PurgeExpired: Int64;
 var
   h: PtrInt;
 begin
+  Result := 0;
+  QuarOffline := 0;
   h := QuarLock;
+  QuarBusy := h < 0;
+  if QuarBusy then
+    Exit;   // lần sau xả tiếp
   try
     Result := PurgeExpiredUnlocked;
   finally

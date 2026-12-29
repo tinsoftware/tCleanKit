@@ -92,6 +92,12 @@ type
     procedure LoadRuns;
     procedure SaveRuns;
     procedure AddRun(const R: TRunInfo);
+    { đọc / ghi thẳng tệp runs.json (không qua Store.Runs) – dùng ở luồng nền }
+    function ReadRunsFile: TRunArray;
+    procedure WriteRunsFile(const R: TRunArray);
+    { sửa một bản ghi trong tệp: cộng phần đang cách ly / đã giải phóng, đánh dấu hoàn tác / đã xả }
+    function PatchRun(const Id: string; QuarDelta, FreedDelta: Int64; SetUndone, SetPurged: Boolean): Boolean;
+    function HasRunInFile(const Id: string): Boolean;
     function RunIndex(const Id: string): Integer;
     procedure Lock;
     procedure Unlock;
@@ -113,6 +119,8 @@ function TotalFreed: Int64;
 { khoá giữa các tiến trình: tệp DataDir/<Name>.lock (chờ tối đa 10 giây; -1 = không lấy được – vẫn làm tiếp) }
 function DataFileLock(const Name: string): PtrInt;
 procedure DataFileUnlock(H: PtrInt);
+
+function RunIndexIn(const A: TRunArray; const Id: string): Integer;
 
 implementation
 
@@ -185,8 +193,9 @@ begin
   if not FileExists(fn) then
   begin
     h := FileCreate(fn);
-    if h <> THandle(-1) then
-      FileClose(h);
+    if h = THandle(-1) then
+      Exit;   // thư mục dữ liệu chỉ đọc: không có gì để khoá – không chờ 10 giây mỗi lần
+    FileClose(h);
   end;
   // fmShareExclusive: Windows mở độc quyền, Unix flock(LOCK_EX | LOCK_NB) – tiến trình khác chờ; hệ điều hành tự nhả khi thoát
   for t := 1 to 200 do
@@ -390,7 +399,7 @@ begin
   end;
 end;
 
-procedure TStore.LoadRuns;
+function TStore.ReadRunsFile: TRunArray;
 var
   j: TJSONData;
   a: TJSONArray;
@@ -398,7 +407,7 @@ var
   r: TRunInfo;
   o: TJSONObject;
 begin
-  Runs := nil;
+  Result := nil;
   j := ReadJson(DataDir + 'runs.json');
   try
     FRunsBad := not (j is TJSONArray) and (FileSizeOf(DataDir + 'runs.json') > 2);
@@ -423,17 +432,22 @@ begin
       r.Undone := o.Get('undone', False);
       r.Purged := o.Get('purged', False);
       r.Log := o.Get('log', '');
-      SetLength(Runs, Length(Runs) + 1);
-      Runs[High(Runs)] := r;
+      SetLength(Result, Length(Result) + 1);
+      Result[High(Result)] := r;
     end;
   finally
     j.Free;
   end;
 end;
 
-procedure TStore.SaveRuns;
+procedure TStore.LoadRuns;
+begin
+  Runs := ReadRunsFile;
+end;
+
+procedure TStore.WriteRunsFile(const R: TRunArray);
 var
-  a: TJSONArray;
+  arr: TJSONArray;
   o: TJSONObject;
   i: Integer;
 begin
@@ -443,49 +457,105 @@ begin
     SysUtils.RenameFile(DataDir + 'runs.json', DataDir + 'runs.json.bad-' + FormatDateTime('yyyymmdd-hhnnss', Now));   {noi18n}
     FRunsBad := False;
   end;
-  a := TJSONArray.Create;
+  arr := TJSONArray.Create;
   try
     // giữ 200 lần gần nhất
-    for i := Max(0, Length(Runs) - 200) to High(Runs) do
+    for i := Max(0, Length(R) - 200) to High(R) do
     begin
       o := TJSONObject.Create;
-      o.Add('id', Runs[i].Id);
-      o.Add('at', Double(Runs[i].At));
-      o.Add('source', Runs[i].Source);
-      o.Add('rules', Runs[i].Rules);
-      o.Add('files', Runs[i].Files);
-      o.Add('bytes', Runs[i].Bytes);
-      o.Add('freed', Runs[i].Freed);
-      o.Add('quarantined', Runs[i].Quarantined);
-      o.Add('failed', Runs[i].Failed);
-      o.Add('undone', Runs[i].Undone);
-      o.Add('purged', Runs[i].Purged);
-      o.Add('log', Runs[i].Log);
-      a.Add(o);
+      o.Add('id', R[i].Id);
+      o.Add('at', Double(R[i].At));
+      o.Add('source', R[i].Source);
+      o.Add('rules', R[i].Rules);
+      o.Add('files', R[i].Files);
+      o.Add('bytes', R[i].Bytes);
+      o.Add('freed', R[i].Freed);
+      o.Add('quarantined', R[i].Quarantined);
+      o.Add('failed', R[i].Failed);
+      o.Add('undone', R[i].Undone);
+      o.Add('purged', R[i].Purged);
+      o.Add('log', R[i].Log);
+      arr.Add(o);
     end;
     try
-      WriteText(DataDir + 'runs.json', a.FormatJSON);
+      WriteText(DataDir + 'runs.json', arr.FormatJSON);
     except
     end;
   finally
-    a.Free;
+    arr.Free;
   end;
 end;
 
+procedure TStore.SaveRuns;
+begin
+  WriteRunsFile(Runs);
+end;
+
+{ luồng nền (dọn, hoàn tác, xả…) chỉ đọc-sửa-ghi TỆP runs.json trong khoá – không đụng Store.Runs (mảng của luồng giao diện:
+  giao diện đọc nó không khoá; thay mảng giữa chừng → lỗi truy cập / danh sách lệch). Giao diện tự LoadRuns khi việc nền xong. }
 procedure TStore.AddRun(const R: TRunInfo);
+var
+  a: TRunArray;
+  k: Integer;
 begin
   Lock;
   try
-    LoadRuns;
+    a := ReadRunsFile;
     // lần dọn đã được khôi phục từ kho cách ly (app tắt giữa chừng) rồi chạy xong: thay bản ghi cũ
-    if RunIndex(R.Id) >= 0 then
-      Runs[RunIndex(R.Id)] := R
+    k := RunIndexIn(a, R.Id);
+    if k >= 0 then
+      a[k] := R
     else
     begin
-      SetLength(Runs, Length(Runs) + 1);
-      Runs[High(Runs)] := R;
+      SetLength(a, Length(a) + 1);
+      a[High(a)] := R;
     end;
-    SaveRuns;
+    WriteRunsFile(a);
+  finally
+    Unlock;
+  end;
+end;
+
+function RunIndexIn(const A: TRunArray; const Id: string): Integer;
+var
+  i: Integer;
+begin
+  for i := 0 to High(A) do
+    if A[i].Id = Id then
+      Exit(i);
+  Result := -1;
+end;
+
+function TStore.PatchRun(const Id: string; QuarDelta, FreedDelta: Int64; SetUndone, SetPurged: Boolean): Boolean;
+var
+  a: TRunArray;
+  k: Integer;
+begin
+  Result := False;
+  Lock;
+  try
+    a := ReadRunsFile;
+    k := RunIndexIn(a, Id);
+    if k < 0 then
+      Exit;
+    a[k].Quarantined := Max(0, a[k].Quarantined + QuarDelta);
+    Inc(a[k].Freed, FreedDelta);
+    if SetUndone then
+      a[k].Undone := True;
+    if SetPurged then
+      a[k].Purged := True;
+    WriteRunsFile(a);
+    Result := True;
+  finally
+    Unlock;
+  end;
+end;
+
+function TStore.HasRunInFile(const Id: string): Boolean;
+begin
+  Lock;
+  try
+    Result := RunIndexIn(ReadRunsFile, Id) >= 0;
   finally
     Unlock;
   end;

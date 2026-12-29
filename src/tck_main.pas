@@ -3723,7 +3723,7 @@ end;
 
 procedure TMainForm.AiStopClick(Sender: TObject);
 begin
-  if (FBg <> nil) and (FBgKind in [BG_AI, BG_DUPS, BG_DEDUP]) then
+  if ((FBg <> nil) and (FBgKind in [BG_AI, BG_DUPS, BG_DEDUP])) or ((FBgR <> nil) and (FBgR.Tag = BG_AI)) then
   begin
     FCancelAi := True;
     SetStatus(_('Đang dừng…'));
@@ -7519,6 +7519,9 @@ begin
         RefreshIdle;
         if FQStage then
           Stage.SetState(ssIdle);
+        if QuarBusy then
+          SetStatus(_('Kho cách ly đang được tiến trình khác dùng (dọn tự động / dòng lệnh) – thử lại sau ít phút.'))
+        else
         SetStatus(Format(_('Đã trả lại %d tệp, %d tệp không trả được (đã có tệp cùng tên ở chỗ cũ, thiếu quyền hoặc ổ không còn).'),
           [FQOk, FQFail]));
       end;
@@ -7527,8 +7530,11 @@ begin
         Store.LoadRuns;
         RefreshHistory;
         RefreshDisks;
-        if not FQSilent or (FQBytes > 0) then
-          SetStatus(Format(_('Đã xả cách ly, giải phóng %s.'), [HumanBytes(FQBytes)]))
+        if QuarBusy and not FQSilent then
+          SetStatus(_('Kho cách ly đang được tiến trình khác dùng (dọn tự động / dòng lệnh) – thử lại sau ít phút.'))
+        else if not FQSilent or (FQBytes > 0) then
+          SetStatus(Format(_('Đã xả cách ly, giải phóng %s.'), [HumanBytes(FQBytes)]) + IfThen(QuarOffline > 0, ' ' +
+            Format(_('%d lần dọn có tệp cách ly trên ổ đang không cắm / không truy cập được – giữ nguyên, lần xả sau làm tiếp.'), [QuarOffline]), ''))
         else
           SetStatus(FPrevStatus);   // không có gì quá hạn: giữ nguyên dòng trạng thái trước đó
       end;
@@ -7557,6 +7563,9 @@ begin
         Store.LoadRuns;
         RefreshHistory;
         RefreshDisks;
+        if QuarBusy then
+          SetStatus(_('Kho cách ly đang được tiến trình khác dùng (dọn tự động / dòng lệnh) – thử lại sau ít phút.'))
+        else
         SetStatus(Format(_('Đã khôi phục %d tệp.'), [FQOk]) +
           IfThen(FQSkip > 0, ' ' + Format(_('%d tệp bỏ qua vì chỗ cũ đã có tệp cùng tên (vẫn trong cách ly).'), [FQSkip]), '') +
           IfThen(FQFail > 0, ' ' + Format(_('%d tệp không trả được (thiếu quyền / đường dẫn không còn).'), [FQFail]), ''));
@@ -7680,6 +7689,12 @@ begin
     lang := 'auto';
   end;
   zoom := UI_ZOOMS[EnsureRange(CZoom.ItemIndex, 0, High(UI_ZOOMS))];
+  // hộp thoại Pro mở TRƯỚC khi khoá kho dữ liệu – khoá giữ cả tiến trình khác (dọn tự động) trong lúc chờ người bấm
+  if XMcpWrite.Checked and not st.McpWrite and not ProAllowed(pfMcpWrite) then
+  begin
+    ProLockedDlg(pfMcpWrite);
+    XMcpWrite.Checked := False;
+  end;
   Store.Lock;
   try
     st.Anim := XAnim.Checked;
@@ -7705,11 +7720,6 @@ begin
     st.SchedIdle := XSchedIdle.Checked;
     st.SchedAc := XSchedAc.Checked;
     st.SchedFreePct := SSchedFree.Value;
-    if XMcpWrite.Checked and not st.McpWrite and not ProAllowed(pfMcpWrite) then
-    begin
-      ProLockedDlg(pfMcpWrite);
-      XMcpWrite.Checked := False;
-    end;
     st.McpWrite := XMcpWrite.Checked;
     if XMenu <> nil then
     begin
@@ -7800,7 +7810,7 @@ end;
 procedure TMainForm.RulesUpdateClick(Sender: TObject);
 begin
   // đang quét / dọn / chạy việc nền: luồng nền đang đọc Rules và FResults – không thay giữa chừng
-  if (FScanTh <> nil) or (FCleanTh <> nil) or (FBg <> nil) then
+  if (FScanTh <> nil) or (FCleanTh <> nil) or (FBg <> nil) or (FBgR <> nil) then
   begin
     LblRules.Caption := _('Đang quét / dọn – đợi xong rồi tải bộ quy tắc mới.');
     Exit;
@@ -8119,7 +8129,7 @@ var
   dst, exe, err, old: string;
   p: TProcess;
 begin
-  if (FScanTh <> nil) or (FCleanTh <> nil) or (FBg <> nil) or (FUpd <> nil) then
+  if (FScanTh <> nil) or (FCleanTh <> nil) or (FBg <> nil) or (FBgR <> nil) or (FUpd <> nil) then
   begin
     MessageDlg(AppName, _('Đang quét / dọn / chép – đợi xong rồi di chuyển.'), mtInformation, [mbOK], 0);
     Exit;
@@ -8536,7 +8546,7 @@ begin
     FVerDl := Format(_('Đang tải %s… %d%%'), [FUpdInfo.Version, EnsureRange(pct, 0, 100)]);
     RefreshVerBtn;
   end;
-  if FUpdReady and (FScanTh = nil) and (FCleanTh = nil) and (FBg = nil) and Visible and
+  if FUpdReady and (FScanTh = nil) and (FCleanTh = nil) and (FBg = nil) and (FBgR = nil) and Visible and
     (WindowState <> wsMinimized) and (Screen.ActiveForm = Self) then
   begin
     FUpdReady := False;
@@ -8713,7 +8723,8 @@ begin
     StartUpdCheck(False);
   UpdTick;
   RulesAutoTick;
-  if FStartPurge and (FTick >= 10) and (FBg = nil) and (FScanTh = nil) and (FCleanTh = nil) then
+  if FStartPurge and (FTick >= 10) and (FBg = nil) and (FScanTh = nil) and (FCleanTh = nil) and
+    ((FBgR = nil) or (BgFamily(FBgR.Tag) <> BgFamily(BG_PURGE))) then
   begin
     FStartPurge := False;
     FQRun := '';
@@ -8786,6 +8797,22 @@ end;
 
 procedure TMainForm.FormCloseQuery(Sender: TObject; var CanClose: Boolean);
 begin
+  // việc phải chờ xong kiểm tra TRƯỚC – không dừng lần dọn rồi mới báo "không thoát được"
+  if (FBg <> nil) and not FBg.Done and (FBgKind in [BG_RELMOVE, BG_RELBACK, BG_MOVE, BG_BACK, BG_COMPOS]) then
+  begin
+    MessageDlg(AppName, _('Đang chuyển dữ liệu / nén hệ điều hành – dừng giữa chừng có thể làm hỏng dữ liệu. Hãy chờ xong rồi thoát.'),
+      mtWarning, [mbOK], 0);
+    CanClose := False;
+    Exit;
+  end;
+  // việc đang sửa đổi dữ liệu và không dừng giữa chừng được: trả tệp, cập nhật / gỡ phần mềm, thu gọn ổ ảo, gộp model
+  if (FBg <> nil) and not FBg.Done and (FBgKind in [BG_UNDO, BG_RESTORE, BG_SOFTUP, BG_UNINST, BG_VDISK]) then
+  begin
+    MessageDlg(AppName, Format(_('Đang làm dở: %s – việc này không dừng giữa chừng được. Hãy chờ xong rồi thoát.'), [FBgMsg]),
+      mtWarning, [mbOK], 0);
+    CanClose := False;
+    Exit;
+  end;
   if (FCleanTh <> nil) and not FCleanTh.Done then
   begin
     if MessageDlg(AppName, _('Đang dọn dở. Dừng và thoát? (Tệp đã dọn vẫn ghi lịch sử, hoàn tác được.)'), mtConfirmation,
@@ -8804,21 +8831,6 @@ begin
     FScanTh.Job.Cancel;
     FScanTh.WaitFor;
     FreeAndNil(FScanTh);
-  end;
-  if (FBg <> nil) and not FBg.Done and (FBgKind in [BG_RELMOVE, BG_RELBACK, BG_MOVE, BG_BACK, BG_COMPOS]) then
-  begin
-    MessageDlg(AppName, _('Đang chuyển dữ liệu / nén hệ điều hành – dừng giữa chừng có thể làm hỏng dữ liệu. Hãy chờ xong rồi thoát.'),
-      mtWarning, [mbOK], 0);
-    CanClose := False;
-    Exit;
-  end;
-  // việc đang sửa đổi dữ liệu và không dừng giữa chừng được: trả tệp, cập nhật / gỡ phần mềm, thu gọn ổ ảo, gộp model
-  if (FBg <> nil) and not FBg.Done and (FBgKind in [BG_UNDO, BG_RESTORE, BG_SOFTUP, BG_UNINST, BG_VDISK]) then
-  begin
-    MessageDlg(AppName, Format(_('Đang làm dở: %s – việc này không dừng giữa chừng được. Hãy chờ xong rồi thoát.'), [FBgMsg]),
-      mtWarning, [mbOK], 0);
-    CanClose := False;
-    Exit;
   end;
   if (FBg <> nil) or (FBgR <> nil) then
   begin

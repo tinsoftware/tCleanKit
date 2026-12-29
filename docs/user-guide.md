@@ -376,7 +376,8 @@ files, skipped. The lower pane shows the run's **CSV log** (each file: action, s
 - **Quarantine**: files are **moved** to `…/quarantine/<run id>/` instead of deleted. Kept **7 days** (Settings) then purged.
   Files on **another drive** (e.g. `node_modules` on D:) are quarantined **on that drive** – hidden folder `D:\.tck-quarantine\<run id>` –
   moved instantly, never copied onto the system drive. If that folder can't be created (read-only drive, RAM disk) they are copied to the
-  main quarantine when there is room; otherwise the file is **left as is** (the log says `no-space`). Quarantined space is freed when purged.
+  main quarantine when there is room; otherwise the file is **left as is** (the log says `no-space`). Quarantined space is freed when purged. The store folder is
+  readable only by your account; if its drive is unplugged (USB, network drive) that clean-up is kept until the drive is back.
 - **Undo**: restores every quarantined file of the run to **its original place** (never overwrites a newer file).
 - **Purge**: deletes the run's quarantined files for good. **Purge expired**: purges every run older than the retention.
 - **Deleted** files (Safe items) and **system cleanup commands** (DISM, journalctl, docker prune) cannot be undone.

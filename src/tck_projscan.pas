@@ -261,7 +261,7 @@ begin
   if FindFirst(IncludeTrailingPathDelimiter(D) + '*', faAnyFile or faDirectory or faSymLink{%H-}, sr) = 0 then
   begin
     repeat
-      if (sr.Name = '.') or (sr.Name = '..') or IsLinkEntry(sr.Attr) then
+      if (sr.Name = '.') or (sr.Name = '..') or (sr.Name = '.tck-quarantine') or IsLinkEntry(sr.Attr) then
         Continue;
       if (sr.Attr and faDirectory) <> 0 then
         MeasureDir(IncludeTrailingPathDelimiter(D) + sr.Name, Bytes, Files, Depth + 1, Cancel)
@@ -334,7 +334,7 @@ var
       if FindFirst(IncludeTrailingPathDelimiter(D) + '*', faAnyFile or faDirectory or faSymLink{%H-}, sr) = 0 then
       begin
         repeat
-          if (sr.Name = '.') or (sr.Name = '..') then
+          if (sr.Name = '.') or (sr.Name = '..') or (sr.Name = '.tck-quarantine') then
             Continue;
           kids.Add(sr.Name);
           if IsLinkEntry(sr.Attr) then
@@ -466,7 +466,7 @@ function ProjToResult(const P: TProjects; const Sel: array of Boolean): TRuleRes
     if FindFirst(IncludeTrailingPathDelimiter(D) + '*', faAnyFile or faDirectory or faSymLink{%H-}, sr) = 0 then
     begin
       repeat
-        if (sr.Name = '.') or (sr.Name = '..') or IsLinkEntry(sr.Attr) or
+        if (sr.Name = '.') or (sr.Name = '..') or (sr.Name = '.tck-quarantine') or IsLinkEntry(sr.Attr) or
           IsExcluded(IncludeTrailingPathDelimiter(D) + sr.Name, Store.Settings.Excludes) then
           Continue;   // không đi theo liên kết, tôn trọng danh sách loại trừ
         if (sr.Attr and faDirectory) <> 0 then

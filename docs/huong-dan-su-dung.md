@@ -373,7 +373,8 @@ cách ly, số tệp, số mục bỏ qua. Khung dưới hiện **nhật ký CSV
 - **Cách ly** (quarantine): tệp được **chuyển** vào `…/quarantine/<mã lần dọn>/` thay vì xoá. Giữ **7 ngày** (đổi ở Cài đặt) rồi
   tự xả. Tệp ở **ổ khác** (VD `node_modules` trên ổ D:) được cách ly **ngay trên ổ đó** – thư mục ẩn `D:\.tck-quarantine\<mã lần dọn>` –
   chuyển tức thì, không chép rác sang ổ hệ thống. Ổ không tạo được thư mục đó (chỉ đọc, ổ RAM) thì chép vào kho chung nếu đủ chỗ;
-  không đủ chỗ thì **để nguyên tệp** (nhật ký ghi `no-space`). Chỗ trống của mục đang cách ly có lại khi xả.
+  không đủ chỗ thì **để nguyên tệp** (nhật ký ghi `no-space`). Chỗ trống của mục đang cách ly có lại khi xả. Thư mục kho chỉ tài khoản của bạn
+  mở được; ổ chứa kho đang rút ra (USB, ổ mạng) thì lần dọn đó được giữ nguyên tới khi cắm lại.
 - **Hoàn tác**: trả mọi tệp đang cách ly của lần dọn về **đúng chỗ cũ**. Tệp mới cùng tên đã có ở chỗ cũ thì không ghi đè.
 - **Xả cách ly**: xoá hẳn các tệp đang cách ly của lần dọn (lấy lại chỗ ngay, không hoàn tác được nữa). **Xả mục quá hạn**: xả mọi
   lần dọn cũ hơn số ngày giữ.

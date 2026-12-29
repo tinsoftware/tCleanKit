@@ -304,7 +304,7 @@ begin
   if FindFirst(IncludeTrailingPathDelimiter(D) + '*', faAnyFile or faDirectory or faSymLink{%H-}, sr) = 0 then
   begin
     repeat
-      if (sr.Name = '.') or (sr.Name = '..') then
+      if (sr.Name = '.') or (sr.Name = '..') or (sr.Name = '.tck-quarantine') then
         Continue;
       if IsLinkEntry(sr.Attr) then
         Continue
@@ -523,7 +523,7 @@ begin
       if FindFirst(IncludeTrailingPathDelimiter(bases[i]) + '*', faDirectory or faSymLink{%H-}, sr) = 0 then
       begin
         repeat
-          if (sr.Name = '.') or (sr.Name = '..') or ((sr.Attr and faDirectory) = 0) or IsLinkEntry(sr.Attr) then
+          if (sr.Name = '.') or (sr.Name = '..') or (sr.Name = '.tck-quarantine') or ((sr.Attr and faDirectory) = 0) or IsLinkEntry(sr.Attr) then
             Continue;
           if SkipAuto(LowerCase(sr.Name)) then
             Continue;

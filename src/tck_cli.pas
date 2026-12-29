@@ -382,6 +382,11 @@ var
   ok, fail: Integer;
 begin
   UndoRun(OptVal('--undo'), ok, fail);
+  if QuarBusy then
+  begin
+    WriteLn(_('Kho cách ly đang được tiến trình khác dùng (dọn tự động / dòng lệnh) – thử lại sau ít phút.'));
+    Exit(1);
+  end;
   if ok + fail = 0 then
   begin
     WriteLn(_('Lần dọn này không có tệp nào đang cách ly (tệp xoá hẳn / lệnh dọn không hoàn tác được).'));
@@ -433,6 +438,11 @@ begin
     Exit(3);
   end;
   RestoreItems(it, idx, OptVal('--to'), rcKeepBoth, ok, sk, fl);
+  if QuarBusy then
+  begin
+    WriteLn(_('Kho cách ly đang được tiến trình khác dùng (dọn tự động / dòng lệnh) – thử lại sau ít phút.'));
+    Exit(1);
+  end;
   AuditLog('restore-files', Format('cli: %d ok, %d failed', [ok, fl]));   {noi18n}
   WriteLn(Format(_('Đã khôi phục %d tệp.'), [ok]) + IfThen(fl > 0, ' ' +
     Format(_('%d tệp không trả được (thiếu quyền / đường dẫn không còn).'), [fl]), ''));
@@ -452,6 +462,8 @@ begin
   else
     b := PurgeRun(v);
   WriteLn(Format(_('Đã xả cách ly, giải phóng %s.'), [HumanBytes(b)]));
+  if QuarOffline > 0 then
+    WriteLn(Format(_('%d lần dọn có tệp cách ly trên ổ đang không cắm / không truy cập được – giữ nguyên, lần xả sau làm tiếp.'), [QuarOffline]));
   Result := 0;
 end;
 
