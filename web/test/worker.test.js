@@ -91,13 +91,13 @@ test('trang quy tắc: đường dẫn, cách tự dọn; trang ứng dụng: l�
   assert.ok(!/Remove-AppxPackage/.test(hk), 'mục Nên giữ không đưa lệnh gỡ');
 });
 
-test('đường dẫn lạ: mục không có → về trang chủ; /en/... lạ → /en; tệp khác 404', async () => {
+test('đường dẫn lạ: mục không có / /en/... lạ → 404 thật (noindex, trang gợi ý); tệp khác 404', async () => {
   let r = await get('/don-dep/khong-co');
-  assert.equal(r.status, 302); assert.equal(r.headers.get('location'), ORIGIN + '/');
+  assert.equal(r.status, 404); assert.equal(r.headers.get('x-robots-tag'), 'noindex');
   r = await get('/en/should-i-remove/nope');
-  assert.equal(r.status, 302); assert.equal(r.headers.get('location'), ORIGIN + '/en');
+  assert.equal(r.status, 404); assert.match(await r.text(), /lang="en"/);
   r = await get('/en/abc');
-  assert.equal(r.status, 301);
+  assert.equal(r.status, 404);
   assert.equal((await get('/khong-co.txt')).status, 404);
   assert.equal((await get('/api/x')).status, 404);
   assert.equal((await get('/', { method: 'POST' })).status, 405);
@@ -114,7 +114,7 @@ test('trang Quét thư mục: vi / en, nút chọn thư mục, danh sách quy t�
     assert.match(h, /class="on" aria-current="page"[^>]*>.*?(Quét thư mục|Scan a folder)/);
     assert.ok(h.includes('node_modules') && h.includes('tfolderaudit.tinsoftware.net'));
     const ld = JSON.parse(/<script type="application\/ld\+json">(.*?)<\/script>/s.exec(h)[1]);
-    assert.ok(ld['@graph'].some((x) => x['@type'] === 'WebApplication'));
+    assert.ok(ld['@graph'].some((x) => x['@type'] === 'WebPage'));
   }
 });
 
@@ -234,4 +234,22 @@ test('blog: trang Blog, chuyên mục, bài – 200, JSON-LD, canonical; slug ng
   assert.ok(pages.includes(artPath('vi')) && ARTICLES.every((x) => pages.includes(artPath('vi', x))) && TOPICS.every((t) => pages.includes(topicPath('vi', t))));
   const rule = await (await get('/don-dep/' + a.rules[0])).text();
   assert.ok(rule.includes('href="' + artPath('vi', a) + '"'), 'trang cẩm nang liên kết bài');
+});
+
+test('riêng tư: trang Quét thư mục không chèn mã quản trị / quảng cáo, CSP chặt', async () => {
+  const cfg = { basic: { headCode: '<script src="https://pagead2.googlesyndication.com/x.js"></script>', bodyCode: '<i id="x-body"></i>' }, zones: { top: '<div id="x-zone"></div>' } };
+  for (const p of ['/quet', '/en/scan']) {
+    const r = await get(p, {}, cfg);
+    const h = await r.text();
+    assert.ok(!h.includes('googlesyndication') && !h.includes('x-body') && !h.includes('x-zone'), p);
+    assert.ok(!/googlesyndication/.test(r.headers.get('content-security-policy') || ''), p + ' CSP');
+  }
+  assert.ok((await (await get('/', {}, cfg)).text()).includes('x-body'), 'trang khác vẫn có mã quản trị');
+});
+
+test('AIO: /llms.txt dạng liên kết markdown, /llms-full.txt kèm Trả lời nhanh', async () => {
+  const a = await (await get('/llms.txt')).text();
+  assert.match(a, /^# tCleanKit/); assert.match(a, /\n- \[[^\]]+\]\(https:\/\/tcleankit\.tinsoftware\.net\/blog\//);
+  const f = await get('/llms-full.txt');
+  assert.equal(f.status, 200); assert.ok((await f.text()).includes('Quick answer:'));
 });

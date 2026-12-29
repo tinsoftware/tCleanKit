@@ -34,7 +34,8 @@ if (q && seg) {
       any = any || !it.hidden;
     }
     for (const g of $$('.grp')) g.hidden = !$$('.item', g).some((it) => !it.hidden);
-    for (const pt of $$('.part')) pt.hidden = !$$('.grp', pt).some((g) => !g.hidden);
+    // chỉ các phần có nhóm cẩm nang – khối Blog (#bai-viet) không có .grp, không được ẩn theo bộ lọc
+    for (const pt of $$('.part')) if ($$('.grp', pt).length) pt.hidden = !$$('.grp', pt).some((g) => !g.hidden);
     $('#nohit').hidden = any;
     const u = new URL(location.href);
     if (q.value.trim()) u.searchParams.set('q', q.value.trim()); else u.searchParams.delete('q');

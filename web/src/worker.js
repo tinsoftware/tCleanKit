@@ -83,6 +83,7 @@ export default {
     if (p === '/robots.txt') return text(robotsTxt((await admin(env)).basic), 'text/plain');
     if (p === '/sitemap.xml') return text(sitemapXml((await admin(env)).basic), 'application/xml');
     if (p === '/llms.txt') return text(llmsTxt(), 'text/plain');
+    if (p === '/llms-full.txt') return text(llmsTxt(true), 'text/plain');
     if (p === '/ads.txt') {
       const a = (await admin(env)).basic.adsTxt;
       return a ? text(String(a).trim() + '\n', 'text/plain') : new Response('Not found', { status: 404 });
@@ -90,12 +91,16 @@ export default {
     const r = route(p);
     if (r) {
       if (req.method !== 'GET' && req.method !== 'HEAD') return new Response('Method not allowed', { status: 405 });
-      // mục không còn (đổi tên / bỏ khỏi bộ quy tắc) → về trang chủ cùng ngôn ngữ
-      if ((r.kind === 'rule' || r.kind === 'app') && !r.item) return Response.redirect(url.origin + (r.lang === 'en' ? '/en' : '/'), 302);
       if (r.kind === 'moved') return Response.redirect(url.origin + r.to, 301);
       const { basic, zones } = await admin(env);
-      const h = { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=300', 'Content-Security-Policy': cspFor(basic, zones), ...SEC };
+      // trang quét: CSP chặt (không mã / quảng cáo bên thứ ba – tên tệp của người dùng hiện trên trang)
+      const h = { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=300', 'Content-Security-Policy': r.kind === 'scan' ? cspFor({}, null) : cspFor(basic, zones), ...SEC };
       if (noindexOf(basic)) h['X-Robots-Tag'] = 'noindex, nofollow';
+      // mục không còn (đổi tên / bỏ khỏi bộ quy tắc) → 404 thật (không chuyển hướng mềm), trang gợi ý cùng ngôn ngữ
+      if ((r.kind === 'rule' || r.kind === 'app') && !r.item) {
+        h['X-Robots-Tag'] = 'noindex';
+        return new Response(renderHome(r.lang, basic, zones), { status: 404, headers: h });
+      }
       if (r.kind === 'gone') {
         h['X-Robots-Tag'] = 'noindex';
         return new Response(renderHub(r.lang, basic, zones), { status: 404, headers: h });
@@ -106,7 +111,10 @@ export default {
         : renderArticle(r.lang, r.item, basic, zones);
       return new Response(html, { headers: h });
     }
-    if (p.startsWith('/en/')) return Response.redirect(url.origin + '/en', 301);
+    if (p.startsWith('/en/')) {
+      const { basic, zones } = await admin(env);
+      return new Response(renderHub('en', basic, zones), { status: 404, headers: { 'Content-Type': 'text/html; charset=utf-8', 'X-Robots-Tag': 'noindex', 'Content-Security-Policy': cspFor(basic, zones), ...SEC } });
+    }
     if (env.ASSETS) return env.ASSETS.fetch(req);
     return new Response('Not found', { status: 404 });
   },

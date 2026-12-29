@@ -23,7 +23,7 @@ const topicName = (id, L) => (topicById(id) || TOPICS[0])[L][0];
 const chips = (L, cur = null) => `<nav class="tchips">${TOPICS.map((tp) => `<a href="${topicPath(L, tp)}"${tp === cur ? ' aria-current="page"' : ''}>${ic(tp.icon)}<span>${esc(tp[L][0])}</span></a>`).join('')}</nav>`;
 const listLd = (canon, name, desc, L, list) => ({ '@type': 'CollectionPage', '@id': canon + '#page', url: canon, name, description: desc, inLanguage: L, publisher: { '@id': ORG_ID },
   mainEntity: { '@type': 'ItemList', itemListElement: list.map((a, i) => ({ '@type': 'ListItem', position: i + 1, url: SITE + artPath(L, a), name: a[L].title })) } });
-const crumbsNav = (L, items) => `<nav class="crumbs"><a href="${PATHS[L].home}">${esc(T[L].crumbs)}</a>${items.map(([n, h]) => ` › ${h ? `<a href="${h}">${esc(n)}</a>` : `<span>${esc(n)}</span>`}`).join('')}</nav>`;
+const crumbsNav = (L, items) => `<nav class="crumbs" aria-label="Breadcrumb"><a href="${PATHS[L].home}">${esc(T[L].crumbs)}</a>${items.map(([n, h]) => ` › ${h ? `<a href="${h}">${esc(n)}</a>` : `<span>${esc(n)}</span>`}`).join('')}</nav>`;
 
 /** trang Blog: các chuyên mục, mỗi chuyên mục lưới thẻ bài */
 export function renderHub(lang, basic = {}, zones = null) {
@@ -80,7 +80,7 @@ ${more.length ? `<section class="arel"><h2>${esc(u.more)}</h2><ul>${more.map((x)
       datePublished: date, dateModified: upd, author: { '@id': ORG_ID }, publisher: { '@id': ORG_ID }, mainEntityOfPage: canon, articleSection: tp[L][0],
       // AIO: câu trả lời ngắn cho trợ lý AI / AI Overviews trích dẫn; speakable chỉ vùng tiêu đề + trả lời nhanh
       ...(c.ans ? { abstract: c.ans, speakable: { '@type': 'SpeakableSpecification', cssSelector: ['h1', '.ans p'] } } : {}),
-      about: { '@type': 'SoftwareApplication', name: 'tCleanKit', url: intro, applicationCategory: 'UtilitiesApplication', operatingSystem: 'Windows, macOS, Linux' } },
+      about: { '@type': 'Thing', name: 'tCleanKit', url: intro } },
     { '@type': 'FAQPage', '@id': canon + '#faq', mainEntity: c.faq.map(([q, x]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: x } })) },
     crumbsLd(L, [{ name: u.hub, item: SITE + artPath(L) }, { name: tp[L][0], item: SITE + topicPath(L, tp) }, { name: c.name, item: canon }]),
   ];

@@ -113,14 +113,22 @@ export function analyze(files, opt = {}) {
     if (!pr) { pr = { root: a.root, types: [], bytes: 0, last: 0, artifacts: [] }; projects.set(a.root, pr); }
     pr.artifacts.push(a); if (!pr.types.includes(a.rule.type)) pr.types.push(a.rule.type);
   }
-  const roots = [...projects.keys()];
   const groups = new Map(FILE_RULES.map((r) => [r.id, { rule: r, items: [], bytes: 0 }]));
   const ctx = { dirs, now };
   for (const f of files) {
     const a = artOf(f.p);
     if (a) { a.bytes += f.s; a.files++; continue; }
-    for (const r of roots) if (!r || f.p.startsWith(r + '/')) { const pr = projects.get(r); if (f.m > pr.last && !skipped(f.p)) pr.last = f.m; }
-    if (skipped(f.p)) continue;
+    const sk = skipped(f.p);
+    // lần sửa của dự án: đi ngược các thư mục cha của tệp (không duyệt mọi dự án cho mỗi tệp – 200 000 tệp × 1 000 dự án treo trang)
+    if (!sk && projects.size) {
+      let d = f.p;
+      while (true) {
+        const k = d.lastIndexOf('/'); d = k < 0 ? '' : d.slice(0, k);
+        const pr = projects.get(d); if (pr && f.m > pr.last) pr.last = f.m;
+        if (!d) break;
+      }
+    }
+    if (sk) continue;
     const n = lower(f.p);
     const r = FILE_RULES.find((x) => x.test(n, f.p, f, ctx));
     if (r) { const g = groups.get(r.id); g.items.push(f); g.bytes += f.s; }
@@ -143,7 +151,8 @@ export function analyze(files, opt = {}) {
 
 /** Bảng CSV (Excel đọc được: BOM + ; ) */
 export function toCsv(head, rows) {
-  const q = (v) => { const s = String(v == null ? '' : v); return /[;"\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+  // ô bắt đầu bằng = + - @ (tên tệp do người khác đặt) → thêm ' để Excel không chạy như công thức (CSV injection)
+  const q = (v) => { let s = String(v == null ? '' : v); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return /[;"\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
   return '﻿' + [head, ...rows].map((r) => r.map(q).join(';')).join('\r\n') + '\r\n';
 }
 

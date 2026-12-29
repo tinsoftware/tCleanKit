@@ -39,6 +39,9 @@ h2{display:flex;gap:8px;align-items:center;font-size:21px;margin:26px 0 8px}h2 .
 .badge.r0,.badge.l-remove{color:var(--ok);background:color-mix(in srgb,var(--ok) 13%,transparent)}
 .badge.r1,.badge.l-consider{color:var(--warn);background:color-mix(in srgb,var(--warn) 13%,transparent)}
 .badge.r2{color:var(--err);background:color-mix(in srgb,var(--err) 12%,transparent)}
+/* chữ nhãn 12px: pha thêm màu chữ chính để đạt tương phản AA ở cả nền sáng và tối */
+.badge.r0,.badge.l-remove{color:color-mix(in srgb,var(--ok) 72%,var(--ink))}.badge.r1,.badge.l-consider{color:color-mix(in srgb,var(--warn) 75%,var(--ink))}
+:focus-visible{outline:2px solid var(--c);outline-offset:2px}
 .badge.l-keep{color:var(--muted);background:var(--soft)}
 .legend{display:grid;gap:6px;margin:10px 0 4px;font-size:14px;color:var(--muted)}.legend span{display:flex;gap:8px;align-items:baseline}
 /* trang một mục */
