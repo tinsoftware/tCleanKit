@@ -61,6 +61,7 @@ export const ARTICLES = [
       title: 'Ổ C đầy: 10 cách giải phóng dung lượng an toàn trên Windows 10 / 11',
       desc: 'Ổ C báo đỏ? Thứ tự dọn đúng: tệp tạm, Thùng rác, Windows Update, Windows.old, bộ nhớ đệm ứng dụng, rồi chuyển dữ liệu lớn sang ổ khác – không xoá nhầm dữ liệu.',
       lead: 'Ổ C còn dưới 10 % là Windows bắt đầu chậm, cập nhật lỗi, ứng dụng không lưu được. Bài này xếp các cách lấy lại dung lượng theo thứ tự an toàn trước, hiệu quả sau – và những thứ không được xoá tay.',
+      ans: 'Xem trước trong Cài đặt › Hệ thống › Lưu trữ, rồi ở Tệp tạm tích Tệp tạm, Thùng rác, Dọn dẹp Windows Update và bấm Xoá tệp. Cần thêm chỗ thì cân nhắc Windows.old, bộ nhớ đệm ứng dụng hoặc chuyển dữ liệu lớn sang ổ D; không xoá tay WinSxS, pagefile.sys.',
       s: [
         ['Xem trước: cái gì đang chiếm ổ C', 'Mở Cài đặt › Hệ thống › Lưu trữ: Windows chia dung lượng theo Ứng dụng, Tệp tạm, Tài liệu… Bấm từng nhóm để xem chi tiết. Muốn biết thư mục cụ thể nào nặng, dùng công cụ phân tích dung lượng (VD tFolderAudit).'],
         ['Dọn an toàn – không mất gì', { ol: ['Cài đặt › Hệ thống › Lưu trữ › Tệp tạm: tích Tệp tạm, Thùng rác, Dọn dẹp Windows Update, Tệp tối ưu hoá phân phối → Xoá tệp.', 'Làm trống Thùng rác (xem trước bên trong, có thể còn thứ bạn cần).', 'Xoá bộ nhớ đệm trình duyệt – chỉ "Hình ảnh và tệp được lưu trong bộ nhớ đệm", giữ mật khẩu, cookie.', 'Bật Storage Sense để Windows tự dọn tệp tạm định kỳ.'] }],
@@ -76,6 +77,7 @@ export const ARTICLES = [
       title: 'Drive C full: 10 safe ways to free up space on Windows 10 / 11',
       desc: 'Drive C in the red? The right order: temp files, Recycle Bin, Windows Update, Windows.old, app caches, then move big data elsewhere – without deleting real data.',
       lead: 'With less than 10 % free on drive C, Windows slows down, updates fail and apps cannot save. Here are the ways to reclaim space, safest first, most effective next – and what you must never delete by hand.',
+      ans: 'Check Settings › System › Storage first, then in Temporary files tick Temporary files, Recycle Bin, Windows Update Cleanup and click Remove files. For more, consider Windows.old, app caches or moving large data to drive D; never delete WinSxS or pagefile.sys by hand.',
       s: [
         ['First: see what fills drive C', 'Open Settings › System › Storage: Windows splits usage into Apps, Temporary files, Documents and more. Click each to drill in. To see which exact folders are heavy, use a disk usage analyzer (e.g. tFolderAudit).'],
         ['Safe cleanup – nothing lost', { ol: ['Settings › System › Storage › Temporary files: tick Temporary files, Recycle Bin, Windows Update Cleanup, Delivery Optimization Files → Remove files.', 'Empty the Recycle Bin (look first – something you need may be inside).', 'Clear the browser cache – only "Cached images and files", keep passwords and cookies.', 'Turn on Storage Sense so Windows clears temp files regularly.'] }],
@@ -94,6 +96,7 @@ export const ARTICLES = [
       title: 'Cách xoá tệp tạm (%TEMP%) trên Windows an toàn, không lỗi',
       desc: 'Tệp tạm nằm ở %TEMP% và C:\\Windows\\Temp, có máy lên tới vài chục GB. Cách xoá đúng bằng Cài đặt, Disk Cleanup hoặc tay – và vì sao có tệp không xoá được.',
       lead: 'Ứng dụng tạo tệp tạm khi cài đặt, giải nén, in ấn, cập nhật – rồi thường quên dọn. Sau vài năm thư mục Temp có thể lên tới hàng chục GB. Xoá được, nhưng nên làm đúng cách.',
+      ans: 'Cách an toàn nhất: Cài đặt › Hệ thống › Lưu trữ › Tệp tạm, tích Tệp tạm rồi bấm Xoá tệp – Windows tự bỏ qua tệp đang dùng. Xoá tay: đóng ứng dụng, Win + R gõ %temp%, xoá nội dung bên trong (không xoá chính thư mục Temp), gặp tệp đang mở thì chọn Bỏ qua.',
       s: [
         ['Tệp tạm nằm ở đâu', ['Của tài khoản bạn: %TEMP% = C:\\Users\\<tên>\\AppData\\Local\\Temp.', 'Của Windows: C:\\Windows\\Temp (cần quyền quản trị).', 'Tệp kết xuất khi ứng dụng lỗi (CrashDumps) và Báo cáo lỗi Windows (WER) – cũng an toàn để xoá.']],
         ['Cách nhanh, chính thức', { ol: ['Cài đặt › Hệ thống › Lưu trữ › Tệp tạm.', 'Tích Tệp tạm (và mục khác bạn muốn).', 'Bấm Xoá tệp. Windows tự bỏ qua tệp đang dùng.'] }],
@@ -108,6 +111,7 @@ export const ARTICLES = [
       title: 'How to delete temp files (%TEMP%) on Windows safely',
       desc: 'Temp files live in %TEMP% and C:\\Windows\\Temp and can reach tens of GB. Delete them the right way with Settings, Disk Cleanup or by hand – and why some files refuse.',
       lead: 'Apps create temp files while installing, extracting, printing and updating – and often forget to clean up. After a few years the Temp folder can hold tens of GB. You can delete it, but do it the right way.',
+      ans: 'Safest: Settings › System › Storage › Temporary files, tick Temporary files and click Remove files – Windows skips files in use. By hand: close apps, Win + R, type %temp%, delete the contents (not the Temp folder itself) and choose Skip for files in use.',
       s: [
         ['Where temp files live', ['Your account: %TEMP% = C:\\Users\\<name>\\AppData\\Local\\Temp.', 'Windows: C:\\Windows\\Temp (needs administrator rights).', 'Crash dumps (CrashDumps) and Windows Error Reporting (WER) files – also safe to delete.']],
         ['The quick, official way', { ol: ['Settings › System › Storage › Temporary files.', 'Tick Temporary files (and anything else you want).', 'Click Remove files. Windows skips files in use.'] }],
@@ -125,6 +129,7 @@ export const ARTICLES = [
       title: 'Thư mục WinSxS là gì, có xoá được không? Cách dọn đúng bằng DISM',
       desc: 'WinSxS trông như chiếm 10–20 GB nhưng phần lớn là liên kết cứng. Không xoá tay – dùng DISM /StartComponentCleanup hoặc Disk Cleanup để dọn bản cũ an toàn.',
       lead: 'C:\\Windows\\WinSxS là kho thành phần của Windows: mọi phiên bản của tệp hệ thống, để cài / gỡ bản cập nhật và tính năng. Xoá tay sẽ làm hỏng Windows – nhưng có cách chính thức để thu gọn.',
+      ans: 'Không xoá tay WinSxS – đó là kho thành phần của Windows, xoá sẽ làm hỏng Windows. Thu gọn đúng cách bằng lệnh DISM /Online /Cleanup-Image /StartComponentCleanup trong Command Prompt quyền quản trị, hoặc Disk Cleanup › Clean up system files › Windows Update Cleanup.',
       s: [
         ['Vì sao WinSxS trông rất nặng', 'Phần lớn tệp trong WinSxS là liên kết cứng (hard link) tới tệp đang dùng trong C:\\Windows – cùng một tệp nhưng Explorer đếm hai lần. Dung lượng thật nhỏ hơn nhiều so với con số Explorer hiện.'],
         ['Xem dung lượng thật', { code: 'Dism.exe /Online /Cleanup-Image /AnalyzeComponentStore' }, 'Chạy trong Command Prompt quyền quản trị. Dòng "Component Store Cleanup Recommended: Yes" nghĩa là có thể dọn.'],
@@ -139,6 +144,7 @@ export const ARTICLES = [
       title: 'What is the WinSxS folder and can you delete it? Clean it with DISM',
       desc: 'WinSxS looks like 10–20 GB but is mostly hard links. Never delete it by hand – use DISM /StartComponentCleanup or Disk Cleanup to remove superseded components.',
       lead: 'C:\\Windows\\WinSxS is the Windows component store: every version of system files, used to install and remove updates and features. Deleting it by hand breaks Windows – but there is an official way to shrink it.',
+      ans: 'Do not delete WinSxS by hand – it is the Windows component store and removing it breaks Windows. Shrink it the official way with DISM /Online /Cleanup-Image /StartComponentCleanup in an elevated Command Prompt, or Disk Cleanup › Clean up system files › Windows Update Cleanup.',
       s: [
         ['Why WinSxS looks so big', 'Most files in WinSxS are hard links to files in use under C:\\Windows – the same file counted twice by Explorer. The real size is far smaller than Explorer shows.'],
         ['See the real size', { code: 'Dism.exe /Online /Cleanup-Image /AnalyzeComponentStore' }, 'Run it in an elevated Command Prompt. "Component Store Cleanup Recommended: Yes" means it can be cleaned.'],
@@ -156,6 +162,7 @@ export const ARTICLES = [
       title: 'Xoá thư mục Windows.old trên Windows 10 / 11 đúng cách',
       desc: 'Windows.old giữ bản Windows cũ sau khi nâng cấp, thường 15–30 GB. Cách xoá qua Cài đặt hoặc Disk Cleanup, và vì sao không xoá được bằng phím Delete.',
       lead: 'Sau khi nâng cấp Windows (VD 10 lên 11 hay bản lớn hằng năm), bản cũ được giữ trong C:\\Windows.old để bạn quay lại nếu cần. Sau vài ngày dùng ổn, có thể xoá để lấy lại hàng chục GB.',
+      ans: 'Khi máy đã chạy ổn sau nâng cấp, vào Cài đặt › Hệ thống › Lưu trữ › Tệp tạm, tích "Bản cài đặt Windows trước đây" rồi bấm Xoá tệp (hoặc Disk Cleanup › Clean up system files). Đừng xoá tay; sau khi xoá sẽ không quay về bản cũ được.',
       s: [
         ['Có nên xoá?', ['Máy chạy ổn sau nâng cấp, không cần quay về bản cũ → xoá được.', 'Windows thường tự xoá sau 10 ngày.', 'Sau khi xoá không thể dùng "Quay lại bản trước" (Go back) nữa.']],
         ['Cách xoá', { ol: ['Cài đặt › Hệ thống › Lưu trữ › Tệp tạm.', 'Tích "Bản cài đặt Windows trước đây" (Previous Windows installation(s)).', 'Bấm Xoá tệp.'] }, 'Hoặc Disk Cleanup › Clean up system files › tích Previous Windows installation(s).'],
@@ -169,6 +176,7 @@ export const ARTICLES = [
       title: 'How to delete the Windows.old folder on Windows 10 / 11',
       desc: 'Windows.old keeps your previous Windows after an upgrade, often 15–30 GB. Remove it via Settings or Disk Cleanup – and why the Delete key does not work.',
       lead: 'After a Windows upgrade (e.g. 10 to 11, or a yearly feature update) the old version is kept in C:\\Windows.old so you can go back. Once things work for a few days, you can remove it and get tens of GB back.',
+      ans: 'Once the PC works fine after the upgrade, go to Settings › System › Storage › Temporary files, tick "Previous Windows installation(s)" and click Remove files (or Disk Cleanup › Clean up system files). Do not delete it by hand; afterwards you cannot go back.',
       s: [
         ['Should you delete it?', ['The PC works fine and you do not need to roll back → yes.', 'Windows usually removes it itself after 10 days.', 'After deleting, "Go back to the previous version" is no longer possible.']],
         ['How to delete it', { ol: ['Settings › System › Storage › Temporary files.', 'Tick "Previous Windows installation(s)".', 'Click Remove files.'] }, 'Or Disk Cleanup › Clean up system files › tick Previous Windows installation(s).'],
@@ -185,6 +193,7 @@ export const ARTICLES = [
       title: 'Xoá bộ nhớ đệm Windows Update (SoftwareDistribution) an toàn',
       desc: 'Bản cập nhật đã tải nằm trong C:\\Windows\\SoftwareDistribution\\Download, có thể vài GB. Cách dọn bằng Cài đặt / Disk Cleanup, và khi nào cần dừng dịch vụ.',
       lead: 'Windows tải bản cập nhật về trước khi cài; sau khi cài xong, bản tải thường vẫn nằm lại. Cùng với tệp Tối ưu hoá phân phối (chia sẻ bản cập nhật giữa các máy), có thể chiếm vài GB.',
+      ans: 'Vào Cài đặt › Hệ thống › Lưu trữ › Tệp tạm, tích "Dọn dẹp Windows Update" và "Tệp tối ưu hoá phân phối" rồi bấm Xoá tệp – các bản cập nhật đã cài vẫn còn. Chỉ khi Windows Update bị kẹt mới dừng dịch vụ và xoá thư mục SoftwareDistribution\\Download.',
       s: [
         ['Cách an toàn nhất', { ol: ['Cài đặt › Hệ thống › Lưu trữ › Tệp tạm.', 'Tích "Dọn dẹp Windows Update" và "Tệp tối ưu hoá phân phối".', 'Bấm Xoá tệp.'] }],
         ['Khi Windows Update bị kẹt', 'Nếu cập nhật lỗi lặp lại, xoá thư mục tải về giúp Windows tải lại bản sạch. Chạy trong Command Prompt quyền quản trị:', { code: 'net stop wuauserv\nnet stop bits\nrd /s /q C:\\Windows\\SoftwareDistribution\\Download\nnet start bits\nnet start wuauserv' }, { tip: 'Chỉ xoá thư mục Download bên trong – không xoá cả SoftwareDistribution (mất lịch sử cập nhật).' }],
@@ -198,6 +207,7 @@ export const ARTICLES = [
       title: 'How to clear the Windows Update cache (SoftwareDistribution) safely',
       desc: 'Downloaded updates sit in C:\\Windows\\SoftwareDistribution\\Download and can take several GB. Clean them with Settings / Disk Cleanup, and when to stop the service.',
       lead: 'Windows downloads updates before installing them, and the downloads often stay behind. Together with Delivery Optimization files (update sharing between PCs) they can take several GB.',
+      ans: 'Go to Settings › System › Storage › Temporary files, tick "Windows Update Cleanup" and "Delivery Optimization Files", then click Remove files – installed updates stay. Only when Windows Update is stuck, stop the services and delete SoftwareDistribution\\Download.',
       s: [
         ['The safest way', { ol: ['Settings › System › Storage › Temporary files.', 'Tick "Windows Update Cleanup" and "Delivery Optimization Files".', 'Click Remove files.'] }],
         ['When Windows Update is stuck', 'If updates keep failing, deleting the download folder makes Windows fetch a clean copy. In an elevated Command Prompt:', { code: 'net stop wuauserv\nnet stop bits\nrd /s /q C:\\Windows\\SoftwareDistribution\\Download\nnet start bits\nnet start wuauserv' }, { tip: 'Delete only the Download folder inside – not all of SoftwareDistribution (you would lose update history).' }],
@@ -214,6 +224,7 @@ export const ARTICLES = [
       title: 'hiberfil.sys và pagefile.sys là gì, có nên xoá để lấy dung lượng?',
       desc: 'Hai tệp lớn nhất gốc ổ C. hiberfil.sys bỏ được bằng powercfg nếu không dùng ngủ đông; pagefile.sys không nên tắt. Giải thích và cách làm đúng.',
       lead: 'Bật hiện tệp ẩn hệ thống là thấy ở gốc ổ C hai tệp vài GB: hiberfil.sys và pagefile.sys. Không xoá được bằng phím Delete – và cũng không nên xoá kiểu đó.',
+      ans: 'Không nên xoá bằng phím Delete. hiberfil.sys là tệp ngủ đông – chỉ tắt bằng powercfg /hibernate off nếu không dùng ngủ đông và Khởi động nhanh. pagefile.sys là tệp hoán trang – để Windows tự quản lý, ổ C chật thì chuyển sang ổ khác.',
       s: [
         ['hiberfil.sys – tệp ngủ đông', 'Lưu nội dung RAM khi máy ngủ đông và dùng cho Khởi động nhanh (Fast Startup). Cỡ thường 40–75 % dung lượng RAM. Nếu bạn không dùng ngủ đông và chấp nhận mất Khởi động nhanh, tắt bằng lệnh (quyền quản trị):', { code: 'powercfg /hibernate off' }, 'Bật lại: powercfg /hibernate on. Laptop hay gập máy để ngủ đông thì nên giữ.'],
         ['pagefile.sys – tệp hoán trang', 'Windows dùng khi RAM đầy và để ghi dữ liệu khi máy lỗi màn hình xanh. Tắt pagefile có thể làm ứng dụng bị đóng đột ngột khi hết RAM. Để "Tự động quản lý" là tốt nhất; nếu ổ C quá chật, có thể đặt pagefile ở ổ khác trong Hệ thống › Giới thiệu › Cài đặt hệ thống nâng cao › Hiệu suất › Nâng cao › Bộ nhớ ảo.'],
@@ -227,6 +238,7 @@ export const ARTICLES = [
       title: 'What are hiberfil.sys and pagefile.sys, and should you delete them?',
       desc: 'The two biggest files on drive C. hiberfil.sys can go via powercfg if you never hibernate; pagefile.sys should stay. What they are and the right way to handle them.',
       lead: 'Show protected system files and you will see two multi-GB files at the root of drive C: hiberfil.sys and pagefile.sys. The Delete key will not remove them – and you should not try that way.',
+      ans: 'Do not delete them with the Delete key. hiberfil.sys is the hibernation file – turn it off with powercfg /hibernate off only if you never use Hibernate or Fast Startup. pagefile.sys is the page file – let Windows manage it, or move it to another drive if C is tight.',
       s: [
         ['hiberfil.sys – the hibernation file', 'Stores RAM contents when the PC hibernates and is used by Fast Startup. Usually 40–75 % of your RAM size. If you never hibernate and accept losing Fast Startup, turn it off (as administrator):', { code: 'powercfg /hibernate off' }, 'Turn it back on with powercfg /hibernate on. Laptops that hibernate when the lid closes should keep it.'],
         ['pagefile.sys – the page file', 'Used when RAM is full and to write crash data after a blue screen. Disabling it can make apps close suddenly when memory runs out. "Automatically manage" is best; if drive C is tight, move the page file to another drive in System › About › Advanced system settings › Performance › Advanced › Virtual memory.'],
@@ -245,6 +257,7 @@ export const ARTICLES = [
       title: 'Xoá bộ nhớ đệm Chrome, Edge, Cốc Cốc mà không mất mật khẩu, đăng nhập',
       desc: 'Bộ nhớ đệm trình duyệt có thể vài GB. Cách xoá chỉ ảnh & tệp đã lưu trong bộ nhớ đệm – giữ nguyên mật khẩu, cookie, lịch sử – trên Chrome, Edge, Cốc Cốc, Firefox.',
       lead: 'Trình duyệt lưu ảnh, mã trang web để mở lại nhanh hơn – lâu dần có thể chiếm vài GB. Xoá bộ nhớ đệm an toàn, miễn là bạn không tích nhầm cookie và mật khẩu.',
+      ans: 'Bấm Ctrl + Shift + Delete, chọn Mọi lúc, chỉ tích "Hình ảnh và tệp được lưu trong bộ nhớ đệm" và bỏ tích Cookie, Mật khẩu rồi Xoá dữ liệu – bạn vẫn đăng nhập, mật khẩu vẫn còn. Firefox: chỉ tích "Nội dung web đã lưu trong bộ nhớ đệm".',
       s: [
         ['Chrome, Edge, Cốc Cốc, Brave', { ol: ['Bấm Ctrl + Shift + Delete.', 'Khoảng thời gian: Mọi lúc.', 'Chỉ tích "Hình ảnh và tệp được lưu trong bộ nhớ đệm".', 'Bỏ tích Cookie, Mật khẩu, Lịch sử duyệt web, Dữ liệu biểu mẫu → Xoá dữ liệu.'] }],
         ['Firefox', 'Cài đặt › Quyền riêng tư & Bảo mật › Cookie và dữ liệu trang › Xoá dữ liệu › chỉ tích "Nội dung web đã lưu trong bộ nhớ đệm".'],
@@ -259,6 +272,7 @@ export const ARTICLES = [
       title: 'Clear Chrome, Edge, Firefox cache without losing passwords',
       desc: 'Browser caches can reach several GB. Clear only cached images and files – keep passwords, cookies and history – in Chrome, Edge, Brave and Firefox.',
       lead: 'Browsers keep images and page code to load sites faster – over time that can take several GB. Clearing the cache is safe, as long as you do not tick cookies and passwords by mistake.',
+      ans: 'Press Ctrl + Shift + Delete, choose All time, tick only "Cached images and files", untick Cookies and Passwords, then Clear data – you stay signed in and passwords remain. In Firefox, tick only "Cached Web Content".',
       s: [
         ['Chrome, Edge, Brave', { ol: ['Press Ctrl + Shift + Delete.', 'Time range: All time.', 'Tick only "Cached images and files".', 'Untick Cookies, Passwords, Browsing history, Autofill → Clear data.'] }],
         ['Firefox', 'Settings › Privacy & Security › Cookies and Site Data › Clear Data › tick only "Cached Web Content".'],
@@ -276,6 +290,7 @@ export const ARTICLES = [
       title: 'Zalo PC chiếm nhiều dung lượng ổ C: dọn đúng cách, không mất tin nhắn',
       desc: 'Zalo PC lưu mọi ảnh, video, tệp đã nhận nên dễ lên hàng chục GB. Dọn bộ nhớ đệm, ảnh video cũ trong Quản lý dữ liệu, và những thư mục không được xoá tay.',
       lead: 'Zalo trên máy tính tải về mọi ảnh, video, tệp trong các nhóm bạn tham gia. Sau một hai năm, dữ liệu Zalo thường là thứ lớn nhất trên ổ C của dân văn phòng Việt Nam.',
+      ans: 'Dọn ngay trong Zalo: Cài đặt › Dữ liệu › Quản lý dữ liệu, xoá Bộ nhớ đệm (không mất tin nhắn) và chọn ảnh, video, tệp cũ để xoá khỏi máy. Không xoá tay thư mục mang mã số tài khoản trong ZaloData; muốn giữ hết thì chuyển dữ liệu sang ổ khác.',
       s: [
         ['Dữ liệu Zalo nằm ở đâu', ['%APPDATA%\\ZaloData và %APPDATA%\\ZaloPC: tin nhắn, ảnh, video, bộ nhớ đệm – theo từng tài khoản.', '%LOCALAPPDATA%\\ZaloPC: bộ nhớ đệm cục bộ.', 'Documents\\Zalo Received Files (hoặc thư mục bạn chọn): tệp đã tải về.', 'Zalo bản mới cho đổi Vị trí lưu trữ sang ổ khác – khi đó phần lớn dữ liệu nằm ở ổ đó.']],
         ['Dọn bằng chính Zalo', { ol: ['Zalo › Cài đặt › Dữ liệu › Quản lý dữ liệu.', 'Bộ nhớ đệm → Xoá: an toàn, không mất tin nhắn.', 'Tin nhắn media: chọn ảnh / video / tệp cũ để xoá khỏi máy.'] }, { tip: 'Ảnh, video đã quá hạn lưu trên máy chủ Zalo sẽ không mở lại được sau khi xoá khỏi máy – xoá phần cũ bạn thật sự không cần.' }],
@@ -290,6 +305,7 @@ export const ARTICLES = [
       title: 'Zalo PC filling drive C: clean it without losing messages',
       desc: 'Zalo PC keeps every photo, video and file you receive, often tens of GB. Clear cache and old media in Manage data – and the folders never to delete by hand.',
       lead: 'Zalo on the desktop downloads every photo, video and file from the groups you are in. After a year or two, Zalo data is often the biggest thing on drive C for office users in Vietnam.',
+      ans: 'Clean it inside Zalo: Settings › Data › Manage data, clear Cache (messages stay) and pick old photos, videos and files to remove from this PC. Never delete the account-ID folders in ZaloData by hand; to keep everything, move the data to another drive.',
       s: [
         ['Where Zalo keeps data', ['%APPDATA%\\ZaloData and %APPDATA%\\ZaloPC: messages, photos, videos, cache – per account.', '%LOCALAPPDATA%\\ZaloPC: local cache.', 'Documents\\Zalo Received Files (or the folder you chose): downloaded files.', 'Newer Zalo versions can move the Storage location to another drive – most data then lives there.']],
         ['Clean it inside Zalo', { ol: ['Zalo › Settings › Data › Manage data.', 'Cache → Clear: safe, messages stay.', 'Media messages: choose old photos / videos / files to remove from this PC.'] }, { tip: 'Photos and videos past Zalo\'s server retention cannot be reopened after you delete them locally – remove only old media you truly do not need.' }],
@@ -307,6 +323,7 @@ export const ARTICLES = [
       title: 'Chuyển dữ liệu Zalo PC sang ổ D: cách chính thức và bằng junction',
       desc: 'Hai cách chuyển dữ liệu Zalo khỏi ổ C: Vị trí lưu trữ trong Zalo bản mới, hoặc chép sang ổ D rồi tạo liên kết thư mục (mklink /J). Bước làm và cách quay lại.',
       lead: 'Không muốn xoá ảnh, tệp Zalo? Chuyển chúng sang ổ khác. Zalo vẫn chạy như cũ, ổ C nhẹ đi hàng chục GB.',
+      ans: 'Dùng Zalo › Cài đặt › Dữ liệu › Quản lý dữ liệu › Vị trí lưu trữ › Thay đổi, chọn ổ D rồi bấm Chuyển dữ liệu. Zalo chưa có mục này thì thoát hẳn Zalo, chép ZaloData sang ổ D bằng robocopy và tạo junction bằng mklink /J, kiểm tra xong mới xoá bản cũ.',
       s: [
         ['Cách 1 – trong Zalo (nên dùng nếu có)', { ol: ['Zalo › Cài đặt › Dữ liệu › Quản lý dữ liệu.', 'Vị trí lưu trữ › Thay đổi → chọn ổ còn nhiều chỗ.', 'Bấm Chuyển dữ liệu, để máy chạy đến khi xong.'] }, 'Thư mục lưu tệp tải về đổi riêng ở Cài đặt › Tin nhắn.'],
         ['Cách 2 – liên kết thư mục (junction)', 'Dùng khi Zalo của bạn chưa có Vị trí lưu trữ. Thoát hẳn Zalo (cả biểu tượng ở khay), rồi trong Command Prompt:', { code: 'robocopy "%APPDATA%\\ZaloData" "D:\\ZaloData" /E /COPY:DAT\nren "%APPDATA%\\ZaloData" ZaloData-old\nmklink /J "%APPDATA%\\ZaloData" "D:\\ZaloData"' }, 'Mở Zalo kiểm tra tin nhắn, ảnh đủ rồi mới xoá ZaloData-old.'],
@@ -320,6 +337,7 @@ export const ARTICLES = [
       title: 'Move Zalo PC data to drive D: the official way and with a junction',
       desc: 'Two ways to move Zalo data off drive C: Storage location in newer Zalo, or copy to drive D and create a directory junction (mklink /J). Steps and how to go back.',
       lead: 'Do not want to delete Zalo photos and files? Move them to another drive. Zalo keeps working and drive C gets tens of GB lighter.',
+      ans: 'Use Zalo › Settings › Data › Manage data › Storage location › Change, pick drive D and click Move data. If your Zalo lacks it, quit Zalo fully, copy ZaloData to D with robocopy and create a junction with mklink /J; delete the old copy only after checking.',
       s: [
         ['Way 1 – inside Zalo (use it if available)', { ol: ['Zalo › Settings › Data › Manage data.', 'Storage location › Change → pick a drive with plenty of space.', 'Click Move data and leave the PC on until it finishes.'] }, 'The download folder is changed separately in Settings › Messages.'],
         ['Way 2 – a directory junction', 'Use it when your Zalo has no Storage location setting. Quit Zalo completely (tray icon too), then in Command Prompt:', { code: 'robocopy "%APPDATA%\\ZaloData" "D:\\ZaloData" /E /COPY:DAT\nren "%APPDATA%\\ZaloData" ZaloData-old\nmklink /J "%APPDATA%\\ZaloData" "D:\\ZaloData"' }, 'Open Zalo and check messages and photos before deleting ZaloData-old.'],
@@ -336,6 +354,7 @@ export const ARTICLES = [
       title: 'Dọn bộ nhớ đệm Telegram, Discord, Teams, Spotify trên máy tính',
       desc: 'Telegram Desktop, Discord, Teams, Spotify âm thầm lưu vài GB bộ nhớ đệm. Cách dọn trong từng ứng dụng, đặt giới hạn, và thư mục nào xoá tay được.',
       lead: 'Ứng dụng liên lạc và nghe nhạc lưu ảnh, video, âm thanh để mở lại nhanh. Phần lớn là bộ nhớ đệm – xoá được, ứng dụng tự tải lại khi cần.',
+      ans: 'Dùng mục dọn có sẵn: Telegram › Cài đặt › Nâng cao › Quản lý bộ nhớ; Spotify › Cài đặt › Bộ nhớ › Xoá bộ nhớ đệm. Với Discord và Teams cổ điển, thoát hẳn ứng dụng rồi xoá nội dung Cache, Code Cache, GPUCache – tin nhắn vẫn còn.',
       s: [
         ['Telegram Desktop', { ol: ['Cài đặt › Nâng cao › Quản lý bộ nhớ.', 'Xoá tất cả (chỉ bộ nhớ đệm, tin nhắn vẫn trên máy chủ).', 'Đặt giới hạn dung lượng và thời gian giữ tệp.'] }],
         ['Discord', 'Thoát Discord (cả khay hệ thống), xoá nội dung các thư mục Cache, Code Cache, GPUCache trong %APPDATA%\\discord. Không xoá Local Storage (thông tin đăng nhập).'],
@@ -350,6 +369,7 @@ export const ARTICLES = [
       title: 'Clear Telegram Desktop, Discord, Microsoft Teams and Spotify cache',
       desc: 'Telegram Desktop, Discord, Teams and Spotify quietly cache several GB. How to clear each one in the app, set limits, and which folders are safe to clear by hand.',
       lead: 'Messaging and music apps keep images, video and audio to reopen them fast. Most of it is cache – safe to remove, and the app downloads it again when needed.',
+      ans: 'Use the built-in options: Telegram › Settings › Advanced › Manage local storage; Spotify › Settings › Storage › Clear cache. For Discord and classic Teams, quit the app fully, then clear Cache, Code Cache and GPUCache – messages stay.',
       s: [
         ['Telegram Desktop', { ol: ['Settings › Advanced › Manage local storage.', 'Clear all (cache only, messages stay on the server).', 'Set a size limit and how long files are kept.'] }],
         ['Discord', 'Quit Discord (tray too) and clear the contents of Cache, Code Cache and GPUCache in %APPDATA%\\discord. Leave Local Storage alone (sign-in data).'],
@@ -367,6 +387,7 @@ export const ARTICLES = [
       title: 'Dọn thư mục Tải về: bộ cài cũ, tệp tải dở, tệp nén đã giải nén',
       desc: 'Thư mục Tải về là nơi tích rác nhiều nhất: bộ cài .exe .msi cũ, tệp .crdownload tải dở, .zip đã giải nén. Cách tìm và dọn an toàn – kể cả ngay trên trình duyệt.',
       lead: 'Mỗi lần cài phần mềm, nhận tài liệu, bạn để lại một tệp trong Tải về. Vài năm sau thư mục này thường vài chục GB – phần lớn là thứ không bao giờ mở lại.',
+      ans: 'Mở Tải về, xem Chi tiết, sắp xếp theo Kích thước và Ngày sửa đổi, rồi xoá bộ cài cũ, tệp tải dở (.crdownload, .part) và tệp nén đã giải nén. Xem kỹ tài liệu, ảnh trước khi xoá; có thể để Storage Sense tự xoá tệp chưa mở sau 30 / 60 ngày.',
       s: [
         ['Thường có gì trong Tải về', ['Bộ cài .exe, .msi, .dmg, .iso đã cài xong – tải lại được từ trang chủ khi cần.', 'Tệp tải dở .crdownload, .part, .partial – lỗi mạng bỏ lại.', 'Tệp .zip, .rar đã giải nén – bản giải nén nằm ngay bên cạnh.', 'Tài liệu, ảnh bạn cần – xem kỹ trước khi xoá.']],
         ['Dọn nhanh', { ol: ['Mở Tải về, chọn xem Chi tiết, sắp xếp theo Kích thước rồi theo Ngày sửa đổi.', 'Xoá bộ cài cũ hơn vài tháng và tệp tải dở.', 'Với tệp nén đã giải nén: giữ một trong hai (thường giữ bản giải nén).'] }],
@@ -381,6 +402,7 @@ export const ARTICLES = [
       title: 'Clean up Downloads: old installers, partial downloads, extracted zips',
       desc: 'Downloads collects the most junk: old .exe .msi installers, partial .crdownload files, zips already extracted. Find and remove them safely – even in a browser.',
       lead: 'Every install and every attachment leaves a file in Downloads. After a few years it is often tens of GB – mostly things you will never open again.',
+      ans: 'Open Downloads, switch to Details, sort by Size and Date modified, then delete old installers, partial downloads (.crdownload, .part) and already-extracted archives. Check documents and photos first; Storage Sense can delete files unopened for 30 / 60 days.',
       s: [
         ['What usually sits in Downloads', ['.exe, .msi, .dmg, .iso installers already installed – download again from the vendor if needed.', 'Partial .crdownload, .part, .partial files left by network errors.', '.zip, .rar files already extracted – the extracted copy sits right next to them.', 'Documents and photos you need – look before deleting.']],
         ['Quick cleanup', { ol: ['Open Downloads, switch to Details, sort by Size and then by Date modified.', 'Delete installers older than a few months and partial downloads.', 'For extracted archives keep one copy (usually the extracted one).'] }],
@@ -400,6 +422,7 @@ export const ARTICLES = [
       title: 'Model Ollama lưu ở đâu? Xoá model không dùng và chuyển sang ổ khác',
       desc: 'Mỗi model Ollama vài GB đến vài chục GB. Thư mục lưu model trên Windows, macOS, Linux, cách xoá bằng ollama rm, chuyển bằng OLLAMA_MODELS, dọn blob mồ côi.',
       lead: 'Thử vài model AI chạy cục bộ là ổ C mất 20–50 GB. Biết model nằm đâu, xoá đúng cách và đặt kho model sang ổ khác giúp ổ hệ thống không bị đầy.',
+      ans: 'Trên Windows, model Ollama nằm ở C:\\Users\\<tên>\\.ollama\\models. Xoá model không dùng bằng ollama list rồi ollama rm <tên-model>, không xoá tay tệp trong blobs. Muốn chuyển sang ổ khác, chép thư mục models và đặt biến môi trường OLLAMA_MODELS.',
       s: [
         ['Model nằm ở đâu', ['Windows: C:\\Users\\<tên>\\.ollama\\models.', 'macOS: ~/.ollama/models.', 'Linux (cài dạng dịch vụ): /usr/share/ollama/.ollama/models.', 'Bên trong: thư mục blobs (dữ liệu) và manifests (danh sách model).']],
         ['Xoá model không dùng', { code: 'ollama list\nollama rm <tên-model>' }, { tip: 'Không xoá tay tệp trong blobs: nhiều model dùng chung một blob, xoá nhầm làm hỏng model khác.' }],
@@ -414,6 +437,7 @@ export const ARTICLES = [
       title: 'Where are Ollama models stored? Remove unused models and move them',
       desc: 'Each Ollama model takes GBs to tens of GBs. Model folders on Windows, macOS and Linux, removing with ollama rm, moving with OLLAMA_MODELS, cleaning orphaned blobs.',
       lead: 'Try a few local AI models and drive C loses 20–50 GB. Knowing where models live, removing them properly and putting the model store on another drive keeps the system drive healthy.',
+      ans: 'On Windows, Ollama models are in C:\\Users\\<name>\\.ollama\\models. Remove unused ones with ollama list then ollama rm <model-name>; never delete files in blobs by hand. To move them, copy the models folder and set the OLLAMA_MODELS environment variable.',
       s: [
         ['Where models live', ['Windows: C:\\Users\\<name>\\.ollama\\models.', 'macOS: ~/.ollama/models.', 'Linux (service install): /usr/share/ollama/.ollama/models.', 'Inside: blobs (data) and manifests (model list).']],
         ['Remove unused models', { code: 'ollama list\nollama rm <model-name>' }, { tip: 'Do not delete files in blobs by hand: models share blobs, and deleting the wrong one breaks another model.' }],
@@ -431,6 +455,7 @@ export const ARTICLES = [
       title: 'Bộ nhớ đệm Hugging Face chiếm hàng chục GB: xem và xoá model cũ',
       desc: 'Model, dataset tải qua transformers, diffusers nằm trong ~/.cache/huggingface/hub. Cách xem dung lượng, xoá bằng huggingface-cli delete-cache, đổi chỗ bằng HF_HOME.',
       lead: 'Mỗi lần chạy thử một model trên Hugging Face, thư viện tải về và giữ trong bộ nhớ đệm. Thử vài chục model là bộ nhớ đệm lên hàng chục, có khi hàng trăm GB.',
+      ans: 'Bộ nhớ đệm mặc định ở ~/.cache/huggingface/hub. Chạy huggingface-cli scan-cache để xem dung lượng từng model, rồi huggingface-cli delete-cache để tích chọn model / bản sửa đổi cần xoá. Muốn chuyển sang ổ khác, đặt biến HF_HOME.',
       s: [
         ['Nằm ở đâu', ['Mặc định: ~/.cache/huggingface/hub (Windows: C:\\Users\\<tên>\\.cache\\huggingface\\hub).', 'Đổi bằng biến môi trường HF_HOME (cả thư mục huggingface) hoặc HF_HUB_CACHE (chỉ hub).', 'Mỗi model một thư mục models--<tổ chức>--<tên>.']],
         ['Xem và xoá đúng cách', { code: 'huggingface-cli scan-cache\nhuggingface-cli delete-cache' }, 'delete-cache mở danh sách để tích model / bản sửa đổi muốn xoá – không xoá nhầm model khác dùng chung tệp.'],
@@ -444,6 +469,7 @@ export const ARTICLES = [
       title: 'Hugging Face cache taking tens of GB: inspect and delete old models',
       desc: 'Models and datasets from transformers and diffusers live in ~/.cache/huggingface/hub. See the size, delete with huggingface-cli delete-cache, move it with HF_HOME.',
       lead: 'Every model you try from Hugging Face is downloaded and kept in the cache. Try a few dozen and the cache reaches tens, sometimes hundreds, of GB.',
+      ans: 'The cache lives in ~/.cache/huggingface/hub by default. Run huggingface-cli scan-cache to see each model\'s size, then huggingface-cli delete-cache to tick the models / revisions to remove. To move it to another drive, set HF_HOME.',
       s: [
         ['Where it lives', ['Default: ~/.cache/huggingface/hub (Windows: C:\\Users\\<name>\\.cache\\huggingface\\hub).', 'Change it with HF_HOME (whole huggingface folder) or HF_HUB_CACHE (hub only).', 'One folder per model: models--<org>--<name>.']],
         ['Inspect and delete properly', { code: 'huggingface-cli scan-cache\nhuggingface-cli delete-cache' }, 'delete-cache opens a list to tick the models / revisions to remove – without breaking files shared by other revisions.'],
@@ -460,6 +486,7 @@ export const ARTICLES = [
       title: 'Xoá node_modules, .venv, target của dự án cũ: lấy lại hàng chục GB',
       desc: 'Mỗi dự án Node, Python, Rust có thư mục dựng lại được vài trăm MB đến vài GB. Cách tìm dự án lâu không sửa và xoá node_modules, .venv, target an toàn.',
       lead: 'Lập trình viên thường có hàng chục dự án cũ, mỗi dự án một node_modules hay .venv riêng. Những thư mục này dựng lại được bằng một lệnh – không cần giữ cho dự án đã bỏ lâu.',
+      ans: 'Xoá được node_modules, .venv, target, build của dự án lâu không sửa – chúng dựng lại bằng một lệnh (npm install, cargo build…). Chỉ xoá khi bên cạnh có tệp dự án như package.json, pyproject.toml, Cargo.toml; tìm nhanh bằng npx npkill.',
       s: [
         ['Thư mục nào dựng lại được', ['node_modules (npm / yarn / pnpm install).', '.venv, venv, __pycache__ (Python).', 'target (Rust: cargo build), build, dist, .next, .nuxt.', 'bin / obj (.NET), .gradle, build (Java / Android).']],
         ['Chỉ xoá khi chắc là của dự án', 'Thư mục tên build hay target cũng có thể là dữ liệu thật. Kiểm tra có tệp dự án bên cạnh (package.json, pyproject.toml, Cargo.toml, *.csproj) trước khi xoá.'],
@@ -474,6 +501,7 @@ export const ARTICLES = [
       title: 'Delete node_modules, .venv, target of old projects: get GBs back',
       desc: 'Node, Python and Rust projects keep rebuildable folders of hundreds of MB. Find projects untouched for months and remove node_modules, .venv, target safely.',
       lead: 'Developers often have dozens of old projects, each with its own node_modules or .venv. These folders rebuild with one command – no need to keep them for long-abandoned projects.',
+      ans: 'You can delete node_modules, .venv, target and build of projects untouched for months – one command rebuilds them (npm install, cargo build…). Delete only when a project file such as package.json, pyproject.toml or Cargo.toml sits next to them; find them fast with npx npkill.',
       s: [
         ['Which folders rebuild', ['node_modules (npm / yarn / pnpm install).', '.venv, venv, __pycache__ (Python).', 'target (Rust: cargo build), build, dist, .next, .nuxt.', 'bin / obj (.NET), .gradle, build (Java / Android).']],
         ['Only when it is really a project', 'A folder named build or target can be real data. Check for a project file next to it (package.json, pyproject.toml, Cargo.toml, *.csproj) before deleting.'],
@@ -491,6 +519,7 @@ export const ARTICLES = [
       title: 'Xoá cache npm, pip, Gradle, NuGet, Go, Docker bằng lệnh chính thức',
       desc: 'Bộ nhớ đệm của trình quản lý gói có thể lên vài chục GB. Lệnh dọn chính thức cho npm, yarn, pip, Gradle, NuGet, Go, Docker – và cái gì không nên xoá.',
       lead: 'Trình quản lý gói giữ mọi phiên bản từng tải để cài nhanh lần sau. Lâu ngày bộ nhớ đệm này rất lớn – dọn được, lần cài sau chỉ chậm hơn một chút.',
+      ans: 'Dùng lệnh chính thức của từng công cụ: npm cache clean --force, pip cache purge, dotnet nuget locals all --clear, go clean -cache, docker image prune, docker builder prune; Gradle thì gradle --stop rồi xoá ~/.gradle/caches. Cẩn thận với --volumes của Docker.',
       s: [
         ['Lệnh dọn chính thức', { code: 'npm cache clean --force\nyarn cache clean\npnpm store prune\npip cache purge\ndotnet nuget locals all --clear\ngo clean -cache' }],
         ['Gradle', 'Dừng daemon (gradle --stop) rồi xoá ~/.gradle/caches. Lần build sau tải lại phụ thuộc.'],
@@ -505,6 +534,7 @@ export const ARTICLES = [
       title: 'Clear npm, pip, Gradle, NuGet, Go, Docker caches the official way',
       desc: 'Package manager caches can reach tens of GB. Official cleanup commands for npm, yarn, pip, Gradle, NuGet, Go and Docker – and what not to delete.',
       lead: 'Package managers keep every version they download to install faster next time. Over time that cache gets huge – safe to clear; the next install is just a bit slower.',
+      ans: 'Use each tool\'s official command: npm cache clean --force, pip cache purge, dotnet nuget locals all --clear, go clean -cache, docker image prune, docker builder prune; for Gradle, gradle --stop then delete ~/.gradle/caches. Be careful with Docker\'s --volumes.',
       s: [
         ['Official cleanup commands', { code: 'npm cache clean --force\nyarn cache clean\npnpm store prune\npip cache purge\ndotnet nuget locals all --clear\ngo clean -cache' }],
         ['Gradle', 'Stop the daemons (gradle --stop) and delete ~/.gradle/caches. The next build downloads dependencies again.'],
@@ -522,6 +552,7 @@ export const ARTICLES = [
       title: 'Thu gọn ổ ảo WSL 2 và Docker Desktop (ext4.vhdx) phình to',
       desc: 'Xoá tệp trong WSL hay docker prune xong mà ext4.vhdx vẫn to? Ổ ảo không tự nhỏ lại. Cách thu gọn bằng wsl --shutdown + diskpart compact vdisk, hoặc bật sparse.',
       lead: 'WSL 2 và Docker Desktop lưu toàn bộ Linux trong một tệp ổ ảo .vhdx. Tệp này phình ra khi bạn thêm dữ liệu nhưng không tự co lại khi xoá – nên ổ C cứ đầy dần.',
+      ans: 'Tệp .vhdx không tự co lại khi xoá dữ liệu. Dọn bên trong trước (sudo fstrim -a, docker system prune), thoát Docker Desktop, chạy wsl --shutdown rồi dùng diskpart với quyền quản trị: select vdisk, attach vdisk readonly, compact vdisk – không mất dữ liệu.',
       s: [
         ['Tìm tệp ổ ảo', ['WSL: %LOCALAPPDATA%\\Packages\\<bản phân phối>\\LocalState\\ext4.vhdx hoặc thư mục bạn chọn khi cài.', 'Docker Desktop: %LOCALAPPDATA%\\Docker\\wsl\\disk\\docker_data.vhdx (bản cũ: …\\wsl\\data\\ext4.vhdx).']],
         ['Dọn bên trong trước', { code: 'sudo fstrim -a\ndocker system prune' }, 'Chạy trong bản phân phối / Docker để giải phóng khối trống trước khi thu gọn.'],
@@ -536,6 +567,7 @@ export const ARTICLES = [
       title: 'Shrink a bloated WSL 2 or Docker Desktop virtual disk (ext4.vhdx)',
       desc: 'Deleted files in WSL or ran docker prune but ext4.vhdx is still huge? Virtual disks never shrink on their own. Compact with diskpart, or turn on sparse.',
       lead: 'WSL 2 and Docker Desktop store the whole Linux system in one .vhdx virtual disk file. It grows when you add data but does not shrink when you delete it – so drive C keeps filling up.',
+      ans: 'The .vhdx file does not shrink when you delete data. Clean inside first (sudo fstrim -a, docker system prune), quit Docker Desktop, run wsl --shutdown, then use diskpart as administrator: select vdisk, attach vdisk readonly, compact vdisk – no data is lost.',
       s: [
         ['Find the disk file', ['WSL: %LOCALAPPDATA%\\Packages\\<distro>\\LocalState\\ext4.vhdx or the folder chosen at install.', 'Docker Desktop: %LOCALAPPDATA%\\Docker\\wsl\\disk\\docker_data.vhdx (older: …\\wsl\\data\\ext4.vhdx).']],
         ['Clean inside first', { code: 'sudo fstrim -a\ndocker system prune' }, 'Run them in the distro / Docker to free blocks before compacting.'],
@@ -555,6 +587,7 @@ export const ARTICLES = [
       title: 'Ứng dụng cài sẵn trên Windows 11 nào gỡ được, cái nào nên giữ?',
       desc: 'Clipchamp, Tin tức, Copilot, Xbox, McAfee dùng thử… gỡ được; Store, Bảo mật Windows, codec, driver âm thanh nên giữ. Danh sách lời khuyên và cách gỡ an toàn.',
       lead: 'Windows và hãng máy cài sẵn hàng chục ứng dụng. Gỡ thường chỉ lấy lại vài trăm MB – lợi ích chính là menu Start gọn, ít thông báo, ít tiến trình chạy nền. Quan trọng là đừng gỡ nhầm thứ Windows cần.',
+      ans: 'Thường gỡ được Clipchamp, Tin tức, Thời tiết, Solitaire, Candy Crush, diệt virus dùng thử của hãng; nên giữ Microsoft Store, App Installer, Bảo mật Windows, codec và driver của hãng. Gỡ qua Cài đặt › Ứng dụng › Ứng dụng đã cài đặt, cài lại từ Microsoft Store.',
       s: [
         ['Thường gỡ được', ['Clipchamp, Tin tức, Thời tiết, Mẹo, Solitaire, Candy Crush, Disney+, Prime Video.', 'Phần mềm diệt virus dùng thử của hãng máy (McAfee, Norton) – Windows đã có Bảo mật Windows.', 'Xbox, Game Bar nếu bạn không chơi game.']],
         ['Nên giữ', ['Microsoft Store và App Installer (winget) – cần để cài / cập nhật ứng dụng.', 'Bảo mật Windows.', 'Codec hình ảnh, video (HEIF, VP9, Web Media Extensions).', 'Bảng điều khiển âm thanh, đồ hoạ, bàn di chuột của hãng (Realtek, Intel, NVIDIA, Synaptics…).']],
@@ -568,6 +601,7 @@ export const ARTICLES = [
       title: 'Which Windows 11 preinstalled apps can you remove, and which to keep?',
       desc: 'Clipchamp, News, Copilot, Xbox, trial McAfee… can go; Store, Windows Security, codecs and audio drivers should stay. Advice per app and how to remove them safely.',
       lead: 'Windows and PC makers preinstall dozens of apps. Removing them usually frees only a few hundred MB – the main win is a tidier Start menu, fewer notifications and fewer background processes. The key is not to remove what Windows needs.',
+      ans: 'Usually safe to remove: Clipchamp, News, Weather, Solitaire, Candy Crush and trial antivirus; keep Microsoft Store, App Installer, Windows Security, codecs and vendor driver panels. Uninstall via Settings › Apps › Installed apps; reinstall from Microsoft Store.',
       s: [
         ['Usually safe to remove', ['Clipchamp, News, Weather, Tips, Solitaire, Candy Crush, Disney+, Prime Video.', 'Trial antivirus from the PC maker (McAfee, Norton) – Windows already has Windows Security.', 'Xbox and Game Bar if you do not play games.']],
         ['Keep', ['Microsoft Store and App Installer (winget) – needed to install / update apps.', 'Windows Security.', 'Image and video codecs (HEIF, VP9, Web Media Extensions).', 'Audio, graphics and touchpad control panels (Realtek, Intel, NVIDIA, Synaptics…).']],
@@ -584,6 +618,7 @@ export const ARTICLES = [
       title: 'Gỡ phần mềm sạch trên Windows: không sót tệp, không dọn registry',
       desc: 'Gỡ bằng trình gỡ chính thức, rồi xem thư mục còn sót trong Program Files, AppData, ProgramData. Vì sao không nên dọn registry và cách gỡ an toàn.',
       lead: 'Gỡ cài đặt xong, phần mềm thường để lại thư mục cấu hình, bộ nhớ đệm, đôi khi vài GB. Dọn được – nhưng phải đúng thứ tự và chỉ những gì chắc chắn là của phần mềm đã gỡ.',
+      ans: 'Luôn gỡ bằng trình gỡ chính thức ở Cài đặt › Ứng dụng › Ứng dụng đã cài đặt, rồi chỉ xoá thư mục còn sót chắc chắn của phần mềm đó trong Program Files, %APPDATA%, %LOCALAPPDATA%, ProgramData. Không cần "dọn registry": khoá sót chỉ vài KB, không làm chậm máy.',
       s: [
         ['Luôn gỡ bằng trình gỡ chính thức', 'Cài đặt › Ứng dụng › Ứng dụng đã cài đặt › Gỡ cài đặt. Trình gỡ của nhà phát triển biết dừng dịch vụ, gỡ driver, khôi phục cài đặt. Xoá thẳng thư mục Program Files sẽ để lại dịch vụ, lối tắt hỏng.'],
         ['Xem tệp còn sót', ['C:\\Program Files và Program Files (x86)\\<tên phần mềm>.', '%APPDATA%, %LOCALAPPDATA%, C:\\ProgramData\\<tên> hoặc <hãng>\\<tên>.', 'Lối tắt trong menu Start.', 'Chỉ xoá thư mục chắc chắn của phần mềm đã gỡ – không xoá thư mục chung của hãng nếu còn phần mềm khác của hãng đó.']],
@@ -598,6 +633,7 @@ export const ARTICLES = [
       title: 'Uninstall Windows software cleanly: no leftovers, no registry cleaning',
       desc: 'Uninstall with the official uninstaller, then check leftover folders in Program Files, AppData and ProgramData – and why registry cleaning is a bad idea.',
       lead: 'After an uninstall, programs often leave config folders and caches behind – sometimes several GB. You can remove them, but in the right order and only what surely belongs to the removed program.',
+      ans: 'Always uninstall with the official uninstaller in Settings › Apps › Installed apps, then delete only leftover folders that surely belong to it in Program Files, %APPDATA%, %LOCALAPPDATA% and ProgramData. Skip "registry cleaning": leftover keys are a few KB and do not slow the PC.',
       s: [
         ['Always use the official uninstaller', 'Settings › Apps › Installed apps › Uninstall. The vendor\'s uninstaller stops services, removes drivers and restores settings. Deleting the Program Files folder directly leaves services and broken shortcuts behind.'],
         ['Check for leftovers', ['C:\\Program Files and Program Files (x86)\\<program>.', '%APPDATA%, %LOCALAPPDATA%, C:\\ProgramData\\<program> or <vendor>\\<program>.', 'Start menu shortcuts.', 'Delete only folders that surely belong to the removed program – not a vendor\'s shared folder if other software from that vendor remains.']],
@@ -615,6 +651,7 @@ export const ARTICLES = [
       title: 'Máy khởi động chậm: tắt ứng dụng khởi động cùng Windows đúng cách',
       desc: 'Nhiều ứng dụng tự chạy khi bật máy làm khởi động chậm, tốn RAM. Cách xem và tắt trong Cài đặt › Ứng dụng › Khởi động hoặc Trình quản lý tác vụ, nên tắt gì giữ gì.',
       lead: 'Mỗi phần mềm cài thêm thường tự xin chạy cùng máy: trình cập nhật, ứng dụng chat, trình chạy game. Mười mấy thứ như vậy làm máy khởi động chậm và RAM đầy ngay từ đầu.',
+      ans: 'Vào Cài đặt › Ứng dụng › Khởi động hoặc Trình quản lý tác vụ › Ứng dụng khởi động để tắt trình cập nhật, ứng dụng chat, Steam, Spotify. Giữ diệt virus, driver, bộ gõ tiếng Việt. Tắt khởi động không phải gỡ – ứng dụng vẫn mở tay được.',
       s: [
         ['Xem và tắt', { ol: ['Cài đặt › Ứng dụng › Khởi động – bật / tắt từng ứng dụng, kèm mức ảnh hưởng.', 'Hoặc Trình quản lý tác vụ (Ctrl + Shift + Esc) › Ứng dụng khởi động › chuột phải › Tắt.'] }],
         ['Thường nên tắt', ['Trình cập nhật (Adobe, Java, trình cập nhật của hãng).', 'Ứng dụng chat bạn tự mở khi cần (Zalo, Telegram, Discord, Teams cá nhân).', 'Steam, Epic, Spotify.']],
@@ -629,6 +666,7 @@ export const ARTICLES = [
       title: 'Slow boot: disable apps that start with Windows the right way',
       desc: 'Apps that launch at startup slow boot and eat RAM. See and disable them in Settings › Apps › Startup or Task Manager – and what to turn off and keep.',
       lead: 'Almost every program you install asks to start with Windows: updaters, chat apps, game launchers. A dozen of them make boot slow and fill RAM from the start.',
+      ans: 'Go to Settings › Apps › Startup or Task Manager › Startup apps and disable updaters, chat apps, Steam and Spotify. Keep antivirus, drivers and input method tools. Disabling is not uninstalling – you can still open the app yourself.',
       s: [
         ['See and disable', { ol: ['Settings › Apps › Startup – toggle each app, with its impact.', 'Or Task Manager (Ctrl + Shift + Esc) › Startup apps › right-click › Disable.'] }],
         ['Usually turn off', ['Updaters (Adobe, Java, the PC maker\'s updater).', 'Chat apps you open yourself when needed (Telegram, Discord, personal Teams).', 'Steam, Epic, Spotify.']],
@@ -646,6 +684,7 @@ export const ARTICLES = [
       title: 'RAM luôn 90 %: nguyên nhân thật, vì sao "dọn RAM" không giúp',
       desc: 'Windows dùng RAM trống làm bộ nhớ đệm nên % RAM cao chưa chắc là lỗi. Ứng dụng nào ngốn RAM, cách giảm đúng, và vì sao nút "giải phóng RAM" làm máy chậm hơn.',
       lead: 'Trình quản lý tác vụ báo RAM 90 % trông đáng sợ – nhưng chưa chắc là vấn đề. Điều quan trọng là RAM bị dùng bởi cái gì, và có thường xuyên thiếu không.',
+      ans: 'RAM 90 % chưa chắc là vấn đề: xem Trình quản lý tác vụ › Hiệu suất › Bộ nhớ, phần Standby Windows nhả ngay khi cần. Nút "dọn RAM" chỉ đẩy dữ liệu xuống ổ đĩa khiến máy chậm hơn; hãy đóng ứng dụng, thẻ không dùng, tắt ứng dụng khởi động hoặc thêm RAM.',
       s: [
         ['Đọc đúng con số', ['Trình quản lý tác vụ › Hiệu suất › Bộ nhớ: Đang dùng là thật sự bị chiếm; Còn trống tính cả bộ nhớ đệm (Standby) Windows sẽ nhả ngay khi cần.', 'Nhiều ứng dụng Electron / trình duyệt chia ra hàng chục tiến trình – cộng lại mới thấy thật.']],
         ['Vì sao "dọn RAM" không giúp', 'Các nút "giải phóng RAM" ép ứng dụng đẩy dữ liệu xuống ổ đĩa (trim working set). Con số đẹp được vài giây, rồi ứng dụng phải nạp lại từ ổ đĩa – máy chậm hơn.'],
@@ -659,6 +698,7 @@ export const ARTICLES = [
       title: 'RAM always at 90 %: the real causes and why "RAM cleaners" do not help',
       desc: 'Windows uses free RAM as cache, so a high % is not always a problem. Which apps really use RAM, how to reduce it, and why "free RAM" buttons make the PC slower.',
       lead: 'Task Manager showing 90 % RAM looks scary – but it is not always a problem. What matters is what uses the RAM and whether you actually run short.',
+      ans: '90 % RAM is not always a problem: check Task Manager › Performance › Memory; Standby cache is released instantly when needed. "Free RAM" buttons push data to disk and make the PC slower; close unused apps and tabs, disable startup apps, or add RAM.',
       s: [
         ['Read the number correctly', ['Task Manager › Performance › Memory: In use is really taken; Available includes cache (Standby) Windows releases instantly when needed.', 'Electron apps and browsers split into dozens of processes – add them up to see the real total.']],
         ['Why "RAM cleaners" do not help', '"Free RAM" buttons force apps to push their data out to disk (trimming working sets). The number looks good for seconds, then apps reload from disk – the PC gets slower.'],
@@ -675,6 +715,7 @@ export const ARTICLES = [
       title: 'Tắt máy hay Khởi động lại? Khởi động nhanh và thời gian hoạt động',
       desc: 'Trên Windows 10 / 11, Tắt máy không làm mới hẳn hệ thống vì Khởi động nhanh (Fast Startup). Vì sao máy "tắt mỗi tối" vẫn chạy 20 ngày và khi nào nên Khởi động lại.',
       lead: 'Mở Trình quản lý tác vụ › Hiệu suất › CPU, dòng Thời gian hoạt động có khi ghi 20 ngày – dù bạn tắt máy mỗi tối. Nguyên nhân là Khởi động nhanh.',
+      ans: 'Khi máy chậm, ứng dụng lỗi lạ hay có bản cập nhật chờ, hãy Khởi động lại: Restart luôn tải lại toàn bộ hệ thống. Tắt máy với Khởi động nhanh chỉ cho lõi hệ thống ngủ đông nên thời gian hoạt động không về 0; giữ Shift khi bấm Tắt máy để tắt hẳn.',
       s: [
         ['Khởi động nhanh là gì', 'Khi bấm Tắt máy, Windows đóng ứng dụng, đăng xuất, nhưng cho phần lõi hệ thống ngủ đông vào hiberfil.sys để lần sau bật nhanh hơn. Vì vậy thời gian hoạt động không về 0 và lỗi vặt trong lõi vẫn còn.'],
         ['Khởi động lại thì khác', 'Khởi động lại (Restart) luôn tải lại toàn bộ hệ thống: giải phóng bộ nhớ bị chiếm dần, cài nốt bản cập nhật, hết lỗi vặt do chạy lâu.'],
@@ -689,6 +730,7 @@ export const ARTICLES = [
       title: 'Shut down or Restart? Fast Startup and Windows up time explained',
       desc: 'On Windows 10 / 11, Shut down does not fully refresh the system because of Fast Startup. Why a PC shut down nightly shows 20 days up time, and when to Restart.',
       lead: 'Open Task Manager › Performance › CPU and Up time may say 20 days – even though you shut down every evening. The reason is Fast Startup.',
+      ans: 'When the PC is slow, apps misbehave or an update is waiting, choose Restart: it always reloads the whole system. Shut down with Fast Startup hibernates the system core, so up time does not reset; hold Shift while clicking Shut down for a full shutdown.',
       s: [
         ['What Fast Startup is', 'When you click Shut down, Windows closes apps and signs out but hibernates the system core into hiberfil.sys so the next boot is faster. So up time does not reset and glitches in the core persist.'],
         ['Restart is different', 'Restart always reloads the whole system: frees memory that built up, finishes installing updates and clears glitches from long up time.'],
@@ -706,6 +748,7 @@ export const ARTICLES = [
       title: 'Sửa lỗi Excel "clipboard in use by another application"',
       desc: 'Lỗi không chép được vì bảng tạm đang bị ứng dụng khác giữ: thủ phạm hay gặp (UltraViewer, TeamViewer, Remote Desktop, Unikey, Ditto) và cách sửa từng trường hợp.',
       lead: 'Bảng tạm của Windows chỉ có một – ứng dụng nào muốn chép phải "mở" nó trước. Nếu một ứng dụng khác giữ mà không nhả, Excel, Word báo lỗi và không chép được.',
+      ans: 'Lỗi xảy ra khi ứng dụng khác giữ bảng tạm, thường là phần mềm điều khiển từ xa hoặc rdpclip.exe. Chép lại sau vài giây, tắt đồng bộ bảng tạm của phần mềm điều khiển từ xa, trong Remote Desktop kết thúc rdpclip.exe rồi chạy lại rdpclip; vẫn lỗi thì khởi động lại máy.',
       s: [
         ['Thủ phạm hay gặp', ['Phần mềm điều khiển từ xa (UltraViewer, TeamViewer, AnyDesk) đồng bộ bảng tạm giữa hai máy.', 'Remote Desktop: tiến trình rdpclip.exe bị kẹt.', 'Bộ gõ tiếng Việt (Unikey, EVKey) khi dùng chuyển mã qua bảng tạm.', 'Trình quản lý bảng tạm (Ditto…), Office chép vùng quá lớn.']],
         ['Cách sửa', { ol: ['Thử chép lại sau vài giây.', 'Thoát hoặc tắt đồng bộ bảng tạm của phần mềm điều khiển từ xa.', 'Trong phiên Remote Desktop: Trình quản lý tác vụ › kết thúc rdpclip.exe, rồi Win + R › rdpclip.', 'Chép vùng nhỏ hơn, đóng bảng Clipboard của Office.', 'Vẫn lỗi: khởi động lại máy.'] }],
@@ -719,6 +762,7 @@ export const ARTICLES = [
       title: 'Fix Excel "We couldn\'t copy… clipboard in use by another application"',
       desc: 'Copy fails because another app holds the clipboard: the usual culprits (remote-control tools, rdpclip, input methods, clipboard managers) and each fix.',
       lead: 'Windows has just one clipboard – an app must "open" it to copy. If another app holds it without letting go, Excel and Word report an error and the copy fails.',
+      ans: 'It happens when another app holds the clipboard, often remote-control software or rdpclip.exe. Copy again after a few seconds, turn off clipboard sync in the remote tool, in Remote Desktop end rdpclip.exe and run rdpclip again; still failing, restart the PC.',
       s: [
         ['Usual culprits', ['Remote-control software (TeamViewer, AnyDesk, UltraViewer) syncing the clipboard between PCs.', 'Remote Desktop: a stuck rdpclip.exe.', 'Input method tools that convert text via the clipboard.', 'Clipboard managers (Ditto…), Office copying a huge range.']],
         ['How to fix it', { ol: ['Copy again after a few seconds.', 'Quit or turn off clipboard sync in the remote-control tool.', 'In a Remote Desktop session: Task Manager › end rdpclip.exe, then Win + R › rdpclip.', 'Copy a smaller range, close Office\'s Clipboard pane.', 'Still failing: restart the PC.'] }],
@@ -737,6 +781,7 @@ export const ARTICLES = [
       title: 'Chuyển dữ liệu ứng dụng sang ổ D bằng junction, an toàn',
       desc: 'Ollama, sao lưu iPhone, Telegram, Android SDK, npm… chiếm hàng chục GB ổ C. Ưu tiên cách chính thức, không có thì junction – bước làm và cách quay lại.',
       lead: 'Nhiều ứng dụng không cho chọn chỗ lưu, cứ ghi vào ổ C. Liên kết thư mục (junction) cho phép dời dữ liệu sang ổ khác mà ứng dụng vẫn thấy đường dẫn cũ.',
+      ans: 'Ưu tiên cách chính thức của ứng dụng (OLLAMA_MODELS, HF_HOME, Vị trí lưu trữ của Zalo). Nếu không có: thoát ứng dụng, chép thư mục sang ổ D bằng robocopy, so số tệp, đổi tên thư mục cũ, tạo mklink /J, kiểm tra ứng dụng rồi mới xoá bản -old.',
       s: [
         ['Ưu tiên cách chính thức', ['Ollama: biến OLLAMA_MODELS.', 'Hugging Face: HF_HOME.', 'Gradle: GRADLE_USER_HOME; npm: npm config set cache.', 'Android Studio: Settings › Android SDK Location.', 'Zalo bản mới: Quản lý dữ liệu › Vị trí lưu trữ.']],
         ['Junction từng bước', { ol: ['Thoát hẳn ứng dụng.', 'Chép thư mục sang ổ mới (robocopy /E /COPY:DAT), so số tệp và dung lượng.', 'Đổi tên thư mục cũ (VD thêm -old).', 'Tạo liên kết: mklink /J "<chỗ cũ>" "<chỗ mới>".', 'Mở ứng dụng kiểm tra, rồi mới xoá bản -old.'] }],
@@ -750,6 +795,7 @@ export const ARTICLES = [
       title: 'Move app data to drive D with a directory junction, safely',
       desc: 'Ollama, iPhone backups, Telegram, Android SDK, npm… fill drive C. Prefer the app\'s official setting, otherwise a junction – the steps and how to go back.',
       lead: 'Many apps give you no choice of location and keep writing to drive C. A directory junction moves the data to another drive while the app still sees the old path.',
+      ans: 'Prefer the app\'s official way (OLLAMA_MODELS, HF_HOME, Zalo\'s Storage location). Otherwise: quit the app, copy the folder to D with robocopy, compare file counts, rename the old folder, create mklink /J, check the app, then delete the -old copy.',
       s: [
         ['Prefer the official way', ['Ollama: OLLAMA_MODELS variable.', 'Hugging Face: HF_HOME.', 'Gradle: GRADLE_USER_HOME; npm: npm config set cache.', 'Android Studio: Settings › Android SDK Location.', 'Newer Zalo: Manage data › Storage location.']],
         ['A junction, step by step', { ol: ['Quit the app completely.', 'Copy the folder to the new drive (robocopy /E /COPY:DAT), compare file counts and sizes.', 'Rename the old folder (e.g. add -old).', 'Create the link: mklink /J "<old place>" "<new place>".', 'Open the app, check it works, then delete the -old copy.'] }],
@@ -766,6 +812,7 @@ export const ARTICLES = [
       title: 'Compact OS và nén thư mục NTFS: lấy lại dung lượng mà không xoá gì',
       desc: 'Windows có sẵn nén trong suốt: Compact OS lấy lại khoảng 2 GB, compact /exe nén thư mục game, phần mềm. Khi nào nên dùng, thuật toán nào, cách giải nén.',
       lead: 'Không muốn xoá gì nữa? Windows 10 / 11 có nén trong suốt: tệp vẫn mở như thường, nội dung không đổi, chỉ chiếm ít chỗ hơn trên ổ, đổi lại tốn thêm chút CPU khi đọc.',
+      ans: 'Chạy compact /CompactOS:always bằng quyền quản trị để nén tệp hệ thống (thường lấy lại khoảng 2 GB), và compact /c /s /exe:xpress8k cho thư mục game, phần mềm ít ghi – tệp vẫn mở như thường, không xoá gì.',
       s: [
         ['Compact OS – nén tệp hệ thống', { code: 'compact /CompactOS:query\ncompact /CompactOS:always' }, 'Chạy bằng quyền quản trị, mất 10–30 phút, thường lấy lại khoảng 2 GB. Hoàn tác: compact /CompactOS:never.'],
         ['Nén thư mục ít ghi', { code: 'compact /c /s /exe:xpress8k "D:\\Games\\Ten-game\\*"' }, ['XPRESS 4K nhanh nhất, XPRESS 8K cân bằng (nên dùng), XPRESS 16K, LZX nén nhiều nhất cho thư mục ít dùng.', 'Hợp với game, phần mềm, SDK – thư mục chủ yếu đọc.', 'Giải nén: compact /u /s /exe "…\\*".']],
@@ -779,6 +826,7 @@ export const ARTICLES = [
       title: 'Compact OS and NTFS compression: free space without deleting',
       desc: 'Built-in transparent compression: Compact OS frees about 2 GB, compact /exe shrinks game and program folders. When to use it, which algorithm, how to undo.',
       lead: 'Nothing left to delete? Windows 10 / 11 compresses transparently: files open as usual, content is unchanged, they just take less space on disk in exchange for a little CPU when reading.',
+      ans: 'Run compact /CompactOS:always as administrator to compress system files (usually frees about 2 GB), and compact /c /s /exe:xpress8k for rarely-written game or program folders – files still open as usual, nothing is deleted.',
       s: [
         ['Compact OS – compress system files', { code: 'compact /CompactOS:query\ncompact /CompactOS:always' }, 'Run as administrator, takes 10–30 minutes, usually frees about 2 GB. Undo: compact /CompactOS:never.'],
         ['Compress rarely-written folders', { code: 'compact /c /s /exe:xpress8k "D:\\Games\\Some-game\\*"' }, ['XPRESS 4K fastest, XPRESS 8K balanced (recommended), XPRESS 16K, LZX strongest for rarely used folders.', 'Good for games, programs, SDKs – mostly-read folders.', 'Undo: compact /u /s /exe "…\\*".']],
@@ -795,6 +843,7 @@ export const ARTICLES = [
       title: 'Dọn dẹp Ubuntu / Linux: journalctl, apt, snap, flatpak, ~/.cache',
       desc: 'Giải phóng dung lượng Ubuntu, Debian bằng lệnh chính thức: journalctl --vacuum, apt clean / autoremove, xoá bản snap cũ, flatpak --unused, bộ nhớ đệm hình thu nhỏ.',
       lead: 'Linux không "tự đầy" như Windows, nhưng nhật ký hệ thống, gói đã tải, bản snap cũ và bộ nhớ đệm vẫn tích lại vài GB mỗi năm. Dọn bằng lệnh chính thức là an toàn nhất.',
+      ans: 'Dùng lệnh chính thức: sudo journalctl --vacuum-time=2weeks cho nhật ký systemd, sudo apt clean và sudo apt autoremove --purge cho gói, flatpak uninstall --unused, rồi xoá ~/.cache theo từng ứng dụng đã đóng.',
       s: [
         ['Nhật ký systemd', { code: 'journalctl --disk-usage\nsudo journalctl --vacuum-time=2weeks\nsudo journalctl --vacuum-size=200M' }],
         ['Gói & phụ thuộc', { code: 'sudo apt clean\nsudo apt autoremove --purge' }, 'apt clean xoá gói .deb đã tải; autoremove gỡ phụ thuộc không còn cần (đọc kỹ danh sách trước khi đồng ý).'],
@@ -809,6 +858,7 @@ export const ARTICLES = [
       title: 'Clean up Ubuntu / Linux: journalctl, apt, snap, flatpak, ~/.cache',
       desc: 'Free up space on Ubuntu and Debian with official commands: journalctl --vacuum, apt clean / autoremove, old snap revisions, flatpak --unused, thumbnail cache.',
       lead: 'Linux does not fill up like Windows, but system logs, downloaded packages, old snap revisions and caches still pile up several GB a year. Official commands are the safest way to clean them.',
+      ans: 'Use the official commands: sudo journalctl --vacuum-time=2weeks for the systemd journal, sudo apt clean and sudo apt autoremove --purge for packages, flatpak uninstall --unused, then clear ~/.cache per app with apps closed.',
       s: [
         ['systemd journal', { code: 'journalctl --disk-usage\nsudo journalctl --vacuum-time=2weeks\nsudo journalctl --vacuum-size=200M' }],
         ['Packages & dependencies', { code: 'sudo apt clean\nsudo apt autoremove --purge' }, 'apt clean removes downloaded .deb files; autoremove removes dependencies no longer needed (read the list before agreeing).'],
@@ -826,6 +876,7 @@ export const ARTICLES = [
       title: 'Giải phóng dung lượng macOS: bộ nhớ đệm, Xcode DerivedData, snapshot',
       desc: 'Máy Mac báo đầy bộ nhớ? Dùng Cài đặt › Chung › Dung lượng, dọn ~/Library/Caches, Xcode DerivedData và simulator, snapshot Time Machine cục bộ – an toàn, đúng cách.',
       lead: 'Mục "Dữ liệu hệ thống" trên Mac có thể lên vài chục GB: bộ nhớ đệm, nhật ký, dữ liệu Xcode, snapshot Time Machine. Phần lớn dọn được bằng công cụ có sẵn.',
+      ans: 'Bắt đầu ở Cài đặt hệ thống › Chung › Dung lượng, rồi xoá thư mục con trong ~/Library/Caches của ứng dụng đã đóng và ~/Library/Developer/Xcode/DerivedData; snapshot Time Machine cục bộ macOS tự xoá khi cần chỗ.',
       s: [
         ['Bắt đầu từ Cài đặt', 'Cài đặt hệ thống › Chung › Dung lượng: gợi ý tối ưu (lưu trên iCloud, tự dọn Thùng rác), và danh sách theo nhóm – xem nhóm nào lớn nhất.'],
         ['Bộ nhớ đệm, nhật ký', ['~/Library/Caches: bộ nhớ đệm ứng dụng – đóng ứng dụng rồi xoá thư mục con của ứng dụng đó.', '~/Library/Logs: nhật ký ứng dụng cũ.', 'Không xoá /System, /Library của hệ thống.']],
@@ -840,6 +891,7 @@ export const ARTICLES = [
       title: 'Free up space on macOS: caches, Xcode DerivedData, local snapshots',
       desc: 'Mac storage full? Use Settings › General › Storage, clear ~/Library/Caches, Xcode DerivedData and simulators, local Time Machine snapshots – safely and properly.',
       lead: '"System Data" on a Mac can reach tens of GB: caches, logs, Xcode data, Time Machine snapshots. Most of it can be cleaned with built-in tools.',
+      ans: 'Start in System Settings › General › Storage, then remove the ~/Library/Caches subfolders of quit apps and ~/Library/Developer/Xcode/DerivedData; macOS deletes local Time Machine snapshots itself when space is needed.',
       s: [
         ['Start in Settings', 'System Settings › General › Storage: recommendations (store in iCloud, empty Trash automatically) and a list by category – see which is largest.'],
         ['Caches and logs', ['~/Library/Caches: app caches – quit the app and remove its subfolder.', '~/Library/Logs: old app logs.', 'Never delete the system\'s /System or /Library.']],
@@ -858,6 +910,7 @@ export const ARTICLES = [
       title: 'Xoá bộ nhớ đệm hình thu nhỏ Windows: ảnh hiện sai, ổ C bị chiếm',
       desc: 'thumbcache_*.db lưu ảnh thu nhỏ của Explorer, có máy lên vài GB và gây hiện ảnh sai. Cách xoá an toàn bằng Cài đặt, Disk Cleanup, và vì sao nó tự tạo lại.',
       lead: 'Explorer lưu ảnh thu nhỏ của ảnh, video, PDF để mở thư mục nhanh hơn. Bộ nhớ đệm này đôi khi phình to hoặc hỏng – ảnh hiện sai, biểu tượng trắng. Xoá được, Windows tự tạo lại.',
+      ans: 'Vào Cài đặt › Hệ thống › Lưu trữ › Tệp tạm, tích Hình thu nhỏ (Thumbnails) rồi bấm Xoá tệp (hoặc dùng Disk Cleanup). Ảnh gốc không bị đụng tới, Windows tự dựng lại ảnh thu nhỏ đúng khi mở lại thư mục.',
       s: [
         ['Nằm ở đâu', ['%LOCALAPPDATA%\\Microsoft\\Windows\\Explorer\\thumbcache_*.db – ảnh thu nhỏ.', 'Cùng thư mục: iconcache_*.db – bộ nhớ đệm biểu tượng.', 'Thường vài chục đến vài trăm MB; máy nhiều ảnh / video có thể vài GB.']],
         ['Xoá bằng công cụ có sẵn', { ol: ['Cài đặt › Hệ thống › Lưu trữ › Tệp tạm.', 'Tích Hình thu nhỏ (Thumbnails).', 'Bấm Xoá tệp.'] }, 'Hoặc Disk Cleanup (cleanmgr) › tích Thumbnails › OK.'],
@@ -871,6 +924,7 @@ export const ARTICLES = [
       title: 'Clear the Windows thumbnail cache: wrong previews, wasted space',
       desc: 'thumbcache_*.db holds Explorer previews, can reach several GB and cause wrong thumbnails. Clear it safely with Settings or Disk Cleanup – and why it comes back.',
       lead: 'Explorer keeps thumbnails of photos, videos and PDFs so folders open faster. The cache sometimes grows large or gets corrupted – wrong previews, blank icons. You can clear it; Windows rebuilds it.',
+      ans: 'Go to Settings › System › Storage › Temporary files, tick Thumbnails and click Remove files (or use Disk Cleanup). Original files are untouched, and Windows rebuilds correct thumbnails when you reopen the folder.',
       s: [
         ['Where it lives', ['%LOCALAPPDATA%\\Microsoft\\Windows\\Explorer\\thumbcache_*.db – thumbnails.', 'Same folder: iconcache_*.db – the icon cache.', 'Usually tens to hundreds of MB; PCs with many photos / videos can reach several GB.']],
         ['Clear it with built-in tools', { ol: ['Settings › System › Storage › Temporary files.', 'Tick Thumbnails.', 'Click Remove files.'] }, 'Or Disk Cleanup (cleanmgr) › tick Thumbnails › OK.'],
@@ -887,6 +941,7 @@ export const ARTICLES = [
       title: 'Thùng rác chiếm hàng chục GB: giới hạn dung lượng và tự dọn',
       desc: 'Mặc định Thùng rác được dùng tới khoảng 5–10 % mỗi ổ. Cách xem bên trong, đặt giới hạn dung lượng, bật Storage Sense tự xoá tệp cũ trong Thùng rác.',
       lead: 'Tệp xoá bằng phím Delete chưa mất – chúng nằm trong Thùng rác, vẫn chiếm ổ. Trên ổ 1 TB, Thùng rác có thể giữ hàng chục GB mà bạn không để ý.',
+      ans: 'Chuột phải Thùng rác › Thuộc tính › Kích thước tuỳ chỉnh để đặt giới hạn cho từng ổ, và dùng Cài đặt › Hệ thống › Lưu trữ › Storage Sense để tự xoá tệp nằm trong Thùng rác quá 14 / 30 ngày. Xem và khôi phục thứ cần giữ trước khi làm trống.',
       s: [
         ['Xem trước khi làm trống', 'Mở Thùng rác, chọn xem Chi tiết, sắp xếp theo Ngày xoá hoặc Kích thước. Thứ cần giữ thì chuột phải › Khôi phục. Mỗi ổ có thư mục ẩn $Recycle.Bin riêng – Thùng rác gộp hiển thị tất cả.'],
         ['Đặt giới hạn dung lượng', { ol: ['Chuột phải Thùng rác › Thuộc tính (Properties).', 'Chọn từng ổ › Kích thước tuỳ chỉnh (Custom size) – VD 5000 MB.', 'Bấm OK. Vượt giới hạn thì tệp cũ nhất bị xoá hẳn trước.'] }],
@@ -901,6 +956,7 @@ export const ARTICLES = [
       title: 'Recycle Bin holding tens of GB: set a size limit and auto-empty',
       desc: 'By default the Recycle Bin may use around 5–10 % of each drive. Look inside, set a size limit, and let Storage Sense delete old files in the bin.',
       lead: 'Files deleted with the Delete key are not gone – they sit in the Recycle Bin and still use the drive. On a 1 TB drive it can hold tens of GB without you noticing.',
+      ans: 'Right-click Recycle Bin › Properties › Custom size to set a limit per drive, and use Settings › System › Storage › Storage Sense to delete files that have been in the bin over 14 / 30 days. Look and restore what you need before emptying.',
       s: [
         ['Look before emptying', 'Open the Recycle Bin, switch to Details, sort by Date deleted or Size. Right-click › Restore anything you need. Each drive has its own hidden $Recycle.Bin – the Recycle Bin shows them all together.'],
         ['Set a size limit', { ol: ['Right-click Recycle Bin › Properties.', 'Pick each drive › Custom size – e.g. 5000 MB.', 'Click OK. Over the limit, the oldest files are deleted for good first.'] }],
@@ -918,6 +974,7 @@ export const ARTICLES = [
       title: 'Dọn bộ nhớ đệm game: Steam, shader DirectX, Epic Games Launcher',
       desc: 'Shader cache của DirectX, card đồ hoạ, Steam và trình duyệt web của Epic Launcher có thể chiếm vài GB. Cách dọn đúng – game chỉ chậm hơn lần mở đầu.',
       lead: 'Game biên dịch shader (chương trình đồ hoạ) và lưu lại để lần sau khỏi giật. Bộ nhớ đệm này tích theo từng game, từng bản driver – gỡ game xong thường vẫn còn.',
+      ans: 'Dùng Disk Cleanup › tích DirectX Shader Cache (hoặc Cài đặt › Lưu trữ › Tệp tạm) và Steam › Cài đặt › Tải về › Xoá bộ nhớ đệm tải về. Game không hỏng, chỉ lần mở đầu có thể giật nhẹ khi dựng lại shader; không xoá steamapps\\common.',
       s: [
         ['Các loại bộ nhớ đệm', ['Bộ nhớ đệm shader DirectX của Windows.', 'Card đồ hoạ: %LOCALAPPDATA%\\NVIDIA\\DXCache, GLCache; %LOCALAPPDATA%\\AMD\\DxCache.', 'Steam: steamapps\\shadercache theo từng game, và bộ nhớ đệm tải về.', 'Epic Games Launcher: %LOCALAPPDATA%\\EpicGamesLauncher\\Saved\\webcache*.']],
         ['Dọn bằng công cụ chính thức', { ol: ['Disk Cleanup › tích DirectX Shader Cache, hoặc Cài đặt › Lưu trữ › Tệp tạm.', 'Steam › Cài đặt › Tải về › Xoá bộ nhớ đệm tải về.', 'Steam › Cài đặt › Lưu trữ: xem dung lượng từng game, gỡ game không chơi.'] }],
@@ -931,6 +988,7 @@ export const ARTICLES = [
       title: 'Clear game caches: Steam, DirectX shaders, Epic Games Launcher',
       desc: 'DirectX, GPU driver and Steam shader caches plus the Epic Launcher web cache can take several GB. Clear them properly – games only load slower the first time.',
       lead: 'Games compile shaders (graphics programs) and keep them so the next launch does not stutter. The cache grows per game and per driver version – and often stays after the game is removed.',
+      ans: 'Use Disk Cleanup › tick DirectX Shader Cache (or Settings › Storage › Temporary files) and Steam › Settings › Downloads › Clear download cache. Games do not break; the first launch may stutter while shaders rebuild. Never delete steamapps\\common.',
       s: [
         ['The different caches', ['Windows DirectX shader cache.', 'GPU drivers: %LOCALAPPDATA%\\NVIDIA\\DXCache, GLCache; %LOCALAPPDATA%\\AMD\\DxCache.', 'Steam: steamapps\\shadercache per game, plus the download cache.', 'Epic Games Launcher: %LOCALAPPDATA%\\EpicGamesLauncher\\Saved\\webcache*.']],
         ['Clean with official tools', { ol: ['Disk Cleanup › tick DirectX Shader Cache, or Settings › Storage › Temporary files.', 'Steam › Settings › Downloads › Clear download cache.', 'Steam › Settings › Storage: see each game\'s size and uninstall games you do not play.'] }],
@@ -947,6 +1005,7 @@ export const ARTICLES = [
       title: 'CapCut, Premiere, Photoshop đầy ổ C: dọn bộ nhớ đệm media đúng cách',
       desc: 'Phần mềm dựng video và đồ hoạ lưu tệp xem trước, media cache rất lớn. Cách dọn trong CapCut, Premiere Pro, After Effects, Photoshop mà không mất dự án.',
       lead: 'Mỗi lần nhập video vào phần mềm dựng, nó tạo tệp xem trước và bộ nhớ đệm âm thanh / hình ảnh. Làm vài dự án là ổ C mất hàng chục GB – dự án đã xong thì không cần giữ.',
+      ans: 'Xoá bộ nhớ đệm ngay trong phần mềm khi dự án đã xong: CapCut › Cài đặt › Bộ nhớ đệm › Xoá bộ nhớ đệm, Premiere Pro › Edit › Preferences › Media Cache › Delete…, Photoshop đặt Scratch Disks sang ổ khác. Dự án và video gốc không bị xoá.',
       s: [
         ['CapCut (máy tính)', { ol: ['Mở CapCut › biểu tượng bánh răng / Cài đặt.', 'Mục Bộ nhớ đệm (Cache) › Xoá bộ nhớ đệm.', 'Có thể đổi thư mục bộ nhớ đệm sang ổ khác trong cùng mục.'] }, 'Dự án và video gốc không bị xoá – chỉ tệp tạm, bản xem trước.'],
         ['Adobe Premiere Pro, After Effects', ['Premiere Pro: Edit › Preferences › Media Cache › Delete… (xoá tệp không dùng), đặt thư mục Media Cache ở ổ khác.', 'After Effects: Edit › Preferences › Media & Disk Cache › Empty Disk Cache / Clean Database & Cache.', 'Bản xem trước (Preview Files) cạnh dự án đã xong có thể xoá – mở lại dự án sẽ dựng lại.']],
@@ -961,6 +1020,7 @@ export const ARTICLES = [
       title: 'CapCut, Premiere, Photoshop filling drive C: clear media cache',
       desc: 'Video and graphics apps keep huge preview files and media caches. How to clear them in CapCut, Premiere Pro, After Effects and Photoshop without losing projects.',
       lead: 'Every video you import makes the editor create preview files and audio / video caches. A few projects can cost tens of GB on drive C – finished projects do not need them.',
+      ans: 'Clear the cache inside each app once projects are finished: CapCut › Settings › Cache › Clear cache, Premiere Pro › Edit › Preferences › Media Cache › Delete…, and point Photoshop\'s Scratch Disks to another drive. Projects and source videos stay.',
       s: [
         ['CapCut (desktop)', { ol: ['Open CapCut › gear icon / Settings.', 'Cache › Clear cache.', 'You can move the cache folder to another drive in the same place.'] }, 'Projects and source videos stay – only temp and preview files go.'],
         ['Adobe Premiere Pro, After Effects', ['Premiere Pro: Edit › Preferences › Media Cache › Delete… (unused files), put the Media Cache folder on another drive.', 'After Effects: Edit › Preferences › Media & Disk Cache › Empty Disk Cache / Clean Database & Cache.', 'Preview Files next to finished projects can go – reopening the project rebuilds them.']],
@@ -978,6 +1038,7 @@ export const ARTICLES = [
       title: 'Android Studio chiếm hàng chục GB: dọn SDK, máy ảo AVD, Gradle',
       desc: 'System image cũ, máy ảo AVD, cache Gradle và Android Studio dễ chiếm 30–80 GB. Cách gỡ bằng SDK Manager, Device Manager, và chuyển SDK / AVD sang ổ khác.',
       lead: 'Mỗi phiên bản Android bạn từng thử để lại system image vài GB, mỗi máy ảo thêm vài GB nữa. Lập trình Android vài năm là ổ C đầy mà khó biết vì sao.',
+      ans: 'Dùng Android Studio › Tools › SDK Manager để bỏ tích system image, platform, build-tools không dùng, Device Manager để xoá máy ảo AVD thừa, và xoá %USERPROFILE%\\.gradle\\caches; dự án không hỏng vì SDK Manager tải lại platform cần.',
       s: [
         ['Cái gì chiếm chỗ', ['SDK: %LOCALAPPDATA%\\Android\\Sdk – platforms, system-images, build-tools cũ.', 'Máy ảo: %USERPROFILE%\\.android\\avd – mỗi máy ảo 2–10 GB (cả ảnh chụp nhanh).', 'Gradle: %USERPROFILE%\\.gradle\\caches.', 'Android Studio: %LOCALAPPDATA%\\Google\\AndroidStudio*\\ – bộ nhớ đệm của từng bản, kể cả bản cũ.']],
         ['Gỡ bằng công cụ chính thức', { ol: ['Android Studio › Tools › SDK Manager: bỏ tích system image, platform, build-tools không dùng › Apply.', 'Device Manager: xoá máy ảo không dùng, hoặc Wipe Data / xoá snapshot của máy ảo còn dùng.', 'File › Invalidate Caches… khi bộ nhớ đệm IDE quá lớn hoặc lỗi.', 'Thư mục cấu hình của bản Android Studio cũ (đã nâng cấp) có thể xoá.'] }],
@@ -991,6 +1052,7 @@ export const ARTICLES = [
       title: 'Android Studio using tens of GB: clean SDK, AVD emulators, Gradle',
       desc: 'Old system images, AVD emulators, Gradle and Android Studio caches easily take 30–80 GB. Remove them with SDK Manager, Device Manager, and move SDK / AVD elsewhere.',
       lead: 'Every Android version you ever tried leaves a multi-GB system image, and each emulator adds a few GB more. After a few years of Android work drive C is full and it is hard to tell why.',
+      ans: 'Use Android Studio › Tools › SDK Manager to untick unused system images, platforms and build-tools, Device Manager to delete unused AVD emulators, and clear %USERPROFILE%\\.gradle\\caches; projects do not break, SDK Manager downloads any platform needed.',
       s: [
         ['What takes the space', ['SDK: %LOCALAPPDATA%\\Android\\Sdk – old platforms, system-images, build-tools.', 'Emulators: %USERPROFILE%\\.android\\avd – 2–10 GB each (snapshots included).', 'Gradle: %USERPROFILE%\\.gradle\\caches.', 'Android Studio: %LOCALAPPDATA%\\Google\\AndroidStudio*\\ – caches per version, old ones too.']],
         ['Remove with official tools', { ol: ['Android Studio › Tools › SDK Manager: untick unused system images, platforms, build-tools › Apply.', 'Device Manager: delete unused emulators, or Wipe Data / delete snapshots of the ones you keep.', 'File › Invalidate Caches… when the IDE cache is huge or broken.', 'Config folders of old Android Studio versions (after upgrading) can be deleted.'] }],
@@ -1007,6 +1069,7 @@ export const ARTICLES = [
       title: 'Dọn bộ nhớ đệm VS Code và IntelliJ, PyCharm, Rider (JetBrains)',
       desc: 'VS Code và IDE JetBrains giữ bộ nhớ đệm, chỉ mục, bản IDE cũ – có thể vài chục GB. Cách dọn đúng: Invalidate Caches, xoá thư mục bản cũ, cache của VS Code.',
       lead: 'IDE lập chỉ mục mã nguồn để gợi ý và tìm kiếm nhanh. Mỗi lần nâng cấp, bản JetBrains cũ để lại thư mục bộ nhớ đệm riêng; VS Code giữ bản tải tiện ích và dữ liệu tạm.',
+      ans: 'Với JetBrains, xoá thư mục bản cũ trong %LOCALAPPDATA%\\JetBrains và dùng File › Invalidate Caches… cho bản đang dùng; với VS Code, đóng ứng dụng rồi xoá Cache, CachedData, CachedExtensionVSIXs trong %APPDATA%\\Code. Không xoá .idea / .vscode trong dự án.',
       s: [
         ['JetBrains (IntelliJ IDEA, PyCharm, WebStorm, Rider…)', ['Bộ nhớ đệm & chỉ mục: %LOCALAPPDATA%\\JetBrains\\<sản phẩm><phiên bản>.', 'Mỗi bản cũ (VD PyCharm2024.3 khi đã dùng 2025.2) là một thư mục riêng – xoá được khi không còn dùng bản đó.', 'File › Invalidate Caches… dọn chỉ mục của bản đang dùng (khi gợi ý sai hoặc quá lớn).', 'JetBrains Toolbox: tắt giữ bản cũ để tự gỡ bản trước khi cập nhật.']],
         ['VS Code', ['Bộ nhớ đệm: %APPDATA%\\Code\\Cache, CachedData, CachedExtensionVSIXs, Code Cache – đóng VS Code rồi xoá.', 'Tiện ích: ~/.vscode/extensions – gỡ tiện ích không dùng trong khung Extensions thay vì xoá tay.', 'Giữ nguyên User\\settings.json, keybindings, snippets.']],
@@ -1020,6 +1083,7 @@ export const ARTICLES = [
       title: 'Clear VS Code and IntelliJ, PyCharm, Rider (JetBrains) caches',
       desc: 'VS Code and JetBrains IDEs keep caches, indexes and old IDE versions – sometimes tens of GB. Clean properly: Invalidate Caches, old version folders, VS Code caches.',
       lead: 'IDEs index source code for fast completion and search. Each JetBrains upgrade leaves the old version\'s cache folder behind; VS Code keeps extension downloads and temp data.',
+      ans: 'For JetBrains, delete old-version folders in %LOCALAPPDATA%\\JetBrains and use File › Invalidate Caches… for the current version; for VS Code, close it and clear Cache, CachedData, CachedExtensionVSIXs in %APPDATA%\\Code. Never delete .idea / .vscode in projects.',
       s: [
         ['JetBrains (IntelliJ IDEA, PyCharm, WebStorm, Rider…)', ['Caches & indexes: %LOCALAPPDATA%\\JetBrains\\<product><version>.', 'Each old version (e.g. PyCharm2024.3 when you use 2025.2) has its own folder – delete it once you no longer use that version.', 'File › Invalidate Caches… clears indexes of the current version (wrong completion or too big).', 'JetBrains Toolbox: turn off keeping previous versions so old ones are removed on update.']],
         ['VS Code', ['Caches: %APPDATA%\\Code\\Cache, CachedData, CachedExtensionVSIXs, Code Cache – close VS Code first.', 'Extensions: ~/.vscode/extensions – uninstall unused ones in the Extensions view instead of deleting by hand.', 'Keep User\\settings.json, keybindings and snippets.']],
@@ -1036,6 +1100,7 @@ export const ARTICLES = [
       title: 'Cập nhật mọi phần mềm Windows một lần bằng winget (không cần tải tay)',
       desc: 'winget có sẵn trên Windows 10 / 11: xem phần mềm có bản mới, cập nhật từng cái hoặc tất cả, ghim bản không muốn đổi. Lệnh chính và lưu ý an toàn.',
       lead: 'Phần mềm cũ là cửa ngõ của lỗ hổng bảo mật. Thay vì mở từng phần mềm để cập nhật, winget – trình quản lý gói chính thức của Microsoft – làm việc đó bằng vài lệnh.',
+      ans: 'Chạy winget upgrade để xem phần mềm nào có bản mới, rồi winget upgrade --all để cập nhật tất cả (hoặc winget upgrade --id cho từng phần mềm); ghim bản cần giữ bằng winget pin add. Đóng phần mềm trước khi cập nhật.',
       s: [
         ['Xem phần mềm có bản mới', { code: 'winget upgrade' }, 'Liệt kê phần mềm cài trên máy mà kho winget có bản mới hơn. Phần mềm không có trong kho thì không hiện – cập nhật theo cách của nhà phát triển.'],
         ['Cập nhật', { code: 'winget upgrade --id Mozilla.Firefox\nwinget upgrade --all' }, { tip: 'Đóng phần mềm trước khi cập nhật. Một số bộ cài hỏi quyền quản trị (UAC) – đó là bình thường.' }],
@@ -1050,6 +1115,7 @@ export const ARTICLES = [
       title: 'Update every Windows app at once with winget (no manual downloads)',
       desc: 'winget ships with Windows 10 / 11: see which apps have updates, update one or all, pin versions you want to keep. The key commands and safety notes.',
       lead: 'Outdated software is a door for security holes. Instead of opening each app to update it, winget – Microsoft\'s official package manager – does it in a few commands.',
+      ans: 'Run winget upgrade to see which apps have updates, then winget upgrade --all to update everything (or winget upgrade --id for one app); pin versions you must keep with winget pin add. Close apps before updating.',
       s: [
         ['See what has updates', { code: 'winget upgrade' }, 'Lists installed apps that have a newer version in the winget repository. Apps not in the repository are not shown – update them the vendor\'s way.'],
         ['Update', { code: 'winget upgrade --id Mozilla.Firefox\nwinget upgrade --all' }, { tip: 'Close the app before updating. Some installers ask for administrator rights (UAC) – that is normal.' }],
@@ -1067,6 +1133,7 @@ export const ARTICLES = [
       title: 'Ứng dụng bị treo "Not responding": kết thúc tác vụ an toàn',
       desc: 'Ứng dụng treo: đợi, đóng bình thường rồi mới Kết thúc tác vụ. Tiến trình không được tắt, nút End task trên thanh tác vụ Windows 11, khi nào nên khởi động lại.',
       lead: 'Một cửa sổ "Không phản hồi" không phải lúc nào cũng hỏng – có thể đang lưu tệp lớn hay chờ mạng. Kết thúc ngay có thể mất phần chưa lưu; làm theo thứ tự dưới đây an toàn hơn.',
+      ans: 'Đợi 30–60 giây, thử đóng bình thường (X hoặc Alt + F4), rồi mới mở Trình quản lý tác vụ (Ctrl + Shift + Esc) › chọn ứng dụng › Kết thúc tác vụ. Chỉ mất phần chưa lưu của ứng dụng đó; không kết thúc tiến trình hệ thống như csrss, lsass.',
       s: [
         ['Thứ tự nên làm', { ol: ['Đợi 30–60 giây – nhiều ứng dụng tự hồi lại.', 'Thử đóng bình thường (nút X hoặc Alt + F4) – ứng dụng còn cơ hội hỏi lưu.', 'Trình quản lý tác vụ (Ctrl + Shift + Esc) › chọn ứng dụng › Kết thúc tác vụ.', 'Windows 11: Cài đặt › Hệ thống › Dành cho nhà phát triển › bật End Task, rồi chuột phải biểu tượng trên thanh tác vụ › End task.'] }],
         ['Không được kết thúc', ['Tiến trình hệ thống: csrss, winlogon, lsass, services, smss, wininit, dwm – kết thúc có thể làm máy treo hoặc khởi động lại.', 'Phần mềm diệt virus, trình cài đặt / cập nhật Windows đang chạy.', 'Công cụ đồng bộ (OneDrive, Google Drive) đang tải – tạm dừng thay vì kết thúc.']],
@@ -1080,6 +1147,7 @@ export const ARTICLES = [
       title: 'App "Not responding": end the task safely without losing data',
       desc: 'When an app hangs: wait, close it normally, only then End task. Which processes never to end, Windows 11\'s taskbar End task, and when to restart instead.',
       lead: 'A "Not responding" window is not always broken – it may be saving a big file or waiting for the network. Killing it at once can lose unsaved work; this order is safer.',
+      ans: 'Wait 30–60 seconds, try closing normally (X or Alt + F4), then open Task Manager (Ctrl + Shift + Esc) › select the app › End task. Only that app\'s unsaved work is lost; never end system processes such as csrss or lsass.',
       s: [
         ['What to do, in order', { ol: ['Wait 30–60 seconds – many apps recover.', 'Try closing normally (X or Alt + F4) – the app still gets a chance to ask about saving.', 'Task Manager (Ctrl + Shift + Esc) › select the app › End task.', 'Windows 11: Settings › System › For developers › turn on End Task, then right-click the taskbar icon › End task.'] }],
         ['Never end these', ['System processes: csrss, winlogon, lsass, services, smss, wininit, dwm – ending them can freeze or restart the PC.', 'Antivirus, installers or Windows Update while running.', 'Sync tools (OneDrive, Google Drive) mid-transfer – pause instead of ending.']],
@@ -1096,6 +1164,7 @@ export const ARTICLES = [
       title: 'Sao lưu iPhone trên máy tính chiếm ổ C: xoá bản cũ, chuyển sang ổ D',
       desc: 'iTunes / Apple Devices lưu bản sao lưu iPhone ở ổ C, mỗi bản vài chục GB. Cách xem, xoá bản cũ và chuyển thư mục MobileSync sang ổ D bằng junction.',
       lead: 'Mỗi lần sao lưu iPhone bằng máy tính, cả điện thoại được chép vào ổ C – không có tuỳ chọn đổi chỗ. Vài máy, vài năm là hàng trăm GB.',
+      ans: 'Xoá bản cũ trong Apple Devices › chọn thiết bị › Quản lý bản sao lưu (hoặc iTunes › Sửa › Tuỳ chọn › Thiết bị), giữ bản mới nhất. Để chuyển sang ổ D, đóng ứng dụng, chép thư mục MobileSync\\Backup bằng robocopy rồi tạo junction bằng mklink /J.',
       s: [
         ['Sao lưu nằm ở đâu', ['iTunes tải từ trang Apple: %APPDATA%\\Apple Computer\\MobileSync\\Backup.', 'iTunes / Apple Devices bản Microsoft Store: %USERPROFILE%\\Apple\\MobileSync\\Backup.', 'Mỗi thư mục con (tên dài) là bản sao lưu của một thiết bị.']],
         ['Xoá bản cũ đúng cách', { ol: ['Apple Devices › chọn thiết bị › Quản lý bản sao lưu; hoặc iTunes › Sửa › Tuỳ chọn › Thiết bị.', 'Chọn bản của máy cũ / không còn dùng › Xoá.', 'Giữ ít nhất một bản mới nhất của điện thoại đang dùng (hoặc dùng iCloud).'] }],
@@ -1109,6 +1178,7 @@ export const ARTICLES = [
       title: 'iPhone backups filling drive C: delete old ones, move to drive D',
       desc: 'iTunes / Apple Devices keep iPhone backups on drive C, tens of GB each. How to see them, delete old ones and move the MobileSync folder to drive D with a junction.',
       lead: 'Every computer backup of an iPhone copies the whole phone to drive C – with no option to change the location. A few devices over a few years means hundreds of GB.',
+      ans: 'Delete old ones in Apple Devices › select the device › Manage backups (or iTunes › Edit › Preferences › Devices), keeping the latest. To move to drive D, close the app, copy the MobileSync\\Backup folder with robocopy, then create a junction with mklink /J.',
       s: [
         ['Where backups live', ['iTunes from Apple\'s website: %APPDATA%\\Apple Computer\\MobileSync\\Backup.', 'iTunes / Apple Devices from Microsoft Store: %USERPROFILE%\\Apple\\MobileSync\\Backup.', 'Each subfolder (long name) is one device\'s backup.']],
         ['Delete old backups properly', { ol: ['Apple Devices › select the device › Manage backups; or iTunes › Edit › Preferences › Devices.', 'Pick backups of old / unused devices › Delete.', 'Keep at least the latest backup of the phone you use (or use iCloud).'] }],
@@ -1125,6 +1195,7 @@ export const ARTICLES = [
       title: 'Tự động dọn rác máy tính định kỳ: Storage Sense, Task Scheduler',
       desc: 'Để ổ C không đầy lại: bật Storage Sense, đặt lịch dọn hằng tuần chỉ cho mục an toàn, chạy khi máy rảnh / đang sạc. Cách làm trên Windows, Linux, macOS.',
       lead: 'Dọn một lần thì vài tháng sau ổ lại đầy. Việc dọn tệp tạm, bộ nhớ đệm nên chạy định kỳ – nhưng chỉ với những mục chắc chắn an toàn, không cần bạn nhớ.',
+      ans: 'Trên Windows, bật Cài đặt › Hệ thống › Lưu trữ › Storage Sense, chọn chạy hằng tuần / hằng tháng / khi ổ sắp đầy và số ngày cho Thùng rác, Tải về. Chỉ tự động dọn mục An toàn như tệp tạm, bộ nhớ đệm; hằng tuần là đủ cho đa số máy.',
       s: [
         ['Windows: Storage Sense', { ol: ['Cài đặt › Hệ thống › Lưu trữ › Storage Sense › bật.', 'Chạy Storage Sense: hằng tuần / hằng tháng / khi ổ sắp đầy.', 'Chọn số ngày cho Thùng rác và thư mục Tải về (hoặc Không bao giờ).'] }],
         ['Linux, macOS', ['Linux: systemd-tmpfiles tự dọn /tmp; giới hạn nhật ký bằng SystemMaxUse trong /etc/systemd/journald.conf.', 'macOS: Cài đặt hệ thống › Chung › Dung lượng › bật Tự động xoá Thùng rác.']],
@@ -1138,6 +1209,7 @@ export const ARTICLES = [
       title: 'Schedule automatic PC cleanup: Storage Sense, Task Scheduler',
       desc: 'Keep drive C from filling up again: turn on Storage Sense, schedule weekly cleanup of safe items only, run when idle / on power. How to on Windows, Linux, macOS.',
       lead: 'Clean once and a few months later the drive is full again. Clearing temp files and caches should run on a schedule – but only for items that are surely safe, without you having to remember.',
+      ans: 'On Windows, turn on Settings › System › Storage › Storage Sense, run it every week / month / during low free space and pick days for Recycle Bin and Downloads. Auto-clean only Safe items like temp files and caches; weekly is enough for most PCs.',
       s: [
         ['Windows: Storage Sense', { ol: ['Settings › System › Storage › Storage Sense › on.', 'Run Storage Sense: every week / month / during low free space.', 'Pick the number of days for Recycle Bin and Downloads (or Never).'] }],
         ['Linux, macOS', ['Linux: systemd-tmpfiles clears /tmp; cap the journal with SystemMaxUse in /etc/systemd/journald.conf.', 'macOS: System Settings › General › Storage › turn on Empty Trash Automatically.']],
@@ -1155,6 +1227,7 @@ export const ARTICLES = [
       title: 'Disk Cleanup (cleanmgr) Windows 11: mục nào nên tích, lệnh sageset',
       desc: 'Disk Cleanup vẫn có trên Windows 10 / 11: giải thích từng mục, nút Clean up system files, lệnh cleanmgr /sageset /sagerun để dọn định kỳ bằng Task Scheduler.',
       lead: 'Microsoft khuyên dùng Storage Sense, nhưng Disk Cleanup (cleanmgr.exe) vẫn có và vẫn hữu ích – nhất là nút Dọn tệp hệ thống lấy lại vài GB bản cập nhật cũ.',
+      ans: 'Bấm Win + R, gõ cleanmgr, chọn ổ C rồi bấm Clean up system files. Tích mục an toàn như Temporary files, Thumbnails, Windows Update Cleanup; xem kỹ Recycle Bin, Downloads, Previous Windows installation(s). Dọn định kỳ bằng cleanmgr /sageset:1 và /sagerun:1.',
       s: [
         ['Mở và dọn tệp hệ thống', { ol: ['Bấm Win + R, gõ cleanmgr, chọn ổ C.', 'Bấm Clean up system files (Dọn tệp hệ thống) – cần quyền quản trị, quét lại kỹ hơn.', 'Tích mục muốn dọn → OK → Delete Files.'] }],
         ['Mục nào nên tích', ['An toàn: Temporary files, Temporary Internet Files, Thumbnails, Delivery Optimization Files, Windows Update Cleanup, Windows error reports, DirectX Shader Cache.', 'Xem kỹ: Recycle Bin, Downloads (là dữ liệu của bạn), Previous Windows installation(s) (mất khả năng quay về bản cũ).', 'Device driver packages: chỉ xoá driver cũ đã bị thay – an toàn khi máy đang chạy ổn.']],
@@ -1168,6 +1241,7 @@ export const ARTICLES = [
       title: 'Disk Cleanup (cleanmgr) on Windows 11: what to tick, sageset command',
       desc: 'Disk Cleanup still ships with Windows 10 / 11: what each item means, the Clean up system files button, and cleanmgr /sageset /sagerun for scheduled cleanup.',
       lead: 'Microsoft recommends Storage Sense, but Disk Cleanup (cleanmgr.exe) is still there and still useful – especially Clean up system files, which reclaims GBs of old updates.',
+      ans: 'Press Win + R, type cleanmgr, pick drive C and click Clean up system files. Tick safe items like Temporary files, Thumbnails, Windows Update Cleanup; look first at Recycle Bin, Downloads, Previous Windows installation(s). Schedule with cleanmgr /sageset:1 and /sagerun:1.',
       s: [
         ['Open it and clean system files', { ol: ['Press Win + R, type cleanmgr, pick drive C.', 'Click Clean up system files – needs administrator rights and scans deeper.', 'Tick what to remove → OK → Delete Files.'] }],
         ['What to tick', ['Safe: Temporary files, Temporary Internet Files, Thumbnails, Delivery Optimization Files, Windows Update Cleanup, Windows error reports, DirectX Shader Cache.', 'Look first: Recycle Bin, Downloads (your data), Previous Windows installation(s) (no more rollback).', 'Device driver packages: only old drivers that were replaced – safe while the PC works fine.']],
@@ -1184,6 +1258,7 @@ export const ARTICLES = [
       title: 'Điểm khôi phục chiếm ổ C: xem và giới hạn dung lượng đúng cách',
       desc: 'System Protection có thể dùng 5–10 % ổ C cho điểm khôi phục. Cách xem dung lượng thật, giới hạn Max Usage thay vì tắt hẳn – và vì sao không nên xoá hết.',
       lead: 'Điểm khôi phục (System Restore) cứu máy khi cài driver hay bản cập nhật lỗi. Chúng dùng một phần ổ C – giới hạn lại thì được, tắt hẳn hay xoá hết thì đánh đổi an toàn.',
+      ans: 'Xem dung lượng bằng vssadmin list shadowstorage, rồi giới hạn tại sysdm.cpl › System Protection › chọn ổ C › Configure › kéo Max Usage xuống khoảng 3–5 %. Đừng tắt hẳn System Protection – sẽ mất đường lui khi driver / cập nhật làm hỏng máy.',
       s: [
         ['Xem dung lượng đang dùng', { code: 'vssadmin list shadowstorage' }, 'Chạy trong Command Prompt quyền quản trị: Used = đang dùng, Maximum = giới hạn tối đa.'],
         ['Giới hạn dung lượng', { ol: ['Bấm Win + R, gõ sysdm.cpl › thẻ System Protection.', 'Chọn ổ C › Configure.', 'Kéo Max Usage xuống mức hợp lý (VD 3–5 %) › OK. Windows tự xoá điểm cũ nhất khi vượt giới hạn.'] }],
@@ -1197,6 +1272,7 @@ export const ARTICLES = [
       title: 'System Restore points eating drive C: check and cap the space safely',
       desc: 'System Protection can use 5–10 % of drive C for restore points. See the real usage, cap Max Usage instead of turning it off – and why not to delete them all.',
       lead: 'Restore points (System Restore) save the PC when a driver or update goes wrong. They use part of drive C – capping that is fine; turning it off or deleting everything trades away safety.',
+      ans: 'Check usage with vssadmin list shadowstorage, then cap it in sysdm.cpl › System Protection › pick drive C › Configure › slide Max Usage to about 3–5 %. Do not turn System Protection off – you lose your way back when a driver / update breaks the PC.',
       s: [
         ['See current usage', { code: 'vssadmin list shadowstorage' }, 'Run in an elevated Command Prompt: Used = in use, Maximum = the cap.'],
         ['Cap the space', { ol: ['Press Win + R, type sysdm.cpl › System Protection tab.', 'Pick drive C › Configure.', 'Slide Max Usage down to something sensible (e.g. 3–5 %) › OK. Windows deletes the oldest points when over the cap.'] }],
@@ -1213,6 +1289,7 @@ export const ARTICLES = [
       title: 'Thư mục C:\\Windows\\Installer rất lớn: có xoá được không?',
       desc: 'Windows\\Installer giữ tệp .msi / .msp để sửa, cập nhật, gỡ phần mềm. Xoá tay làm hỏng cập nhật và gỡ cài đặt. Cách giảm dung lượng đúng và an toàn.',
       lead: 'Bật hiện tệp ẩn hệ thống sẽ thấy C:\\Windows\\Installer có khi chục GB. Trông như rác, nhưng đó là bộ cài Windows cần khi sửa, vá hay gỡ phần mềm.',
+      ans: 'Không nên xoá tay: C:\\Windows\\Installer chứa tệp .msi / .msp mà Windows cần khi cập nhật, sửa hay gỡ phần mềm. Muốn giảm dung lượng, gỡ phần mềm không dùng qua Cài đặt › Ứng dụng – Windows tự xoá .msi / .msp của nó.',
       s: [
         ['Trong đó có gì', ['Bản sao .msi của phần mềm cài bằng Windows Installer (Office, Visual C++, driver…).', 'Bản vá .msp đã cài – cần khi gỡ bản vá hoặc gỡ phần mềm.', 'Thư mục con $PatchCache$ – bộ đệm bản vá.']],
         ['Vì sao không xoá tay', 'Thiếu tệp .msi / .msp thì cập nhật Office báo lỗi, gỡ phần mềm báo "không tìm thấy gói cài đặt", sửa (Repair) không được – khắc phục rất mất công. Công cụ "dọn Installer" của bên thứ ba đoán tệp mồ côi, có thể đoán sai.'],
@@ -1226,6 +1303,7 @@ export const ARTICLES = [
       title: 'C:\\Windows\\Installer folder is huge: can you delete it?',
       desc: 'Windows\\Installer keeps .msi / .msp files needed to repair, patch and uninstall software. Deleting by hand breaks updates and uninstalls. The right way to shrink it.',
       lead: 'Show protected system files and C:\\Windows\\Installer can be over ten GB. It looks like junk, but it holds the installers Windows needs to repair, patch or remove software.',
+      ans: 'No, not by hand: C:\\Windows\\Installer holds the .msi / .msp files Windows needs to update, repair or uninstall software. To shrink it, uninstall unused software in Settings › Apps – Windows removes its .msi / .msp files.',
       s: [
         ['What is inside', ['Cached .msi copies of software installed with Windows Installer (Office, Visual C++, drivers…).', 'Installed .msp patches – needed to remove a patch or the software.', 'The $PatchCache$ subfolder – a patch baseline cache.']],
         ['Why not delete by hand', 'Missing .msi / .msp files make Office updates fail, uninstalls say "installation package not found" and Repair stop working – painful to fix. Third-party "Installer cleaners" guess which files are orphaned and can guess wrong.'],
@@ -1242,6 +1320,7 @@ export const ARTICLES = [
       title: 'Nhật ký Windows chiếm nhiều chỗ: CBS.log, Event Log, báo cáo lỗi',
       desc: 'Nhật ký cài đặt, CBS.log, báo cáo lỗi WER, memory dump và Event Log có thể vài GB. Cái nào xoá được, cách giới hạn kích thước Event Log trong Event Viewer.',
       lead: 'Windows ghi nhật ký khi cập nhật, cài đặt, khi ứng dụng lỗi. Phần lớn nhỏ, nhưng tệp kết xuất bộ nhớ và nhật ký cài đặt có lúc phình lên vài GB.',
+      ans: 'Dùng Disk Cleanup › Clean up system files, tích Windows error reports, System error memory dump files, Windows upgrade log files (hoặc Cài đặt › Lưu trữ › Tệp tạm). Event Log thì giới hạn Maximum log size trong Event Viewer, không xoá tay winevt\\Logs.',
       s: [
         ['Các loại nhật ký', ['C:\\Windows\\Logs (CBS, DISM…) – nhật ký cập nhật / thành phần.', 'Báo cáo lỗi (WER): C:\\ProgramData\\Microsoft\\Windows\\WER.', 'Memory dump: C:\\Windows\\MEMORY.DMP, Minidump – sau màn hình xanh.', 'Event Log: C:\\Windows\\System32\\winevt\\Logs – Windows tự giới hạn kích thước.']],
         ['Dọn đúng cách', { ol: ['Disk Cleanup › Clean up system files: tích Windows error reports, System error memory dump files, Windows upgrade log files.', 'Cài đặt › Lưu trữ › Tệp tạm cũng có các mục này.', 'CBS.log quá lớn: để Windows tự xoay vòng; chỉ xoá các tệp CbsPersist_*.cab cũ khi đã khởi động lại.'] }],
@@ -1255,6 +1334,7 @@ export const ARTICLES = [
       title: 'Windows logs taking space: CBS.log, Event Log, error reports',
       desc: 'Setup logs, CBS.log, WER error reports, memory dumps and Event Logs can reach several GB. What is safe to delete and how to cap Event Log size in Event Viewer.',
       lead: 'Windows writes logs when it updates, installs or an app crashes. Most are small, but memory dumps and setup logs sometimes grow to several GB.',
+      ans: 'Use Disk Cleanup › Clean up system files and tick Windows error reports, System error memory dump files, Windows upgrade log files (or Settings › Storage › Temporary files). For the Event Log, set Maximum log size in Event Viewer; never delete winevt\\Logs by hand.',
       s: [
         ['Kinds of logs', ['C:\\Windows\\Logs (CBS, DISM…) – update / component logs.', 'Error reports (WER): C:\\ProgramData\\Microsoft\\Windows\\WER.', 'Memory dumps: C:\\Windows\\MEMORY.DMP, Minidump – after a blue screen.', 'Event Log: C:\\Windows\\System32\\winevt\\Logs – size capped by Windows.']],
         ['Clean properly', { ol: ['Disk Cleanup › Clean up system files: tick Windows error reports, System error memory dump files, Windows upgrade log files.', 'Settings › Storage › Temporary files has the same items.', 'Huge CBS.log: let Windows rotate it; only delete old CbsPersist_*.cab files after a restart.'] }],
@@ -1271,6 +1351,7 @@ export const ARTICLES = [
       title: 'Tệp Outlook OST / PST quá lớn: giảm dung lượng mà không mất thư',
       desc: 'Tệp .ost của Outlook là bản sao thư trên máy, có thể vài chục GB. Cách giới hạn số tháng giữ ngoại tuyến, nén tệp dữ liệu – và vì sao không được xoá PST.',
       lead: 'Outlook cổ điển giữ bản sao hộp thư trong tệp .ost (Exchange / Microsoft 365) hoặc lưu thư trong .pst (POP, lưu trữ). Hai loại rất khác nhau khi muốn lấy lại chỗ.',
+      ans: 'Với .ost, vào File › Account Settings › Account Settings › Change và kéo "Download email for the past" xuống 3–12 tháng – thư cũ vẫn trên máy chủ. Với .pst, không xoá mà dùng Data Files › Settings › Compact Now sau khi xoá thư cũ.',
       s: [
         ['OST và PST khác nhau thế nào', ['.ost: bản sao của hộp thư trên máy chủ – tạo lại được từ máy chủ.', '.pst: thư lưu riêng trên máy (POP3, Archive) – là dữ liệu duy nhất, mất là mất.', 'Cả hai thường ở %LOCALAPPDATA%\\Microsoft\\Outlook hoặc Documents\\Outlook Files.']],
         ['Thu nhỏ OST', { ol: ['File › Account Settings › Account Settings › chọn tài khoản › Change.', 'Kéo "Download email for the past" (Mail to keep offline) xuống 3–12 tháng.', 'Thư cũ vẫn trên máy chủ, mở được khi có mạng.', 'Nếu OST đã quá to: đóng Outlook, đổi tên tệp .ost – Outlook tải lại bản mới gọn hơn.'] }],
@@ -1284,6 +1365,7 @@ export const ARTICLES = [
       title: 'Outlook OST / PST file too large: shrink it without losing mail',
       desc: 'Outlook\'s .ost is an offline copy of your mailbox and can reach tens of GB. Limit the months kept offline, compact data files – and why you must never delete a PST.',
       lead: 'Classic Outlook keeps a copy of your mailbox in an .ost file (Exchange / Microsoft 365) or stores mail in a .pst (POP, archives). The two are very different when you need space back.',
+      ans: 'For an .ost, go to File › Account Settings › Account Settings › Change and slide "Download email for the past" to 3–12 months – older mail stays on the server. For a .pst, never delete it; use Data Files › Settings › Compact Now after deleting old mail.',
       s: [
         ['OST vs PST', ['.ost: a copy of the server mailbox – can be rebuilt from the server.', '.pst: mail stored only on this PC (POP3, Archive) – the only copy.', 'Both usually live in %LOCALAPPDATA%\\Microsoft\\Outlook or Documents\\Outlook Files.']],
         ['Shrink the OST', { ol: ['File › Account Settings › Account Settings › pick the account › Change.', 'Slide "Download email for the past" (Mail to keep offline) down to 3–12 months.', 'Older mail stays on the server and opens when online.', 'OST already huge: close Outlook, rename the .ost – Outlook downloads a new, smaller one.'] }],
@@ -1300,6 +1382,7 @@ export const ARTICLES = [
       title: 'OneDrive làm đầy ổ C: Files On-Demand và "Giải phóng dung lượng"',
       desc: 'OneDrive tải mọi tệp về máy thì ổ C nhanh đầy. Bật Files On-Demand, Free up space cho thư mục ít dùng, để Storage Sense tự đưa tệp lâu không mở lên đám mây.',
       lead: 'OneDrive giữ tệp vừa trên đám mây vừa trên máy. Nếu mọi tệp đều "Always keep on this device", dung lượng OneDrive của bạn bằng đúng dung lượng nó chiếm ở ổ C.',
+      ans: 'Bật Files On-Demand trong OneDrive › Cài đặt › Đồng bộ & sao lưu › Cài đặt nâng cao, rồi chuột phải thư mục ít dùng › Giải phóng dung lượng (Free up space). Tệp vẫn ở OneDrive trên mạng; đừng xoá tệp trong thư mục OneDrive vì sẽ xoá cả trên đám mây.',
       s: [
         ['Ba trạng thái tệp', ['Đám mây (biểu tượng mây): chỉ có trên mạng, không tốn chỗ, mở là tải về.', 'Có sẵn trên máy (dấu tích xanh): đã tải, Windows có thể thu hồi khi cần.', 'Luôn giữ trên máy (tích đặc): luôn chiếm chỗ.']],
         ['Lấy lại chỗ', { ol: ['OneDrive › Cài đặt › Đồng bộ & sao lưu › Cài đặt nâng cao › bật Files On-Demand.', 'Chuột phải thư mục ít dùng › Giải phóng dung lượng (Free up space).', 'Cài đặt › Hệ thống › Lưu trữ › Storage Sense › OneDrive: tự chuyển tệp không mở trong N ngày thành chỉ-trên-mạng.'] }],
@@ -1313,6 +1396,7 @@ export const ARTICLES = [
       title: 'OneDrive filling drive C: Files On-Demand and "Free up space"',
       desc: 'When OneDrive downloads everything, drive C fills fast. Turn on Files On-Demand, Free up space on rarely used folders, let Storage Sense make old files online-only.',
       lead: 'OneDrive keeps files both in the cloud and on the PC. If every file is "Always keep on this device", your OneDrive size equals the space it takes on drive C.',
+      ans: 'Turn on Files On-Demand in OneDrive › Settings › Sync and backup › Advanced settings, then right-click rarely used folders › Free up space. Files stay in OneDrive online; never delete files in the OneDrive folder, as that deletes them in the cloud too.',
       s: [
         ['Three file states', ['Online-only (cloud icon): only in the cloud, takes no space, downloads when opened.', 'Locally available (green check): downloaded, Windows can reclaim it when needed.', 'Always keep on this device (solid check): always takes space.']],
         ['Get space back', { ol: ['OneDrive › Settings › Sync and backup › Advanced settings › turn on Files On-Demand.', 'Right-click rarely used folders › Free up space.', 'Settings › System › Storage › Storage Sense › OneDrive: make files not opened for N days online-only.'] }],
@@ -1329,6 +1413,7 @@ export const ARTICLES = [
       title: 'WhatsApp, Messenger trên máy tính chiếm nhiều dung lượng: dọn sao?',
       desc: 'Ứng dụng chat trên máy tính tự tải ảnh, video, tài liệu. Cách tắt tự tải, xoá media từng cuộc trò chuyện, tìm thư mục dữ liệu – không mất tin nhắn quan trọng.',
       lead: 'Giống Zalo, WhatsApp Desktop và Messenger lưu media của các nhóm chat trên máy. Cách giảm đúng là trong chính ứng dụng – không xoá tay thư mục dữ liệu.',
+      ans: 'Giảm ngay trong ứng dụng: WhatsApp Desktop › Cài đặt › Lưu trữ (Storage) tắt tự động tải media, xoá tệp lớn trong Media, liên kết và tài liệu của từng cuộc trò chuyện; Viber tắt tự tải ở Cài đặt › Media. Không xoá tay thư mục dữ liệu.',
       s: [
         ['WhatsApp Desktop', ['Cài đặt › Lưu trữ (Storage): tắt tự động tải ảnh / âm thanh / video / tài liệu.', 'Trong từng cuộc trò chuyện: Thông tin nhóm › Media, liên kết và tài liệu – xoá tệp lớn không cần.', 'Dữ liệu bản Store nằm trong %LOCALAPPDATA%\\Packages\\…WhatsAppDesktop…\\LocalState.']],
         ['Messenger, Telegram, Viber', ['Messenger trên máy tính: tin nhắn ở trên mạng, dữ liệu máy chủ yếu là bộ nhớ đệm – đăng xuất / đăng nhập lại hoặc cài lại để làm mới.', 'Telegram Desktop: Cài đặt › Nâng cao › Quản lý bộ nhớ (xem bài Telegram, Discord, Teams).', 'Viber: Cài đặt › Media, tắt tự tải ảnh / video.']],
@@ -1342,6 +1427,7 @@ export const ARTICLES = [
       title: 'WhatsApp, Messenger on the desktop using lots of space: what to do',
       desc: 'Desktop chat apps auto-download photos, videos and files. Turn off auto-download, remove media per chat, find the data folder – without losing messages.',
       lead: 'Like Zalo, WhatsApp Desktop and Messenger keep group-chat media on the PC. The right way to cut it is inside the app – not by deleting the data folder.',
+      ans: 'Reduce it inside the app: in WhatsApp Desktop › Settings › Storage turn off automatic media download and delete big files under each chat\'s Media, links and docs; in Viber turn off auto-download in Settings › Media. Never delete the data folder by hand.',
       s: [
         ['WhatsApp Desktop', ['Settings › Storage: turn off automatic download of photos / audio / video / documents.', 'Per chat: Group info › Media, links and docs – delete big files you do not need.', 'The Store version keeps data in %LOCALAPPDATA%\\Packages\\…WhatsAppDesktop…\\LocalState.']],
         ['Messenger, Telegram, Viber', ['Messenger desktop: messages live online; local data is mostly cache – sign out / in or reinstall to refresh it.', 'Telegram Desktop: Settings › Advanced › Manage local storage (see the Telegram, Discord, Teams guide).', 'Viber: Settings › Media, turn off auto-download of photos / video.']],
@@ -1358,6 +1444,7 @@ export const ARTICLES = [
       title: 'Word, Excel báo lỗi đồng bộ: xoá bộ nhớ đệm Office (Document Cache)',
       desc: 'Office Document Cache giữ bản tạm của tệp mở từ OneDrive / SharePoint. Bị lỗi thì Word, Excel báo xung đột, không lưu được. Cách xoá đúng trong Office và OneDrive.',
       lead: 'Khi mở tệp Word, Excel từ OneDrive hay SharePoint, Office giữ một bản tạm trong bộ nhớ đệm để mở nhanh và đồng bộ. Bộ nhớ đệm hỏng gây lỗi "Upload failed", xung đột phiên bản.',
+      ans: 'Lưu và đóng mọi tệp Office, chờ OneDrive báo đồng bộ xong, rồi vào Word / Excel › File › Options › Save › Cache Settings › Delete cached files. Tài liệu đã đồng bộ không mất vì bản chính ở OneDrive / SharePoint.',
       s: [
         ['Xoá bộ nhớ đệm đúng cách', { ol: ['Lưu và đóng mọi tệp Office.', 'Word / Excel › File › Options › Save › Cache Settings › Delete cached files.', 'Hoặc OneDrive › Cài đặt › Office: bỏ tích "Use Office applications to sync Office files", rồi bật lại.'] }],
         ['Thư mục bộ nhớ đệm', ['%LOCALAPPDATA%\\Microsoft\\Office\\16.0\\OfficeFileCache.', 'Tệp tạm khi soạn: ~$*.docx cạnh tệp gốc – tự xoá khi đóng Word; còn sót do Word tắt đột ngột thì xoá được.', 'Bản phục hồi tự động: File › Info › Manage Document › Recover Unsaved Documents.']],
@@ -1371,6 +1458,7 @@ export const ARTICLES = [
       title: 'Word, Excel sync errors: clear the Office Document Cache properly',
       desc: 'The Office Document Cache keeps temp copies of files opened from OneDrive / SharePoint. When it breaks, Word and Excel show conflicts. Clear it properly.',
       lead: 'When you open Word or Excel files from OneDrive or SharePoint, Office keeps a temp copy in a cache to open and sync quickly. A broken cache causes "Upload failed" and version conflicts.',
+      ans: 'Save and close all Office files, wait until OneDrive shows synced, then go to Word / Excel › File › Options › Save › Cache Settings › Delete cached files. Synced documents are not lost because the main copy is in OneDrive / SharePoint.',
       s: [
         ['Clear the cache properly', { ol: ['Save and close all Office files.', 'Word / Excel › File › Options › Save › Cache Settings › Delete cached files.', 'Or OneDrive › Settings › Office: untick "Use Office applications to sync Office files", then turn it back on.'] }],
         ['Cache folders', ['%LOCALAPPDATA%\\Microsoft\\Office\\16.0\\OfficeFileCache.', 'Temp files while editing: ~$*.docx next to the original – removed when Word closes; leftovers from a crash can be deleted.', 'AutoRecover copies: File › Info › Manage Document › Recover Unsaved Documents.']],
@@ -1387,6 +1475,7 @@ export const ARTICLES = [
       title: 'Docker chiếm hết ổ đĩa: dọn image, build cache, log container an toàn',
       desc: 'docker system df cho biết image, container, volume, build cache chiếm bao nhiêu. Prune an toàn, giới hạn log json-file trong daemon.json, không mất dữ liệu volume.',
       lead: 'Mỗi lần build, kéo image mới, Docker giữ bản cũ "dangling". Container chạy lâu thì tệp log JSON phình to. Vài tháng là /var/lib/docker hoặc ổ ảo Docker Desktop vài chục GB.',
+      ans: 'Xem bằng docker system df, rồi dọn bằng docker container prune, docker image prune và docker builder prune; giới hạn log bằng max-size trong daemon.json. Không chạy docker volume prune khi chưa chắc – volume chứa dữ liệu cơ sở dữ liệu.',
       s: [
         ['Xem cái gì chiếm chỗ', { code: 'docker system df\ndocker system df -v' }],
         ['Dọn an toàn', { code: 'docker container prune\ndocker image prune\ndocker builder prune' }, ['image prune chỉ xoá image không có tên (dangling); thêm -a để xoá mọi image không container nào dùng – lần sau phải kéo lại.', 'Không chạy docker volume prune khi chưa chắc: volume chứa dữ liệu cơ sở dữ liệu, tệp tải lên…']],
@@ -1400,6 +1489,7 @@ export const ARTICLES = [
       title: 'Docker filling the disk: clean images, build cache, container logs',
       desc: 'docker system df shows what images, containers, volumes and build cache use. Prune safely, cap json-file logs in daemon.json – without losing volume data.',
       lead: 'Every build and pull leaves old "dangling" images behind, and long-running containers grow huge JSON log files. After a few months /var/lib/docker or Docker Desktop\'s virtual disk is tens of GB.',
+      ans: 'Check with docker system df, then clean with docker container prune, docker image prune and docker builder prune; cap logs with max-size in daemon.json. Do not run docker volume prune unless sure – volumes hold database data.',
       s: [
         ['See what takes space', { code: 'docker system df\ndocker system df -v' }],
         ['Clean safely', { code: 'docker container prune\ndocker image prune\ndocker builder prune' }, ['image prune only removes untagged (dangling) images; add -a to remove every image no container uses – you will pull them again.', 'Do not run docker volume prune unless sure: volumes hold database data, uploads…']],
@@ -1416,6 +1506,7 @@ export const ARTICLES = [
       title: 'Python chiếm hàng chục GB: dọn conda, pip, uv và môi trường ảo cũ',
       desc: 'Mỗi môi trường conda / venv cài lại PyTorch, CUDA vài GB. Cách liệt kê và xoá môi trường không dùng, conda clean, pip cache purge, uv cache clean.',
       lead: 'Làm AI bằng Python, mỗi dự án một môi trường với PyTorch + CUDA là 3–8 GB. Cộng thêm bộ nhớ đệm gói, máy dễ mất 50 GB mà không ai để ý.',
+      ans: 'Xoá môi trường không dùng bằng conda env remove -n ten-moi-truong, chạy conda clean --all, pip cache purge, uv cache clean, và xoá .venv của dự án cũ (tạo lại được bằng python -m venv). Không xoá môi trường base của conda hay Python hệ thống.',
       s: [
         ['Môi trường conda', { code: 'conda env list\nconda env remove -n ten-moi-truong\nconda clean --all' }, 'conda clean --all xoá gói đã tải, tarball, gói không môi trường nào dùng – các môi trường còn lại vẫn chạy.'],
         ['pip, uv, poetry', { code: 'pip cache info\npip cache purge\nuv cache clean\npoetry cache clear --all pypi' }],
@@ -1429,6 +1520,7 @@ export const ARTICLES = [
       title: 'Python using tens of GB: clean conda, pip, uv and old virtual envs',
       desc: 'Every conda / venv environment reinstalls PyTorch and CUDA, several GB each. List and remove unused environments, conda clean, pip cache purge, uv cache clean.',
       lead: 'Doing AI in Python, each project gets an environment with PyTorch + CUDA at 3–8 GB. Add package caches and a PC easily loses 50 GB without anyone noticing.',
+      ans: 'Remove unused environments with conda env remove -n env-name, run conda clean --all, pip cache purge and uv cache clean, and delete .venv folders of old projects (rebuildable with python -m venv). Do not delete conda\'s base environment or the system Python.',
       s: [
         ['conda environments', { code: 'conda env list\nconda env remove -n env-name\nconda clean --all' }, 'conda clean --all removes downloaded packages, tarballs and packages no environment uses – remaining environments keep working.'],
         ['pip, uv, poetry', { code: 'pip cache info\npip cache purge\nuv cache clean\npoetry cache clear --all pypi' }],
@@ -1445,6 +1537,7 @@ export const ARTICLES = [
       title: 'Model GGUF trùng giữa Ollama, LM Studio, Jan: gộp bằng hard link',
       desc: 'Cùng một model tải ở nhiều ứng dụng AI cục bộ là mất gấp đôi, gấp ba dung lượng. Cách nhận ra tệp trùng, dùng chung bằng hard link trên cùng ổ, và giới hạn.',
       lead: 'Thử Llama hay Qwen trên Ollama, LM Studio và Jan – mỗi ứng dụng một bản 4–20 GB. Nội dung giống hệt nhau, chỉ khác chỗ lưu.',
+      ans: 'Nếu cùng cỡ tệp và trùng SHA-256 (kiểm tra bằng certutil -hashfile <tệp> SHA256 hoặc sha256sum), hãy gộp bằng hard link (mklink /H) để các ứng dụng dùng chung một bản – chỉ làm được khi các kho nằm cùng ổ NTFS / ext4.',
       s: [
         ['Nhận ra tệp trùng', ['Cùng cỡ tệp đến từng byte là dấu hiệu mạnh; chắc chắn thì so SHA-256 toàn tệp.', 'Ollama lưu dưới tên sha256-… trong ~/.ollama/models/blobs; LM Studio giữ tên .gguf trong thư mục models.', 'Kiểm tra băm: certutil -hashfile <tệp> SHA256 (Windows) hoặc sha256sum (Linux).']],
         ['Dùng chung bằng hard link', 'Hard link cho hai đường dẫn cùng trỏ một dữ liệu – chỉ tốn chỗ một lần. Cùng ổ NTFS / ext4 mới làm được:', { code: 'mklink /H "D:\\LMStudio\\models\\qwen.gguf" "D:\\ollama\\models\\blobs\\sha256-…"' }, { tip: 'Xoá model trong một ứng dụng không xoá dữ liệu – chỉ khi đường dẫn cuối cùng bị xoá thì chỗ mới được trả lại.' }],
@@ -1458,6 +1551,7 @@ export const ARTICLES = [
       title: 'Duplicate GGUF models in Ollama, LM Studio, Jan: merge with hard links',
       desc: 'The same model downloaded in several local AI apps costs double or triple the space. How to spot duplicates, share them with hard links on one drive, and the limits.',
       lead: 'Try Llama or Qwen in Ollama, LM Studio and Jan – each app keeps its own 4–20 GB copy. The content is identical; only the location differs.',
+      ans: 'If files match in size and full-file SHA-256 (check with certutil -hashfile <file> SHA256 or sha256sum), merge them with a hard link (mklink /H) so the apps share one copy – this only works when the stores are on the same NTFS / ext4 drive.',
       s: [
         ['Spot duplicates', ['Same size to the byte is a strong hint; be sure with a full-file SHA-256.', 'Ollama stores them as sha256-… in ~/.ollama/models/blobs; LM Studio keeps .gguf names in its models folder.', 'Check a hash: certutil -hashfile <file> SHA256 (Windows) or sha256sum (Linux).']],
         ['Share with a hard link', 'A hard link gives two paths to the same data – stored once. Only works on the same NTFS / ext4 drive:', { code: 'mklink /H "D:\\LMStudio\\models\\qwen.gguf" "D:\\ollama\\models\\blobs\\sha256-…"' }, { tip: 'Deleting the model in one app does not free the data – space returns only when the last path is removed.' }],
@@ -1474,6 +1568,7 @@ export const ARTICLES = [
       title: 'ComfyUI, Stable Diffusion WebUI chiếm hàng trăm GB: sắp xếp model',
       desc: 'Checkpoint 2–7 GB, LoRA, VAE, ControlNet nhân lên nhanh. Dùng chung thư mục model giữa ComfyUI và WebUI bằng extra_model_paths.yaml, dọn bản thử nghiệm không dùng.',
       lead: 'Tạo ảnh AI cục bộ là kho model lớn nhất trên máy: mỗi checkpoint vài GB, cộng LoRA, VAE, upscaler. Cài cả ComfyUI lẫn Stable Diffusion WebUI thì thường mỗi cái giữ một bản.',
+      ans: 'Cho ComfyUI và Stable Diffusion WebUI dùng chung một kho model: đổi tên extra_model_paths.yaml.example thành extra_model_paths.yaml trỏ tới thư mục chung, hoặc dùng --ckpt-dir, --lora-dir trong webui-user.bat; rồi xoá model lâu không dùng và tệp tải dở.',
       s: [
         ['Dùng chung một kho model', ['ComfyUI: đổi tên extra_model_paths.yaml.example thành extra_model_paths.yaml, trỏ tới thư mục models của WebUI hoặc thư mục chung.', 'Stable Diffusion WebUI (A1111 / Forge): tham số --ckpt-dir, --lora-dir trong webui-user.bat.', 'Đặt kho chung ở ổ dữ liệu (VD D:\\AI\\models), không để trong ổ C.']],
         ['Dọn model không dùng', { ol: ['Sắp xếp thư mục checkpoints / loras theo ngày sửa đổi, xem cái lâu không dùng.', 'Giữ lại model hay dùng; ghi lại nguồn tải (Civitai, Hugging Face) của model định xoá để tải lại khi cần.', 'Xoá tệp tải dở (.part, .incomplete) và thư mục output / temp cũ.'] }],
@@ -1487,6 +1582,7 @@ export const ARTICLES = [
       title: 'ComfyUI, Stable Diffusion WebUI using hundreds of GB: organize models',
       desc: '2–7 GB checkpoints, LoRAs and VAEs multiply fast. Share one model folder between ComfyUI and WebUI with extra_model_paths.yaml, remove models you never use.',
       lead: 'Local AI image generation is the biggest model store on a PC: a few GB per checkpoint, plus LoRAs, VAEs, upscalers. With both ComfyUI and Stable Diffusion WebUI installed, each often keeps its own copy.',
+      ans: 'Make ComfyUI and Stable Diffusion WebUI share one model store: rename extra_model_paths.yaml.example to extra_model_paths.yaml pointing at a shared folder, or use --ckpt-dir, --lora-dir in webui-user.bat; then delete unused models and partial downloads.',
       s: [
         ['Share one model store', ['ComfyUI: rename extra_model_paths.yaml.example to extra_model_paths.yaml and point it at WebUI\'s models folder or a shared folder.', 'Stable Diffusion WebUI (A1111 / Forge): --ckpt-dir, --lora-dir in webui-user.bat.', 'Keep the shared store on a data drive (e.g. D:\\AI\\models), not drive C.']],
         ['Remove unused models', { ol: ['Sort the checkpoints / loras folders by date modified to spot ones you have not used.', 'Keep your regulars; note the download source (Civitai, Hugging Face) of models you delete so you can get them back.', 'Delete partial downloads (.part, .incomplete) and old output / temp folders.'] }],
@@ -1503,6 +1599,7 @@ export const ARTICLES = [
       title: 'Ứng dụng chạy nền trên Windows 11: xem và tắt cho máy nhẹ hơn',
       desc: 'Ứng dụng Store chạy nền, ứng dụng ẩn ở khay hệ thống, tác vụ cập nhật tự chạy. Cách xem cái nào đang chạy nền, tắt quyền chạy nền, đóng hẳn khi bấm X.',
       lead: 'Bấm X nhưng nhiều ứng dụng không thoát – chúng thu xuống khay hệ thống và tiếp tục dùng RAM, mạng, pin. Tắt đúng chỗ giúp máy nhẹ hơn mà không cần công cụ "tối ưu".',
+      ans: 'Với ứng dụng Store: Cài đặt › Ứng dụng › Ứng dụng đã cài đặt › ⋯ › Tuỳ chọn nâng cao › Quyền ứng dụng chạy nền › Không bao giờ. Với ứng dụng ở khay hệ thống: tắt "Thu nhỏ xuống khay khi đóng" trong cài đặt của ứng dụng, hoặc chuột phải biểu tượng › Quit / Exit.',
       s: [
         ['Ứng dụng Store', { ol: ['Cài đặt › Ứng dụng › Ứng dụng đã cài đặt › chọn ứng dụng › ⋯ › Tuỳ chọn nâng cao.', 'Quyền ứng dụng chạy nền (Background apps permissions) › Không bao giờ.', 'Laptop: Cài đặt › Hệ thống › Nguồn & pin › Mức dùng pin để thấy ứng dụng ngốn pin khi chạy nền.'] }],
         ['Ứng dụng ở khay hệ thống', ['Mở mũi tên ^ cạnh đồng hồ – mỗi biểu tượng là một ứng dụng đang chạy.', 'Trong cài đặt của từng ứng dụng tìm "Thu nhỏ xuống khay khi đóng" / "Close to tray" – tắt để bấm X là thoát hẳn.', 'Thoát hẳn: chuột phải biểu tượng ở khay › Quit / Exit.']],
@@ -1516,6 +1613,7 @@ export const ARTICLES = [
       title: 'Background apps on Windows 11: see and turn them off for a lighter PC',
       desc: 'Store apps in the background, apps hiding in the notification area, self-starting updaters. See what runs in the background, revoke permissions, quit on X.',
       lead: 'You click X but many apps do not exit – they drop into the notification area and keep using RAM, network and battery. Turning them off in the right place lightens the PC without any "optimizer".',
+      ans: 'For Store apps: Settings › Apps › Installed apps › ⋯ › Advanced options › Background apps permissions › Never. For apps in the notification area: turn off "Close to tray" in the app\'s settings, or right-click the tray icon › Quit / Exit.',
       s: [
         ['Store apps', { ol: ['Settings › Apps › Installed apps › pick the app › ⋯ › Advanced options.', 'Background apps permissions › Never.', 'Laptops: Settings › System › Power & battery › Battery usage shows apps draining battery in the background.'] }],
         ['Apps in the notification area', ['Open the ^ arrow next to the clock – each icon is a running app.', 'In each app\'s settings look for "Close to tray" / "Minimize to tray" – turn it off so X really quits.', 'Quit fully: right-click the tray icon › Quit / Exit.']],
@@ -1532,6 +1630,7 @@ export const ARTICLES = [
       title: 'Chrome, Edge chậm và ngốn RAM: tiện ích, thẻ, chế độ tiết kiệm bộ nhớ',
       desc: 'Trình duyệt thường ngốn RAM nhất. Dùng Trình quản lý tác vụ của trình duyệt tìm thẻ / tiện ích nặng, bật Memory Saver, Efficiency mode, gỡ tiện ích không dùng.',
       lead: 'Hai mươi thẻ và mười tiện ích có thể dùng 4–6 GB RAM. Xoá bộ nhớ đệm không giúp được việc này – cần tìm đúng thẻ, tiện ích nặng.',
+      ans: 'Bấm Shift + Esc mở Trình quản lý tác vụ của trình duyệt, sắp xếp theo Bộ nhớ để đóng thẻ, tiện ích nặng; bật Tiết kiệm bộ nhớ (Chrome: Cài đặt › Hiệu suất) hoặc thẻ ngủ (Edge), và gỡ tiện ích không dùng ở chrome://extensions.',
       s: [
         ['Tìm thứ nặng', { ol: ['Chrome / Edge / Cốc Cốc: bấm Shift + Esc mở Trình quản lý tác vụ của trình duyệt.', 'Sắp xếp theo Bộ nhớ (Memory footprint) – thấy thẻ và tiện ích nặng nhất.', 'Đóng thẻ hoặc kết thúc tiến trình tiện ích ngay trong bảng đó.'] }],
         ['Bật chế độ tiết kiệm', ['Chrome: Cài đặt › Hiệu suất › Tiết kiệm bộ nhớ (Memory Saver) – thẻ không dùng tự ngủ.', 'Edge: Cài đặt › Hệ thống và hiệu suất › Tối ưu hoá hiệu suất (thẻ ngủ) + Chế độ hiệu quả.', 'Firefox: about:processes xem tiến trình; about:unloads giải phóng thẻ.']],
@@ -1545,6 +1644,7 @@ export const ARTICLES = [
       title: 'Chrome, Edge slow and eating RAM: extensions, tabs, Memory Saver',
       desc: 'The browser is often the biggest RAM user. Its own Task Manager finds heavy tabs and extensions; turn on Memory Saver, Efficiency mode, remove unused extensions.',
       lead: 'Twenty tabs and ten extensions can use 4–6 GB of RAM. Clearing the cache does not help here – you need to find the heavy tabs and extensions.',
+      ans: 'Press Shift + Esc to open the browser\'s Task Manager, sort by Memory footprint and close heavy tabs or extensions; turn on Memory Saver (Chrome: Settings › Performance) or sleeping tabs (Edge), and remove unused extensions at chrome://extensions.',
       s: [
         ['Find what is heavy', { ol: ['Chrome / Edge / Brave: press Shift + Esc to open the browser\'s Task Manager.', 'Sort by Memory footprint – see the heaviest tabs and extensions.', 'Close the tab or end the extension\'s process right there.'] }],
         ['Turn on saving modes', ['Chrome: Settings › Performance › Memory Saver – idle tabs go to sleep.', 'Edge: Settings › System and performance › Optimize performance (sleeping tabs) + Efficiency mode.', 'Firefox: about:processes shows processes; about:unloads frees tabs.']],
@@ -1561,6 +1661,7 @@ export const ARTICLES = [
       title: 'Cài hai phần mềm diệt virus làm máy chậm: giữ một, gỡ đúng cách',
       desc: 'Hai chương trình quét thời gian thực tranh nhau từng tệp, làm máy chậm và lỗi. Windows Security đã đủ cho đa số người; cách gỡ bản dùng thử bằng công cụ chính thức.',
       lead: 'Máy mới thường kèm bản dùng thử McAfee hay Norton, người dùng cài thêm phần mềm khác – hai bộ quét cùng soi mỗi tệp mở ra. Kết quả: mở ứng dụng chậm, thậm chí treo.',
+      ans: 'Chỉ giữ một bộ quét thời gian thực: gỡ phần mềm diệt virus không dùng ở Cài đặt › Ứng dụng › Ứng dụng đã cài đặt (gỡ không sạch thì dùng công cụ gỡ chính thức của hãng), rồi khởi động lại và kiểm tra Windows Security đã bật lại Bảo vệ thời gian thực.',
       s: [
         ['Chỉ nên có một bộ quét thời gian thực', ['Windows Security (Microsoft Defender) có sẵn, miễn phí, tự cập nhật – đủ cho đa số người dùng.', 'Cài phần mềm diệt virus khác: Defender tự chuyển sang chế độ thụ động, không quét thời gian thực.', 'Kiểm tra: Windows Security › Bảo vệ khỏi virus & mối đe doạ – xem nhà cung cấp đang hoạt động.']],
         ['Gỡ bản dùng thử', { ol: ['Cài đặt › Ứng dụng › Ứng dụng đã cài đặt › gỡ phần mềm diệt virus không dùng.', 'Gỡ không sạch / không gỡ được: dùng công cụ gỡ chính thức của hãng (VD McAfee Consumer Product Removal, Norton Remove and Reinstall).', 'Khởi động lại, kiểm tra Windows Security đã bật lại Bảo vệ thời gian thực.'] }],
@@ -1574,6 +1675,7 @@ export const ARTICLES = [
       title: 'Two antivirus programs slowing the PC: keep one, remove properly',
       desc: 'Two real-time scanners fight over every file, slowing the PC. Windows Security is enough for most people; remove trials with the vendor\'s official removal tool.',
       lead: 'New PCs often ship with a McAfee or Norton trial, then users add another product – two scanners inspect every file you open. Result: slow app launches, even freezes.',
+      ans: 'Keep only one real-time scanner: uninstall the antivirus you do not use in Settings › Apps › Installed apps (use the vendor\'s official removal tool if it will not uninstall cleanly), then restart and confirm Windows Security turned Real-time protection back on.',
       s: [
         ['Only one real-time scanner', ['Windows Security (Microsoft Defender) is built in, free and self-updating – enough for most users.', 'When another antivirus is installed, Defender switches to passive mode and stops real-time scanning.', 'Check: Windows Security › Virus & threat protection – see which provider is active.']],
         ['Remove trial antivirus', { ol: ['Settings › Apps › Installed apps › uninstall the antivirus you do not use.', 'Will not uninstall cleanly: use the vendor\'s official removal tool (e.g. McAfee Consumer Product Removal, Norton Remove and Reinstall).', 'Restart and confirm Windows Security turned Real-time protection back on.'] }],
@@ -1590,6 +1692,7 @@ export const ARTICLES = [
       title: 'Khởi động sạch (clean boot) Windows: tìm phần mềm làm máy chậm, lỗi',
       desc: 'Máy chậm, treo, lỗi lạ mà không rõ do đâu? Clean boot tắt tạm dịch vụ và ứng dụng khởi động của bên thứ ba để khoanh vùng thủ phạm – rồi bật lại đầy đủ.',
       lead: 'Khi máy chỉ lỗi lúc có một phần mềm nào đó chạy nền, cách chính thức của Microsoft là khởi động sạch: chạy Windows với tối thiểu phần mềm bên thứ ba, rồi bật dần từng nhóm.',
+      ans: 'Chạy msconfig › thẻ Services › tích Hide all Microsoft services › Disable all, tắt ứng dụng khởi động trong Task Manager rồi khởi động lại; hết lỗi thì bật lại dần từng nửa số dịch vụ để tìm thủ phạm, xong thì chọn Normal startup.',
       s: [
         ['Khởi động sạch', { ol: ['Win + R › msconfig › thẻ Services › tích Hide all Microsoft services › Disable all.', 'Thẻ Startup › Open Task Manager › tắt từng ứng dụng khởi động.', 'Khởi động lại máy, thử xem lỗi còn không.'] }],
         ['Khoanh vùng thủ phạm', ['Hết lỗi → bật lại một nửa số dịch vụ, khởi động lại, thử tiếp – lặp đến khi tìm ra.', 'Vẫn lỗi → nguyên nhân không ở phần mềm bên thứ ba (driver, phần cứng, Windows).', 'Tìm ra rồi: cập nhật, cài lại hoặc gỡ phần mềm đó.']],
@@ -1603,6 +1706,7 @@ export const ARTICLES = [
       title: 'Clean boot Windows: find the software making your PC slow or crash',
       desc: 'Slow, freezing PC or odd errors with no clear cause? A clean boot temporarily disables third-party services and startup apps to find the culprit, then restores all.',
       lead: 'When a PC only misbehaves while some background software runs, Microsoft\'s official method is a clean boot: start Windows with minimal third-party software, then re-enable groups step by step.',
+      ans: 'Run msconfig › Services tab › tick Hide all Microsoft services › Disable all, disable startup apps in Task Manager and restart; if the problem is gone, re-enable half the services at a time to find the culprit, then return to Normal startup.',
       s: [
         ['Do a clean boot', { ol: ['Win + R › msconfig › Services tab › tick Hide all Microsoft services › Disable all.', 'Startup tab › Open Task Manager › disable each startup app.', 'Restart and see whether the problem remains.'] }],
         ['Isolate the culprit', ['Problem gone → re-enable half the services, restart, test – repeat until found.', 'Still there → the cause is not third-party software (drivers, hardware, Windows).', 'Found it: update, reinstall or remove that software.']],
@@ -1619,6 +1723,7 @@ export const ARTICLES = [
       title: 'SSD gần đầy bị chậm: giữ chỗ trống, TRIM và Optimize Drives',
       desc: 'SSD chậm rõ khi còn dưới 10–20 % trống. Kiểm tra TRIM đang bật, để Optimize Drives chạy định kỳ, không chống phân mảnh SSD kiểu ổ cứng cũ.',
       lead: 'SSD cần chỗ trống để sắp xếp dữ liệu bên trong. Ổ gần đầy thì ghi chậm hẳn và hao mòn nhanh hơn – dọn rác trên SSD có lợi cả tốc độ lẫn tuổi thọ.',
+      ans: 'Để trống ít nhất 10–20 % dung lượng SSD, kiểm tra TRIM bằng fsutil behavior query DisableDeleteNotify (kết quả 0 là đang bật) và giữ lịch tối ưu tự động trong Defragment and Optimize Drives; không dùng phần mềm chống phân mảnh bên thứ ba cho SSD.',
       s: [
         ['Giữ chỗ trống', ['Nên để trống ít nhất 10–20 % dung lượng SSD.', 'Dời dữ liệu lớn ít dùng (video, sao lưu, model AI) sang ổ khác.', 'Nén thư mục ít ghi bằng nén NTFS nếu không dời được.']],
         ['Kiểm tra TRIM', { code: 'fsutil behavior query DisableDeleteNotify' }, 'Kết quả NTFS DisableDeleteNotify = 0 nghĩa là TRIM đang bật (mặc định trên Windows 10 / 11). Linux: systemctl status fstrim.timer.'],
@@ -1632,6 +1737,7 @@ export const ARTICLES = [
       title: 'Nearly full SSD is slow: keep free space, TRIM and Optimize Drives',
       desc: 'SSDs slow down noticeably below 10–20 % free. Check TRIM is on, let Optimize Drives run on schedule, never defragment an SSD like an old hard disk.',
       lead: 'An SSD needs free space to shuffle data internally. Nearly full, it writes much slower and wears faster – cleaning junk on an SSD helps both speed and lifespan.',
+      ans: 'Keep at least 10–20 % of the SSD free, check TRIM with fsutil behavior query DisableDeleteNotify (0 means it is on) and keep the scheduled optimization on in Defragment and Optimize Drives; do not use third-party defragmenters on SSDs.',
       s: [
         ['Keep free space', ['Leave at least 10–20 % of the SSD free.', 'Move large, rarely used data (video, backups, AI models) to another drive.', 'Compress rarely-written folders with NTFS compression if you cannot move them.']],
         ['Check TRIM', { code: 'fsutil behavior query DisableDeleteNotify' }, 'NTFS DisableDeleteNotify = 0 means TRIM is on (the default on Windows 10 / 11). Linux: systemctl status fstrim.timer.'],
@@ -1648,6 +1754,7 @@ export const ARTICLES = [
       title: 'Tìm tệp, thư mục lớn đang chiếm ổ C: cách nhanh, không cần cài gì',
       desc: 'Tìm tệp lớn bằng Explorer (size:gigantic), Cài đặt › Lưu trữ, dòng lệnh – và công cụ phân tích dung lượng theo thư mục khi cần nhìn toàn cảnh.',
       lead: 'Trước khi dọn, cần biết cái gì chiếm chỗ. Windows có sẵn vài cách tìm tệp lớn; với ổ hàng trăm nghìn tệp, công cụ phân tích dung lượng theo cây thư mục nhanh hơn nhiều.',
+      ans: 'Trong Explorer, gõ size:gigantic (trên 4 GB), size:huge hoặc size:>500MB vào ô tìm kiếm rồi sắp xếp theo Kích thước; hoặc xem Cài đặt › Hệ thống › Lưu trữ › Hiện thêm danh mục. Các cách này chỉ đọc, không thay đổi gì.',
       s: [
         ['Explorer: lọc theo cỡ', { ol: ['Mở ổ C (hoặc thư mục người dùng), bấm vào ô tìm kiếm.', 'Gõ size:gigantic (trên 4 GB), size:huge (1–4 GB) hoặc size:>500MB.', 'Chuyển xem Chi tiết, sắp xếp theo Kích thước.'] }],
         ['Cài đặt › Lưu trữ', 'Cài đặt › Hệ thống › Lưu trữ › Hiện thêm danh mục: Ứng dụng, Tệp tạm, Tài liệu, Video, Khác… Mục Khác (Other) liệt kê thư mục lớn không thuộc nhóm nào.'],
@@ -1662,6 +1769,7 @@ export const ARTICLES = [
       title: 'Find the large files and folders filling drive C, nothing to install',
       desc: 'Find big files with Explorer (size:gigantic), Settings › Storage, the command line – and a folder-based disk usage analyzer when you need the full picture.',
       lead: 'Before cleaning, you need to know what takes the space. Windows has a few built-in ways to find big files; on drives with hundreds of thousands of files, a tree-style analyzer is much faster.',
+      ans: 'In Explorer, type size:gigantic (over 4 GB), size:huge or size:>500MB in the search box and sort by Size; or check Settings › System › Storage › Show more categories. These methods are read-only and change nothing.',
       s: [
         ['Explorer: filter by size', { ol: ['Open drive C (or your user folder), click the search box.', 'Type size:gigantic (over 4 GB), size:huge (1–4 GB) or size:>500MB.', 'Switch to Details and sort by Size.'] }],
         ['Settings › Storage', 'Settings › System › Storage › Show more categories: Apps, Temporary files, Documents, Videos, Other… Other lists big folders that fit no category.'],
@@ -1679,6 +1787,7 @@ export const ARTICLES = [
       title: 'Ổ C máy chủ Windows Server đầy: dọn RDS, IIS, SQL, WSUS đúng cách',
       desc: 'Máy chủ Remote Desktop tích tệp tạm, cache trình duyệt của hàng chục người dùng; IIS, SQL Server, WSUS sinh nhật ký. Cách dọn từng loại bằng công cụ chính thức.',
       lead: 'Trên máy chủ dùng chung, rác nhân lên theo số người dùng. Ổ C đầy làm dịch vụ dừng, cập nhật lỗi – nhưng dọn máy chủ cần cẩn thận hơn máy cá nhân.',
+      ans: 'Dọn tệp tạm và cache trình duyệt của người dùng RDS đã đăng xuất, xoá hồ sơ cũ qua User Profiles, giữ 30 ngày nhật ký IIS, xoay vòng ERRORLOG bằng sp_cycle_errorlog, chạy Server Cleanup Wizard cho WSUS – không xoá tay nhật ký giao dịch Exchange.',
       s: [
         ['Remote Desktop (RDS)', ['Tệp tạm & cache trình duyệt của mọi hồ sơ người dùng trong C:\\Users\\*\\AppData\\Local – chỉ dọn khi người đó đã đăng xuất.', 'Hồ sơ của nhân viên đã nghỉ: xoá qua Cài đặt hệ thống › Advanced › User Profiles, không xoá tay thư mục.', 'Cân nhắc FSLogix / giới hạn hồ sơ khi số người dùng lớn.']],
         ['IIS, SQL Server, WSUS', ['IIS: nhật ký C:\\inetpub\\logs\\LogFiles – giữ 30 ngày, xoá cũ hơn, hoặc chuyển thư mục nhật ký sang ổ dữ liệu.', 'SQL Server: EXEC sp_cycle_errorlog để xoay vòng ERRORLOG; đặt số tệp nhật ký tối đa trong SSMS.', 'WSUS: Server Cleanup Wizard hoặc Invoke-WsusServerCleanup.']],
@@ -1692,6 +1801,7 @@ export const ARTICLES = [
       title: 'Windows Server drive C full: clean RDS, IIS, SQL, WSUS properly',
       desc: 'Remote Desktop servers pile up temp files and browser caches for dozens of users; IIS, SQL Server and WSUS write logs. How to clean each with official tools.',
       lead: 'On shared servers junk multiplies with the number of users. A full drive C stops services and breaks updates – but cleaning a server needs more care than a personal PC.',
+      ans: 'Clean temp files and browser caches of signed-out RDS users, delete old profiles via User Profiles, keep 30 days of IIS logs, rotate ERRORLOG with sp_cycle_errorlog, run the WSUS Server Cleanup Wizard – never delete Exchange transaction logs by hand.',
       s: [
         ['Remote Desktop (RDS)', ['Temp files & browser caches of every profile in C:\\Users\\*\\AppData\\Local – clean only after that user signs out.', 'Profiles of people who left: delete via System Properties › Advanced › User Profiles, not by deleting folders.', 'Consider FSLogix / profile limits for many users.']],
         ['IIS, SQL Server, WSUS', ['IIS: logs in C:\\inetpub\\logs\\LogFiles – keep 30 days, delete older ones, or move the log folder to a data drive.', 'SQL Server: EXEC sp_cycle_errorlog rotates ERRORLOG; set the maximum number of log files in SSMS.', 'WSUS: Server Cleanup Wizard or Invoke-WsusServerCleanup.']],
@@ -1708,6 +1818,7 @@ export const ARTICLES = [
       title: 'Dọn rác máy tính có hoàn tác được không? Thùng rác, cách ly, xoá hẳn',
       desc: 'Phần mềm dọn rác xoá hẳn, đưa vào Thùng rác hay cách ly? Khác nhau thế nào khi lỡ xoá nhầm, và cách chọn mức an toàn phù hợp cho từng loại rác.',
       lead: 'Câu hỏi đầu tiên khi dọn rác: lỡ xoá nhầm thì sao? Câu trả lời tuỳ cách công cụ xử lý tệp – xoá hẳn, đưa vào Thùng rác, hay chuyển vào vùng cách ly có ghi nhật ký.',
+      ans: 'Tuỳ cách công cụ xử lý tệp: xoá hẳn thì không hoàn tác; Thùng rác cho khôi phục từng tệp tới khi làm trống; cách ly chuyển tệp sang thư mục riêng kèm đường dẫn gốc nên hoàn tác được cả lần dọn. Lệnh hệ thống như DISM, docker prune không hoàn tác được.',
       s: [
         ['Ba cách xử lý tệp', ['Xoá hẳn: lấy lại chỗ ngay, không hoàn tác – chỉ hợp với bộ nhớ đệm tự tạo lại.', 'Thùng rác: khôi phục từng tệp được, nhưng vẫn chiếm chỗ tới khi làm trống, và trộn lẫn với tệp bạn tự xoá.', 'Cách ly (quarantine): chuyển tệp sang thư mục riêng kèm danh sách đường dẫn gốc – hoàn tác cả lần dọn về đúng chỗ cũ, tự xả sau vài ngày.']],
         ['Chọn theo mức rủi ro', ['An toàn (cache trình duyệt, tệp tạm): xoá hẳn được.', 'Cân nhắc (bộ cài cũ, node_modules, tệp còn sót sau gỡ phần mềm): nên cách ly vài ngày.', 'Lệnh hệ thống (DISM, journalctl, docker prune): không hoàn tác được – đọc kỹ trước khi chạy.']],
@@ -1721,6 +1832,7 @@ export const ARTICLES = [
       title: 'Can a PC junk cleanup be undone? Recycle Bin, quarantine, delete',
       desc: 'Does a cleaner delete for good, use the Recycle Bin, or quarantine? How they differ when something is removed by mistake, and how to pick a safety level.',
       lead: 'The first question when cleaning junk: what if something is removed by mistake? The answer depends on how the tool handles files – permanent delete, Recycle Bin, or a logged quarantine.',
+      ans: 'It depends on how the tool handles files: permanent delete has no undo; the Recycle Bin restores files one by one until emptied; quarantine moves files to a separate folder with original paths, so a whole cleanup can be undone. System commands like DISM, docker prune cannot be undone.',
       s: [
         ['Three ways to handle files', ['Permanent delete: space back immediately, no undo – only for regenerable caches.', 'Recycle Bin: files can be restored one by one, but still use space until emptied and mix with files you deleted yourself.', 'Quarantine: files move to a separate folder with a list of original paths – undo a whole cleanup back to the original places, auto-purged after a few days.']],
         ['Choose by risk', ['Safe (browser cache, temp files): permanent delete is fine.', 'Review (old installers, node_modules, leftovers after uninstalling): quarantine for a few days.', 'System commands (DISM, journalctl, docker prune): cannot be undone – read carefully before running.']],
@@ -1738,6 +1850,7 @@ export const ARTICLES = [
       title: 'Dọn Microsoft Edge triệt để: cache, chạy nền, Copilot, gỡ Edge?',
       desc: 'Edge chạy nền dù đã đóng, giữ cache, shader, báo cáo lỗi, bộ cài cập nhật. Dọn hết mà không mất mật khẩu, tắt chạy nền, tắt Copilot trong Edge, chuyện gỡ Edge.',
       lead: 'Không dùng Edge nhưng nó vẫn khởi động cùng Windows, chạy nền và giữ vài GB dữ liệu? Dọn triệt để là gom đủ chỗ Edge lưu tạm và tắt những gì làm nó chạy khi bạn không mở.',
+      ans: 'Xoá cache ở edge://settings/clearBrowserData (chỉ tích Hình ảnh và tệp được lưu trong bộ nhớ đệm, cho từng hồ sơ), tắt Tăng tốc khởi động và chạy nền ở edge://settings/system, tắt nút Copilot ở edge://settings/sidebar. Edge chỉ gỡ được ở khu vực EEA.',
       s: [
         ['Dọn dữ liệu tạm (giữ mật khẩu)', { ol: ['edge://settings/clearBrowserData › Mọi lúc › chỉ tích Hình ảnh và tệp được lưu trong bộ nhớ đệm.', 'Mỗi hồ sơ Edge có bộ nhớ đệm riêng – lặp lại cho từng hồ sơ, xoá hồ sơ không dùng ở edge://settings/profiles.', 'Ngoài ra Edge còn giữ: bộ nhớ đệm đồ hoạ (GrShaderCache), báo cáo lỗi (Crashpad), bộ nhớ đệm Service Worker, bộ cài cập nhật trong EdgeUpdate\\Download.'] }],
         ['Tắt Edge chạy nền', ['edge://settings/system: tắt Tăng tốc khởi động (Startup boost) và Tiếp tục chạy tiện ích & ứng dụng nền khi đóng Edge.', 'Bật Thẻ ngủ và Chế độ hiệu quả để Edge dùng ít RAM khi mở.', 'Cài đặt Windows › Ứng dụng › Khởi động: tắt Microsoft Edge nếu có.']],
@@ -1752,6 +1865,7 @@ export const ARTICLES = [
       title: 'Clean Microsoft Edge fully: cache, background, Copilot, uninstall?',
       desc: 'Edge keeps running after closing and stores cache, shaders, crash reports, update installers. Clean it all without losing passwords, stop it running, hide Copilot.',
       lead: 'Not using Edge, yet it starts with Windows, runs in the background and keeps GBs of data? Cleaning it thoroughly means covering every place Edge stores temp data and turning off what keeps it running.',
+      ans: 'Clear cache at edge://settings/clearBrowserData (tick only Cached images and files, per profile), turn off Startup boost and background running at edge://settings/system, and turn off the Copilot button at edge://settings/sidebar. Edge can only be uninstalled in the EEA.',
       s: [
         ['Clear temp data (keep passwords)', { ol: ['edge://settings/clearBrowserData › All time › tick only Cached images and files.', 'Each Edge profile has its own cache – repeat per profile, remove unused profiles at edge://settings/profiles.', 'Edge also keeps: graphics cache (GrShaderCache), crash reports (Crashpad), Service Worker cache, and update installers in EdgeUpdate\\Download.'] }],
         ['Stop Edge running in the background', ['edge://settings/system: turn off Startup boost and Continue running background extensions and apps when Microsoft Edge is closed.', 'Turn on Sleeping tabs and Efficiency mode so Edge uses less RAM when open.', 'Windows Settings › Apps › Startup: turn off Microsoft Edge if listed.']],
@@ -1769,6 +1883,7 @@ export const ARTICLES = [
       title: 'Gỡ hoặc tắt Copilot trên Windows 11, Edge và Microsoft 365 đúng cách',
       desc: 'Copilot ở nhiều chỗ: ứng dụng Copilot, phím Copilot, nút trong Edge, ứng dụng Microsoft 365 Copilot. Gỡ / tắt từng chỗ bằng cài đặt chính thức, cài lại khi cần.',
       lead: 'Không dùng trợ lý AI của Microsoft? Copilot xuất hiện ở ít nhất bốn chỗ trên một máy Windows 11 mới. Mỗi chỗ tắt một kiểu – và đều làm được bằng cài đặt có sẵn, không cần chỉnh registry.',
+      ans: 'Gỡ ứng dụng Copilot ở Cài đặt › Ứng dụng › Ứng dụng đã cài đặt › ⋯ › Gỡ cài đặt, đổi chức năng phím Copilot ở Cài đặt › Cá nhân hoá › Nhập liệu văn bản, và tắt nút Copilot trong Edge ở edge://settings/sidebar – không cần chỉnh registry.',
       s: [
         ['Ứng dụng Copilot', { ol: ['Cài đặt › Ứng dụng › Ứng dụng đã cài đặt › tìm Copilot › ⋯ › Gỡ cài đặt.', 'Ghim trên thanh tác vụ: chuột phải › Bỏ ghim.', 'Cần lại: cài từ Microsoft Store.'] }],
         ['Phím Copilot trên bàn phím', 'Gỡ ứng dụng thì phím Copilot không mở gì. Windows 11 cho đổi chức năng phím ở Cài đặt › Cá nhân hoá › Nhập liệu văn bản › Tuỳ chỉnh phím Copilot – chọn mở ứng dụng khác (VD Tìm kiếm).'],
@@ -1783,6 +1898,7 @@ export const ARTICLES = [
       title: 'Remove or disable Copilot on Windows 11, Edge and Microsoft 365',
       desc: 'Copilot lives in the Copilot app, the Copilot key, a button in Edge and the Microsoft 365 Copilot app. Remove or hide each with official settings, reinstall anytime.',
       lead: 'Not using Microsoft\'s AI assistant? Copilot shows up in at least four places on a new Windows 11 PC. Each is turned off differently – all with built-in settings, no registry edits.',
+      ans: 'Uninstall the Copilot app in Settings › Apps › Installed apps › ⋯ › Uninstall, remap the Copilot key in Settings › Personalization › Text input, and turn off the Copilot button in Edge at edge://settings/sidebar – no registry edits needed.',
       s: [
         ['The Copilot app', { ol: ['Settings › Apps › Installed apps › find Copilot › ⋯ › Uninstall.', 'Pinned to the taskbar: right-click › Unpin.', 'Need it again: install from Microsoft Store.'] }],
         ['The Copilot key', 'With the app removed, the Copilot key opens nothing. Windows 11 lets you remap it in Settings › Personalization › Text input › Customize Copilot key – pick another app (e.g. Search).'],
@@ -1800,6 +1916,7 @@ export const ARTICLES = [
       title: 'Recall trên Copilot+ PC chiếm ổ C: giới hạn dung lượng, xoá ảnh chụp',
       desc: 'Recall lưu ảnh chụp nhanh màn hình để tìm lại, có thể dùng 25–150 GB. Cách xem, giới hạn dung lượng tối đa, xoá ảnh chụp, lọc ứng dụng và tắt hẳn khi không cần.',
       lead: 'Trên máy Copilot+ PC, Recall chụp nhanh màn hình định kỳ để bạn tìm lại những gì đã xem. Ảnh chụp lưu trên máy, mã hoá – và chiếm một phần ổ C đáng kể.',
+      ans: 'Vào Cài đặt › Quyền riêng tư & bảo mật › Recall & ảnh chụp nhanh: chọn Dung lượng tối đa cho ảnh chụp nhanh nhỏ hơn và xoá ảnh theo khoảng thời gian hoặc xoá tất cả. Không xoá tay thư mục dữ liệu Recall.',
       s: [
         ['Xem và giới hạn dung lượng', { ol: ['Cài đặt › Quyền riêng tư & bảo mật › Recall & ảnh chụp nhanh.', 'Mục Lưu trữ: chọn Dung lượng tối đa cho ảnh chụp nhanh nhỏ hơn.', 'Vượt giới hạn thì Recall tự xoá ảnh cũ nhất.'] }],
         ['Xoá và lọc', ['Xoá ảnh chụp nhanh: theo khoảng thời gian (giờ qua, ngày qua…) hoặc xoá tất cả.', 'Lọc ứng dụng / trang web không muốn lưu (ngân hàng, mật khẩu…).', 'Tắt lưu ảnh chụp nhanh khi không cần.']],
@@ -1813,6 +1930,7 @@ export const ARTICLES = [
       title: 'Recall on Copilot+ PCs filling drive C: cap storage, delete snapshots',
       desc: 'Recall saves screen snapshots to search later and can use 25–150 GB. See and cap its maximum storage, delete snapshots, filter apps, or turn it off when not needed.',
       lead: 'On Copilot+ PCs, Recall takes periodic snapshots of the screen so you can find what you saw. Snapshots are stored locally and encrypted – and take a noticeable part of drive C.',
+      ans: 'Go to Settings › Privacy & security › Recall & snapshots: pick a smaller Maximum storage for snapshots and delete snapshots by time range or all of them. Do not delete Recall\'s data folder by hand.',
       s: [
         ['See and cap the storage', { ol: ['Settings › Privacy & security › Recall & snapshots.', 'Storage: pick a smaller Maximum storage for snapshots.', 'Over the cap, Recall deletes the oldest snapshots.'] }],
         ['Delete and filter', ['Delete snapshots by time range (past hour, past day…) or all.', 'Filter apps / websites you never want saved (banking, passwords…).', 'Turn off saving snapshots when not needed.']],
@@ -1829,6 +1947,7 @@ export const ARTICLES = [
       title: 'Ổ C chia quá nhỏ: mở rộng phân vùng hay chuyển dữ liệu sang ổ D?',
       desc: 'Ổ C chia 50–100 GB là đầy nhanh. Khi nào mở rộng được bằng Disk Management, vướng phân vùng Recovery thì sao, và vì sao dời dữ liệu sang D thường an toàn hơn.',
       lead: 'Nhiều máy được chia ổ C chỉ 60–100 GB, phần còn lại là ổ D. Windows và ứng dụng lớn dần, ổ C đầy dù đã dọn. Có hai hướng: nới ổ C, hoặc dời dữ liệu lớn sang D.',
+      ans: 'Chỉ mở rộng ổ C bằng Disk Management › Extend Volume khi ngay sau ổ C có vùng Unallocated; nếu ổ D hoặc Recovery nằm giữa, dời dữ liệu (Tài liệu, Tải về, Ảnh) sang D qua Thuộc tính › Vị trí › Di chuyển thường an toàn hơn. Luôn sao lưu trước.',
       s: [
         ['Mở rộng bằng Disk Management', { ol: ['Chuột phải Start › Disk Management (Quản lý đĩa).', 'Chỉ mở rộng được khi ngay sau ổ C có vùng Unallocated (chưa phân vùng).', 'Chuột phải ổ C › Extend Volume (Mở rộng ổ đĩa) › làm theo hướng dẫn.'] }],
         ['Vướng ổ D hoặc Recovery', ['Muốn lấy chỗ từ D phải xoá / thu nhỏ D và vùng trống phải nằm liền sau C – thường cần sao lưu và xoá D.', 'Phân vùng Recovery (Windows RE) nằm giữa: xoá nó làm mất công cụ khôi phục; chỉ làm khi hiểu rõ và tạo lại được.', 'Luôn sao lưu dữ liệu trước khi thay đổi phân vùng.']],
@@ -1842,6 +1961,7 @@ export const ARTICLES = [
       title: 'Drive C partition too small: extend it or move data to drive D?',
       desc: 'A 50–100 GB drive C fills up fast. When Disk Management can extend it, what to do with a Recovery partition in the way – and why moving data to D is often safer.',
       lead: 'Many PCs split the disk into a 60–100 GB drive C and a big drive D. Windows and apps grow, and C fills up despite cleaning. Two options: enlarge C, or move big data to D.',
+      ans: 'Extend C with Disk Management › Extend Volume only when Unallocated space sits right after C; if D or a Recovery partition is in the way, moving data (Documents, Downloads, Pictures) to D via Properties › Location › Move is often safer. Always back up first.',
       s: [
         ['Extend with Disk Management', { ol: ['Right-click Start › Disk Management.', 'You can only extend when Unallocated space sits right after C.', 'Right-click C › Extend Volume › follow the wizard.'] }],
         ['When D or Recovery is in the way', ['Taking space from D means deleting / shrinking D, and the free space must sit right after C – usually requires backing up and deleting D.', 'A Recovery (Windows RE) partition in between: deleting it removes recovery tools; only do it if you understand and can recreate it.', 'Always back up before changing partitions.']],
@@ -1858,6 +1978,7 @@ export const ARTICLES = [
       title: 'Teams (mới) chậm, lỗi đăng nhập: xoá cache và Reset đúng cách',
       desc: 'Teams mới là ứng dụng Store, cache nằm trong gói MSTeams. Cách Sửa / Đặt lại trong Cài đặt Windows, xoá cache khi Teams treo, không mất tin nhắn hay tệp.',
       lead: 'Teams mới (thay Teams cổ điển) chạy trên WebView2 và lưu dữ liệu tạm trong gói ứng dụng Store. Khi Teams treo, không tải tin nhắn, lỗi đăng nhập, xoá cache thường là bước đầu tiên.',
+      ans: 'Thoát Teams hẳn, rồi vào Cài đặt › Ứng dụng › Ứng dụng đã cài đặt › Microsoft Teams › ⋯ › Tuỳ chọn nâng cao, bấm Sửa trước, vẫn lỗi thì Đặt lại. Tin nhắn, tệp nằm trên máy chủ Microsoft 365 nên không mất – chỉ phải đăng nhập lại.',
       s: [
         ['Sửa / Đặt lại (cách chính thức)', { ol: ['Thoát Teams hẳn (chuột phải biểu tượng khay › Quit).', 'Cài đặt › Ứng dụng › Ứng dụng đã cài đặt › Microsoft Teams › ⋯ › Tuỳ chọn nâng cao.', 'Bấm Sửa (Repair) trước; vẫn lỗi thì Đặt lại (Reset) – phải đăng nhập lại.'] }],
         ['Thư mục cache', ['%LOCALAPPDATA%\\Packages\\MSTeams_8wekyb3d8bbwe\\LocalCache\\Microsoft\\MSTeams.', 'Teams cổ điển (nếu còn): %APPDATA%\\Microsoft\\Teams – có thể gỡ hẳn khi đã dùng Teams mới.', 'Xoá cache khi Teams đang mở sẽ không có tác dụng hoặc gây lỗi.']],
@@ -1871,6 +1992,7 @@ export const ARTICLES = [
       title: 'New Microsoft Teams slow or failing to sign in: clear cache and Reset',
       desc: 'New Teams is a Store app with its cache in the MSTeams package. Repair / Reset it in Windows Settings, clear the cache when Teams hangs – without losing chats.',
       lead: 'New Teams (replacing classic Teams) runs on WebView2 and keeps temp data inside its Store package. When Teams hangs, will not load chats or fails to sign in, clearing the cache is usually step one.',
+      ans: 'Quit Teams completely, then go to Settings › Apps › Installed apps › Microsoft Teams › ⋯ › Advanced options, click Repair first and Reset if still broken. Chats and files live on Microsoft 365 servers so nothing is lost – you just sign in again.',
       s: [
         ['Repair / Reset (official way)', { ol: ['Quit Teams completely (right-click the tray icon › Quit).', 'Settings › Apps › Installed apps › Microsoft Teams › ⋯ › Advanced options.', 'Click Repair first; if still broken, Reset – you will sign in again.'] }],
         ['Cache folders', ['%LOCALAPPDATA%\\Packages\\MSTeams_8wekyb3d8bbwe\\LocalCache\\Microsoft\\MSTeams.', 'Classic Teams (if still there): %APPDATA%\\Microsoft\\Teams – can be removed once you use new Teams.', 'Clearing the cache while Teams is open does nothing or causes errors.']],
@@ -1887,6 +2009,7 @@ export const ARTICLES = [
       title: 'Spotify, nhạc / podcast tải ngoại tuyến chiếm ổ C: đổi chỗ lưu, dọn',
       desc: 'Bài hát, podcast tải để nghe ngoại tuyến và bộ nhớ đệm của Spotify có thể vài chục GB. Cách xoá bộ nhớ đệm, xoá bản tải, và chuyển nơi lưu sang ổ khác trong Cài đặt.',
       lead: 'Ứng dụng nghe nhạc lưu bộ nhớ đệm để phát mượt và giữ bài đã tải để nghe khi không có mạng. Danh sách phát lớn tải ngoại tuyến có thể chiếm hàng chục GB trên ổ C.',
+      ans: 'Trong Spotify vào Cài đặt › Bộ nhớ: Xoá bộ nhớ đệm (an toàn, không mất bài đã tải), xoá bản tải nếu không cần nghe ngoại tuyến trên máy này, và đổi Vị trí lưu trữ ngoại tuyến sang ổ khác rồi khởi động lại Spotify.',
       s: [
         ['Spotify trên máy tính', { ol: ['Cài đặt › Bộ nhớ (Storage).', 'Bộ nhớ đệm (Cache) › Xoá bộ nhớ đệm – an toàn, không mất bài đã tải.', 'Bản tải (Downloads) › Xoá tất cả bản tải nếu không cần nghe ngoại tuyến trên máy này.', 'Vị trí lưu trữ ngoại tuyến: đổi sang ổ khác (khởi động lại Spotify).'] }],
         ['Ứng dụng khác', ['Apple Music / iTunes: Cài đặt › Tệp (Files) › vị trí thư mục Media; xoá bài đã tải trong thư viện.', 'Podcast: đặt tự xoá tập đã nghe trong cài đặt của ứng dụng.']],
@@ -1900,6 +2023,7 @@ export const ARTICLES = [
       title: 'Spotify and offline music filling drive C: move storage, clean up',
       desc: 'Offline songs and podcasts plus Spotify\'s cache can reach tens of GB. Clear the cache, remove downloads, and move offline storage to another drive.',
       lead: 'Music apps cache audio for smooth playback and keep downloads for listening offline. Big playlists downloaded offline can take tens of GB on drive C.',
+      ans: 'In Spotify go to Settings › Storage: Clear cache (safe, downloads stay), remove downloads if you do not need offline listening on this PC, and change the Offline storage location to another drive, then restart Spotify.',
       s: [
         ['Spotify on the desktop', { ol: ['Settings › Storage.', 'Cache › Clear cache – safe, downloads stay.', 'Downloads › Remove all downloads if you do not need offline listening on this PC.', 'Offline storage location: change it to another drive (restart Spotify).'] }],
         ['Other apps', ['Apple Music / iTunes: Settings › Files › Media folder location; remove downloaded songs from the library.', 'Podcasts: set the app to auto-delete played episodes.']],
@@ -1916,6 +2040,7 @@ export const ARTICLES = [
       title: 'Thư mục .git quá lớn: thu gọn bằng git gc, git lfs prune an toàn',
       desc: 'Kho Git lâu năm, nhiều tệp nhị phân hoặc Git LFS có thể phình vài chục GB. Xem dung lượng, thu gọn bằng git gc, dọn LFS cũ – không mất lịch sử đã đẩy lên máy chủ.',
       lead: 'Clone một dự án lớn, đổi nhánh nhiều, tải Git LFS – thư mục .git dần lớn hơn cả mã nguồn. Git có sẵn lệnh dọn dẹp, chỉ cần dùng đúng.',
+      ans: 'Chạy git gc để nén lại đối tượng, git lfs prune để xoá bản LFS cũ đã có trên máy chủ và git remote prune origin để bỏ tham chiếu nhánh đã xoá; xem dung lượng bằng git count-objects -vH. Không xoá tay thư mục .git.',
       s: [
         ['Xem dung lượng', { code: 'git count-objects -vH\ngit lfs env' }, 'size-pack là dung lượng kho nén; LFS lưu riêng trong .git/lfs.'],
         ['Thu gọn an toàn', { code: 'git gc\ngit lfs prune\ngit remote prune origin' }, ['git gc nén lại đối tượng, xoá đối tượng rời không còn tham chiếu (sau thời hạn mặc định).', 'git lfs prune xoá bản LFS cũ đã có trên máy chủ, không thuộc nhánh hiện tại.', 'git remote prune origin bỏ tham chiếu nhánh đã xoá trên máy chủ.']],
@@ -1929,6 +2054,7 @@ export const ARTICLES = [
       title: '.git folder too large: shrink it safely with git gc and git lfs prune',
       desc: 'Long-lived Git repos with binaries or Git LFS grow to tens of GB. See the size, compact with git gc, prune old LFS objects – without losing history already pushed.',
       lead: 'Clone a big project, switch branches a lot, pull Git LFS – the .git folder ends up bigger than the source code. Git has built-in cleanup commands; just use them correctly.',
+      ans: 'Run git gc to repack objects, git lfs prune to remove old LFS objects already on the server and git remote prune origin to drop references to deleted branches; check the size with git count-objects -vH. Never delete .git by hand.',
       s: [
         ['See the size', { code: 'git count-objects -vH\ngit lfs env' }, 'size-pack is the packed repo size; LFS lives separately in .git/lfs.'],
         ['Compact safely', { code: 'git gc\ngit lfs prune\ngit remote prune origin' }, ['git gc repacks objects and removes unreachable loose objects (after the default grace period).', 'git lfs prune removes old LFS objects already on the server and not on the current branch.', 'git remote prune origin drops references to branches deleted on the server.']],
@@ -1945,6 +2071,7 @@ export const ARTICLES = [
       title: 'Visual Studio chiếm hàng chục GB: gỡ workload, SDK cũ, cache NuGet',
       desc: 'Visual Studio, Windows SDK, .NET SDK cũ, NuGet có thể chiếm 30–60 GB. Gỡ workload thừa bằng Visual Studio Installer, gỡ SDK cũ, dọn NuGet, giữ Package Cache.',
       lead: 'Cài Visual Studio "đủ thứ cho chắc" là ổ C mất vài chục GB: mỗi workload kéo theo SDK, trình giả lập, bộ công cụ C++. Gỡ phần không dùng bằng công cụ chính thức là cách an toàn.',
+      ans: 'Mở Visual Studio Installer › Modify để bỏ tích workload không dùng, gỡ .NET SDK và Windows SDK cũ ở Cài đặt › Ứng dụng, xoá cache NuGet bằng dotnet nuget locals all --clear. Không xoá tay C:\\ProgramData\\Package Cache.',
       s: [
         ['Gỡ workload, thành phần thừa', { ol: ['Mở Visual Studio Installer › Modify (Sửa đổi) ở bản đang cài.', 'Bỏ tích workload không dùng (VD Game development, Mobile, Azure) › Modify.', 'Nhiều bản Visual Studio (2019, 2022, Preview): gỡ bản không dùng.'] }],
         ['SDK cũ', ['.NET SDK cũ: dotnet --list-sdks rồi gỡ bản không dùng ở Cài đặt › Ứng dụng (hoặc công cụ dotnet-core-uninstall của Microsoft).', 'Windows SDK nhiều phiên bản: gỡ bản cũ ở Cài đặt › Ứng dụng nếu dự án không cần.', 'Bộ nhớ đệm NuGet: dotnet nuget locals all --clear.']],
@@ -1958,6 +2085,7 @@ export const ARTICLES = [
       title: 'Visual Studio using tens of GB: workloads, old SDKs, NuGet cache',
       desc: 'Visual Studio, Windows SDKs, old .NET SDKs and NuGet take 30–60 GB. Remove workloads in Visual Studio Installer, old SDKs, the NuGet cache, keep Package Cache.',
       lead: 'Installing Visual Studio "with everything just in case" costs tens of GB on drive C: each workload brings SDKs, emulators and C++ toolsets. Removing what you do not use with official tools is the safe way.',
+      ans: 'Open Visual Studio Installer › Modify to untick unused workloads, remove old .NET SDKs and Windows SDKs in Settings › Apps, and clear the NuGet cache with dotnet nuget locals all --clear. Never delete C:\\ProgramData\\Package Cache by hand.',
       s: [
         ['Remove extra workloads and components', { ol: ['Open Visual Studio Installer › Modify on the installed edition.', 'Untick workloads you do not use (e.g. Game development, Mobile, Azure) › Modify.', 'Several Visual Studio versions (2019, 2022, Preview): uninstall the ones you do not use.'] }],
         ['Old SDKs', ['Old .NET SDKs: dotnet --list-sdks, then remove unused ones in Settings › Apps (or Microsoft\'s dotnet-core-uninstall tool).', 'Many Windows SDK versions: remove old ones in Settings › Apps if projects do not need them.', 'NuGet cache: dotnet nuget locals all --clear.']],
@@ -1974,6 +2102,7 @@ export const ARTICLES = [
       title: 'Lệnh in bị kẹt, không huỷ được: dọn hàng đợi in (Print Spooler)',
       desc: 'Lệnh in kẹt trong hàng đợi làm máy in không in tiếp. Cách huỷ trong Cài đặt, khởi động lại Print Spooler và xoá tệp tạm trong thư mục spool\\PRINTERS an toàn.',
       lead: 'Một lệnh in lỗi có thể chặn cả hàng đợi: bấm Huỷ không đi, các lệnh sau đứng chờ. Thường chỉ cần khởi động lại dịch vụ in và xoá tệp tạm của hàng đợi.',
+      ans: 'Thử Huỷ trong hàng đợi in (Cài đặt › Bluetooth & thiết bị › Máy in & máy quét); vẫn kẹt thì mở Command Prompt quyền quản trị, chạy net stop spooler, xoá tệp trong %systemroot%\\System32\\spool\\PRINTERS rồi net start spooler.',
       s: [
         ['Huỷ bằng Cài đặt', { ol: ['Cài đặt › Bluetooth & thiết bị › Máy in & máy quét › chọn máy in › Mở hàng đợi in.', 'Chuột phải lệnh in › Huỷ; hoặc menu Máy in › Huỷ mọi tài liệu.', 'Vẫn kẹt → làm bước dưới.'] }],
         ['Khởi động lại Print Spooler, xoá hàng đợi', 'Mở Command Prompt bằng quyền quản trị:', { code: 'net stop spooler\ndel /q %systemroot%\\System32\\spool\\PRINTERS\\*\nnet start spooler' }, 'Chỉ xoá tệp trong PRINTERS (lệnh in đang chờ) – không xoá thư mục drivers.'],
@@ -1987,6 +2116,7 @@ export const ARTICLES = [
       title: 'Print job stuck and will not cancel: clear the Print Spooler queue',
       desc: 'A stuck print job blocks everything behind it. Cancel it in Settings, restart the Print Spooler service and safely clear the temp files in spool\\PRINTERS.',
       lead: 'One broken print job can block the whole queue: Cancel does nothing and later jobs wait forever. Usually restarting the print service and clearing the queue\'s temp files fixes it.',
+      ans: 'Try Cancel in the print queue (Settings › Bluetooth & devices › Printers & scanners); if still stuck, open Command Prompt as administrator, run net stop spooler, delete the files in %systemroot%\\System32\\spool\\PRINTERS, then net start spooler.',
       s: [
         ['Cancel in Settings', { ol: ['Settings › Bluetooth & devices › Printers & scanners › pick the printer › Open print queue.', 'Right-click the job › Cancel; or Printer menu › Cancel all documents.', 'Still stuck → do the step below.'] }],
         ['Restart Print Spooler, clear the queue', 'Open Command Prompt as administrator:', { code: 'net stop spooler\ndel /q %systemroot%\\System32\\spool\\PRINTERS\\*\nnet start spooler' }, 'Only delete files in PRINTERS (pending jobs) – not the drivers folder.'],
@@ -2003,6 +2133,7 @@ export const ARTICLES = [
       title: 'Chuyển game Steam, Epic, Xbox sang ổ khác mà không tải lại',
       desc: 'Game 50–150 GB làm đầy ổ C. Steam và ứng dụng Xbox có nút Di chuyển chính thức; Epic thì dùng mẹo Verify. Cách làm từng nền tảng, không mất dữ liệu lưu game.',
       lead: 'Game hiện đại dễ vượt 100 GB. Đặt thư viện game trên ổ khác (SSD thứ hai) giữ ổ C nhẹ – và hầu hết nền tảng cho chuyển mà không phải tải lại.',
+      ans: 'Steam: thêm thư viện ở Cài đặt › Lưu trữ rồi chọn game › ⋯ › Di chuyển. Xbox: chuột phải game › Quản lý › Tệp › Di chuyển. Epic chưa có nút di chuyển: chép thư mục game sang ổ mới, gỡ rồi Cài đặt lại vào đó – Epic chỉ tải phần thiếu.',
       s: [
         ['Steam', { ol: ['Steam › Cài đặt › Lưu trữ › thêm ổ mới (tạo thư viện).', 'Chọn game › ⋯ › Di chuyển (Move) › chọn ổ mới.', 'Đặt thư viện mới làm mặc định cho game cài sau.'] }],
         ['Xbox app / Microsoft Store', ['Ứng dụng Xbox › chuột phải game › Quản lý › Tệp › Di chuyển.', 'Cài đặt › Hệ thống › Lưu trữ › Nơi lưu nội dung mới › Ứng dụng mới lưu vào: chọn ổ khác.']],
@@ -2017,6 +2148,7 @@ export const ARTICLES = [
       title: 'Move Steam, Epic, Xbox games to another drive without re-downloading',
       desc: '50–150 GB games fill drive C. Steam and the Xbox app have an official Move button; Epic needs the Verify trick. Steps per platform, without losing save data.',
       lead: 'Modern games easily exceed 100 GB. Keeping the game library on another drive (a second SSD) keeps drive C light – and most platforms move games without re-downloading.',
+      ans: 'Steam: add a library in Settings › Storage, then pick the game › ⋯ › Move. Xbox: right-click the game › Manage › Files › Move. Epic has no move button: copy the game folder to the new drive, uninstall, then Install into it – Epic only downloads what is missing.',
       s: [
         ['Steam', { ol: ['Steam › Settings › Storage › add the new drive (create a library).', 'Pick the game › ⋯ › Move › choose the new drive.', 'Make the new library the default for future installs.'] }],
         ['Xbox app / Microsoft Store', ['Xbox app › right-click the game › Manage › Files › Move.', 'Settings › System › Storage › Where new content is saved › New apps will save to: another drive.']],
@@ -2034,6 +2166,7 @@ export const ARTICLES = [
       title: 'Nhiều hồ sơ (profile) Chrome, Edge, Cốc Cốc chiếm hàng GB: dọn đúng',
       desc: 'Mỗi hồ sơ trình duyệt có cache, tiện ích, dữ liệu trang riêng – máy dùng chung dễ có chục hồ sơ cũ. Cách xem dung lượng từng hồ sơ, xoá hồ sơ không dùng an toàn.',
       lead: 'Hồ sơ trình duyệt tiện để tách công việc, cá nhân, từng người dùng chung máy. Nhưng mỗi hồ sơ là một bộ dữ liệu đầy đủ: bộ nhớ đệm, tiện ích, IndexedDB… nhân lên theo số hồ sơ.',
+      ans: 'Xoá hồ sơ không dùng ngay trong trình duyệt (Chrome: Quản lý hồ sơ › ⋮ › Xoá; Edge: edge://settings/profiles) sau khi đồng bộ hoặc xuất mật khẩu, dấu trang cần giữ; với hồ sơ còn dùng, xoá bộ nhớ đệm bằng Ctrl + Shift + Delete trong từng hồ sơ.',
       s: [
         ['Xem các hồ sơ', ['Chrome: chrome://profile-internals hoặc menu ảnh đại diện › Quản lý hồ sơ.', 'Edge: edge://settings/profiles.', 'Thư mục: …\\User Data\\Default, Profile 1, Profile 2… – mỗi thư mục là một hồ sơ.']],
         ['Xoá hồ sơ không dùng', { ol: ['Đồng bộ hoặc xuất dấu trang, mật khẩu của hồ sơ đó nếu còn cần.', 'Chrome: Quản lý hồ sơ › ⋮ trên hồ sơ › Xoá. Edge: edge://settings/profiles › ⋯ › Xoá.', 'Trình duyệt tự xoá thư mục hồ sơ – không xoá tay khi trình duyệt đang mở.'] }],
@@ -2047,6 +2180,7 @@ export const ARTICLES = [
       title: 'Many Chrome, Edge, Brave profiles using GBs: clean them up properly',
       desc: 'Each browser profile has its own cache, extensions and site data – shared PCs collect a dozen old profiles. See each profile\'s size and remove unused ones safely.',
       lead: 'Browser profiles are handy to separate work, personal and shared-PC users. But each profile is a full data set: cache, extensions, IndexedDB… multiplied by the number of profiles.',
+      ans: 'Delete unused profiles inside the browser (Chrome: Manage profiles › ⋮ › Delete; Edge: edge://settings/profiles) after syncing or exporting the passwords and bookmarks you need; for profiles you keep, clear the cache with Ctrl + Shift + Delete inside each one.',
       s: [
         ['See the profiles', ['Chrome: chrome://profile-internals or avatar menu › Manage profiles.', 'Edge: edge://settings/profiles.', 'Folders: …\\User Data\\Default, Profile 1, Profile 2… – one folder per profile.']],
         ['Remove unused profiles', { ol: ['Sync or export that profile\'s bookmarks and passwords if still needed.', 'Chrome: Manage profiles › ⋮ on the profile › Delete. Edge: edge://settings/profiles › ⋯ › Remove.', 'The browser deletes the profile folder – do not delete it by hand while the browser is open.'] }],
