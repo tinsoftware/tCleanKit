@@ -3,7 +3,7 @@
 const
   EMB_LANGS = 'en';
 
-  EMB_EN: array[0..3159] of string = (
+  EMB_EN: array[0..3165] of string = (
     '  (portable – cạnh file exe)',
     '  (portable – next to the exe file)',
     '%d bản nên gỡ (%s). Gỡ bằng lệnh chính thức ở trên, hoặc thẻ AI & Lập trình › Runtime & SDK.',
@@ -1350,6 +1350,8 @@ const
     'No data is deleted; it takes a few minutes to tens of minutes – do not reopen WSL / Docker until it finishes.',
     'Không xóa được file mã kích hoạt.',
     'Could not delete the activation file.',
+    'Không áp dụng ngay được ngôn ngữ / cỡ chữ mới: ',
+    'Could not apply the new language / text size right away: ',
     'Không đọc được %s (cần quyền quản trị). %s',
     'Couldn''t read %s (needs admin rights). %s',
     'Không đọc được dung lượng ổ đĩa.',
@@ -2617,6 +2619,8 @@ const
     'tCleanKit does not clean the registry – leftover keys are harmless, reported for your information.',
     'tCleanKit sẽ mở lại bản đang dùng. Bạn có thể tải bản mới từ trang phát hành.',
     'tCleanKit will reopen the current version. You can download the new version from the release page.',
+    'tCleanKit sẽ mở lại để áp dụng.',
+    'tCleanKit will restart to apply it.',
     'tCleanKit sẽ tắt WSL (wsl --shutdown – mọi bản phân phối, cửa sổ WSL đang mở đều đóng) rồi chạy diskpart compact vdisk.',
     'tCleanKit will shut down WSL (wsl --shutdown – all distributions and open WSL windows close), then run diskpart compact vdisk.',
     'tCleanKit tự ghi đúng tệp cấu hình (cả bản Claude Desktop cài từ Microsoft Store): sao lưu tệp cũ, giữ nguyên các mục khác, tự sửa tệp lỗi do dán thêm khối { } hoặc dán nhầm vào "preferences".',
@@ -3000,6 +3004,8 @@ const
     'Quarantine purged, freed %s.',
     'Đã xử lý %d tệp, bỏ qua %d.',
     'Processed %d files, skipped %d.',
+    'Đã áp dụng ngôn ngữ và cỡ chữ mới.',
+    'New language and text size applied.',
     'Đã đặt lịch:',
     'Scheduled:',
     'Đóng',
@@ -3034,8 +3040,8 @@ const
     'Later: the new version will be installed when you quit tCleanKit.',
     'Đồng bộ đám mây: tạm dừng đồng bộ thay vì kết thúc, kẻo tệp đang đồng bộ dở.',
     'Cloud sync: pause syncing instead of ending it, so files are not left half-synced.',
-    'Đổi nhanh bằng nút trên thanh đầu. App tự mở lại để áp dụng.',
-    'Quick switch in the top bar. The app restarts to apply.',
+    'Đổi nhanh bằng nút trên thanh đầu. Áp dụng ngay, không cần mở lại app.',
+    'Switch quickly with the button in the header. Applies immediately – no need to restart the app.',
     'đang chạy',
     'running',
     'đang dùng',

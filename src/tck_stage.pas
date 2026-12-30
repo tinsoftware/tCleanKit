@@ -32,10 +32,23 @@ type
   TStageKitEvent = procedure(Sender: TObject; Index: Integer) of object;
 
   TStageGroup = record
+    Id: string;           // mã nhóm quy tắc (đổi ngôn ngữ ngay: lấy lại tên theo mã)
     Name, Icon: string;
     Bytes: Int64;
   end;
   TStageGroups = array of TStageGroup;
+
+  { số liệu của màn hình lớn – chụp trước khi dựng lại giao diện (đổi ngôn ngữ / cỡ chữ ngay) rồi nạp vào TStage mới.
+    Không gồm khay, app tKit, dòng chờ (cửa sổ chính đặt lại theo ngôn ngữ mới) }
+  TStageSnap = record
+    State: TStageState;
+    Pct: Double;
+    Bytes, Files, Freed, Quar: Int64;
+    Failed: Integer;
+    Cur: string;
+    Groups, DoneGroups: TStageGroups;
+    CleanDone: Boolean;
+  end;
 
 const
   { lối tắt trên màn hình mẫu: biểu tượng màn hình nền (0..3) · thanh tác vụ (4..8) }
@@ -173,6 +186,9 @@ type
     procedure SetCleanDone(Freed, Files, Quarantined: Int64; Failed: Integer);
     { màn SẠCH BONG: đã dọn bao nhiêu theo từng nhóm (lớn trước, hiện tối đa 4) – gọi trước SetCleanDone }
     procedure SetDoneGroups(const Groups: array of TStageGroup);
+    { chụp / nạp số liệu (dựng lại giao diện): nạp thì vào thẳng trạng thái cũ, không chạy lại hoạt cảnh đầu }
+    function Snapshot: TStageSnap;
+    procedure RestoreSnap(const Sn: TStageSnap);
     property State: TStageState read FState;
     property Anim: Boolean read FAnim write SetAnim;
   end;
@@ -569,6 +585,66 @@ begin
       end;
   end;
   FTimer.Enabled := FAnim and (S <> ssIdle);
+  Invalidate;
+end;
+
+function TStage.Snapshot: TStageSnap;
+var
+  i: Integer;
+begin
+  Result := Default(TStageSnap);
+  Result.State := FState;
+  Result.Pct := FPct;
+  Result.Bytes := FBytes;
+  Result.Files := FFiles;
+  Result.Freed := FFreed;
+  Result.Quar := FQuar;
+  Result.Failed := FFailed;
+  Result.Cur := FCur;
+  Result.CleanDone := FCleanDone;
+  SetLength(Result.Groups, Length(FGroups));
+  for i := 0 to High(FGroups) do
+    Result.Groups[i] := FGroups[i];
+  SetLength(Result.DoneGroups, Length(FDoneGroups));
+  for i := 0 to High(FDoneGroups) do
+    Result.DoneGroups[i] := FDoneGroups[i];
+end;
+
+procedure TStage.RestoreSnap(const Sn: TStageSnap);
+var
+  st: TStageState;
+begin
+  st := Sn.State;
+  // đang dọn mà robot đã xong (chờ hết hoạt cảnh) → vào thẳng SẠCH BONG
+  if (st = ssCleaning) and Sn.CleanDone then
+    st := ssSpotless;
+  SetFound(Sn.Bytes, Sn.Files, Sn.Groups);
+  SetDoneGroups(Sn.DoneGroups);
+  SetState(st);
+  case st of
+    ssScanning:
+      SetScanProgress(Sn.Pct, Sn.Bytes, Sn.Files, Sn.Cur);
+    ssMessy:
+      SetFound(Sn.Bytes, Sn.Files, Sn.Groups);
+    ssCleaning:
+      begin
+        SetFound(Sn.Bytes, Sn.Files, Sn.Groups);
+        SetCleanProgress(Sn.Pct, Sn.Freed, Sn.Cur);
+        FRobot := Sn.Pct;
+        FRobotPt := RobotAt(FRobot);
+      end;
+    ssSpotless:
+      begin
+        FFreed := Sn.Freed;
+        FFiles := Sn.Files;
+        FQuar := Sn.Quar;
+        FFailed := Sn.Failed;
+        FCleanDone := True;
+        FPct := 1;
+        FDoneAt := FClock;
+        FParts := nil;   // không bắn lại hoa giấy
+      end;
+  end;
   Invalidate;
 end;
 

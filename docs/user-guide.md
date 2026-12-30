@@ -442,7 +442,7 @@ cards have a chance if not overwritten. **Stop copying / installing onto that dr
 
 ## 10. Settings
 
-- **General:** language, text size, clean-up animation, tinsoftware app promo.
+- **General:** language, text size (change them here or with the header buttons – **applied right away**, no need to restart the app; a running scan / clean-up, background jobs and the page you are on stay as they are), clean-up animation, tinsoftware app promo.
   **Right-click menu:** adds a **t C l e a n K i t ▸** submenu when you right-click a drive / folder (Windows: Explorer – on Windows 11
   under *Show more options*; Linux: Nautilus, Dolphin, Nemo). Written for the current account, no administrator rights, untick to remove it
   completely; each command can be turned off. **No command deletes anything** – each just opens tCleanKit at the right place; you still

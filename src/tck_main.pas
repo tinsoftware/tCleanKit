@@ -14,7 +14,7 @@ uses
   Clipbrd, Math, StrUtils, tck_field, tck_ui, tck_combo, tck_menu, tck_subnav, tck_promo, tck_brand, tck_i18n, tck_sys,
   tck_rules, tck_scan, tck_clean, tck_model, tck_jobs, tck_zalo, tck_ai, tck_soft, tck_sched, tck_stage, tck_update,
   tck_guideform, tck_dialogs, tck_mcp, tck_license, tck_pro, tck_proform, tkit_link, tck_kitlink, tck_mcpclients,
-  tck_relocate, tck_compact, tck_drive, tck_appsize, tck_installed, tck_sysapps, tck_report, tck_projscan, tck_vdisk, tck_procs, tck_clip, tck_clipform, tck_xmenu, tck_single, tkit_browser, tck_undelete, tck_restore, tck_upgready, tck_forecast, tck_sdks, tck_usbjunk, tck_policy, SyncObjs, Process, fpjson, jsonparser;
+  tck_relocate, tck_compact, tck_drive, tck_appsize, tck_installed, tck_sysapps, tck_report, tck_projscan, tck_vdisk, tck_procs, tck_clip, tck_clipform, tck_xmenu, tck_single, tkit_browser, tck_undelete, tck_restore, tck_upgready, tck_forecast, tck_sdks, tck_usbjunk, tck_policy, tck_uistate, SyncObjs, Process, fpjson, jsonparser;
 
 type
   { Dung lượng › Nén: một dòng thư mục }
@@ -61,14 +61,16 @@ type
   { TMainForm }
   TMainForm = class(TForm)
   private
+    { ===== TRƯỜNG GIAO DIỆN: mọi trường trỏ tới component do BuildUI tạo – CHỈ khai báo ở giữa FUiFirst và FUiLast,
+      và CHỈ kiểu lớp TComponent (hoặc mảng tĩnh của chúng). Không string / mảng động / số / record / interface / đối tượng
+      không phải component ở đây. DestroyUi (đổi ngôn ngữ / cỡ chữ) chỉ quét từ @FUiFirst tới @FUiLast và gán nil ô
+      nào trỏ vào component vừa huỷ; CheckUiFields (chạy thử) kiểm tra mọi ô là nil hoặc component còn sống của form. ===== }
+    FUiFirst: Pointer;
     Header: TTckHeader;
     HdrBar: TPanel;
     BtnVer, BtnAdmin, BtnLang, BtnZoom, BtnHelp, BtnAbout, BtnSettings: TTckButton;
-    FVerFull, FVerShort, FVerDl: string;   // nút phiên bản (tGKIT mục 5): chữ đầy đủ / màn hình hẹp / tiến độ tải bản mới
     LangMenu, ZoomMenu, RepMenu, DriveMenu: TTckPopup;
-    FDriveMenuPath: string;
     BtnInfoTfa: TTckButton;
-    FDoneNotes, FDoneSize: TStringList;   // kết quả lần dọn gần nhất theo mục (id quy tắc=chữ): cột Ghi chú / Dung lượng khi chưa quét lại
     BtnReport: TTckButton;
     Pages: TPageControl;
     TabBar: TTabBar;
@@ -76,7 +78,6 @@ type
     StatusBar: TPanel;
     LblStatus: TLabel;
     Promo: TPromoSlot;
-    Timer: TTimer;
     // Dọn dẹp
     Stage: TStage;
     DiskBox: TPanel;
@@ -84,10 +85,6 @@ type
     LblMode: TLabel;
     // Chi tiết
     LvRules: TListView;
-    FRowRule: array of Integer;     // mỗi dòng: chỉ số quy tắc · -1 - chỉ số nhóm (dòng tiêu đề nhóm)
-    FRuleSortCol: Integer;          // Chi tiết: cột đang xếp (-1: thứ tự quy tắc) – xếp trong từng nhóm
-    FRuleSortDesc: Boolean;
-    FCollapsed: TStringList;        // Chi tiết dạng cây: nhóm đang thu gọn (id nhóm)
     ILRules: TImageList;
     EFilter: TEdit;
     BtnRScan, BtnRClean: TTckButton;
@@ -96,17 +93,9 @@ type
     LblInfoTitle, LblInfoRisk, LblInfoDesc, LblInfoHow, LblInfoState: TLabel;
     MInfoPaths: TMemo;
     BtnInfoOpen, BtnInfoClean: TTckButton;
-    FOneRes: TRuleResult;           // Chi tiết › Dọn mục này: mục đang dọn riêng (nil: dọn mục đã chọn)
-    FOneSel: Boolean;
-    FInfoRule: Integer;
-    FUpdating: Boolean;
     // Dung lượng
     StoNav: TTckSubNav;
     LvReloc, LvComp, LvVd: TListView;
-    FVd: TVDisks;
-    FVdPath, FVdLog: string;
-    FVdOk: Boolean;
-    FVdBefore, FVdAfter: Int64;
     BtnVdRun: TTckButton;
     LblReloc, LblOs, LblComp: TLabel;
     BtnOsOn, BtnOsOff, BtnCompRun, BtnCompStop: TTckButton;
@@ -131,47 +120,24 @@ type
     XAllPkgs: TCheckBox;
     LeftBox: TPanel;
     BtnInstStop, BtnLeftClean: TTckButton;
-    FInst, FInstNew: TInstalledApps;
-    FInstView: array of Integer;
-    FInstSort: Integer;             // 0 dung lượng · 1 tên · 2 ngày cài
-    FInstScanned, FInstCancel, FUninstOk: Boolean;
-    FUninstApp, FPendingApp: TInstalledApp;
-    FUninstErr, FLeftMsg: string;
-    FLeft: TLeftovers;
-    FLeftSel: array of Boolean;
     BtnSoftCheck, BtnSoftUp: TTckButton;
     // Hệ thống
     PgInst, PgSysApps, PgStart, PgRun: TPanel;
     LvRun: TListView;
     LblRun: TLabel;
     XRunAll: TCheckBox;
-    FRun: TRunApps;
-    FRunShown: Boolean;
-    FRunMemT, FRunMemA: Int64;
-    FRunEnd: TRunApp;
-    FRunForce, FRunEndOk: Boolean;
-    FRunLeft: Integer;
-    FRunErr: string;
-    FClipBusyN: Integer;   // Phần mềm: Đã cài đặt · Ứng dụng cài sẵn · Khởi động cùng máy
     LvSys, LvStart: TListView;
     LblSys, LblStart: TLabel;
     ESysFilter: TEdit;
     XSysAll: TCheckBox;
     BtnSysStop: TTckButton;
     ILLevels: TImageList;
-    FSys, FSysNew: TSysApps;
-    FSysView: array of Integer;
-    FSysScanned, FSysCancel, FSysRemOk, FStartShown: Boolean;
-    FSysErr: string;
-    FSysRem: TSysApp;
-    FStart: TStartupItems;
     // Lịch sử
     LvRuns: TListView;
     HistNav: TTckSubNav;                 // Lịch sử: Các lần dọn · Tìm & khôi phục · Tìm tệp đã xoá
     LvRest: TListView;
     ERestFind: TEdit;
     LblRest: TLabel;
-    FRest: TCleanedItems;
     FUdBox: TScrollBox;
     LblUdDrive, LblUdCmd: TLabel;
     CUdSrc: TTckCombo;
@@ -185,7 +151,6 @@ type
     XPromo, XAnim, XAutoUpd, XAutoInst, XRulesUpd, XSchedOn, XSchedIdle, XSchedAc, XMcpWrite: TCheckBox;
     XMenu: TCheckBox;                    // Cài đặt › Chung › Menu chuột phải (tck_xmenu)
     XSafeKeep: TCheckBox;                // mục An toàn cũng vào cách ly 1 ngày (Settings.SafeKeepDay)
-    XMenuCb: array of TCheckBox;         // từng lệnh, Tag = chỉ số trong XMenuItems
     EProxy: TEdit;
     SQuarDays, SSchedDay, SSchedHour, SSchedFree: TTckSpin;
     MExcl, MAiDirs, MMcpCfg: TMemo;
@@ -194,8 +159,67 @@ type
     FBrowserLbl: TLabel;   // Ứng dụng liên kết › Trình duyệt (extension tKit tinsoftware – tkit_browser, skill tkit-link mục 7d)
     FKitMove, FKitAbout: array[0..High(KIT_APPS)] of TTckButton;   // Di chuyển… (chỉ khi app đã có) · Giới thiệu dời sang trái khi ẩn
     LblInstDir: TLabel;   // Cài đặt › Bản quyền & cập nhật › Thư mục cài
-    FMcpCli: array of TLabel;   // Cài đặt › Trợ lý AI: trạng thái từng trợ lý AI (skill tkit-link mục 7a)
     MMcpCode: TMemo;
+    // Ứng dụng › Dung lượng ứng dụng
+    LvAppSize: TListView;
+    LblAppSize: TLabel;
+    BtnAppStop: TTckButton;
+    ILKinds: TImageList;
+    // Sẵn sàng cập nhật · Dự báo dung lượng · USB & thẻ nhớ · Runtime & SDK
+    LvReady, LvFc, LvUsb, LvSdk: TListView;
+    LblFc: TLabel;
+    CUsb: TTckCombo;
+    // AI & Lập trình › Dự án ít dùng
+    LvProj: TListView;
+    LblProjInfo: TLabel;
+    BtnProjStop, BtnProjClean: TTckButton;
+    FUiLast: Pointer;
+    // ===== hết khối trường giao diện – dưới đây là trạng thái (giữ nguyên khi dựng lại giao diện) =====
+    FVerFull, FVerShort, FVerDl: string;   // nút phiên bản (tGKIT mục 5): chữ đầy đủ / màn hình hẹp / tiến độ tải bản mới
+    FDriveMenuPath: string;
+    // Dọn dẹp / Dọn tuỳ chọn
+    FDoneNotes, FDoneSize: TStringList;   // kết quả lần dọn gần nhất theo mục (id quy tắc=chữ): cột Ghi chú / Dung lượng khi chưa quét lại
+    Timer: TTimer;   // giữ nguyên khi dựng lại giao diện (DestroyUi bỏ qua)
+    FRowRule: array of Integer;     // mỗi dòng: chỉ số quy tắc · -1 - chỉ số nhóm (dòng tiêu đề nhóm)
+    FRuleSortCol: Integer;          // Chi tiết: cột đang xếp (-1: thứ tự quy tắc) – xếp trong từng nhóm
+    FRuleSortDesc: Boolean;
+    FCollapsed: TStringList;        // Chi tiết dạng cây: nhóm đang thu gọn (id nhóm)
+    FOneRes: TRuleResult;           // Chi tiết › Dọn mục này: mục đang dọn riêng (nil: dọn mục đã chọn)
+    FOneSel: Boolean;
+    FInfoRule: Integer;
+    FUpdating: Boolean;
+    // Dung lượng › Thu gọn ổ ảo
+    FVd: TVDisks;
+    FVdPath, FVdLog: string;
+    FVdOk: Boolean;
+    FVdBefore, FVdAfter: Int64;
+    // Phần mềm
+    FInst, FInstNew: TInstalledApps;
+    FInstView: array of Integer;
+    FInstSort: Integer;             // 0 dung lượng · 1 tên · 2 ngày cài
+    FInstScanned, FInstCancel, FUninstOk: Boolean;
+    FUninstApp, FPendingApp: TInstalledApp;
+    FUninstErr, FLeftMsg: string;
+    FLeft: TLeftovers;
+    FLeftSel: array of Boolean;
+    FRun: TRunApps;
+    FRunShown: Boolean;
+    FRunMemT, FRunMemA: Int64;
+    FRunEnd: TRunApp;
+    FRunForce, FRunEndOk: Boolean;
+    FRunLeft: Integer;
+    FRunErr: string;
+    FClipBusyN: Integer;   // Phần mềm: Đã cài đặt · Ứng dụng cài sẵn · Khởi động cùng máy
+    FSys, FSysNew: TSysApps;
+    FSysView: array of Integer;
+    FSysScanned, FSysCancel, FSysRemOk, FStartShown: Boolean;
+    FSysErr: string;
+    FSysRem: TSysApp;
+    FStart: TStartupItems;
+    // Lịch sử · Cài đặt
+    FRest: TCleanedItems;
+    XMenuCb: array of TCheckBox;         // từng lệnh, Tag = chỉ số trong XMenuItems (mảng động – ngoài khối; RebuildUI xoá trước khi dựng)
+    FMcpCli: array of TLabel;   // Cài đặt › Trợ lý AI: trạng thái từng trợ lý AI (skill tkit-link mục 7a) – như XMenuCb
     // trạng thái
     FTick: Integer;
     FScanTh: TScanThread;
@@ -225,16 +249,10 @@ type
     FRelApp: string;
     FRelScanned: Boolean;
     FRelWant: string;               // mục Chuyển sang ổ khác cần chọn sau khi đo xong (từ thẻ Ứng dụng)
-    // Ứng dụng › Dung lượng ứng dụng
-    LvAppSize: TListView;
-    LblAppSize: TLabel;
     FOrph: TAppUse;
     FOrphMsg: string;
-    BtnAppStop: TTckButton;
-    ILKinds: TImageList;
     FAppUse: TAppUses;
     FAppCancel, FAppScanned: Boolean;
-    // AI & Lập trình › Dự án ít dùng
     FProj: TProjects;
     FProjRoot, FProjMsg: string;
     // việc nền của Lịch sử (BG_UNDO / BG_PURGE / BG_RESTFIND / BG_RESTORE)
@@ -252,12 +270,8 @@ type
     FBgR: TBgTask;         // khe thứ hai: liệt kê chỉ đọc chạy song song với việc nền dài (chuyển, nén, cập nhật…)
     FBgRMsg: string;
     FProjCancel: Boolean;
-    // Sẵn sàng cập nhật · Dự báo dung lượng · USB & thẻ nhớ · Runtime & SDK
     FReady, FReadyNew: TReadyChecks;
     FFc: TDriveForecasts;
-    LvReady, LvFc, LvUsb, LvSdk: TListView;
-    LblFc: TLabel;
-    CUsb: TTckCombo;
     FUsbRes: TRuleResult;
     FUsbRoot, FUsbMsg: string;
     FUsbCancel, FSdkCancel, FSdkOk: Boolean;
@@ -265,9 +279,6 @@ type
     FSdkSel: TSdkItem;
     FSdkErr, FFcWarn: string;
     FProjSel: array of Boolean;
-    LvProj: TListView;
-    LblProjInfo: TLabel;
-    BtnProjStop, BtnProjClean: TTckButton;
     FComp: array of TCompRow;
     FCompExtra: TStringArray;
     FCompDir: string;
@@ -287,6 +298,23 @@ type
     FUpdInfo: TUpdateInfo;
     FUpdZip, FApplyZip: string;
     FUpdReady, FRelaunch, FQuit: Boolean;
+    // đổi ngôn ngữ / cỡ chữ áp dụng ngay: dựng lại giao diện trong cùng cửa sổ (RebuildUI), việc nền chạy tiếp
+    FBuilt: Boolean;              // đã dựng giao diện lần đầu (BuildUI lần sau không đặt lại vị trí / kích thước cửa sổ)
+    FRebuilding, FReliveQueued: Boolean;
+    FReliveSteps: TStringList;    // chạy thử: TCK_RELANG / TCK_REZOOM – mỗi dòng "ngôn ngữ|cỡ chữ"
+    FReliveAt: QWord;
+    FReliveLog: string;
+    procedure QueueRelive;
+    procedure ReliveAsync(Data: PtrInt);
+    function CanRebuild: Boolean;
+    function RebuildUI: Integer;
+    procedure DestroyUi;
+    function CheckUiFields: string;
+    procedure RestoreBusyUi;
+    procedure RelocalizeData;
+    procedure ReliveTestTick;
+    procedure ReliveRepaint(Data: PtrInt);
+    procedure LoadLangZoomUI;
     function MkBtn(AParent: TWinControl; const Cap, AIcon: string; K: TBtnKind; Ev: TNotifyEvent): TTckButton;
     function MkBar(AParent: TWinControl): TPanel;
     function MkList(AParent: TWinControl; const Cols: array of string; const Widths: array of Integer): TListView;
@@ -837,6 +865,12 @@ begin
   FInfoRule := -1;
   FProgLock := SyncObjs.TCriticalSection.Create;
   KitOnMoved := @TckAfterMove;   // thư mục cài vừa đổi chỗ (Di chuyển…): sửa lịch dọn tự động, trợ lý AI
+  // trạng thái của thẻ Dọn tuỳ chọn – tạo ở đây (không ở BuildUI) để dựng lại giao diện không mất / không rò
+  FCollapsed := TStringList.Create;
+  FCollapsed.Sorted := True;
+  FDoneNotes := TStringList.Create;
+  FDoneSize := TStringList.Create;
+  FRuleSortCol := -1;
   BuildUI;
   LoadSettingsUI;
   RefreshRules;
@@ -857,6 +891,7 @@ begin
   FStartPurge := not FDemo;   // xả quá hạn khi rảnh (TimerTick) – không chặn lệnh menu chuột phải / tKit Link lúc mở
   TestSetup;
   OpenPageArg;
+  FBuilt := True;
 end;
 
 procedure TMainForm.BuildUI;
@@ -865,9 +900,12 @@ var
   mi: TMenuItem;
 begin
   Caption := AppName + ' – ' + _(AppTagline);
-  Position := poScreenCenter;
-  Width := Min(S(1280), Screen.WorkAreaWidth - S(40));
-  Height := Min(S(860), Screen.WorkAreaHeight - S(40));
+  if not FBuilt then   // dựng lại (đổi ngôn ngữ / cỡ chữ): giữ vị trí, kích thước, trạng thái cửa sổ
+  begin
+    Position := poScreenCenter;
+    Width := Min(S(1280), Screen.WorkAreaWidth - S(40));
+    Height := Min(S(860), Screen.WorkAreaHeight - S(40));
+  end;
   Constraints.MinWidth := S(900);
   Constraints.MinHeight := S(560);
   Font.Name := UIFontBody;
@@ -1228,13 +1266,8 @@ begin
   LvRules.OnCustomDrawItem := @RulesDrawItem;
   // vẽ tùy biến của bảng chỉ nhận màu chữ, không nhận chữ đậm (Windows, GTK) → vẽ đè tên nhóm đậm sau khi bảng vẽ xong dòng
   LvRules.OnAdvancedCustomDrawItem := @RulesDrawPost;
-  FRuleSortCol := -1;
   ListHead(LvRules).OnSort := @RulesSort;
-  // dạng cây: dòng nhóm có mũi tên mở / thu gọn (bấm mũi tên, bấm đúp, phím ← →)
-  FCollapsed := TStringList.Create;
-  FDoneNotes := TStringList.Create;
-  FDoneSize := TStringList.Create;
-  FCollapsed.Sorted := True;
+  // dạng cây: dòng nhóm có mũi tên mở / thu gọn (bấm mũi tên, bấm đúp, phím ← →) – FCollapsed tạo ở constructor
   ILRules := MakeImageList(Self, 16);
   AddIconToList(ILRules, 'chevron-right', 'M');
   AddIconToList(ILRules, 'chevron-down', 'M');
@@ -2039,7 +2072,7 @@ begin
   Page(_('Chung'), 'settings-2');
   Sec(_('Giao diện'));
   CLang := Co(_('Ngôn ngữ'), [_('Theo hệ thống'), 'Tiếng Việt', 'English'],  {noi18n}
-    _('Đổi nhanh bằng nút trên thanh đầu. App tự mở lại để áp dụng.'));
+    _('Đổi nhanh bằng nút trên thanh đầu. Áp dụng ngay, không cần mở lại app.'));
   CZoom := Co(_('Cỡ chữ & giao diện'), []);
   for i := 0 to High(UI_ZOOMS) do
     CZoom.Items.Add(IntToStr(UI_ZOOMS[i]) + '%');
@@ -2377,6 +2410,8 @@ end;
 
 procedure TMainForm.SetStatus(const Msg: string);
 begin
+  if FRebuilding and (LblStatus = nil) then
+    Exit;   // đang dựng lại giao diện – thanh trạng thái chưa có
   LblStatus.Caption := Msg;
 end;
 
@@ -2525,6 +2560,7 @@ begin
   begin
     SetLength(g, Length(g) + 1);
     k := High(g);
+    g[k].Id := GroupId;
     g[k].Name := GroupName(GroupId);
     g[k].Icon := GroupIcon(GroupId);
     g[k].Bytes := 0;
@@ -8231,14 +8267,11 @@ end;
 
 { ---------- cài đặt ---------- }
 
-procedure TMainForm.LoadSettingsUI;
+procedure TMainForm.LoadLangZoomUI;
 var
-  st: TSettings;
   i: Integer;
-  its: TXMenuItemArray;
 begin
-  st := Store.Settings;
-  case st.Lang of
+  case Store.Settings.Lang of
     'vi': CLang.ItemIndex := 1;
     'en': CLang.ItemIndex := 2;
   else
@@ -8246,8 +8279,18 @@ begin
   end;
   CZoom.ItemIndex := 2;
   for i := 0 to High(UI_ZOOMS) do
-    if UI_ZOOMS[i] = st.Zoom then
+    if UI_ZOOMS[i] = Store.Settings.Zoom then
       CZoom.ItemIndex := i;
+end;
+
+procedure TMainForm.LoadSettingsUI;
+var
+  st: TSettings;
+  i: Integer;
+  its: TXMenuItemArray;
+begin
+  st := Store.Settings;
+  LoadLangZoomUI;
   XAnim.Checked := st.Anim;
   XPromo.Checked := st.ShowPromo;
   XSafeKeep.Checked := st.SafeKeepDay;
@@ -8376,7 +8419,7 @@ begin
     st.Lang := lang;
     st.Zoom := zoom;
     Store.Save;
-    AskRelaunch;
+    QueueRelive;   // áp dụng ngay, không mở lại app
   end;
 end;
 
@@ -8904,8 +8947,7 @@ begin
   Store.Settings.Lang := v;
   Store.Unlock;
   Store.Save;
-  LoadSettingsUI;
-  AskRelaunch;
+  QueueRelive;   // áp dụng ngay – dựng lại giao diện sau khi menu đóng
 end;
 
 procedure TMainForm.ZoomClick(Sender: TObject);
@@ -8928,11 +8970,10 @@ begin
   Store.Settings.Zoom := z;
   Store.Unlock;
   Store.Save;
-  LoadSettingsUI;
-  AskRelaunch;
+  QueueRelive;
 end;
 
-{ ngôn ngữ / cỡ chữ áp dụng khi dựng cửa sổ → mở lại app }
+{ cách cũ – chỉ khi không dựng lại ngay được (đang mở hộp thoại modal): hỏi mở lại app }
 procedure TMainForm.AskRelaunch;
 var
   msg: string;
@@ -8944,6 +8985,556 @@ begin
     Exit;
   FRelaunch := True;
   Close;
+end;
+
+{ ---------- đổi ngôn ngữ / cỡ chữ áp dụng ngay (dựng lại giao diện, không mở lại app) ----------
+  Giao diện dựng bằng mã một lần theo ngôn ngữ (_()) và cỡ chữ (S() / FS()) → đổi thì dựng lại TOÀN BỘ giao diện
+  trong CÙNG cửa sổ (giữ vị trí, kích thước, phóng to, Application.MainForm):
+    1. chụp trạng thái người dùng chọn / gõ (TUiSnap – thẻ, trang con, ô nhập, ô chọn, ô tích, cách xếp / dòng chọn /
+       ô tích của bảng) + số liệu màn hình lớn (TStage.Snapshot), danh sách loại trừ / thư mục AI chưa lưu;
+    2. huỷ mọi component của form trừ Timer;
+    3. xoá con trỏ cũ trỏ tới component đã huỷ (chỉ quét khối trường giao diện FUiFirst … FUiLast), I18nInit / UiZoom đã
+       đổi, BuildUI lại;
+    4. nạp lại dữ liệu từ các trường của form rồi khôi phục trạng thái. Mọi việc dài đều nằm trong trường của form nên
+       KHÔNG dừng: lần quét rác FScanTh, lần dọn FCleanTh (cả dọn riêng một mục FOneRes), hai khe việc nền FBg / FBgR
+       (hoàn tác, xả cách ly, Tìm & khôi phục, phân tích dung lượng, chuyển / nén / thu gọn ổ ảo, gỡ phần mềm…), tải bản
+       mới FUpd, tải bộ quy tắc FRulesTh; hộp thư một cửa sổ (tck_single) đọc trong TimerTick – Timer giữ nguyên;
+       máy chủ MCP chỉ chạy ở bản dòng lệnh. Luồng nền không đụng giao diện (đồng hồ 300 ms đọc tiến độ).
+  Các việc thoát app (dừng việc nền, lưu, cài bản mới, nhả khoá một phiên) ở FormCloseQuery / FormDestroy – không chạy. }
+
+{$IFDEF WINDOWS}
+const
+  WM_SETREDRAW_ = $000B;   // WM_SETREDRAW (không dùng unit Windows – trùng tên DeleteFile / CopyFile…)
+{$ENDIF}
+
+procedure TMainForm.QueueRelive;
+begin
+  if FReliveQueued then
+    Exit;
+  FReliveQueued := True;
+  // chạy sau khi menu / nút gọi đã xong – huỷ chính menu đang bấm trong lúc xử lý sự kiện của nó là lỗi
+  Application.QueueAsyncCall(@ReliveAsync, 0);
+end;
+
+{ hộp thoại modal đang mở (hỏi xác nhận, chọn thư mục…) – không thể huỷ chủ của nó → dùng cách cũ }
+function TMainForm.CanRebuild: Boolean;
+var
+  i: Integer;
+begin
+  Result := not FRebuilding;
+  if not Result then
+    Exit;
+  for i := 0 to Screen.FormCount - 1 do
+    if (Screen.Forms[i] <> Self) and (fsModal in Screen.Forms[i].FormState) then
+      Exit(False);
+  if Screen.ActiveForm <> nil then
+    if (Screen.ActiveForm <> Self) and (fsModal in Screen.ActiveForm.FormState) then
+      Exit(False);
+end;
+
+procedure TMainForm.ReliveAsync(Data: PtrInt);
+var
+  t0: QWord;
+  phase: Integer;
+  oldLang: string;
+begin
+  FReliveQueued := False;
+  if not CanRebuild then
+  begin
+    LoadLangZoomUI;
+    AskRelaunch;   // cách cũ: hỏi mở lại
+    Exit;
+  end;
+  t0 := GetTickCount64;
+  phase := 0;
+  try
+    oldLang := CurLang;
+    I18nInit(Store.Settings.Lang);
+    TranslateLclStrings;
+    UiZoom := Store.Settings.Zoom;
+    if (CurLang <> oldLang) and not FDemo then
+      XMenuRefresh(Store.Settings.XMenuOff);   // chữ menu chuột phải theo ngôn ngữ mới
+    phase := RebuildUI;   // 2 = đã huỷ giao diện cũ
+    AuditLog('relive', Format('lang=%s zoom=%d %dms', [CurLang, UiZoom, GetTickCount64 - t0]));  {noi18n}
+  except
+    on E: Exception do
+    begin
+      AuditLog('relive-error', E.ClassName + ': ' + E.Message);  {noi18n}
+      if phase < 2 then
+        phase := 2;   // RebuildUI ném lỗi thì không biết đã huỷ tới đâu – coi như giao diện hỏng
+      MessageDlg(AppName, _('Không áp dụng ngay được ngôn ngữ / cỡ chữ mới: ') + E.Message + LineEnding + LineEnding +
+        _('tCleanKit sẽ mở lại để áp dụng.'), mtWarning, [mbOK], 0);
+      FRelaunch := True;
+      FQuit := True;
+      Close;
+    end;
+  end;
+end;
+
+{ mục menu tạo bằng NewItem (Owner = nil) không nằm trong cây sở hữu – chỉ nằm trong cây Items của menu }
+procedure AddMenuItems(L: TFPList; M: TMenuItem);
+var
+  j: Integer;
+begin
+  for j := 0 to M.Count - 1 do
+  begin
+    if L.IndexOf(M.Items[j]) < 0 then
+      L.Add(M.Items[j]);
+    AddMenuItems(L, M.Items[j]);
+  end;
+end;
+
+{ huỷ mọi component của form trừ Timer; xong thì gán nil mọi trường giao diện còn trỏ vào cái đã huỷ }
+procedure TMainForm.DestroyUi;
+var
+  freed: TFPList;
+
+  procedure Collect(C: TComponent);
+  var
+    j: Integer;
+  begin
+    freed.Add(C);
+    for j := 0 to C.ComponentCount - 1 do
+      Collect(C.Components[j]);
+    if C is TMenu then
+      AddMenuItems(freed, TMenu(C).Items);
+    if C is TWinControl then
+      for j := 0 to TWinControl(C).ControlCount - 1 do
+        if freed.IndexOf(TWinControl(C).Controls[j]) < 0 then
+          Collect(TWinControl(C).Controls[j]);
+  end;
+
+var
+  i: Integer;
+  p: PPointer;
+  c: TComponent;
+begin
+  freed := TFPList.Create;
+  try
+    for i := 0 to ComponentCount - 1 do
+      if Components[i] <> Timer then
+        Collect(Components[i]);
+    // huỷ từ cuối – component huỷ thì tự rời danh sách của chủ (và có thể kéo theo con), nên tìm lại mỗi lượt
+    repeat
+      c := nil;
+      for i := ComponentCount - 1 downto 0 do
+        if Components[i] <> Timer then
+        begin
+          c := Components[i];
+          Break;
+        end;
+      if c <> nil then
+        c.Free;
+    until c = nil;
+    // control còn gắn vào form mà không thuộc form (hiếm) cũng huỷ
+    for i := ControlCount - 1 downto 0 do
+      Controls[i].Free;
+    { xoá con trỏ cũ: trường giao diện (khối FUiFirst…FUiLast – chỉ trường kiểu component) còn trỏ vào component vừa
+      huỷ thì gán nil – BuildUI gán lại cái nó tạo; cái tạo có điều kiện / tạo muộn (menu Báo cáo, menu ổ đĩa) thành
+      nil thay vì trỏ vào vùng nhớ đã giải phóng. Không quét ngoài khối: trường số / chuỗi / mảng động không bị ghi đè }
+    p := PPointer(@FUiFirst);
+    Inc(p);
+    while PtrUInt(p) < PtrUInt(@FUiLast) do
+    begin
+      if (p^ <> nil) and (freed.IndexOf(p^) >= 0) then
+        p^ := nil;
+      Inc(p);
+    end;
+    // mảng động trỏ tới component (ngoài khối) – BuildSettingsTab tạo lại
+    XMenuCb := nil;
+    FMcpCli := nil;
+  finally
+    freed.Free;
+  end;
+end;
+
+{ kiểm tra khối trường giao diện (chạy thử – TCK_RELIVE_LOG): mọi ô giữa FUiFirst và FUiLast là nil hoặc trỏ tới một
+  component còn sống thuộc form – phát hiện trường không phải component lọt vào khối, hoặc con trỏ treo (mục menu tính
+  theo cây Items). Trả về '' nếu ổn, không thì mô tả ô sai đầu tiên }
+function TMainForm.CheckUiFields: string;
+var
+  live: TFPList;
+  p: PPointer;
+  n: Integer;
+
+  procedure Collect(C: TComponent);
+  var
+    j: Integer;
+  begin
+    live.Add(C);
+    for j := 0 to C.ComponentCount - 1 do
+      Collect(C.Components[j]);
+    if C is TMenu then
+      AddMenuItems(live, TMenu(C).Items);
+  end;
+
+begin
+  Result := '';
+  if PtrUInt(@FUiLast) <= PtrUInt(@FUiFirst) then
+    Exit('FUiLast <= FUiFirst');  {noi18n}
+  live := TFPList.Create;
+  try
+    Collect(Self);
+    p := PPointer(@FUiFirst);
+    Inc(p);
+    n := 0;
+    while PtrUInt(p) < PtrUInt(@FUiLast) do
+    begin
+      if (p^ <> nil) and (live.IndexOf(p^) < 0) then
+        Exit(Format('slot %d (offset %d): %p không phải component sống của form', [n,  {noi18n}
+          PtrUInt(p) - PtrUInt(Self), p^]));
+      Inc(p);
+      Inc(n);
+    end;
+    for n := 0 to High(XMenuCb) do
+      if live.IndexOf(XMenuCb[n]) < 0 then
+        Exit(Format('XMenuCb[%d] treo', [n]));  {noi18n}
+    for n := 0 to High(FMcpCli) do
+      if (FMcpCli[n] <> nil) and (live.IndexOf(FMcpCli[n]) < 0) then
+        Exit(Format('FMcpCli[%d] treo', [n]));  {noi18n}
+  finally
+    live.Free;
+  end;
+end;
+
+{ nút Dừng / Dọn của việc đang chạy ở nền (giao diện mới dựng có nút ở trạng thái rảnh) }
+procedure TMainForm.RestoreBusyUi;
+
+  procedure Busy(T: TBgTask);
+  begin
+    if (T = nil) or T.Done then
+      Exit;
+    case T.Tag of
+      BG_INSTLIST, BG_UNINST:
+        if BtnInstStop <> nil then
+          BtnInstStop.Enabled := True;
+      BG_PROJSCAN:
+        if BtnProjStop <> nil then
+          BtnProjStop.Enabled := True;
+      BG_APPSIZE:
+        if BtnAppStop <> nil then
+          BtnAppStop.Enabled := True;
+      BG_COMPSCAN, BG_COMP:
+        if BtnCompStop <> nil then
+          BtnCompStop.Enabled := True;
+      BG_SYSLIST:
+        if BtnSysStop <> nil then
+          BtnSysStop.Enabled := True;
+      BG_RULESDL:
+        if LblRules <> nil then
+          LblRules.Caption := _('Đang tải bộ quy tắc mới…');
+    end;
+  end;
+
+begin
+  Busy(FBg);
+  Busy(FBgR);
+  if (FCleanTh <> nil) and (FOneRes <> nil) and (BtnInfoClean <> nil) then
+    BtnInfoClean.Enabled := False;
+end;
+
+{ chữ đã dịch nằm trong dữ liệu đã đọc (lời khuyên, cách làm chính thức) – lấy lại theo ngôn ngữ mới từ danh mục, không
+  quét lại. Chữ sinh lúc quét / đo (ghi chú của từng mục) giữ tới lần quét / làm mới sau }
+procedure TMainForm.RelocalizeData;
+var
+  i, k: Integer;
+  rc: TRelocItems;
+  ac: TAppDefs;
+  sc: TSysAppDefs;
+begin
+  if Length(FReloc) > 0 then
+  begin
+    rc := RelocCatalog;
+    for i := 0 to High(FReloc) do
+    begin
+      k := RelocFind(FReloc[i].Item.Id);
+      if (k >= 0) and (k <= High(rc)) then
+        FReloc[i].Item := rc[k];
+    end;
+  end;
+  if Length(FAppUse) > 0 then
+  begin
+    ac := AppCatalog;
+    for i := 0 to High(FAppUse) do
+      if (FAppUse[i].Def >= 0) and (FAppUse[i].Def <= High(ac)) then
+      begin
+        FAppUse[i].Name := ac[FAppUse[i].Def].Name;
+        FAppUse[i].Tip := ac[FAppUse[i].Def].Tip;
+      end;
+  end;
+  if Length(FSys) > 0 then
+  begin
+    sc := SysAppCatalog;
+    for i := 0 to High(FSys) do
+    begin
+      FSys[i].InCatalog := False;
+      ClassifySysApp(FSys[i], sc);
+    end;
+  end;
+  if Length(FRun) > 0 then
+    AdviseRunning(FRun);
+end;
+
+{ dựng lại giao diện theo ngôn ngữ / cỡ chữ hiện tại; trả về 2 khi xong }
+function TMainForm.RebuildUI: Integer;
+var
+  snap: TUiSnap;
+  stg: TStageSnap;
+  ws: TWindowState;
+  excl, aiDirs: string;
+  k: Integer;
+begin
+  Result := 0;
+  FRebuilding := True;
+  Timer.Enabled := False;
+  snap := TUiSnap.Create;
+  try
+    // 1. chụp trạng thái
+    snap.Capture(Self);
+    ws := WindowState;
+    stg := Stage.Snapshot;
+    for k := 0 to High(stg.Groups) do   // tên nhóm trên màn hình lớn theo ngôn ngữ mới (I18nInit đã đổi)
+      if stg.Groups[k].Id <> '' then
+        stg.Groups[k].Name := GroupName(stg.Groups[k].Id);
+    for k := 0 to High(stg.DoneGroups) do
+      if stg.DoneGroups[k].Id <> '' then
+        stg.DoneGroups[k].Name := GroupName(stg.DoneGroups[k].Id);
+    excl := MExcl.Lines.Text;      // Cài đặt: danh sách loại trừ / thư mục model AI đang sửa, chưa lưu
+    aiDirs := MAiDirs.Lines.Text;
+    Result := 1;
+
+    // 2. huỷ giao diện cũ
+    DisableAutoSizing;
+    {$IFDEF WINDOWS}
+    SendMessage(Handle, WM_SETREDRAW_, 0, 0);   // Windows: không vẽ dở dang trong lúc huỷ / dựng (đỡ nháy)
+    {$ENDIF}
+    try
+      Result := 2;
+      DestroyUi;
+      FRowRule := nil;
+
+      // 3. dựng lại
+      BuildUI;
+      LoadSettingsUI;
+      RefreshRules;
+      RefreshHistory;
+      RefreshDisks;
+      RefreshIdle;
+      RefreshTray;
+    finally
+      EnableAutoSizing;
+      {$IFDEF WINDOWS}
+      SendMessage(Handle, WM_SETREDRAW_, 1, 0);
+      RedrawWindow(Handle, nil, 0, RDW_ERASE or RDW_FRAME or RDW_INVALIDATE or RDW_ALLCHILDREN);
+      {$ENDIF}
+    end;
+
+    // 4. nạp lại dữ liệu (đều nằm trong trường của form) & khôi phục trạng thái
+    Stage.RestoreSnap(stg);
+    RelocalizeData;
+    if FScanned or (FLastRun.Id <> '') then
+    begin
+      RefreshGroupList(LvDev, ['ai', 'dev']);   {noi18n}
+      RefreshGroupList(LvApps, ['chat', 'media', 'games', 'apps']);   {noi18n}
+    end;
+    if (Length(FAiStores) > 0) or (Length(FAiFiles) > 0) or (Length(FAiDups) > 0) then
+      ShowAi;
+    if Length(FZalo.Places) + Length(FZalo.Accounts) > 0 then
+      ShowZalo;
+    if Length(FSoft) > 0 then
+      ShowSoft;
+    if FRelScanned or (Length(FReloc) > 0) then
+      ShowReloc;
+    if Length(FComp) > 0 then
+      ShowComp;
+    if Length(FVd) > 0 then
+      ShowVd;
+    if Length(FReady) > 0 then
+      ShowReady;
+    if Length(FFc) > 0 then
+      ForecastClick(nil);
+    if FUsbRes <> nil then
+      ShowUsb;
+    if Length(FSdks) > 0 then
+      ShowSdks;
+    if Length(FProj) > 0 then
+      ShowProj;
+    if FInstScanned or (Length(FInst) > 0) then
+      ShowInst;
+    if Length(FLeft) > 0 then
+      ShowLeft(FUninstApp.Name);
+    if FSysScanned or (Length(FSys) > 0) then
+      ShowSys;
+    if FStartShown then
+      ShowStartup;
+    if FRunShown then
+      ShowRun;
+    if FAppScanned or (Length(FAppUse) > 0) then
+      ShowAppSize;
+    if FRestSearched or (Length(FRest) > 0) then
+      ShowRest;
+    snap.Restore(Self);
+    LoadLangZoomUI;   // ô Ngôn ngữ / Cỡ chữ ở Cài đặt theo giá trị mới, không theo ô cũ
+    MExcl.Lines.Text := excl;
+    MAiDirs.Lines.Text := aiDirs;
+    // Dọn tuỳ chọn: mục đang xem (bảng xếp riêng theo nhóm – dòng chọn theo quy tắc, không theo chỉ số dòng)
+    if FInfoRule >= 0 then
+    begin
+      for k := 0 to High(FRowRule) do
+        if (FRowRule[k] = FInfoRule) and (k < LvRules.Items.Count) then
+        begin
+          LvRules.Items[k].Selected := True;
+          LvRules.Items[k].MakeVisible(False);
+          Break;
+        end;
+      ShowRuleInfo(FInfoRule);
+    end;
+    RestoreBusyUi;
+    PagesChange(nil);   // việc của thẻ đang mở (đọc lại Lịch sử, tự đo lần đầu…) – có thể nạp lại bảng
+    snap.Restore(Self);   // lần 2: dòng chọn / cách xếp của bảng vừa nạp lại (giá trị khác thì không đụng)
+    LoadLangZoomUI;
+    if FScanTh <> nil then
+      SetStatus(_('Đang quét… (Esc để dừng)'))
+    else if FCleanTh <> nil then
+      SetStatus(_('Đang dọn… (Esc để dừng)'))
+    else if FBg <> nil then
+      SetStatus(FBgMsg)
+    else if FBgR <> nil then
+      SetStatus(FBgRMsg)
+    else
+      SetStatus(_('Đã áp dụng ngôn ngữ và cỡ chữ mới.'));
+    if WindowState <> ws then
+      WindowState := ws;
+    if WindowState = wsNormal then   // cỡ chữ lớn hơn → cỡ tối thiểu tăng: kéo cửa sổ về trong vùng làm việc (khi vừa)
+    begin
+      if (Left + Width > Screen.WorkAreaLeft + Screen.WorkAreaWidth) and (Width <= Screen.WorkAreaWidth) then
+        Left := Screen.WorkAreaLeft + Screen.WorkAreaWidth - Width;
+      if (Top + Height > Screen.WorkAreaTop + Screen.WorkAreaHeight) and (Height <= Screen.WorkAreaHeight) then
+        Top := Screen.WorkAreaTop + Screen.WorkAreaHeight - Height;
+    end;
+    Application.QueueAsyncCall(@ReliveRepaint, 0);
+    Result := 2;
+  finally
+    snap.Free;
+    FRebuilding := False;
+    Timer.Enabled := True;
+  end;
+end;
+
+{ GTK2: ô nhập / ô chữ nhiều dòng tạo trong lúc cửa sổ đang hiện thì khung bo tròn (TFieldFrame) có thể giữ cỡ mặc
+  định và nằm trên ô – đặt lại sau khi bố cục đã xong }
+procedure TMainForm.ReliveRepaint(Data: PtrInt);
+begin
+  if FRebuilding then
+    Exit;
+  SyncFieldFrames(Self);
+end;
+
+{ chạy thử (chỉ khi đặt biến môi trường): TCK_RELANG=en,vi,en · TCK_REZOOM=125,100 · TCK_RELIVE_EVERY=<ms> (mặc định
+  2000) · TCK_RELIVE_START=<ms> lượt đầu sau khi mở (mặc định EVERY + 3000) · TCK_RELIVE_LOG=<tệp> ghi mỗi lượt: thời gian dựng, RSS, việc đang chạy, khối trường giao diện ·
+  TCK_RELIVE_QUIT=<ms> đóng app sau lượt cuối (đo rò bộ nhớ bằng bản -gh) }
+procedure TMainForm.ReliveTestTick;
+var
+  ln, lg, zm, rss: string;
+  p, k, bk, bkr: Integer;
+  t0: QWord;
+  sl: TStringList;
+  f: TextFile;
+begin
+  if FReliveSteps = nil then
+  begin
+    lg := EnvUtf8('TCK_RELANG');
+    zm := EnvUtf8('TCK_REZOOM');
+    FReliveSteps := TStringList.Create;
+    if (lg = '') and (zm = '') then
+      Exit;
+    sl := TStringList.Create;
+    try
+      sl.CommaText := lg;
+      for k := 0 to sl.Count - 1 do
+        FReliveSteps.Add(sl[k] + '|');
+      sl.CommaText := zm;
+      for k := 0 to sl.Count - 1 do
+        if k < FReliveSteps.Count then
+          FReliveSteps[k] := FReliveSteps[k] + sl[k]
+        else
+          FReliveSteps.Add('|' + sl[k]);
+    finally
+      sl.Free;
+    end;
+    FReliveLog := EnvUtf8('TCK_RELIVE_LOG');
+    if FReliveLog <> '' then   // khối trường giao diện sau BuildUI lần đầu
+      with TStringList.Create do
+        try
+          Add('start uifields=' + IfThen(CheckUiFields = '', 'ok', CheckUiFields));  {noi18n}
+          SaveToFile(FReliveLog);
+        finally
+          Free;
+        end;
+    FReliveAt := GetTickCount64 + QWord(StrToIntDef(EnvUtf8('TCK_RELIVE_START'),
+      StrToIntDef(EnvUtf8('TCK_RELIVE_EVERY'), 2000) + 3000));
+    Exit;
+  end;
+  if (FReliveSteps.Count = 0) or (GetTickCount64 < FReliveAt) then
+  begin
+    if (FReliveSteps.Count = 0) and (FReliveAt > 0) and (EnvUtf8('TCK_RELIVE_QUIT') <> '') and
+      (GetTickCount64 > FReliveAt + QWord(StrToIntDef(EnvUtf8('TCK_RELIVE_QUIT'), 3000))) then
+    begin
+      FReliveAt := 0;
+      FQuit := True;
+      Close;
+    end;
+    Exit;
+  end;
+  ln := FReliveSteps[0];
+  FReliveSteps.Delete(0);
+  p := Pos('|', ln);
+  lg := Copy(ln, 1, p - 1);
+  zm := Copy(ln, p + 1, MaxInt);
+  if lg <> '' then
+    Store.Settings.Lang := lg;
+  if zm <> '' then
+    Store.Settings.Zoom := StrToIntDef(zm, Store.Settings.Zoom);
+  t0 := GetTickCount64;
+  ReliveAsync(0);
+  rss := '';
+  {$IFDEF LINUX}
+  sl := TStringList.Create;
+  try
+    try
+      sl.LoadFromFile('/proc/self/status');  {noi18n}
+      for k := 0 to sl.Count - 1 do
+        if Copy(sl[k], 1, 6) = 'VmRSS:' then  {noi18n}
+          rss := Trim(Copy(sl[k], 7, MaxInt));
+    except
+    end;
+  finally
+    sl.Free;
+  end;
+  {$ENDIF}
+  bk := 0;
+  bkr := 0;
+  if FBg <> nil then
+    bk := FBgKind;
+  if FBgR <> nil then
+    bkr := FBgR.Tag;
+  if FReliveLog <> '' then
+  begin
+    AssignFile(f, FReliveLog);
+    try
+      if FileExists(FReliveLog) then
+        Append(f)
+      else
+        Rewrite(f);
+      WriteLn(f, Format('step lang=%s zoom=%d ms=%d rss=%s scan=%s clean=%s bg=%d bgr=%d stage=%d comps=%d uifields=%s',  {noi18n}
+        [CurLang, UiZoom, GetTickCount64 - t0, rss, BoolToStr(FScanTh <> nil, True), BoolToStr(FCleanTh <> nil, True),
+        bk, bkr, Ord(Stage.State), ComponentCount,
+        IfThen(CheckUiFields = '', 'ok', CheckUiFields)]));
+      CloseFile(f);
+    except
+    end;
+  end;
+  FReliveAt := GetTickCount64 + QWord(StrToIntDef(EnvUtf8('TCK_RELIVE_EVERY'), 2000));
 end;
 
 procedure TMainForm.HelpClick(Sender: TObject);
@@ -9348,6 +9939,8 @@ begin
       FStartPurge := False;
   end;
   // lệnh chuyển từ lần mở sau (menu chuột phải, tKit Link, bấm lối tắt khi app đang mở)
+  if (FReliveSteps = nil) or (FReliveSteps.Count > 0) or (FReliveAt > 0) then
+    ReliveTestTick;
   if (FTick mod 2 = 0) and SinglePoll(ipcArgs) then
   begin
     if WindowState = wsMinimized then
@@ -9496,6 +10089,11 @@ begin
         _('tCleanKit sẽ mở lại bản đang dùng. Bạn có thể tải bản mới từ trang phát hành.'), mtWarning, [mbOK], 0);
       OpenURL(ReleasesUrl);
     end;
+  Application.RemoveAsyncCalls(Self);   // lượt dựng lại / vẽ lại đang chờ (đổi ngôn ngữ ngay trước khi đóng)
+  FreeAndNil(FReliveSteps);
+  FreeAndNil(FCollapsed);
+  FreeAndNil(FDoneNotes);
+  FreeAndNil(FDoneSize);
   if FRelaunch then
   begin
     ReleaseInstanceLock;
