@@ -107,7 +107,7 @@ implementation
 uses
   {$IFDEF WINDOWS}Windows, JwaTlHelp32, ShellApi,{$ENDIF}
   {$IFDEF UNIX}BaseUnix,{$ENDIF}
-  StrUtils, Math, DateUtils, fpjson, jsonparser, tck_sys, tck_i18n;
+  StrUtils, Math, DateUtils, fpjson, jsonparser, tck_sys, tck_i18n, tck_policy;
 
 { ---------- TRuleResult ---------- }
 
@@ -176,7 +176,7 @@ var
 begin
   Result := nil;
   for i := 0 to High(Rules) do
-    if RuleForThisOs(Rules[i]) then
+    if RuleForThisOs(Rules[i]) and not PolicyDenies(Rules[i].Id, Rules[i].Group) then
     begin
       SetLength(Result, Length(Result) + 1);
       Result[High(Result)] := i;

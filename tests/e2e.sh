@@ -255,6 +255,40 @@ $B "$CLI" --lang vi --browser-uninstall > /dev/null || fail '--browser-uninstall
 [ ! -f "$MF" ] || fail '--browser-uninstall không gỡ tệp khai báo'
 python3 "$ROOT/scripts/test_nativehost.py" "$CLI" "$T/nh" || fail 'chương trình nhận Native Messaging (scripts/test_nativehost.py)'
 
+echo '== USB & thẻ nhớ (--usb-junk): chỉ tệp ẩn do hệ điều hành tạo'
+U=$T/usb; mkdir -p "$U/.Trashes/501" "$U/.Spotlight-V100/Store" "$U/anh" "$U/System Volume Information"
+echo a > "$U/.DS_Store"; echo b > "$U/._IMG_1.jpg"; echo c > "$U/anh/Thumbs.db"; echo d > "$U/.Trashes/501/x"; echo e > "$U/.Spotlight-V100/Store/y"
+echo giu > "$U/anh/IMG_1.jpg"; echo giu > "$U/desktop.ini"; echo giu > "$U/System Volume Information/z"; ln -s "$HOME/Documents" "$U/lienket"
+"$CLI" --lang vi --usb-junk "$U" | grep -q ': 5 tệp ẩn hệ thống' || { "$CLI" --lang vi --usb-junk "$U"; fail '--usb-junk đếm sai'; }
+set +e; "$CLI" --lang vi --usb-junk "$U" --clean > /dev/null; rc=$?; set -e; [ $rc -eq 2 ] || fail '--usb-junk --clean thiếu --yes phải trả mã 2'
+[ -f "$U/.DS_Store" ] || fail '--usb-junk --clean không --yes đã xoá'
+"$CLI" --lang vi --usb-junk "$U" --clean --yes > /dev/null || fail '--usb-junk --clean --yes lỗi'
+[ ! -e "$U/.DS_Store" ] && [ ! -e "$U/._IMG_1.jpg" ] && [ ! -e "$U/anh/Thumbs.db" ] && [ ! -e "$U/.Trashes/501/x" ] || fail '--usb-junk còn sót tệp ẩn'
+[ -f "$U/anh/IMG_1.jpg" ] && [ -f "$U/desktop.ini" ] && [ -f "$U/System Volume Information/z" ] || fail '--usb-junk đụng tệp người dùng / hệ thống'
+
+echo '== Sẵn sàng cập nhật · Dự báo dung lượng · Runtime & SDK (chỉ đọc)'
+set +e; "$CLI" --lang vi --upgrade-ready > "$T/ur.txt"; rc=$?; set -e; [ $rc -eq 0 ] || [ $rc -eq 3 ] || fail '--upgrade-ready lỗi'
+grep -q 'Chỗ trống ổ hệ thống' "$T/ur.txt" || fail '--upgrade-ready thiếu mục chỗ trống'
+set +e; "$CLI" --lang vi --forecast > /dev/null; rc=$?; set -e; [ $rc -eq 0 ] || [ $rc -eq 3 ] || fail '--forecast lỗi'
+[ -s "$TCK_DATA/space-history.tsv" ] || fail '--forecast không ghi space-history.tsv'
+H8=$T/home8; mkdir -p "$H8/.pyenv/versions/3.11.4" "$H8/.pyenv/versions/3.11.9"; echo 3.11.9 > "$H8/.pyenv/version"
+env HOME=$H8 "$CLI" --lang vi --sdks --suggested > "$T/sdk.txt" || fail '--sdks lỗi'
+grep -q '3.11.4' "$T/sdk.txt" && ! grep -q '3.11.9' "$T/sdk.txt" || { cat "$T/sdk.txt"; fail '--sdks gợi ý sai'; }
+[ -d "$H8/.pyenv/versions/3.11.4" ] || fail '--sdks không được xoá gì'
+
+echo '== Chính sách của tổ chức (TCK_POLICY)'
+cp "$TCK_DATA/settings.json" "$T/settings.before" 2>/dev/null || true
+mkdir -p "$T/rep"
+printf '{"org":"Demo","denyRules":["browser"],"cleanMode":"quarantine","quarantineDays":14,"reportDir":"%s"}' "$T/rep" > "$T/policy.json"
+TCK_POLICY=$T/policy.json "$CLI" --lang vi --policy | grep -q 'Chính sách của tổ chức: Demo' || fail '--policy không đọc tệp'
+echo f > "$U/.DS_Store"
+TCK_POLICY=$T/policy.json "$CLI" --lang vi --usb-junk "$U" --clean --yes > /dev/null || fail 'dọn khi có chính sách lỗi'
+grep -q ',Demo' "$T/rep/"*.csv || fail 'chính sách: không ghi báo cáo tập trung'
+"$CLI" --history | head -1 | grep -q 'quarantined' || fail 'chính sách cleanMode=quarantine không áp dụng'
+python3 -c "import json,sys; d=json.load(open(sys.argv[1])); assert d.get('quarantineDays',7)!=14 and d.get('cleanMode',0)!=1, d" "$TCK_DATA/settings.json" || fail 'chính sách bị lưu đè vào settings.json'
+echo '{hong' > "$T/policy.json"
+set +e; TCK_POLICY=$T/policy.json "$CLI" --lang vi --policy > /dev/null; rc=$?; set -e; [ $rc -eq 1 ] || fail '--policy tệp lỗi phải trả mã 1'
+
 [ -f "$HOME/Private/khong-xoa.txt" ] || fail 'dọn đã đi theo liên kết và xoá tệp ngoài thư mục quy tắc'
 [ -f "$HOME/Documents/bao-cao.docx" ] || fail 'đã đụng tài liệu người dùng'
 

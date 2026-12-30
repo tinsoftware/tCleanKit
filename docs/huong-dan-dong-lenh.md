@@ -32,6 +32,11 @@ Cài đặt (cách dọn, số ngày cách ly, danh sách loại trừ, mục đ
 | `--clipboard` | Bảng tạm: loại / cỡ (không in nội dung), ứng dụng đang giữ + cách sửa, lịch sử bảng tạm; mã thoát 3 = đang bị giữ |
 | `--running [--all]` | Thời gian hoạt động, RAM, 40 ứng dụng dùng nhiều bộ nhớ nhất kèm lời khuyên (chỉ xem; `--all` cả tiến trình hệ thống) |
 | `--apps [--min <MB>]` | Ứng dụng chiếm nhiều chỗ: ứng dụng phổ biến (liên lạc, trò chơi, trình duyệt, diệt virus…) + thư mục dữ liệu lớn tự phát hiện (mặc định từ 300 MB), cách giảm dung lượng |
+| `--upgrade-ready [--need <GB>]` | Sẵn sàng cho bản cập nhật lớn của hệ điều hành: chỗ trống ổ hệ thống (mặc định cần 20 GB), chờ khởi động lại, Windows.old, bộ đệm cập nhật / Delivery Optimization, thư mục tạm, `/boot` (Linux); gợi ý lệnh dọn. Mã thoát 3 khi có mục nên xử lý |
+| `--forecast` | Dự báo dung lượng: ghi chỗ trống hôm nay rồi in từng ổ – thay đổi mỗi ngày, ước tính đầy sau bao nhiêu ngày (cần ≥ 5 ngày số liệu). Mã thoát 3 khi ổ hệ thống sắp đầy (≤ 30 ngày) hoặc dưới 10 % |
+| `--usb-junk [<ổ / thư mục>] [--clean --yes]` | Tệp ẩn do hệ điều hành tạo trên USB / thẻ nhớ (`.DS_Store`, `._*`, `Thumbs.db`, `.Trashes`, `.Spotlight-V100`…); không chỉ rõ thì quét mọi ổ rời đang cắm. `--clean --yes` dọn (qua lõi dọn, có nhật ký) |
+| `--sdks [--suggested]` | Runtime & SDK đã cài (.NET SDK, Node nvm, Python pyenv, JDK, Android NDK, Rust), bản nên gỡ và lệnh gỡ chính thức – chỉ xem |
+| `--policy [template]` | Chính sách của tổ chức đang áp dụng (`policy.json` – xem Hướng dẫn mục 10); `template` in tệp mẫu. Mã thoát 1 khi tệp chính sách lỗi |
 | `--projects <thư mục> [--days <N>]` | Dự án lập trình trong thư mục: thư mục dựng lại được (`node_modules`, `.venv`, `target`…, chỉ khi có tệp dự án bên cạnh), dung lượng, lần sửa gần nhất; `*` = dự án ít dùng (mặc định không sửa hơn 90 ngày). Chỉ xem – dọn ở thẻ AI & Lập trình › Dự án ít dùng |
 | `--relocate` | Dữ liệu ứng dụng chuyển sang ổ khác được (kho model AI, sao lưu iPhone, SDK, bộ đệm gói…): mã, dung lượng, nơi đang ở, cách chính thức |
 | `--move <mã> --to <thư mục ổ khác> --yes` | Chuyển sang ổ khác, để liên kết thư mục ở chỗ cũ (Windows: junction · Linux / macOS: symlink). Thiếu `--yes` chỉ in kế hoạch |

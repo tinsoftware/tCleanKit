@@ -442,6 +442,10 @@ begin
   // thư mục chưa tạo → đi ngược lên thư mục cha có thật
   while (d <> '') and not DirectoryExists(d) and (ExtractFileDir(d) <> d) do
     d := ExtractFileDir(d);
+  {$IFDEF UNIX}
+  if d = '' then
+    d := '/';   // gốc '/' bị ExcludeTrailingPathDelimiter thành ''
+  {$ENDIF}
   {$IFDEF WINDOWS}
   w := UnicodeString(IncludeTrailingPathDelimiter(d));
   if GetDiskFreeSpaceExW(PWideChar(w), @avail, @tot, @fr) then

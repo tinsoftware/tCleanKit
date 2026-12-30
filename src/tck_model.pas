@@ -82,9 +82,13 @@ type
     FDepth: Integer;      // Lock lồng nhau trong cùng tiến trình – khoá tệp chỉ lấy ở lần ngoài cùng
     FFileLock: PtrInt;
     FRunsBad: Boolean;    // runs.json có mà đọc hỏng → SaveRuns giữ bản cũ (.bad-…) trước khi ghi
+    // giá trị riêng của người dùng trước khi chính sách tổ chức đè lên – Save ghi lại các giá trị này, không ghi của chính sách
+    FUserMode, FUserDays: Integer;
+    FUserExcl: string;
   public
     Settings: TSettings;
     Runs: TRunArray;
+    function UserExcludes(L: TStrings): TStrings;
     constructor Create;
     destructor Destroy; override;
     procedure Load;
@@ -125,7 +129,7 @@ function RunIndexIn(const A: TRunArray; const Id: string): Integer;
 implementation
 
 uses
-  jsonparser, DateUtils, Math, tck_sys;
+  jsonparser, DateUtils, Math, tck_sys, tck_policy;
 
 constructor TSettings.Create;
 begin
@@ -343,11 +347,44 @@ begin
   j.Free;
   if (st.QuarantineDays < 1) or (st.QuarantineDays > 90) then
     st.QuarantineDays := 7;
+  // chính sách của tổ chức (GPO / Intune) đè lên cài đặt người dùng – đọc lại mỗi lần nạp
+  LoadPolicy;
+  FUserMode := st.CleanMode;
+  FUserDays := st.QuarantineDays;
+  FUserExcl := st.Excludes.Text;
+  ApplyPolicy(st);
   LoadRuns;
+end;
+
+{ danh sách loại trừ để lưu: bỏ dòng do chính sách thêm (trừ khi người dùng vốn đã có) }
+function TStore.UserExcludes(L: TStrings): TStrings;
+var
+  orig: TStringList;
+  x, e: string;
+  fromPol: Boolean;
+begin
+  Result := TStringList.Create;
+  orig := TStringList.Create;
+  try
+    orig.Text := FUserExcl;
+    for x in L do
+    begin
+      fromPol := False;
+      if Policy.Loaded then
+        for e in Policy.Excludes do
+          if SameText(ExcludeTrailingPathDelimiter(Trim(e)), ExcludeTrailingPathDelimiter(Trim(x))) then
+            fromPol := True;
+      if not fromPol or (orig.IndexOf(x) >= 0) then
+        Result.Add(x);
+    end;
+  finally
+    orig.Free;
+  end;
 end;
 
 procedure TStore.Save;
 var
+  ux: TStrings;
   o: TJSONObject;
   st: TSettings;
 begin
@@ -369,9 +406,14 @@ begin
     o.Add('updPub', st.UpdPub);
     o.Add('proxy', st.Proxy);
     o.Add('rulesAutoUpdate', st.RulesAutoUpdate);
-    o.Add('cleanMode', st.CleanMode);
-    o.Add('quarantineDays', st.QuarantineDays);
-    o.Add('excludes', ListJson(st.Excludes));
+    o.Add('cleanMode', IfThen(Policy.Loaded and (Policy.CleanMode >= 0), FUserMode, st.CleanMode));
+    o.Add('quarantineDays', IfThen(Policy.Loaded and (Policy.QuarantineDays >= 0), FUserDays, st.QuarantineDays));
+    ux := UserExcludes(st.Excludes);
+    try
+      o.Add('excludes', ListJson(ux));
+    finally
+      ux.Free;
+    end;
     o.Add('selected', ListJson(st.Selected));
     o.Add('unselected', ListJson(st.Unselected));
     o.Add('aiDirs', ListJson(st.AiDirs));

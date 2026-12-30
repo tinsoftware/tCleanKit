@@ -107,7 +107,7 @@ implementation
 uses
   {$IFDEF WINDOWS}Windows, ShellApi,{$ENDIF}
   {$IFDEF UNIX}BaseUnix, Unix,{$ENDIF}
-  StrUtils, Math, DateUtils, tck_sys, tck_i18n;
+  StrUtils, Math, DateUtils, tck_sys, tck_i18n, tck_policy;
 
 var
   GQBytes: Int64 = -1;   // QuarantineBytes nhớ tạm; -1 = cần tính lại
@@ -1071,6 +1071,8 @@ begin
   if (ids <> '') and ((Run.Files > 0) or (Run.Failed > 0) or (FCmds > 0)) then
     DropEmptyStores;
     Store.AddRun(Run);
+    if Policy.ReportDir <> '' then
+      PolicyReportRun(Run);   // báo cáo tập trung của tổ chức – lỗi mạng không làm hỏng lần dọn
 end;
 
 { ---------- TCleanThread ---------- }

@@ -15,7 +15,8 @@ implementation
 uses
   Classes, SysUtils, StrUtils, Math, fpjson, tck_brand, tck_sys, tck_i18n, tck_rules, tck_scan, tck_model, tck_clean,
   tck_jobs, tck_zalo, tck_ai, tck_soft, tck_sched, tck_mcp, tck_update, tck_license, tck_pro, tkit_link, tck_kitlink, tck_mcpclients,
-  tck_relocate, tck_compact, tck_appsize, tck_installed, tck_sysapps, tck_report, tck_projscan, tck_procs, tck_clip, tck_xmenu, tkit_browser, tck_restore;
+  tck_relocate, tck_compact, tck_appsize, tck_installed, tck_sysapps, tck_report, tck_projscan, tck_procs, tck_clip, tck_xmenu, tkit_browser, tck_restore,
+  tck_upgready, tck_forecast, tck_sdks, tck_usbjunk, tck_policy;
 
 function HasOpt(const Name: string): Boolean;
 var
@@ -38,14 +39,14 @@ begin
 end;
 
 const
-  CLI_OPTS: array[0..57] of string = ('--scan', '--clean', '--auto', '--rules', '--explain', '--history', '--undo',
+  CLI_OPTS: array[0..62] of string = ('--scan', '--clean', '--auto', '--rules', '--explain', '--history', '--undo',
     '--purge', '--quarantine', '--disk', '--zalo', '--move-zalo', '--unmove-zalo', '--ai', '--ai-dups', '--ai-dedup',
     '--outdated', '--upgrade', '--schedule', '--mcp', '--mcp-config', '--capabilities', '--find-app', '--version',
     '--help', '-h', '--check-update', '--license', '--machine-id', '--activate', '--deactivate', '--rules-json',
     '--update-rules', '--paths', '--mcp-clients', '--mcp-install', '--mcp-uninstall', '--relocate', '--move',
     '--move-back', '--compact', '--uncompact', '--compact-info', '--compact-os', '--apps', '--installed', '--leftovers',
     '--system-apps', '--startup-apps', '--report', '--projects', '--running', '--clipboard', '--explorer-menu', '--browser-status',
-    '--browser-install', '--browser-uninstall', '--restore');   {noi18n}
+    '--browser-install', '--browser-uninstall', '--restore', '--upgrade-ready', '--forecast', '--sdks', '--usb-junk', '--policy');   {noi18n}
 
 function IsCliMode: Boolean;
 var
@@ -85,7 +86,12 @@ begin
   WriteLn('  --clipboard                                        ' + _('bảng tạm: loại / cỡ, ứng dụng đang giữ + cách sửa (không in nội dung)'));  {noi18n}
   WriteLn(_('Dung lượng:'));
   WriteLn('  --apps [--min <MB>]                                ' + _('ứng dụng chiếm nhiều chỗ (danh mục + tự phát hiện), cách giảm dung lượng'));  {noi18n}
+  WriteLn('  --sdks [--suggested]                               ' + _('runtime & SDK đã cài (.NET, Node, Python, JDK, NDK, Rust), bản nên gỡ và lệnh gỡ chính thức – chỉ xem'));  {noi18n}
+  WriteLn('  --policy [template]                                ' + _('chính sách dọn của tổ chức đang áp dụng; template = in tệp mẫu policy.json'));  {noi18n}
   WriteLn('  --projects <thư mục> [--days <N>]                  ' + _('dự án lập trình: thư mục dựng lại được (node_modules, .venv…), dự án ít dùng – chỉ xem'));  {noi18n}
+  WriteLn('  --upgrade-ready [--need <GB>]                      ' + _('sẵn sàng cho bản cập nhật lớn của hệ điều hành: chỗ trống, chờ khởi động lại, Windows.old…'));  {noi18n}
+  WriteLn('  --forecast                                         ' + _('dự báo dung lượng: chỗ trống từng ổ thay đổi mỗi ngày, ước tính ngày đầy'));  {noi18n}
+  WriteLn('  --usb-junk [<ổ / thư mục>] [--clean --yes]          ' + _('tệp ẩn do hệ điều hành tạo trên USB / thẻ nhớ (.DS_Store, ._*, Thumbs.db…)'));  {noi18n}
   WriteLn('  --relocate                                         ' + _('dữ liệu ứng dụng chuyển sang ổ khác được (kho model AI, SDK…) và nơi đang ở'));  {noi18n}
   WriteLn('  --move <mã> --to <thư mục ổ khác> --yes            ' + _('chuyển sang ổ khác, để liên kết thư mục ở chỗ cũ'));  {noi18n}
   WriteLn('  --move-back <mã> --yes                             ' + _('đưa về chỗ cũ'));  {noi18n}
@@ -685,6 +691,164 @@ begin
   WriteLn(Format(_('%d dự án · thư mục dựng lại được %s · trong dự án ít dùng (*) %s. Dọn: thẻ AI & Lập trình › Dự án ít dùng.'),
     [Length(pr), HumanBytes(tot), HumanBytes(stale)]));
   Result := 0;
+end;
+
+function CmdUpgradeReady: Integer;
+const
+  MARK: array[TReadyState] of string = ('[OK]  ', '[!]   ', '[X]   ', '[i]   ');   {noi18n}
+var
+  c: TReadyCheck;
+  bad: Integer;
+begin
+  bad := 0;
+  for c in UpgradeReadyChecks(EnsureRange(StrToIntDef(OptVal('--need'), 20), 5, 200)) do
+  begin
+    WriteLn(MARK[c.State] + c.Title + IfThen(c.Bytes >= 0, ' – ' + HumanBytes(c.Bytes), ''));   {noi18n}
+    WriteLn('      ' + c.Detail);   {noi18n}
+    if c.Rules <> '' then
+      WriteLn('      ' + Format(_('Dọn: %s'), ['tCleanKit-cli --clean --rules ' + c.Rules]));   {noi18n}
+    if c.State in [rsWarn, rsFail] then
+      Inc(bad);
+  end;
+  if bad = 0 then
+    WriteLn(_('Máy sẵn sàng cho bản cập nhật lớn.'))
+  else
+    WriteLn(Format(_('%d mục nên xử lý trước khi cập nhật.'), [bad]));
+  Result := IfThen(bad = 0, 0, 3);
+end;
+
+function CmdForecast: Integer;
+var
+  f: TDriveForecast;
+  m: string;
+begin
+  ForecastRecord;
+  for f in ForecastAll do
+  begin
+    Write(Format('%-24s %10s / %-10s  ', [f.Drive, HumanBytes(f.Free), HumanBytes(f.Total)]));   {noi18n}
+    if f.DaysLeft >= 0 then
+      WriteLn(Format(_('giảm %s/ngày · đầy sau khoảng %d ngày (%d ngày số liệu)'), [HumanBytes(Round(Abs(f.SlopePerDay))), f.DaysLeft, f.Samples]))
+    else if f.Samples < 5 then
+      WriteLn(Format(_('chưa đủ số liệu (%d ngày, cần 5)'), [f.Samples]))
+    else
+      WriteLn(Format(_('không đầy thêm (%d ngày số liệu)'), [f.Samples]));
+  end;
+  if ForecastWarning(m) then
+  begin
+    WriteLn(m);
+    Exit(3);
+  end;
+  Result := 0;
+end;
+
+function CmdSdks: Integer;
+var
+  x: TSdkItem;
+  st: string;
+  sug: Int64;
+  n: Integer;
+begin
+  sug := 0;
+  n := 0;
+  for x in ListSdks(nil) do
+  begin
+    if HasOpt('--suggested') and not x.Suggest then
+      Continue;
+    if x.Current then
+      st := _('đang dùng')
+    else if x.Suggest then
+      st := _('nên gỡ')
+    else
+      st := '';
+    WriteLn(Format('%-18s %-30s %10s  %s', [x.Name, x.Version, IfThen(x.Bytes >= 0, HumanBytes(x.Bytes), '–'), st]));   {noi18n}
+    WriteLn('      ' + x.Path);   {noi18n}
+    if x.RemoveCmd <> '' then
+      WriteLn('      ' + x.RemoveCmd);   {noi18n}
+    if x.Note <> '' then
+      WriteLn('      ' + x.Note);   {noi18n}
+    if x.Suggest then
+    begin
+      Inc(n);
+      if x.Bytes > 0 then
+        Inc(sug, x.Bytes);
+    end;
+  end;
+  WriteLn(Format(_('%d bản nên gỡ (%s). Gỡ bằng lệnh chính thức ở trên, hoặc thẻ AI & Lập trình › Runtime & SDK.'), [n, HumanBytes(sug)]));
+  Result := 0;
+end;
+
+function CmdUsbJunk: Integer;
+var
+  roots: TStringArray;
+  root: string;
+  res: TRuleResult;
+  job: TCleanJob;
+  i: Integer;
+  tot: Int64;
+  nf: Integer;
+begin
+  root := OptVal('--usb-junk');
+  if root <> '' then
+  begin
+    if not DirectoryExists(root) then
+    begin
+      WriteLn(StdErr, Format(_('Không thấy thư mục: %s'), [root]));
+      Exit(1);
+    end;
+    roots := [root];
+  end
+  else
+    roots := RemovableRoots;
+  if Length(roots) = 0 then
+  begin
+    WriteLn(_('Không thấy USB / thẻ nhớ nào – cắm vào hoặc chỉ rõ: --usb-junk <ổ / thư mục>'));
+    Exit(0);
+  end;
+  Result := 0;
+  for root in roots do
+  begin
+    res := UsbJunkScan(root, nil);
+    try
+      tot := res.Bytes;
+      nf := res.Files.Count;
+      WriteLn(Format(_('%s: %d tệp ẩn hệ thống (%s)'), [root, nf, HumanBytes(tot)]));
+      if not HasOpt('--clean') then
+      begin
+        for i := 0 to Min(nf, 30) - 1 do
+          WriteLn('  ' + res.Files[i]);   {noi18n}
+        if nf > 30 then
+          WriteLn('  …');   {noi18n}
+        Continue;
+      end;
+      if nf = 0 then
+        Continue;
+      if not HasOpt('--yes') then
+      begin
+        WriteLn(_('Thêm --yes để dọn.'));
+        Result := 2;
+        Continue;
+      end;
+      res.Selected := True;
+      job := TCleanJob.Create('cli');   {noi18n}
+      try
+        job.Execute([res]);
+        WriteLn(Format(_('Đã dọn %d tệp ẩn (%s).'), [job.Run.Files, HumanBytes(job.Run.Bytes)]));
+      finally
+        job.Free;
+      end;
+    finally
+      res.Free;
+    end;
+  end;
+end;
+
+function CmdPolicy: Integer;
+begin
+  if SameText(OptVal('--policy'), 'template') then   {noi18n}
+    WriteLn(PolicyTemplate)
+  else
+    WriteLn(PolicySummary);
+  Result := IfThen(Policy.Err <> '', 1, 0);
 end;
 
 function CmdInstalled: Integer;
@@ -1353,10 +1517,15 @@ begin
     WriteLn(DiskText(False))
   else if HasOpt('--scan') then
     Result := CmdScan
+  else if HasOpt('--usb-junk') then
+    Result := CmdUsbJunk   // trước --clean: --usb-junk <ổ> --clean --yes
   else if HasOpt('--clean') then
     Result := CmdClean(False)
   else if HasOpt('--auto') then
-    Result := CmdClean(True)
+  begin
+    ForecastRecord;   // lịch dọn tự động cũng ghi chỗ trống mỗi ngày cho Dự báo dung lượng
+    Result := CmdClean(True);
+  end
   else if HasOpt('--explain') then
     Result := CmdExplain
   else if HasOpt('--paths') then
@@ -1395,6 +1564,14 @@ begin
     Result := CmdApps
   else if HasOpt('--projects') then
     Result := CmdProjects
+  else if HasOpt('--upgrade-ready') then
+    Result := CmdUpgradeReady
+  else if HasOpt('--forecast') then
+    Result := CmdForecast
+  else if HasOpt('--sdks') then
+    Result := CmdSdks
+  else if HasOpt('--policy') then
+    Result := CmdPolicy
   else if HasOpt('--running') then
     Result := CmdRunning
   else if HasOpt('--clipboard') then

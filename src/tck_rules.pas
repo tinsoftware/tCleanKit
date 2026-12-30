@@ -297,6 +297,20 @@ begin
     r.Kind := rkFiles;
     r.KillBase := True;
     nr[High(nr)] := r;
+    SetLength(nr, Length(nr) + 1);
+    r := Default(TRule);
+    r.Id := 'tck.usbjunk';   {noi18n}  // USBJUNK_RULE (tck_usbjunk)
+    r.Group := 'system';   {noi18n}
+    r.NameVi := 'Tệp rác hệ điều hành trên USB / thẻ nhớ';   {noi18n}
+    r.NameEn := 'OS junk files on USB drives / memory cards';   {noi18n}
+    r.DescVi := '.DS_Store, ._*, Thumbs.db, .Trashes, .Spotlight-V100… do macOS / Windows tự tạo trên ổ rời.';   {noi18n}
+    r.DescEn := '.DS_Store, ._*, Thumbs.db, .Trashes, .Spotlight-V100… created by macOS / Windows on removable drives.';   {noi18n}
+    r.HowVi := 'Hệ điều hành tự tạo lại khi cần; không ảnh hưởng ảnh, tài liệu trên ổ.';   {noi18n}
+    r.HowEn := 'The OS recreates them when needed; photos and documents on the drive are not affected.';   {noi18n}
+    r.Recurse := True;
+    r.Risk := 0;
+    r.Kind := rkFiles;
+    nr[High(nr)] := r;
     if not Apply then
       Exit(True);
     Rules := nr;

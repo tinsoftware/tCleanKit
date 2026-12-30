@@ -164,7 +164,8 @@ Một vài mục tiêu biểu:
 
 ## 5. Dung lượng
 
-Thẻ này **không xoá gì** – giúp ổ C rộng hơn bằng cách **chuyển**, **nén** dữ liệu hoặc **thu gọn ổ ảo**.
+Thẻ này **không xoá dữ liệu** – giúp ổ C rộng hơn bằng cách **chuyển**, **nén** dữ liệu hoặc **thu gọn ổ ảo**; thêm **Sẵn sàng cập nhật**,
+**Dự báo dung lượng** (chỉ xem) và **USB & thẻ nhớ** (chỉ xoá tệp ẩn do hệ điều hành tạo).
 
 **Chuyển sang ổ khác** – dữ liệu lớn của ứng dụng: kho model AI của **Ollama**, **LM Studio**, **Hugging Face**, **bản sao lưu
 iPhone / iPad** (iTunes, Apple Devices), **Telegram Desktop** (`tdata`), **Android SDK** và máy ảo Android (AVD), **Gradle**,
@@ -207,6 +208,27 @@ xoá image / tệp bên trong không làm tệp `.vhdx` nhỏ lại. Bấm **Qu�
 - Muốn lấy lại nhiều hơn: trong bản phân phối chạy `sudo fstrim -a` trước; Docker thì `docker system prune` trước (hoặc
   Docker Desktop › Settings › Resources › *Disk image size*).
 
+**Sẵn sàng cập nhật** – trước bản cập nhật lớn của hệ điều hành (Windows 11 24H2, 25H2…; Ubuntu lên bản mới; macOS mới). Bấm **Kiểm tra**:
+
+- **Chỗ trống ổ hệ thống** – Windows nên còn từ 20 GB (*Chưa đạt* khi ít hơn, *Nên xử lý* khi dưới 30 GB); Linux 5 GB ở `/` và phân vùng
+  `/boot` riêng còn từ 300 MB (nhân cũ gỡ bằng `sudo apt autoremove`); macOS 25 GB.
+- **Đang chờ khởi động lại** – có bản cập nhật chờ khởi động lại thì khởi động lại trước.
+- **Windows.old**, **bộ đệm Windows Update**, **Delivery Optimization**, **thư mục tạm** – dung lượng từng mục (chỉ đọc, đo tối đa ~5 giây
+  mỗi mục, ghi "≥" khi chưa đo hết). Windows.old dùng để quay lại bản trước – chỉ xoá khi không cần quay lại.
+- **QUÉT CÁC MỤC GIÚP ĐỦ CHỖ** sang thẻ Dọn dẹp, chỉ quét các mục dọn liên quan – bạn vẫn xem rồi mới bấm Dọn. Cách chính thức:
+  Disk Cleanup, Cài đặt › Hệ thống › Lưu trữ; dòng lệnh `tCleanKit-cli --upgrade-ready`.
+
+**Dự báo dung lượng** – tCleanKit ghi chỗ trống từng ổ **mỗi ngày một dòng** (khi mở app hoặc khi lịch dọn tự động chạy) vào
+`space-history.tsv` trong thư mục dữ liệu (giữ 400 ngày). Bảng: còn trống, thay đổi mỗi ngày (xu hướng 30 ngày gần nhất) và **ước tính
+đầy sau** bao nhiêu ngày – cần ít nhất 5 ngày số liệu. Ổ hệ thống sắp đầy trong 30 ngày hoặc còn dưới 10 % thì dòng trạng thái nhắc khi
+mở app. Đây là ước tính theo xu hướng, không phải lời hứa – cài một game lớn sẽ làm thay đổi ngay.
+
+**USB & thẻ nhớ** – trước khi đưa USB / thẻ nhớ cho người khác hoặc cắm vào TV, máy ảnh: chọn ổ (tự tìm ổ rời đang cắm) hoặc **Chọn thư
+mục…** → **Quét** → **DỌN**. Chỉ nhận tệp ẩn do hệ điều hành tạo: `.DS_Store`, `._*` (≤ 4 MB), `Thumbs.db`, `ehthumbs.db` và các thư
+mục `.Trashes`, `.Spotlight-V100`, `.fseventsd`, `.TemporaryItems`, `.DocumentRevisions-V100` ở gốc ổ. **Không đụng** tệp của bạn,
+`desktop.ini`, `System Volume Information`, `$RECYCLE.BIN`; không đi theo liên kết. Dọn đi qua lõi dọn của tCleanKit (mức An toàn, có
+nhật ký). Xong nhớ **Đẩy ổ an toàn**. Dòng lệnh: `tCleanKit-cli --usb-junk [<ổ>] [--clean --yes]`.
+
 ## 6. AI & Lập trình
 
 **Kho model AI** – tCleanKit tự tìm kho của **Ollama**, **Hugging Face**, **LM Studio**, và thư mục bạn tự thêm (ComfyUI, Stable
@@ -238,6 +260,14 @@ lần sửa gần nhất của tệp trong dự án (không tính các thư mụ
 án thì chạy lệnh cài / dựng như thường (`npm install`, `pip install -r requirements.txt`, `cargo build`…). Quét chỉ đọc, không đi
 theo liên kết; bỏ qua `.git`, AppData, `~/Library`, bộ nhớ đệm dùng chung (đã có ở trang thứ hai). Bộ quy tắc dùng chung với bản web
 (*Quét thư mục*).
+
+**Runtime & SDK** – trang thứ tư: máy lập trình thường dồn nhiều bản **.NET SDK**, **Node.js** (nvm / nvm-windows), **Python** (pyenv /
+pyenv-win), **JDK** (Program Files, `/usr/lib/jvm`, SDKMAN!, IntelliJ), **Android NDK**, **Rust** (rustup). Bấm **QUÉT**: từng bản, dung lượng,
+tình trạng – *đang dùng* (bản mặc định / `JAVA_HOME` / bản SDK mới nhất), *mới nhất của dòng này*, **nên gỡ** (đã có bản mới hơn cùng
+dòng, VD Node 18.19 khi có 18.20). **Gỡ bằng công cụ chính thức** chạy đúng lệnh của từng loại – `dotnet-core-uninstall remove <bản> --sdk`,
+`nvm uninstall`, `pyenv uninstall`, `rustup toolchain uninstall`, `sdkmanager --uninstall "ndk;<bản>"`, `sdk uninstall java` – sau khi hỏi lại;
+bản đang dùng không gỡ. Chưa có công cụ trên máy thì **Sao chép lệnh** để tự chạy, hoặc làm theo ghi chú (Cài đặt › Ứng dụng, trình quản
+lý gói, IntelliJ). tCleanKit **không tự xoá thư mục** SDK. Dự án cần đúng bản đã gỡ phải cài lại. Dòng lệnh: `tCleanKit-cli --sdks [--suggested]`.
 
 ## 7. Dữ liệu ứng dụng & Zalo
 
@@ -420,6 +450,13 @@ gần như không được (phần mềm nào cũng vậy); HDD / USB / thẻ nh
 - **Dọn dẹp & an toàn:** **cách dọn** – *Theo mức an toàn* (khuyên dùng: An toàn xoá hẳn, Cân nhắc / Chuyên gia vào cách ly) ·
   *Luôn cách ly trước* · *Vào Thùng rác* · *Xoá hẳn*; số ngày giữ cách ly; **Giữ cả mục An toàn trong cách ly 1 ngày** (lấy lại được trong 24 giờ, sau đó tự xả); **danh sách loại trừ** (không bao giờ quét / dọn – VD
   thư mục dự án); thư mục model AI tự thêm; thư mục dữ liệu.
+- **Chính sách của tổ chức** (doanh nghiệp, trường học): bộ phận IT đặt tệp `policy.json` qua GPO / Intune / công cụ quản lý máy – Windows
+  `%ProgramData%\tinsoftware\tCleanKit\policy.json`, Linux `/etc/tcleankit/policy.json`, macOS `/Library/Application Support/tinsoftware/tCleanKit/policy.json`
+  (hoặc biến `TCK_POLICY`, hoặc cạnh tệp chạy). Các khoá: `org` (tên đơn vị), `allowRules` / `denyRules` (mã quy tắc hoặc nhóm như `browser`
+  – cấm thắng cho phép), `cleanMode` (`risk` · `quarantine` · `recycle` · `delete`), `quarantineDays` (1–90), `excludes` (cộng vào danh sách
+  loại trừ), `lockSettings` (khoá ô cách dọn / số ngày), `reportDir` (thư mục chung, VD `\\server\share\tck` – mỗi máy ghi `<tên máy>.csv`, một dòng
+  mỗi lần dọn). Áp dụng cho giao diện, dòng lệnh, lịch tự động, MCP; trang này hiện tóm tắt. Tệp lỗi thì **không áp dụng** gì và báo lỗi.
+  Cài đặt riêng của người dùng giữ nguyên trong `settings.json` – gỡ chính sách là trở lại như cũ. Tệp mẫu: `tCleanKit-cli --policy template`.
 - **Lịch tự động** (Pro): mục 12.
 - **Trợ lý AI (MCP):** mục 13.
 - **Ứng dụng liên kết:** tìm & mở các app tinsoftware khác trên máy (tFolderAudit, tNetKit, tVideoAuto, tMediaKit) – giống hệt ở mọi app tKit.

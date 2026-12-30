@@ -14,7 +14,7 @@ uses
   Clipbrd, Math, StrUtils, tck_field, tck_ui, tck_combo, tck_menu, tck_subnav, tck_promo, tck_brand, tck_i18n, tck_sys,
   tck_rules, tck_scan, tck_clean, tck_model, tck_jobs, tck_zalo, tck_ai, tck_soft, tck_sched, tck_stage, tck_update,
   tck_guideform, tck_dialogs, tck_mcp, tck_license, tck_pro, tck_proform, tkit_link, tck_kitlink, tck_mcpclients,
-  tck_relocate, tck_compact, tck_drive, tck_appsize, tck_installed, tck_sysapps, tck_report, tck_projscan, tck_vdisk, tck_procs, tck_clip, tck_clipform, tck_xmenu, tck_single, tkit_browser, tck_undelete, tck_restore, SyncObjs, Process, fpjson, jsonparser;
+  tck_relocate, tck_compact, tck_drive, tck_appsize, tck_installed, tck_sysapps, tck_report, tck_projscan, tck_vdisk, tck_procs, tck_clip, tck_clipform, tck_xmenu, tck_single, tkit_browser, tck_undelete, tck_restore, tck_upgready, tck_forecast, tck_sdks, tck_usbjunk, tck_policy, SyncObjs, Process, fpjson, jsonparser;
 
 type
   { Dung lượng › Nén: một dòng thư mục }
@@ -252,6 +252,18 @@ type
     FBgR: TBgTask;         // khe thứ hai: liệt kê chỉ đọc chạy song song với việc nền dài (chuyển, nén, cập nhật…)
     FBgRMsg: string;
     FProjCancel: Boolean;
+    // Sẵn sàng cập nhật · Dự báo dung lượng · USB & thẻ nhớ · Runtime & SDK
+    FReady, FReadyNew: TReadyChecks;
+    FFc: TDriveForecasts;
+    LvReady, LvFc, LvUsb, LvSdk: TListView;
+    LblFc: TLabel;
+    CUsb: TTckCombo;
+    FUsbRes: TRuleResult;
+    FUsbRoot, FUsbMsg: string;
+    FUsbCancel, FSdkCancel, FSdkOk: Boolean;
+    FSdks, FSdkNew: TSdkItems;
+    FSdkSel: TSdkItem;
+    FSdkErr, FFcWarn: string;
     FProjSel: array of Boolean;
     LvProj: TListView;
     LblProjInfo: TLabel;
@@ -388,6 +400,32 @@ type
     procedure VdOpenClick(Sender: TObject);
     procedure BgVd;
     procedure ShowVd;
+    procedure BuildReadyPage(pg: TPanel);
+    procedure BgReady;
+    procedure ReadyCheckClick(Sender: TObject);
+    procedure ShowReady;
+    procedure ReadyScanClick(Sender: TObject);
+    procedure StartScanIds(const Ids, Msg: string);
+    procedure BuildForecastPage(pg: TPanel);
+    procedure ForecastClick(Sender: TObject);
+    procedure BuildUsbPage(pg: TPanel);
+    procedure UsbRefreshClick(Sender: TObject);
+    procedure UsbPickClick(Sender: TObject);
+    procedure BgUsbScan;
+    procedure UsbScanClick(Sender: TObject);
+    procedure ShowUsb;
+    procedure BgUsbClean;
+    procedure UsbCleanClick(Sender: TObject);
+    procedure BuildSdkPage(pg: TPanel);
+    procedure BgSdkScan;
+    procedure SdkScanClick(Sender: TObject);
+    procedure ShowSdks;
+    function SelSdk: Integer;
+    procedure SdkCopyClick(Sender: TObject);
+    procedure SdkOpenClick(Sender: TObject);
+    procedure BgSdkRemove;
+    procedure SdkRemoveClick(Sender: TObject);
+    procedure DemoNewTools;
     procedure ProjScanClick(Sender: TObject);
     procedure ProjStopClick(Sender: TObject);
     procedure ProjCleanClick(Sender: TObject);
@@ -652,7 +690,12 @@ const
   BG_PURGE = 28;      // xả cách ly một lần dọn / mọi lần quá hạn (FQRun = '')
   BG_RESTFIND = 29;   // Lịch sử › Tìm & khôi phục – đọc nhật ký + bảng kê mọi lần dọn
   BG_RESTORE = 30;    // trả từng tệp đang cách ly
-  BG_RULESDL = 31;    // Cài đặt › Tải bộ quy tắc mới (mất mạng không treo cửa sổ)
+  BG_RULESDL = 31;
+  BG_READY = 32;       // Dung lượng › Sẵn sàng cập nhật (chỉ đọc)
+  BG_USBSCAN = 33;     // Dung lượng › USB & thẻ nhớ – quét (chỉ đọc)
+  BG_USBCLEAN = 34;
+  BG_SDKSCAN = 35;     // AI & Lập trình › Runtime & SDK (chỉ đọc)
+  BG_SDKREMOVE = 36;    // Cài đặt › Tải bộ quy tắc mới (mất mạng không treo cửa sổ)
 
 { ---------- TUpdTask ---------- }
 
@@ -805,6 +848,12 @@ begin
   Timer.OnTimer := @TimerTick;
   Timer.Enabled := True;
   // xả cách ly quá hạn ở nền – ngày một lần dọn lớn hết hạn không làm cửa sổ mở chậm hàng chục giây
+  if not FDemo then
+  begin
+    ForecastRecord;   // Dự báo dung lượng: chỗ trống mỗi ngày một dòng
+    if ForecastWarning(FFcWarn) then
+      SetStatus(FFcWarn);
+  end;
   FStartPurge := not FDemo;   // xả quá hạn khi rảnh (TimerTick) – không chặn lệnh menu chuột phải / tKit Link lúc mở
   TestSetup;
   OpenPageArg;
@@ -1308,6 +1357,9 @@ begin
     [330, 130, 130, 100, 190, 90]);
   LvProj.Checkboxes := True;
   LvProj.OnSelectItem := @ProjSelect;
+
+  // Runtime & SDK cũ: nhiều bản .NET SDK / Node / Python / JDK / NDK / Rust – gỡ bằng công cụ chính thức
+  BuildSdkPage(AiNav.AddPage(_('Runtime & SDK'), 'package'));
 end;
 
 procedure TMainForm.BuildAppsTab;
@@ -2016,6 +2068,12 @@ begin
   end;
 
   Page(_('Dọn dẹp & an toàn'), 'shield-check');
+  // chính sách của tổ chức (GPO / Intune – tck_policy): hiện cho người dùng biết cài đặt nào do IT đặt
+  if Policy.Loaded or (Policy.Err <> '') then
+  begin
+    Sec(_('Chính sách của tổ chức'));
+    Wide(PolicySummary, IfThen(Policy.Err <> '', ClrDanger, ClrText), 20 * (1 + WordCount(PolicySummary, [#10])));
+  end;
   Sec(_('Cách dọn'));
   CMode := Co(_('Tệp đã chọn sẽ'), [_('Theo mức an toàn (khuyên dùng)'), _('Luôn cách ly trước'), _('Vào Thùng rác của hệ điều hành'),
     _('Xoá hẳn')], _('Theo mức an toàn: mục An toàn (bộ nhớ đệm, tệp tạm) xoá hẳn; mục Cân nhắc / Chuyên gia vào cách ly để hoàn tác được.'));
@@ -5378,6 +5436,522 @@ begin
   StartBg(@BgProjClean, BG_PROJCLEAN, _('Đang dọn thư mục dự án…'));
 end;
 
+
+{ ---------- Dung lượng › Sẵn sàng cập nhật (tck_upgready) ---------- }
+
+procedure TMainForm.BuildReadyPage(pg: TPanel);
+var
+  bar, bot: TPanel;
+  b: TTckButton;
+begin
+  bar := MkBar(pg);
+  b := MkBtn(bar, _('Kiểm tra'), 'scan-search', bkLight, @ReadyCheckClick);
+  b := MkBtn(bar, _('Quét các mục giúp đủ chỗ'), 'brush-cleaning', bkPrimary, @ReadyScanClick);
+  b.Upper := True;
+  b.FitWidth;
+  MkNote(pg, _('Trước bản cập nhật lớn của hệ điều hành (Windows 11 24H2, 25H2…): kiểm tra chỗ trống ổ hệ thống, máy có đang chờ khởi động lại, Windows.old và bộ nhớ đệm cập nhật cũ.') + ' ' +
+    _('Quét các mục giúp đủ chỗ chỉ quét các mục dọn liên quan – bạn vẫn xem trước rồi mới dọn.')).Font.Color := ClrText;
+  bot := TPanel.Create(Self);
+  bot.Parent := pg;
+  bot.Align := alClient;
+  bot.BevelOuter := bvNone;
+  bot.Color := clWhite;
+  bot.BorderSpacing.Around := S(10);
+  LvReady := MkList(bot, [_('Mục'), _('Tình trạng'), _('Dung lượng'), _('Chi tiết')], [220, 110, 110, 620]);
+end;
+
+procedure TMainForm.BgReady;
+begin
+  FReadyNew := UpgradeReadyChecks(20);
+end;
+
+procedure TMainForm.ReadyCheckClick(Sender: TObject);
+begin
+  StartBg(@BgReady, BG_READY, _('Đang kiểm tra sẵn sàng cập nhật…'));
+end;
+
+procedure TMainForm.ShowReady;
+var
+  c: TReadyCheck;
+  it: TListItem;
+  bad: Integer;
+begin
+  bad := 0;
+  LvReady.Items.BeginUpdate;
+  try
+    LvReady.Items.Clear;
+    for c in FReady do
+    begin
+      it := LvReady.Items.Add;
+      it.Caption := c.Title;
+      case c.State of
+        rsOk: it.SubItems.Add(_('Ổn'));
+        rsWarn: it.SubItems.Add(_('Nên xử lý'));
+        rsFail: it.SubItems.Add(_('Chưa đạt'));
+      else
+        it.SubItems.Add(_('Thông tin'));
+      end;
+      if c.State in [rsWarn, rsFail] then
+        Inc(bad);
+      it.SubItems.Add(IfThen(c.Bytes >= 0, HumanBytes(c.Bytes), '–'));
+      it.SubItems.Add(c.Detail);
+    end;
+  finally
+    LvReady.Items.EndUpdate;
+  end;
+  if bad = 0 then
+    SetStatus(_('Máy sẵn sàng cho bản cập nhật lớn.'))
+  else
+    SetStatus(Format(_('%d mục nên xử lý trước khi cập nhật – xem bảng Sẵn sàng cập nhật.'), [bad]));
+end;
+
+procedure TMainForm.ReadyScanClick(Sender: TObject);
+begin
+  StartScanIds(UpgradeReadyRules, _('Đang quét các mục giúp đủ chỗ cập nhật…'));
+end;
+
+{ quét chỉ các quy tắc trong danh sách mã (cách nhau dấu phẩy) – dùng cho Sẵn sàng cập nhật }
+procedure TMainForm.StartScanIds(const Ids, Msg: string);
+var
+  idx: TIntegerArray;
+  i: Integer;
+  ls: string;
+begin
+  if (FScanTh <> nil) or (FCleanTh <> nil) or (FDemoMode <> 0) then
+    Exit;
+  if FDemo then
+  begin
+    StartScan;
+    Exit;
+  end;
+  ls := ',' + Ids + ',';
+  idx := nil;
+  for i in ApplicableIdx do
+    if Pos(',' + Rules[i].Id + ',', ls) > 0 then
+    begin
+      SetLength(idx, Length(idx) + 1);
+      idx[High(idx)] := i;
+    end;
+  Pages.ActivePage := TsClean;
+  if Length(idx) = 0 then
+  begin
+    SetStatus(_('Không có mục dọn nào áp dụng cho máy này.'));
+    Exit;
+  end;
+  FreeResults(FResults);
+  FDoneNotes.Clear;
+  FDoneSize.Clear;
+  FScanned := False;
+  Stage.SetState(ssScanning);
+  SetStatus(Msg + ' ' + _('(Esc để dừng)'));
+  FScanTh := TScanThread.Create(idx, Store.Settings.Excludes);
+end;
+
+{ ---------- Dung lượng › Dự báo dung lượng (tck_forecast) ---------- }
+
+procedure TMainForm.BuildForecastPage(pg: TPanel);
+var
+  bar, bot: TPanel;
+begin
+  bar := MkBar(pg);
+  MkBtn(bar, _('Làm mới'), 'refresh-cw', bkLight, @ForecastClick);
+  LblFc := MkNote(pg, _('tCleanKit ghi chỗ trống từng ổ mỗi ngày (khi mở app hoặc dọn tự động) và ước tính ổ sẽ đầy sau bao lâu theo xu hướng 30 ngày gần nhất. Cần ít nhất 5 ngày số liệu.'));
+  LblFc.Font.Color := ClrText;
+  bot := TPanel.Create(Self);
+  bot.Parent := pg;
+  bot.Align := alClient;
+  bot.BevelOuter := bvNone;
+  bot.Color := clWhite;
+  bot.BorderSpacing.Around := S(10);
+  LvFc := MkList(bot, [_('Ổ đĩa'), _('Còn trống'), _('Dung lượng'), _('Thay đổi mỗi ngày'), _('Ước tính đầy sau'), _('Số ngày có số liệu')],
+    [200, 110, 110, 150, 160, 140]);
+end;
+
+procedure TMainForm.ForecastClick(Sender: TObject);
+var
+  f: TDriveForecast;
+  it: TListItem;
+  msg: string;
+begin
+  if not FDemo then
+    FFc := ForecastAll;
+  LvFc.Items.BeginUpdate;
+  try
+    LvFc.Items.Clear;
+    for f in FFc do
+    begin
+      it := LvFc.Items.Add;
+      it.Caption := f.Drive;
+      it.SubItems.Add(HumanBytes(f.Free));
+      it.SubItems.Add(HumanBytes(f.Total));
+      if f.Samples >= 5 then
+        it.SubItems.Add(IfThen(f.SlopePerDay < 0, '−', '+') + HumanBytes(Round(Abs(f.SlopePerDay))) + _('/ngày'))
+      else
+        it.SubItems.Add('–');
+      if f.DaysLeft >= 0 then
+        it.SubItems.Add(Format(_('khoảng %d ngày'), [f.DaysLeft]))
+      else if f.Samples < 5 then
+        it.SubItems.Add(_('chưa đủ số liệu'))
+      else
+        it.SubItems.Add(_('không đầy thêm'));
+      it.SubItems.Add(IntToStr(f.Samples));
+    end;
+  finally
+    LvFc.Items.EndUpdate;
+  end;
+  if (not FDemo) and ForecastWarning(msg) then
+    SetStatus(msg);
+end;
+
+{ ---------- Dung lượng › USB & thẻ nhớ (tck_usbjunk) ---------- }
+
+procedure TMainForm.BuildUsbPage(pg: TPanel);
+var
+  bar, bot: TPanel;
+  b: TTckButton;
+begin
+  bar := MkBar(pg);
+  CUsb := TTckCombo.Create(Self);
+  CUsb.Parent := bar;
+  CUsb.Style := csDropDownList;
+  CUsb.SetBounds(S(10), S(10), S(240), S(30));
+  bar.Tag := CUsb.Left + CUsb.Width + S(6);
+  b := MkBtn(bar, '', 'refresh-cw', bkLight, @UsbRefreshClick);
+  b.IconOnly := True;
+  b.Hint := _('Tìm lại USB / thẻ nhớ đang cắm');
+  b.ShowHint := True;
+  MkBtn(bar, _('Chọn thư mục…'), 'folder-open', bkLight, @UsbPickClick);
+  MkBtn(bar, _('Quét'), 'scan-search', bkLight, @UsbScanClick);
+  b := MkBtn(bar, _('Dọn'), 'brush-cleaning', bkPrimary, @UsbCleanClick);
+  b.Upper := True;
+  b.FitWidth;
+  MkNote(pg, _('Trước khi đưa USB, thẻ nhớ cho người khác: dọn tệp ẩn do hệ điều hành tự tạo – .DS_Store, ._*, .Trashes, .Spotlight-V100, .fseventsd (macOS), Thumbs.db (Windows).') + ' ' +
+    _('Không đụng tệp của bạn, desktop.ini hay System Volume Information. Xong nhớ "Đẩy ổ an toàn".')).Font.Color := ClrText;
+  bot := TPanel.Create(Self);
+  bot.Parent := pg;
+  bot.Align := alClient;
+  bot.BevelOuter := bvNone;
+  bot.Color := clWhite;
+  bot.BorderSpacing.Around := S(10);
+  LvUsb := MkList(bot, [_('Tệp'), _('Thư mục'), _('Dung lượng')], [260, 560, 110]);
+  UsbRefreshClick(nil);
+end;
+
+procedure TMainForm.UsbRefreshClick(Sender: TObject);
+var
+  r: string;
+begin
+  CUsb.Items.Clear;
+  if not FDemo then
+    for r in RemovableRoots do
+      CUsb.Items.Add(r);
+  if (FUsbRoot <> '') and (CUsb.Items.IndexOf(FUsbRoot) < 0) then
+    CUsb.Items.Add(FUsbRoot);
+  if CUsb.Items.Count > 0 then
+    CUsb.ItemIndex := 0
+  else
+    SetStatus(_('Không thấy USB / thẻ nhớ nào – cắm vào rồi bấm làm mới, hoặc Chọn thư mục….'));
+end;
+
+procedure TMainForm.UsbPickClick(Sender: TObject);
+var
+  d: TSelectDirectoryDialog;
+begin
+  d := TSelectDirectoryDialog.Create(Self);
+  try
+    d.Title := _('Chọn ổ hoặc thư mục cần dọn tệp ẩn');
+    if not d.Execute then
+      Exit;
+    FUsbRoot := d.FileName;
+    if CUsb.Items.IndexOf(FUsbRoot) < 0 then
+      CUsb.Items.Add(FUsbRoot);
+    CUsb.ItemIndex := CUsb.Items.IndexOf(FUsbRoot);
+  finally
+    d.Free;
+  end;
+end;
+
+procedure TMainForm.BgUsbScan;
+begin
+  FUsbCancel := False;
+  FreeAndNil(FUsbRes);
+  FUsbRes := UsbJunkScan(FUsbRoot, @FUsbCancel);
+end;
+
+procedure TMainForm.UsbScanClick(Sender: TObject);
+begin
+  if CUsb.ItemIndex < 0 then
+  begin
+    SetStatus(_('Chọn USB / thẻ nhớ hoặc một thư mục trước.'));
+    Exit;
+  end;
+  FUsbRoot := CUsb.Items[CUsb.ItemIndex];
+  StartBg(@BgUsbScan, BG_USBSCAN, Format(_('Đang quét %s…'), [FUsbRoot]));
+end;
+
+procedure TMainForm.ShowUsb;
+var
+  i: Integer;
+  it: TListItem;
+begin
+  LvUsb.Items.BeginUpdate;
+  try
+    LvUsb.Items.Clear;
+    if FUsbRes <> nil then
+      for i := 0 to Min(FUsbRes.Files.Count, 5000) - 1 do
+      begin
+        it := LvUsb.Items.Add;
+        it.Caption := ExtractFileName(FUsbRes.Files[i]);
+        it.SubItems.Add(ExtractFileDir(FUsbRes.Files[i]));
+        it.SubItems.Add(HumanBytes(FUsbRes.Sizes[i]));
+      end;
+  finally
+    LvUsb.Items.EndUpdate;
+  end;
+  if (FUsbRes = nil) or (FUsbRes.Files.Count = 0) then
+    SetStatus(_('Không có tệp ẩn hệ thống nào để dọn.'))
+  else
+    SetStatus(Format(_('%d tệp ẩn hệ thống (%s) – bấm Dọn để xoá.'), [FUsbRes.Files.Count, HumanBytes(FUsbRes.Bytes)]));
+end;
+
+procedure TMainForm.BgUsbClean;
+var
+  job: TCleanJob;
+begin
+  job := TCleanJob.Create('gui');   {noi18n}
+  try
+    FUsbRes.Selected := True;
+    job.Execute([FUsbRes], -1);
+    FUsbMsg := Format(_('Đã dọn %d tệp ẩn (%s).'), [job.Run.Files, HumanBytes(job.Run.Bytes)]) +
+      IfThen(job.Run.Failed > 0, ' ' + Format(_('%d tệp đang dùng nên bỏ qua.'), [job.Run.Failed]), '');
+  finally
+    job.Free;
+  end;
+  FUsbCancel := False;
+  FreeAndNil(FUsbRes);
+  FUsbRes := UsbJunkScan(FUsbRoot, @FUsbCancel);
+end;
+
+procedure TMainForm.UsbCleanClick(Sender: TObject);
+begin
+  if (FUsbRes = nil) or (FUsbRes.Files.Count = 0) then
+  begin
+    SetStatus(_('Bấm Quét trước.'));
+    Exit;
+  end;
+  if not AskConfirm(Self, _('Dọn USB / thẻ nhớ'), Format(_('Xoá %d tệp ẩn do hệ điều hành tạo (%s) trên %s?'),
+    [FUsbRes.Files.Count, HumanBytes(FUsbRes.Bytes), FUsbRoot]), _('Dọn ngay'), 'brush-cleaning') then
+    Exit;
+  if FDemo then
+    Exit;
+  StartBg(@BgUsbClean, BG_USBCLEAN, _('Đang dọn tệp ẩn…'));
+end;
+
+{ ---------- AI & Lập trình › Runtime & SDK (tck_sdks) ---------- }
+
+procedure TMainForm.BuildSdkPage(pg: TPanel);
+var
+  bar, bot: TPanel;
+  b: TTckButton;
+begin
+  bar := MkBar(pg);
+  b := MkBtn(bar, _('Quét'), 'scan-search', bkPrimary, @SdkScanClick);
+  b.Upper := True;
+  b.FitWidth;
+  MkBtn(bar, _('Gỡ bằng công cụ chính thức'), 'package-minus', bkLight, @SdkRemoveClick);
+  MkBtn(bar, _('Sao chép lệnh'), 'clipboard-copy', bkLight, @SdkCopyClick);
+  b := MkBtn(bar, '', 'folder-open', bkLight, @SdkOpenClick);
+  b.IconOnly := True;
+  b.Hint := _('Mở thư mục đang chọn');
+  b.ShowHint := True;
+  MkNote(pg, _('.NET SDK, Node (nvm), Python (pyenv), JDK, Android NDK, Rust cài chồng nhiều bản. Bản cũ đã có bản mới hơn cùng dòng được gợi ý gỡ – luôn bằng công cụ chính thức, tCleanKit không tự xoá thư mục.')).Font.Color := ClrText;
+  bot := TPanel.Create(Self);
+  bot.Parent := pg;
+  bot.Align := alClient;
+  bot.BevelOuter := bvNone;
+  bot.Color := clWhite;
+  bot.BorderSpacing.Around := S(10);
+  LvSdk := MkList(bot, [_('Loại'), _('Phiên bản'), _('Dung lượng'), _('Tình trạng'), _('Cách gỡ'), _('Thư mục')],
+    [170, 150, 100, 170, 330, 300]);
+end;
+
+procedure TMainForm.BgSdkScan;
+begin
+  FSdkCancel := False;
+  FSdkNew := ListSdks(@FSdkCancel);
+end;
+
+procedure TMainForm.SdkScanClick(Sender: TObject);
+begin
+  StartBg(@BgSdkScan, BG_SDKSCAN, _('Đang tìm runtime & SDK…'));
+end;
+
+procedure TMainForm.ShowSdks;
+var
+  x: TSdkItem;
+  it: TListItem;
+  sug: Int64;
+  n: Integer;
+begin
+  sug := 0;
+  n := 0;
+  LvSdk.Items.BeginUpdate;
+  try
+    LvSdk.Items.Clear;
+    for x in FSdks do
+    begin
+      it := LvSdk.Items.Add;
+      it.Caption := x.Name;
+      it.SubItems.Add(x.Version);
+      it.SubItems.Add(IfThen(x.Bytes >= 0, HumanBytes(x.Bytes), '–'));
+      if x.Current then
+        it.SubItems.Add(_('đang dùng'))
+      else if x.Suggest then
+        it.SubItems.Add(_('nên gỡ'))
+      else if x.Newest then
+        it.SubItems.Add(_('mới nhất của dòng này'))
+      else
+        it.SubItems.Add('–');
+      it.SubItems.Add(IfThen(x.RemoveCmd <> '', x.RemoveCmd, x.Note));
+      it.SubItems.Add(x.Path);
+      if x.Suggest then
+      begin
+        Inc(n);
+        if x.Bytes > 0 then
+          Inc(sug, x.Bytes);
+      end;
+    end;
+  finally
+    LvSdk.Items.EndUpdate;
+  end;
+  SetStatus(Format(_('%d runtime / SDK – %d bản nên gỡ (%s).'), [Length(FSdks), n, HumanBytes(sug)]));
+end;
+
+function TMainForm.SelSdk: Integer;
+begin
+  Result := -1;
+  if (LvSdk.Selected <> nil) and (ListRow(LvSdk.Selected) <= High(FSdks)) then
+    Result := ListRow(LvSdk.Selected);
+end;
+
+procedure TMainForm.SdkCopyClick(Sender: TObject);
+var
+  k: Integer;
+begin
+  k := SelSdk;
+  if (k < 0) or (FSdks[k].RemoveCmd = '') then
+    Exit;
+  Clipboard.AsText := FSdks[k].RemoveCmd;
+  SetStatus(_('Đã sao chép lệnh.'));
+end;
+
+procedure TMainForm.SdkOpenClick(Sender: TObject);
+var
+  k: Integer;
+begin
+  k := SelSdk;
+  if (k >= 0) and DirectoryExists(FSdks[k].Path) then
+    OpenDocument(FSdks[k].Path);
+end;
+
+procedure TMainForm.BgSdkRemove;
+begin
+  FSdkOk := RemoveSdk(FSdkSel, FSdkErr);
+  FSdkCancel := False;
+  FSdkNew := ListSdks(@FSdkCancel);
+end;
+
+procedure TMainForm.SdkRemoveClick(Sender: TObject);
+var
+  k: Integer;
+begin
+  k := SelSdk;
+  if k < 0 then
+  begin
+    SetStatus(_('Chọn một dòng trong bảng.'));
+    Exit;
+  end;
+  if FSdks[k].Current then
+  begin
+    SetStatus(_('Đây là bản đang dùng – không gỡ.'));
+    Exit;
+  end;
+  if FSdks[k].RemoveExe = '' then
+  begin
+    SetStatus(IfThen(FSdks[k].RemoveCmd <> '', Format(_('Chưa có công cụ trên máy – chạy tay: %s'), [FSdks[k].RemoveCmd]), FSdks[k].Note));
+    Exit;
+  end;
+  if not AskConfirm(Self, _('Gỡ runtime / SDK'), Format(_('Gỡ %s %s (%s) bằng lệnh chính thức?'),
+    [FSdks[k].Name, FSdks[k].Version, IfThen(FSdks[k].Bytes >= 0, HumanBytes(FSdks[k].Bytes), '?')]) + LineEnding + LineEnding + FSdks[k].RemoveCmd +
+    LineEnding + LineEnding + _('Dự án cần đúng phiên bản này sẽ phải cài lại. Không hoàn tác bằng tCleanKit được.'), _('Gỡ'), 'package-minus', True) then
+    Exit;
+  if FDemo then
+    Exit;
+  FSdkSel := FSdks[k];
+  AuditLog('sdk-remove', FSdkSel.RemoveCmd);   {noi18n}
+  StartBg(@BgSdkRemove, BG_SDKREMOVE, Format(_('Đang gỡ %s %s…'), [FSdkSel.Name, FSdkSel.Version]));
+end;
+
+{ bảng mẫu cho ảnh chụp (TCK_DEMO) – không đụng ổ đĩa }
+procedure TMainForm.DemoNewTools;
+const
+  GB = Int64(1024) * 1024 * 1024;
+  MB = Int64(1024) * 1024;
+  procedure R(const Id, T, D: string; St: TReadyState; B: Int64; const Ru: string);
+  begin
+    SetLength(FReady, Length(FReady) + 1);
+    FReady[High(FReady)].Id := Id;
+    FReady[High(FReady)].Title := T;
+    FReady[High(FReady)].Detail := D;
+    FReady[High(FReady)].State := St;
+    FReady[High(FReady)].Bytes := B;
+    FReady[High(FReady)].Rules := Ru;
+  end;
+  procedure F(const Dv: string; Fr, Tt: Int64; Sl: Double; Dl, Sm: Integer);
+  begin
+    SetLength(FFc, Length(FFc) + 1);
+    FFc[High(FFc)].Drive := Dv; FFc[High(FFc)].Free := Fr; FFc[High(FFc)].Total := Tt;
+    FFc[High(FFc)].SlopePerDay := Sl; FFc[High(FFc)].DaysLeft := Dl; FFc[High(FFc)].Samples := Sm;
+  end;
+  procedure K(Kd: TSdkKind; const Nm, V, Pth: string; B: Int64; Cur, Nw, Sg: Boolean; const Cmd: string);
+  begin
+    SetLength(FSdks, Length(FSdks) + 1);
+    with FSdks[High(FSdks)] do
+    begin
+      Kind := Kd; Name := Nm; Version := V; Path := Pth; Bytes := B; Current := Cur; Newest := Nw; Suggest := Sg;
+      RemoveCmd := Cmd; RemoveExe := ''; Note := ''; Manager := '';
+    end;
+  end;
+begin
+  FReady := nil;
+  R('free', _('Chỗ trống ổ hệ thống (C:\)'), Format(_('Còn trống %s / %s; nên có từ %s trước khi cập nhật lớn. %s'),
+    [HumanBytes(14 * GB), HumanBytes(237 * GB), HumanBytes(20 * GB), '']), rsFail, 14 * GB, 'win.update,win.temp');   {noi18n}
+  R('reboot', _('Đang chờ khởi động lại'), _('Không có bản cập nhật nào đang chờ khởi động lại.'), rsOk, -1, '');   {noi18n}
+  R('winold', _('Windows.old (bản Windows trước)'), _('Dùng để quay lại bản Windows trước; bản cập nhật lớn sẽ tạo thư mục mới. Chỉ xoá khi không cần quay lại.'), rsInfo, 23 * GB, 'win.old');   {noi18n}
+  R('updcache', _('Bộ đệm Windows Update'), _('Tệp tải về của Windows Update – Windows tự tải lại khi cần.'), rsInfo, 3 * GB, 'win.update');   {noi18n}
+  R('docache', _('Bộ đệm Delivery Optimization'), _('Bản cập nhật chia sẻ giữa các máy – xoá an toàn, Windows tự tạo lại.'), rsInfo, 1200 * MB, 'win.do');   {noi18n}
+  R('temp', _('Thư mục tạm'), _('Tệp tạm của ứng dụng – đóng ứng dụng trước khi dọn.'), rsInfo, 2600 * MB, 'win.temp');   {noi18n}
+  ShowReady;
+  FFc := nil;
+  F('C:\', 14 * GB, 237 * GB, -520 * MB, 27, 30);   {noi18n}
+  F('D:\', 380 * GB, 931 * GB, 40 * MB, -1, 30);   {noi18n}
+  F('E:\', 52 * GB, 119 * GB, 0, -1, 3);   {noi18n}
+  ForecastClick(nil);
+  FSdks := nil;
+  K(skDotnet, '.NET SDK', '6.0.428', 'C:\Program Files\dotnet\sdk\6.0.428', 520 * MB, False, True, False, 'dotnet-core-uninstall remove 6.0.428 --sdk');   {noi18n}
+  K(skDotnet, '.NET SDK', '8.0.303', 'C:\Program Files\dotnet\sdk\8.0.303', 610 * MB, False, False, True, 'dotnet-core-uninstall remove 8.0.303 --sdk');   {noi18n}
+  K(skDotnet, '.NET SDK', '8.0.404', 'C:\Program Files\dotnet\sdk\8.0.404', 640 * MB, True, True, False, '');   {noi18n}
+  K(skNode, 'Node.js (nvm)', 'v18.19.0', 'C:\Users\demo\AppData\Roaming\nvm\v18.19.0', 96 * MB, False, False, True, 'nvm uninstall 18.19.0');   {noi18n}
+  K(skNode, 'Node.js (nvm)', 'v20.11.1', 'C:\Users\demo\AppData\Roaming\nvm\v20.11.1', 102 * MB, True, True, False, '');   {noi18n}
+  K(skPython, 'Python (pyenv)', '3.11.4', 'C:\Users\demo\.pyenv\pyenv-win\versions\3.11.4', 180 * MB, False, False, True, 'pyenv uninstall -f 3.11.4');   {noi18n}
+  K(skAndroidNdk, 'Android NDK', '25.1.8937393', 'C:\Users\demo\AppData\Local\Android\Sdk\ndk\25.1.8937393', 2400 * MB, False, False, True, 'sdkmanager --uninstall "ndk;25.1.8937393"');   {noi18n}
+  K(skAndroidNdk, 'Android NDK', '26.3.11579264', 'C:\Users\demo\AppData\Local\Android\Sdk\ndk\26.3.11579264', 2600 * MB, False, True, False, '');   {noi18n}
+  ShowSdks;
+  FUsbRoot := 'E:\';   {noi18n}
+  CUsb.Items.Add(FUsbRoot);
+  CUsb.ItemIndex := 0;
+end;
+
 procedure TMainForm.DemoProj;
 const
   MB = Int64(1024) * 1024;
@@ -5826,6 +6400,10 @@ begin
   LvVd := MkList(bot, [_('Ổ ảo'), _('Đường dẫn'), _('Kích thước'), _('Ghi chú')], [220, 520, 110, 260]);
   if not WinLike then
     BtnVdRun.Enabled := False;
+
+  BuildReadyPage(StoNav.AddPage(_('Sẵn sàng cập nhật'), 'rocket'));
+  BuildForecastPage(StoNav.AddPage(_('Dự báo dung lượng'), 'trending-down'));
+  BuildUsbPage(StoNav.AddPage(_('USB & thẻ nhớ'), 'usb'));
 end;
 
 procedure TMainForm.ShowVd;
@@ -7302,6 +7880,8 @@ begin
     BG_PROJSCAN, BG_PROJCLEAN: Result := 8;
     BG_RESTFIND, BG_RESTORE, BG_UNDO, BG_PURGE: Result := 9;
     BG_SOFT, BG_SOFTUP: Result := 10;
+    BG_USBSCAN, BG_USBCLEAN: Result := 11;
+    BG_SDKSCAN, BG_SDKREMOVE: Result := 12;
   else
     Result := 100 + K;
   end;
@@ -7310,7 +7890,7 @@ end;
 const
   // liệt kê chỉ đọc – được chạy ở khe thứ hai khi khe chính đang bận việc khác nhóm
   BG_READ_KINDS = [BG_RELSCAN, BG_ZALO, BG_INSTLIST, BG_SYSLIST, BG_RUNLIST, BG_AI, BG_COMPSCAN, BG_PROJSCAN, BG_APPSIZE,
-    BG_RESTFIND, BG_SOFT];
+    BG_RESTFIND, BG_SOFT, BG_READY, BG_USBSCAN, BG_SDKSCAN];
 
 function TMainForm.BgCanRun(Kind: Integer): Boolean;
 begin
@@ -7571,6 +8151,35 @@ begin
           IfThen(FQFail > 0, ' ' + Format(_('%d tệp không trả được (thiếu quyền / đường dẫn không còn).'), [FQFail]), ''));
       end;
     BG_RULESDL: RulesDlFinished;
+    BG_READY:
+      begin
+        FReady := FReadyNew;
+        ShowReady;
+      end;
+    BG_USBSCAN: ShowUsb;
+    BG_USBCLEAN:
+      begin
+        ShowUsb;
+        SetStatus(FUsbMsg);
+        Store.LoadRuns;
+        RefreshHistory;
+        RefreshDisks;
+      end;
+    BG_SDKSCAN:
+      begin
+        FSdks := FSdkNew;
+        ShowSdks;
+      end;
+    BG_SDKREMOVE:
+      begin
+        FSdks := FSdkNew;
+        ShowSdks;
+        if FSdkOk then
+          SetStatus(Format(_('Đã gỡ %s %s.'), [FSdkSel.Name, FSdkSel.Version]))
+        else
+          SetStatus(Format(_('Không gỡ được %s %s: %s'), [FSdkSel.Name, FSdkSel.Version, FSdkErr]));
+        RefreshDisks;
+      end;
     BG_APPSIZE:
       begin
         FAppScanned := True;
@@ -7656,6 +8265,12 @@ begin
   LblRules.Caption := Format(_('Bộ quy tắc v%d (%s) – %d quy tắc'), [RulesVersion, RulesDate, Length(Rules) - 1]);
   CMode.ItemIndex := EnsureRange(st.CleanMode, 0, 3);
   SQuarDays.Value := st.QuarantineDays;
+  if Policy.Loaded and Policy.LockSettings then
+  begin
+    // bộ phận IT khoá: không cho đổi cách dọn / số ngày cách ly (loại trừ của IT vẫn cộng vào danh sách)
+    CMode.Enabled := Policy.CleanMode < 0;
+    SQuarDays.Enabled := Policy.QuarantineDays < 0;
+  end;
   MExcl.Lines.Assign(st.Excludes);
   MAiDirs.Lines.Assign(st.AiDirs);
   XSchedOn.Checked := st.SchedOn;
@@ -8726,11 +9341,11 @@ begin
   if FStartPurge and (FTick >= 10) and (FBg = nil) and (FScanTh = nil) and (FCleanTh = nil) and
     ((FBgR = nil) or (BgFamily(FBgR.Tag) <> BgFamily(BG_PURGE))) then
   begin
-    FStartPurge := False;
     FQRun := '';
     FQSilent := True;
     FPrevStatus := LblStatus.Caption;
-    StartBg(@BgPurge, BG_PURGE, _('Đang xả cách ly quá hạn…'));
+    if StartBg(@BgPurge, BG_PURGE, _('Đang xả cách ly quá hạn…')) then
+      FStartPurge := False;
   end;
   // lệnh chuyển từ lần mở sau (menu chuột phải, tKit Link, bấm lối tắt khi app đang mở)
   if (FTick mod 2 = 0) and SinglePoll(ipcArgs) then
@@ -8910,6 +9525,7 @@ begin
     DemoRun;    // Phần mềm › Đang chạy: bảng mẫu
     DemoProj;   // AI & Lập trình › Dự án ít dùng: bảng mẫu
     VdScanClick(nil);   // Dung lượng › Thu gọn ổ ảo: bảng mẫu
+    DemoNewTools;       // Sẵn sàng cập nhật · Dự báo dung lượng · Runtime & SDK: bảng mẫu
   end;
   v := EnvUtf8('TCK_APPPAGE');
   if v <> '' then

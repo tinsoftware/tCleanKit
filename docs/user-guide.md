@@ -165,7 +165,8 @@ running OS are shown.
 
 ## 5. Storage
 
-This tab **deletes nothing** – it frees drive C by **moving** or **compressing** data, or **compacting virtual disks**.
+This tab **deletes no data** – it frees drive C by **moving** or **compressing** data, or **compacting virtual disks**; plus **Update
+readiness**, **Space forecast** (view only) and **USB & memory cards** (deletes only hidden files the OS creates).
 
 **Move to another drive** – large app data: **Ollama**, **LM Studio** and **Hugging Face** model stores, **iPhone / iPad
 backups** (iTunes, Apple Devices), **Telegram Desktop** (`tdata`), **Android SDK** and Android virtual devices (AVD), **Gradle**,
@@ -211,6 +212,28 @@ disk, its path and size.
 - To reclaim more: run `sudo fstrim -a` inside the distribution first; for Docker run `docker system prune` first (or Docker
   Desktop › Settings › Resources › *Disk image size*).
 
+**Update readiness** – before a major OS update (Windows 11 24H2, 25H2…; a new Ubuntu release; a new macOS). Press **Check**:
+
+- **Free space on the system drive** – Windows should have 20 GB or more (*Not ready* below that, *Should fix* below 30 GB); Linux 5 GB
+  on `/` and 300 MB on a separate `/boot` (remove old kernels with `sudo apt autoremove`); macOS 25 GB.
+- **Pending restart** – if an update is waiting for a restart, restart first.
+- **Windows.old**, **Windows Update cache**, **Delivery Optimization**, **temp folder** – size of each (read-only, at most ~5 seconds
+  per item, "≥" when not fully measured). Windows.old lets you go back to the previous version – delete it only if you won't.
+- **SCAN ITEMS THAT FREE SPACE** goes to the Clean up tab and scans only the related items – you still review, then press Clean.
+  Official tools: Disk Cleanup, Settings › System › Storage; command line `tCleanKit-cli --upgrade-ready`.
+
+**Space forecast** – tCleanKit records each drive's free space **once a day** (when the app opens or the schedule runs) in
+`space-history.tsv` in the data folder (kept 400 days). The table shows free space, the change per day (trend of the last 30 days) and
+**estimated full in** N days – it needs at least 5 days of data. When the system drive may be full within 30 days or has under 10 %
+free, the status bar says so when the app opens. It is a trend estimate, not a promise – installing a big game changes it at once.
+
+**USB & memory cards** – before handing a USB drive / memory card to someone or plugging it into a TV or camera: pick the drive
+(plugged-in removable drives are found automatically) or **Choose folder…** → **Scan** → **CLEAN**. Only hidden files the OS creates are
+matched: `.DS_Store`, `._*` (≤ 4 MB), `Thumbs.db`, `ehthumbs.db` and the `.Trashes`, `.Spotlight-V100`, `.fseventsd`, `.TemporaryItems`,
+`.DocumentRevisions-V100` folders at the drive root. Your files, `desktop.ini`, `System Volume Information` and `$RECYCLE.BIN` are
+**never touched**; links are not followed. Cleaning goes through tCleanKit's clean-up core (Safe level, logged). Then **Safely eject**.
+Command line: `tCleanKit-cli --usb-junk [<drive>] [--clean --yes]`.
+
 ## 6. AI & Developer
 
 **AI model stores** – tCleanKit finds **Ollama**, **Hugging Face**, **LM Studio** and folders you add (ComfyUI, Stable Diffusion
@@ -240,6 +263,15 @@ and are pre-ticked. **Clean selected** moves those folders to **quarantine** (un
 touched**; when you work on the project again, run its usual install / build command (`npm install`, `pip install -r
 requirements.txt`, `cargo build`…). The scan is read-only and never follows links; `.git`, AppData, `~/Library` and shared caches
 (on the second page) are skipped. The rule set is shared with the web version (*Scan a folder*).
+
+**Runtimes & SDKs** – fourth page: developer machines pile up **.NET SDK**, **Node.js** (nvm / nvm-windows), **Python** (pyenv /
+pyenv-win), **JDK** (Program Files, `/usr/lib/jvm`, SDKMAN!, IntelliJ), **Android NDK** and **Rust** (rustup) versions. Press **SCAN**: each
+version, its size and status – *in use* (default / `JAVA_HOME` / newest SDK), *newest of this line*, **can remove** (a newer version of
+the same line is installed, e.g. Node 18.19 next to 18.20). **Remove with official tool** runs the tool's own command –
+`dotnet-core-uninstall remove <version> --sdk`, `nvm uninstall`, `pyenv uninstall`, `rustup toolchain uninstall`, `sdkmanager --uninstall
+"ndk;<version>"`, `sdk uninstall java` – after asking; the version in use is never removed. If the tool isn't installed, **Copy command**
+and run it yourself, or follow the note (Settings › Apps, the package manager, IntelliJ). tCleanKit **never deletes SDK folders itself**.
+Projects that need a removed version must reinstall it. Command line: `tCleanKit-cli --sdks [--suggested]`.
 
 ## 7. App data & Zalo
 
@@ -424,6 +456,14 @@ cards have a chance if not overwritten. **Stop copying / installing onto that dr
 - **Cleaning & safety:** **clean mode** – *By safety level* (recommended: Safe deleted, Review / Expert quarantined) · *Always
   quarantine* · *To the Recycle Bin* · *Delete*; quarantine days; **Keep Safe items in quarantine for 1 day too** (restorable for 24 hours, then purged); **exclusions** (never scanned / cleaned); extra AI model folders;
   data folder.
+- **Organization policy** (companies, schools): IT deploys a `policy.json` via GPO / Intune / device management – Windows
+  `%ProgramData%\tinsoftware\tCleanKit\policy.json`, Linux `/etc/tcleankit/policy.json`, macOS `/Library/Application Support/tinsoftware/tCleanKit/policy.json`
+  (or the `TCK_POLICY` variable, or next to the program). Keys: `org` (organization name), `allowRules` / `denyRules` (rule ids or groups
+  such as `browser` – deny beats allow), `cleanMode` (`risk` · `quarantine` · `recycle` · `delete`), `quarantineDays` (1–90), `excludes`
+  (added to the exclusions), `lockSettings` (locks clean mode / quarantine days), `reportDir` (shared folder, e.g. `\\server\share\tck` – each
+  PC writes `<host>.csv`, one line per clean-up). Applies to the app, command line, schedule and MCP; this page shows a summary. An invalid
+  file is **not applied** at all and the error is shown. The user's own settings stay in `settings.json` – removing the policy restores them.
+  Sample file: `tCleanKit-cli --policy template`.
 - **Schedule** (Pro): section 12. **AI assistant (MCP):** section 13.
 - **Linked apps:** find & open other tinsoftware apps (tFolderAudit, tNetKit, tVideoAuto, tMediaKit) – identical in every tKit app.
   **Install / reinstall…** downloads the official release (SHA-256 checked) and installs it **into exactly the folder you choose** – no
