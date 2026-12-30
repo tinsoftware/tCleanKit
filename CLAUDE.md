@@ -154,3 +154,5 @@ Free / Pro như tKit: Pro = lịch tự động, gói máy chủ, gộp model tr
   `docs/tra-cuu.md` / `docs/reference.md`: đổi tính năng → **sửa cả 2 bản** rồi `scripts/build-guide.sh` (CI `gen_guide.py --check`).
   Giữ số mục giống nhau – F1 mở mục theo thẻ (`TabSec`: Dọn dẹp 3 · Dọn tuỳ chọn 4 · Dung lượng 5 · AI & Lập trình 6 · Dữ liệu ứng dụng 7 · Phần mềm 8 ·
   Lịch sử 9 · Cài đặt 10). Cam kết an toàn: mục 11.
+
+- **Ghi chú phát hành ("Có gì mới" trong app, Release, trang tinsoftware.net/app/…) chỉ ghi tính năng / sửa lỗi** (tGKIT mục 11): `scripts/release-notes.sh` chỉ lấy commit chạm `src/`, `lang/`, tệp dự án rồi qua `scripts/tkit-notes-filter.sh` (chép y nguyên từ tFolderAudit) – bỏ CI, bản dịch, tài nguyên, CLAUDE.md, tên unit / tệp, thông tin cá nhân. **Tiêu đề commit chạm mã app viết như một dòng Có gì mới** (lời người dùng); việc hạ tầng commit riêng.
