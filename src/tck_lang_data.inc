@@ -3,7 +3,7 @@
 const
   EMB_LANGS = 'en';
 
-  EMB_EN: array[0..3165] of string = (
+  EMB_EN: array[0..3163] of string = (
     '  (portable – cạnh file exe)',
     '  (portable – next to the exe file)',
     '%d bản nên gỡ (%s). Gỡ bằng lệnh chính thức ở trên, hoặc thẻ AI & Lập trình › Runtime & SDK.',
@@ -2305,8 +2305,6 @@ const
     'USB & memory cards',
     'VD http://proxy.congty.vn:3128 – để trống nếu không dùng.',
     'e.g. http://proxy.company.com:3128 – leave empty if not used.',
-    'Việc quét / dọn đang chạy sẽ dừng.',
-    'The running scan / clean will be stopped.',
     'Vào Thùng rác',
     'To the Recycle Bin',
     'Vào Thùng rác của hệ điều hành',
@@ -2958,8 +2956,8 @@ const
     'Report saved: %s',
     'Đã lưu cài đặt.',
     'Settings saved.',
-    'Đã lưu. Mở lại tCleanKit ngay để áp dụng?',
-    'Saved. Restart tCleanKit now to apply?',
+    'Đã lưu. Ngôn ngữ / cỡ chữ mới sẽ áp dụng khi đóng hộp thoại đang mở.',
+    'Saved. The new language / text size will apply when the open dialog is closed.',
     'Đã mở trong tCleanKit',
     'Opened in tCleanKit',
     'Đã nén',

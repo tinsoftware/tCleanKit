@@ -301,6 +301,7 @@ type
     // đổi ngôn ngữ / cỡ chữ áp dụng ngay: dựng lại giao diện trong cùng cửa sổ (RebuildUI), việc nền chạy tiếp
     FBuilt: Boolean;              // đã dựng giao diện lần đầu (BuildUI lần sau không đặt lại vị trí / kích thước cửa sổ)
     FRebuilding, FReliveQueued: Boolean;
+    FRelivePending: Boolean;      // đổi lúc đang mở hộp thoại modal – áp dụng khi hộp thoại đóng
     FReliveSteps: TStringList;    // chạy thử: TCK_RELANG / TCK_REZOOM – mỗi dòng "ngôn ngữ|cỡ chữ"
     FReliveAt: QWord;
     FReliveLog: string;
@@ -625,7 +626,6 @@ type
     procedure LangPick(Sender: TObject);
     procedure ZoomClick(Sender: TObject);
     procedure ZoomPick(Sender: TObject);
-    procedure AskRelaunch;
     procedure HelpClick(Sender: TObject);
     procedure AboutClick(Sender: TObject);
     procedure SettingsClick(Sender: TObject);
@@ -8973,20 +8973,6 @@ begin
   QueueRelive;
 end;
 
-{ cách cũ – chỉ khi không dựng lại ngay được (đang mở hộp thoại modal): hỏi mở lại app }
-procedure TMainForm.AskRelaunch;
-var
-  msg: string;
-begin
-  msg := _('Đã lưu. Mở lại tCleanKit ngay để áp dụng?');
-  if (FScanTh <> nil) or (FCleanTh <> nil) then
-    msg := msg + LineEnding + LineEnding + _('Việc quét / dọn đang chạy sẽ dừng.');
-  if MessageDlg(AppName, msg, mtConfirmation, [mbYes, mbNo], 0) <> mrYes then
-    Exit;
-  FRelaunch := True;
-  Close;
-end;
-
 { ---------- đổi ngôn ngữ / cỡ chữ áp dụng ngay (dựng lại giao diện, không mở lại app) ----------
   Giao diện dựng bằng mã một lần theo ngôn ngữ (_()) và cỡ chữ (S() / FS()) → đổi thì dựng lại TOÀN BỘ giao diện
   trong CÙNG cửa sổ (giữ vị trí, kích thước, phóng to, Application.MainForm):
@@ -9016,7 +9002,7 @@ begin
   Application.QueueAsyncCall(@ReliveAsync, 0);
 end;
 
-{ hộp thoại modal đang mở (hỏi xác nhận, chọn thư mục…) – không thể huỷ chủ của nó → dùng cách cũ }
+{ hộp thoại modal đang mở (hỏi xác nhận, chọn thư mục…) – không thể huỷ chủ của nó → hoãn tới khi đóng }
 function TMainForm.CanRebuild: Boolean;
 var
   i: Integer;
@@ -9041,8 +9027,10 @@ begin
   FReliveQueued := False;
   if not CanRebuild then
   begin
-    LoadLangZoomUI;
-    AskRelaunch;   // cách cũ: hỏi mở lại
+    // đang mở hộp thoại modal: hoãn tới khi đóng (TimerTick áp dụng) – không hỏi mở lại, không ngắt việc đang chạy
+    FRelivePending := True;
+    if not FRebuilding then
+      SetStatus(_('Đã lưu. Ngôn ngữ / cỡ chữ mới sẽ áp dụng khi đóng hộp thoại đang mở.'));
     Exit;
   end;
   t0 := GetTickCount64;
@@ -9939,6 +9927,11 @@ begin
       FStartPurge := False;
   end;
   // lệnh chuyển từ lần mở sau (menu chuột phải, tKit Link, bấm lối tắt khi app đang mở)
+  if FRelivePending and CanRebuild then
+  begin
+    FRelivePending := False;
+    QueueRelive;
+  end;
   if (FReliveSteps = nil) or (FReliveSteps.Count > 0) or (FReliveAt > 0) then
     ReliveTestTick;
   if (FTick mod 2 = 0) and SinglePoll(ipcArgs) then
