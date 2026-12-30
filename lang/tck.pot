@@ -810,7 +810,7 @@ msgstr ""
 msgid "không thấy trên máy"
 msgstr ""
 
-#: src/tck_cli.pas:1258 src/tkit_browser.pas:415
+#: src/tck_cli.pas:1258 src/tkit_browser.pas:427
 msgid "đã gỡ"
 msgstr ""
 
@@ -830,7 +830,7 @@ msgstr ""
 msgid "không có"
 msgstr ""
 
-#: src/tck_cli.pas:1300 src/tkit_browser.pas:460
+#: src/tck_cli.pas:1300 src/tkit_browser.pas:494
 msgid "đã kết nối"
 msgstr ""
 
@@ -1262,7 +1262,7 @@ msgstr ""
 msgid "Cập nhật ngay"
 msgstr ""
 
-#: src/tck_dialogs.pas:489 src/tkit_link.pas:681
+#: src/tck_dialogs.pas:489 src/tkit_link.pas:699
 msgid "Mở trang tải"
 msgstr ""
 
@@ -1482,7 +1482,7 @@ msgstr ""
 msgid "Không biết app \"%s\" – dùng một trong: tfa, tnk, tva, tck."
 msgstr ""
 
-#: src/tck_kitlink.pas:80 src/tck_kitlink.pas:228 src/tkit_link.pas:665 src/tkit_link.pas:1091
+#: src/tck_kitlink.pas:80 src/tck_kitlink.pas:228 src/tkit_link.pas:683 src/tkit_link.pas:1122
 msgid "%s chưa có trên máy này."
 msgstr ""
 
@@ -2646,7 +2646,7 @@ msgstr ""
 msgid "Thư mục cài"
 msgstr ""
 
-#: src/tck_main.pas:2212 src/tkit_link.pas:630
+#: src/tck_main.pas:2212 src/tkit_link.pas:648
 msgid "Di chuyển…"
 msgstr ""
 
@@ -5530,35 +5530,35 @@ msgstr ""
 msgid "Cốc Cốc"
 msgstr ""
 
-#: src/tkit_browser.pas:363
+#: src/tkit_browser.pas:375
 msgid "Không thấy bản dòng lệnh của app: %s"
 msgstr ""
 
-#: src/tkit_browser.pas:381
+#: src/tkit_browser.pas:393
 msgid "không ghi được registry"
 msgstr ""
 
-#: src/tkit_browser.pas:415
+#: src/tkit_browser.pas:427
 msgid "không xóa được "
 msgstr ""
 
-#: src/tkit_browser.pas:434
+#: src/tkit_browser.pas:446
 msgid "Không thấy trình duyệt nào hỗ trợ (Chrome, Edge, Chromium, Brave, Cốc Cốc, Firefox)."
 msgstr ""
 
-#: src/tkit_browser.pas:460
+#: src/tkit_browser.pas:494
 msgid "chưa"
 msgstr ""
 
-#: src/tkit_browser.pas:463
+#: src/tkit_browser.pas:497
 msgid "Không thấy trình duyệt hỗ trợ trên máy này."
 msgstr ""
 
-#: src/tkit_browser.pas:692
+#: src/tkit_browser.pas:734
 msgid "Không thấy app trên máy này."
 msgstr ""
 
-#: src/tkit_browser.pas:701
+#: src/tkit_browser.pas:743
 msgid "Không mở được app."
 msgstr ""
 
@@ -5606,183 +5606,183 @@ msgstr ""
 msgid "mọi app tKit (tFolderAudit, tNetKit, tCleanKit, tVideoAuto, tMediaKit…), cả app ra sau"
 msgstr ""
 
-#: src/tkit_link.pas:575
+#: src/tkit_link.pas:593
 msgid "Ứng dụng liên kết"
 msgstr ""
 
-#: src/tkit_link.pas:581
+#: src/tkit_link.pas:599
 msgid "Các app máy tính của tinsoftware tự tìm thấy nhau trên máy này (mỗi app tự ghi danh khi mở – không cần cài đặt, không cần quyền quản trị) để gửi việc qua lại."
 msgstr ""
 
-#: src/tkit_link.pas:582
+#: src/tkit_link.pas:600
 msgid "App chưa có thì cài tự động từ trang phát hành chính thức (kiểm tra SHA-256)."
 msgstr ""
 
-#: src/tkit_link.pas:588
+#: src/tkit_link.pas:606
 msgid "Kiểm kê dung lượng & phân quyền thư mục, file trùng lặp, báo cáo cho IT."
 msgstr ""
 
-#: src/tkit_link.pas:590
+#: src/tkit_link.pas:608
 msgid "Quét mạng nội bộ, kho thiết bị, giám sát – tìm thư mục chia sẻ rồi gửi sang tFolderAudit kiểm kê."
 msgstr ""
 
-#: src/tkit_link.pas:592
+#: src/tkit_link.pas:610
 msgid "Tải video / playlist theo quy tắc, quản lý thư viện video và xử lý hàng loạt (cắt, đổi khung, tốc độ…)."
 msgstr ""
 
-#: src/tkit_link.pas:594
+#: src/tkit_link.pas:612
 msgid "Dọn rác hệ thống, trình duyệt, Zalo, cache AI & lập trình an toàn – xem trước, cách ly, hoàn tác."
 msgstr ""
 
-#: src/tkit_link.pas:596
+#: src/tkit_link.pas:614
 msgid "Dựng video, làm karaoke, sửa audio và ảnh trong một app – xử lý hết trên máy."
 msgstr ""
 
-#: src/tkit_link.pas:598
+#: src/tkit_link.pas:616
 msgid "Điều khiển máy tính từ xa trong mạng nội bộ / VPN (mã hóa đầu cuối, không tài khoản), truyền tệp, trình chiếu và quay màn hình."
 msgstr ""
 
-#: src/tkit_link.pas:600
+#: src/tkit_link.pas:618
 msgid "Xem, tìm, ghi hình camera mọi hãng trên một màn hình (ONVIF / RTSP), sức khoẻ camera & đầu ghi."
 msgstr ""
 
-#: src/tkit_link.pas:612
+#: src/tkit_link.pas:630
 msgid "Chưa có trên máy này."
 msgstr ""
 
-#: src/tkit_link.pas:617
+#: src/tkit_link.pas:635
 msgid "Đã có · phiên bản %s · %s"
 msgstr ""
 
-#: src/tkit_link.pas:619
+#: src/tkit_link.pas:637
 msgid "Đã có · %s"
 msgstr ""
 
-#: src/tkit_link.pas:621
+#: src/tkit_link.pas:639
 msgid "(đường dẫn tự chọn)"
 msgstr ""
 
-#: src/tkit_link.pas:627
+#: src/tkit_link.pas:645
 msgid "Mở"
 msgstr ""
 
-#: src/tkit_link.pas:628
+#: src/tkit_link.pas:646
 msgid "Cài / cài lại…"
 msgstr ""
 
-#: src/tkit_link.pas:629 src/tkit_link.pas:680
+#: src/tkit_link.pas:647 src/tkit_link.pas:698
 msgid "Chọn đường dẫn…"
 msgstr ""
 
-#: src/tkit_link.pas:632
+#: src/tkit_link.pas:650
 msgid "Giới thiệu"
 msgstr ""
 
-#: src/tkit_link.pas:653
+#: src/tkit_link.pas:671
 msgid "%s đã có trên máy này (phiên bản %s)."
 msgstr ""
 
-#: src/tkit_link.pas:655
+#: src/tkit_link.pas:673
 msgid "%s đã có trên máy này."
 msgstr ""
 
-#: src/tkit_link.pas:658
+#: src/tkit_link.pas:676
 msgid "Tải & cài lại: tải bản mới nhất từ trang phát hành chính thức (kiểm tra SHA-256) và cài đè vào %s – giữ nguyên cấu hình, không cần quyền quản trị. Đóng %s trước khi cài lại."
 msgstr ""
 
-#: src/tkit_link.pas:661 src/tkit_link.pas:669
+#: src/tkit_link.pas:679 src/tkit_link.pas:687
 msgid "Linux: cài gói .deb hoặc .tar.gz ở trang tải, rồi mở lại."
 msgstr ""
 
-#: src/tkit_link.pas:671
+#: src/tkit_link.pas:689
 msgid "Tải & cài tự động: tải bản mới nhất từ trang phát hành chính thức (kiểm tra SHA-256), giải nén vào %s – không cần quyền quản trị."
 msgstr ""
 
-#: src/tkit_link.pas:672
+#: src/tkit_link.pas:690
 msgid "Bấm Tải & cài tự động để chọn thư mục khác."
 msgstr ""
 
-#: src/tkit_link.pas:679
+#: src/tkit_link.pas:697
 msgid "Tải & cài tự động"
 msgstr ""
 
-#: src/tkit_link.pas:682
+#: src/tkit_link.pas:700
 msgid "Tải & cài lại"
 msgstr ""
 
-#: src/tkit_link.pas:942
+#: src/tkit_link.pas:960
 msgid "Không chép được %s: %s"
 msgstr ""
 
-#: src/tkit_link.pas:953 src/tkit_link.pas:1391
+#: src/tkit_link.pas:971 src/tkit_link.pas:1422
 msgid "Không tạo được thư mục %s (cần quyền quản trị?)"
 msgstr ""
 
-#: src/tkit_link.pas:1097 src/tkit_link.pas:1155
+#: src/tkit_link.pas:1128 src/tkit_link.pas:1186
 msgid "Thư mục mới trùng hoặc nằm trong thư mục đang cài."
 msgstr ""
 
-#: src/tkit_link.pas:1102 src/tkit_link.pas:1160
+#: src/tkit_link.pas:1133 src/tkit_link.pas:1191
 msgid "Thư mục %s không trống – chọn thư mục trống hoặc chưa có."
 msgstr ""
 
-#: src/tkit_link.pas:1107
+#: src/tkit_link.pas:1138
 msgid "%s đang chạy – đóng app rồi thử lại."
 msgstr ""
 
-#: src/tkit_link.pas:1110 src/tkit_link.pas:1164
+#: src/tkit_link.pas:1141 src/tkit_link.pas:1195
 msgid "Đang chép %s → %s…"
 msgstr ""
 
-#: src/tkit_link.pas:1121 src/tkit_link.pas:1172
+#: src/tkit_link.pas:1152 src/tkit_link.pas:1203
 msgid "Bản chép không đủ tệp – giữ nguyên chỗ cũ."
 msgstr ""
 
-#: src/tkit_link.pas:1125
+#: src/tkit_link.pas:1156
 msgid "Đang xoá thư mục cũ…"
 msgstr ""
 
-#: src/tkit_link.pas:1127
+#: src/tkit_link.pas:1158
 msgid "Đã chuyển nhưng còn sót tệp ở %s – xoá tay giúp."
 msgstr ""
 
-#: src/tkit_link.pas:1264
+#: src/tkit_link.pas:1295
 msgid "Linux: cài bằng gói .deb / .tar.gz ở trang tải (%s)"
 msgstr ""
 
-#: src/tkit_link.pas:1268
+#: src/tkit_link.pas:1299
 msgid "Đang hỏi bản phát hành mới nhất…"
 msgstr ""
 
-#: src/tkit_link.pas:1314
+#: src/tkit_link.pas:1345
 msgid "Bản phát hành %s không có %s"
 msgstr ""
 
-#: src/tkit_link.pas:1337
+#: src/tkit_link.pas:1368
 msgid "Bản phát hành %s không có mã SHA-256 – không cài"
 msgstr ""
 
-#: src/tkit_link.pas:1343
+#: src/tkit_link.pas:1374
 msgid "Đang tải %s %s…"
 msgstr ""
 
-#: src/tkit_link.pas:1353
+#: src/tkit_link.pas:1384
 msgid "SHA-256 không khớp – gói tải về bị hỏng hoặc bị sửa, đã huỷ"
 msgstr ""
 
-#: src/tkit_link.pas:1358
+#: src/tkit_link.pas:1389
 msgid "Đang giải nén vào %s…"
 msgstr ""
 
-#: src/tkit_link.pas:1370
+#: src/tkit_link.pas:1401
 msgid "Giải nén: "
 msgstr ""
 
-#: src/tkit_link.pas:1408
+#: src/tkit_link.pas:1439
 msgid "Gói %s không có %s"
 msgstr ""
 
-#: src/tkit_link.pas:1440
+#: src/tkit_link.pas:1471
 msgid "Ứng dụng khác của tinsoftware – đã có trên máy thì bấm để mở, chưa có thì mở trang giới thiệu"
 msgstr ""
 
