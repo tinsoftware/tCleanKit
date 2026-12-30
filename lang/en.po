@@ -3789,35 +3789,35 @@ msgstr "Pending restart"
 msgid "Không có bản cập nhật nào đang chờ khởi động lại."
 msgstr "No update is waiting for a restart."
 
-#: src/tck_main.pas:5930 src/tck_upgready.pas:256
+#: src/tck_main.pas:5930 src/tck_upgready.pas:260
 msgid "Windows.old (bản Windows trước)"
 msgstr "Windows.old (previous Windows)"
 
-#: src/tck_main.pas:5930 src/tck_upgready.pas:257
+#: src/tck_main.pas:5930 src/tck_upgready.pas:261
 msgid "Dùng để quay lại bản Windows trước; bản cập nhật lớn sẽ tạo thư mục mới. Chỉ xoá khi không cần quay lại."
 msgstr "Used to go back to the previous Windows; a major update creates a new one. Delete only if you won't go back."
 
-#: src/tck_main.pas:5931 src/tck_upgready.pas:258
+#: src/tck_main.pas:5931 src/tck_upgready.pas:262
 msgid "Bộ đệm Windows Update"
 msgstr "Windows Update cache"
 
-#: src/tck_main.pas:5931 src/tck_upgready.pas:259
+#: src/tck_main.pas:5931 src/tck_upgready.pas:263
 msgid "Tệp tải về của Windows Update – Windows tự tải lại khi cần."
 msgstr "Windows Update downloads – Windows downloads them again when needed."
 
-#: src/tck_main.pas:5932 src/tck_upgready.pas:263
+#: src/tck_main.pas:5932 src/tck_upgready.pas:267
 msgid "Bộ đệm Delivery Optimization"
 msgstr "Delivery Optimization cache"
 
-#: src/tck_main.pas:5932 src/tck_upgready.pas:264
+#: src/tck_main.pas:5932 src/tck_upgready.pas:268
 msgid "Bản cập nhật chia sẻ giữa các máy – xoá an toàn, Windows tự tạo lại."
 msgstr "Updates shared between PCs – safe to delete, Windows recreates it."
 
-#: src/tck_main.pas:5933 src/tck_upgready.pas:265
+#: src/tck_main.pas:5933 src/tck_upgready.pas:269
 msgid "Thư mục tạm"
 msgstr "Temp folder"
 
-#: src/tck_main.pas:5933 src/tck_upgready.pas:266
+#: src/tck_main.pas:5933 src/tck_upgready.pas:270
 msgid "Tệp tạm của ứng dụng – đóng ứng dụng trước khi dọn."
 msgstr "Apps' temporary files – close apps before cleaning."
 
@@ -5961,27 +5961,27 @@ msgstr "%s free of %s – enough for a major update (at least %s recommended)."
 msgid "Có bản cập nhật đang chờ khởi động lại (%s). Hãy khởi động lại máy trước khi cài bản cập nhật lớn."
 msgstr "An update is waiting for a restart (%s). Restart before installing a major update."
 
-#: src/tck_upgready.pas:254
+#: src/tck_upgready.pas:258
 msgid "Dọn bằng tCleanKit hoặc công cụ chính thức: Disk Cleanup, Cài đặt › Hệ thống › Lưu trữ."
 msgstr "Clean with tCleanKit or the official tools: Disk Cleanup, Settings › System › Storage."
 
-#: src/tck_upgready.pas:269
+#: src/tck_upgready.pas:273
 msgid "Dọn bằng tCleanKit hoặc Cài đặt hệ thống › Cài đặt chung › Dung lượng; cập nhật qua Software Update."
 msgstr "Clean with tCleanKit or System Settings › General › Storage; update via Software Update."
 
-#: src/tck_upgready.pas:275
+#: src/tck_upgready.pas:279
 msgid "Dọn bằng tCleanKit hoặc lệnh chính thức: `sudo apt autoremove`, `sudo apt clean`, `journalctl --vacuum-time=14d`."
 msgstr "Clean with tCleanKit or the official commands: `sudo apt autoremove`, `sudo apt clean`, `journalctl --vacuum-time=14d`."
 
-#: src/tck_upgready.pas:283 src/tck_upgready.pas:287
+#: src/tck_upgready.pas:287 src/tck_upgready.pas:291
 msgid "Phân vùng /boot"
 msgstr "/boot partition"
 
-#: src/tck_upgready.pas:284
+#: src/tck_upgready.pas:288
 msgid "/boot chỉ còn %s / %s – có thể không đủ cho nhân (kernel) mới. Gỡ nhân cũ bằng `sudo apt autoremove`."
 msgstr "/boot has only %s of %s left – may not be enough for a new kernel. Remove old kernels with `sudo apt autoremove`."
 
-#: src/tck_upgready.pas:288
+#: src/tck_upgready.pas:292
 msgid "/boot còn %s / %s."
 msgstr "/boot: %s free of %s."
 

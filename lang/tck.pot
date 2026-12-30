@@ -3790,35 +3790,35 @@ msgstr ""
 msgid "Không có bản cập nhật nào đang chờ khởi động lại."
 msgstr ""
 
-#: src/tck_main.pas:5930 src/tck_upgready.pas:256
+#: src/tck_main.pas:5930 src/tck_upgready.pas:260
 msgid "Windows.old (bản Windows trước)"
 msgstr ""
 
-#: src/tck_main.pas:5930 src/tck_upgready.pas:257
+#: src/tck_main.pas:5930 src/tck_upgready.pas:261
 msgid "Dùng để quay lại bản Windows trước; bản cập nhật lớn sẽ tạo thư mục mới. Chỉ xoá khi không cần quay lại."
 msgstr ""
 
-#: src/tck_main.pas:5931 src/tck_upgready.pas:258
+#: src/tck_main.pas:5931 src/tck_upgready.pas:262
 msgid "Bộ đệm Windows Update"
 msgstr ""
 
-#: src/tck_main.pas:5931 src/tck_upgready.pas:259
+#: src/tck_main.pas:5931 src/tck_upgready.pas:263
 msgid "Tệp tải về của Windows Update – Windows tự tải lại khi cần."
 msgstr ""
 
-#: src/tck_main.pas:5932 src/tck_upgready.pas:263
+#: src/tck_main.pas:5932 src/tck_upgready.pas:267
 msgid "Bộ đệm Delivery Optimization"
 msgstr ""
 
-#: src/tck_main.pas:5932 src/tck_upgready.pas:264
+#: src/tck_main.pas:5932 src/tck_upgready.pas:268
 msgid "Bản cập nhật chia sẻ giữa các máy – xoá an toàn, Windows tự tạo lại."
 msgstr ""
 
-#: src/tck_main.pas:5933 src/tck_upgready.pas:265
+#: src/tck_main.pas:5933 src/tck_upgready.pas:269
 msgid "Thư mục tạm"
 msgstr ""
 
-#: src/tck_main.pas:5933 src/tck_upgready.pas:266
+#: src/tck_main.pas:5933 src/tck_upgready.pas:270
 msgid "Tệp tạm của ứng dụng – đóng ứng dụng trước khi dọn."
 msgstr ""
 
@@ -5962,27 +5962,27 @@ msgstr ""
 msgid "Có bản cập nhật đang chờ khởi động lại (%s). Hãy khởi động lại máy trước khi cài bản cập nhật lớn."
 msgstr ""
 
-#: src/tck_upgready.pas:254
+#: src/tck_upgready.pas:258
 msgid "Dọn bằng tCleanKit hoặc công cụ chính thức: Disk Cleanup, Cài đặt › Hệ thống › Lưu trữ."
 msgstr ""
 
-#: src/tck_upgready.pas:269
+#: src/tck_upgready.pas:273
 msgid "Dọn bằng tCleanKit hoặc Cài đặt hệ thống › Cài đặt chung › Dung lượng; cập nhật qua Software Update."
 msgstr ""
 
-#: src/tck_upgready.pas:275
+#: src/tck_upgready.pas:279
 msgid "Dọn bằng tCleanKit hoặc lệnh chính thức: `sudo apt autoremove`, `sudo apt clean`, `journalctl --vacuum-time=14d`."
 msgstr ""
 
-#: src/tck_upgready.pas:283 src/tck_upgready.pas:287
+#: src/tck_upgready.pas:287 src/tck_upgready.pas:291
 msgid "Phân vùng /boot"
 msgstr ""
 
-#: src/tck_upgready.pas:284
+#: src/tck_upgready.pas:288
 msgid "/boot chỉ còn %s / %s – có thể không đủ cho nhân (kernel) mới. Gỡ nhân cũ bằng `sudo apt autoremove`."
 msgstr ""
 
-#: src/tck_upgready.pas:288
+#: src/tck_upgready.pas:292
 msgid "/boot còn %s / %s."
 msgstr ""
 
