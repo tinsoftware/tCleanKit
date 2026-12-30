@@ -114,7 +114,7 @@ Free / Pro như tKit: Pro = lịch tự động, gói máy chủ, gộp model tr
   `FUiLast`**, trong khối chỉ kiểu lớp TComponent (hoặc mảng tĩnh của chúng) – không string / mảng động / số / record / đối tượng không phải
   component (`TStringList`, luồng, `TRuleResult`…). Chạy thử với `TCK_RELIVE_LOG` ghi `uifields=ok` (`CheckUiFields`: mọi ô là nil hoặc component
   còn sống của form – mục menu tính theo cây Items; cả `XMenuCb` / `FMcpCli`) sau `BuildUI` lần đầu và sau mỗi lần dựng lại. Đang mở hộp thoại
-  modal (`CanRebuild`) → cách cũ `AskRelaunch`; lỗi giữa chừng → báo rồi mở lại app (`FRelaunch`). `I18nInit` dựng bảng mới rồi mới thay, giữ bảng
+  modal (`CanRebuild`) → **hoãn** (`FRelivePending`, thanh trạng thái báo, `TimerTick` tự áp dụng khi hộp thoại đóng – không hỏi mở lại, không ngắt việc đang chạy); lỗi giữa chừng → báo rồi mở lại app (`FRelaunch`). `I18nInit` dựng bảng mới rồi mới thay, giữ bảng
   cũ một lượt (`GOldTbl`) – luồng nền đang gọi `_()` không đụng vùng đã giải phóng. Chữ sinh lúc quét / đo (ghi chú từng mục, thông báo của việc nền
   đang chạy) giữ ngôn ngữ cũ tới lần quét / làm mới sau.
 - Lõi không phụ thuộc LCL để `tckcli` build bằng `fpc` thường (không dùng unit `Masks` – dùng `WildMatch`).
