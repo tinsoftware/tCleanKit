@@ -284,7 +284,7 @@ TCK_POLICY=$T/policy.json "$CLI" --lang vi --policy | grep -q 'Chính sách củ
 echo f > "$U/.DS_Store"
 TCK_POLICY=$T/policy.json "$CLI" --lang vi --usb-junk "$U" --clean --yes > /dev/null || fail 'dọn khi có chính sách lỗi'
 grep -q ',Demo' "$T/rep/"*.csv || fail 'chính sách: không ghi báo cáo tập trung'
-"$CLI" --history | head -1 | grep -q 'quarantined' || fail 'chính sách cleanMode=quarantine không áp dụng'
+python3 -c "import json,sys; r=json.load(open(sys.argv[1])); r=r if isinstance(r,list) else r.get('runs',r); last=max(r,key=lambda x:x['id']); assert last.get('quarantined',0)>0, last" "$TCK_DATA/runs.json" || fail 'chính sách cleanMode=quarantine không áp dụng'
 python3 -c "import json,sys; d=json.load(open(sys.argv[1])); assert d.get('quarantineDays',7)!=14 and d.get('cleanMode',0)!=1, d" "$TCK_DATA/settings.json" || fail 'chính sách bị lưu đè vào settings.json'
 echo '{hong' > "$T/policy.json"
 set +e; TCK_POLICY=$T/policy.json "$CLI" --lang vi --policy > /dev/null; rc=$?; set -e; [ $rc -eq 1 ] || fail '--policy tệp lỗi phải trả mã 1'

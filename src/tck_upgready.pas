@@ -233,6 +233,7 @@ end;
 
 function UpgradeReadyChecks(NeedGB: Integer): TReadyChecks;
 var
+  need: Int64;   // khối var không được rỗng (macOS không có biến riêng)
   {$IFDEF WINDOWS}
   sysd, win, p: string;
   {$ENDIF}
@@ -243,6 +244,9 @@ begin
   Result := nil;
   if NeedGB < 1 then
     NeedGB := 1;
+  need := Int64(NeedGB) * 1024 * 1024 * 1024;
+  if need < 0 then
+    Exit;
   {$IF defined(WINDOWS)}
   sysd := EnvUtf8('SystemDrive');
   if sysd = '' then
