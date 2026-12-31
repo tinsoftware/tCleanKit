@@ -91,8 +91,32 @@ Free / Pro như tKit: Pro = lịch tự động, gói máy chủ, gộp model tr
 | `tkit_link`, `tck_kitlink` | tKit Link – `tkit_link` chép **y nguyên** từ tFolderAudit; `TCK_PAGES`, `TCK_CAPS` (`page,scan,drive,root,mcp,mcp-clients,capabilities,find-app,explorer-menu` – thêm thì sửa bảng mục 5 của skill ở bản gốc tFolderAudit), nhận `--page <clean\|details\|storage\|ai\|apps\|software\|history\|settings\|scan\|projects\|compact\|compactos\|relocate\|appsize\|recycle\|browser>` (+ `--drive`, `--root`; `browser` = Dọn tuỳ chọn lọc nhóm Trình duyệt – cho extension) (`system` cũ → Phần mềm › Ứng dụng cài sẵn); **liên kết sang tFolderAudit** (`OpenInTfa` → `KitOpenApp('tfa')`, tCK chỉ chỉ chỗ – không làm lại tính năng của tFA): Dọn tuỳ chọn › Thùng rác `BtnInfoTfa` → `--page recycle` · bấm ô ổ đĩa (`DriveClick`) → `"<ổ>" --page tree` / `--page disk` · AI › tệp trùng khác → `"<kho / thư mục người dùng>" --page dup` · Dung lượng ứng dụng → `"<thư mục>" --page tree` | — |
 | `tkit_browser`, `tck_nativehost` | **extension trình duyệt tKit tinsoftware** (skill tkit-link mục 7d, hợp đồng `PROTOCOL.md` của `tinsoftware/tKit-extension`): `tkit_browser` chép **y nguyên** từ tFolderAudit (đăng ký chương trình nhận `net.tinsoftware.tck` cho Chrome / Edge / Chromium / Brave / Cốc Cốc / Firefox – HKCU / home, khung tin, `tkit.hello` · `tkit.open` · `tkit.status`, `KitNativeLaunch` tách khỏi Job của trình duyệt); `tckcli.lpr` gọi `NativeHostRun` khi `KitIsNativeHostLaunch` (tham số `chrome-extension://…` / `tkit@tinsoftware.net`) **trước mọi xử lý khác**. **Không lệnh nào xoá:** `tck.clean` (popup) → bản giao diện `--page clean` · `tck.browsers` (popup) → `--page browser` · `tck.scan` (popup, read) quét chỉ đọc các quy tắc đang chọn, bỏ Docker / lệnh hệ thống, dừng sau `TCK_EXT_SCAN_MS` 10 giây (`partial`), không ghi `settings.json` · `tkit.status` đọc `runs.json` + `LastScanAt/Bytes` (không quét ổ đĩa). Cài đặt › Ứng dụng liên kết › **Trình duyệt – extension tKit tinsoftware** (`BrowserConnectClick` / `BrowserRemoveClick` / `RefreshBrowser`), `TckAfterMove` gọi `KitBrowserRefresh`; CLI `--browser-status` / `--browser-install [ds]` / `--browser-uninstall [ds]`; kiểm thử `scripts/test_nativehost.py` (gọi từ `tests/e2e.sh`, HOME / TCK_DATA tạm, bản giao diện giả qua `TKIT_APPS_INI`) | không |
 | `tck_ui`, `tck_field`, `tck_combo`, `tck_menu`, `tck_subnav`, `tck_assets`, `tck_promo`, `tck_guide`, `tck_guideform`, `tck_i18n` | bộ giao diện tGKIT, Hướng dẫn, i18n | — |
+| `tck_uistate` | `TUiSnap`: chụp / khôi phục trạng thái người dùng chọn / gõ khi dựng lại giao diện, theo **đường dẫn component** (`<lớp>#<thứ tự trong anh em cùng lớp>` từ form xuống): `TPageControl`, `TTckSubNav`, `TTckCombo` (cùng số mục), `TTckSpin`, `TEdit`, `TCheckBox`, `TListView` (cột xếp qua `TTableHead.SetSort`, dòng chọn + ô tích theo `ListRow` khi cùng số dòng; bảng có `OnSort` riêng chỉ giữ cách xếp) – không đụng chữ đã dịch | có |
 
 - Luồng nền (`TScanThread`, `TCleanThread`, `TBgTask`, `TUpdTask`) **không gọi ngược** vào giao diện: đồng hồ 300 ms hỏi tiến độ.
+- **Đổi ngôn ngữ / cỡ chữ áp dụng ngay, không mở lại app** (`LangPick` / `ZoomPick` / Lưu cài đặt → `QueueRelive` → `ReliveAsync`:
+  `I18nInit` + `TranslateLclStrings` + `UiZoom` (+ `XMenuRefresh` khi đổi ngôn ngữ) → `RebuildUI`). Dựng lại **trong cùng cửa sổ** (giữ vị trí /
+  kích thước / phóng to, `Application.MainForm`): chụp `TUiSnap` + `TStage.Snapshot` (trạng thái màn hình lớn, số liệu, nhóm – tên nhóm lấy lại
+  theo `TStageGroup.Id`) + danh sách loại trừ / thư mục AI chưa lưu → `DestroyUi` (huỷ mọi component trừ `Timer`; xong gán nil trường giao diện
+  còn trỏ vào component đã huỷ – **chỉ quét khối `FUiFirst` … `FUiLast`**; mảng động `XMenuCb` / `FMcpCli` xoá) → `BuildUI` (lần sau không đặt lại
+  vị trí / kích thước: `FBuilt`) → nạp lại từ trường của form (`RefreshRules`, `RefreshHistory`, `Show…` của trang đã có dữ liệu; `RelocalizeData`
+  lấy lại chữ đã dịch trong dữ liệu từ danh mục: Chuyển sang ổ khác, Dung lượng ứng dụng, Ứng dụng cài sẵn, lời khuyên Đang chạy) → khôi phục
+  (`TUiSnap` 2 lượt – trước và sau `PagesChange`; mục đang xem ở Dọn tuỳ chọn theo `FInfoRule`; nút Dừng của việc nền `RestoreBusyUi`) →
+  `ReliveRepaint` (`SyncFieldFrames` của `tck_field`: GTK2 để khung bo tròn của ô tạo khi cửa sổ đang hiện ở cỡ mặc định và nằm trên ô).
+  **Việc dài không dừng** vì đều nằm trong trường của form: lần quét `FScanTh`, lần dọn `FCleanTh` (cả dọn riêng `FOneRes`), hai khe việc nền
+  `FBg` / `FBgR` (hoàn tác, xả, Tìm & khôi phục, đo dung lượng, chuyển / nén / thu gọn ổ ảo, gỡ phần mềm…), tải bản mới `FUpd`, bộ quy tắc
+  `FRulesTh`; hộp thư một cửa sổ (`tck_single`) đọc trong `TimerTick` – `Timer` giữ nguyên; bản giao diện không chạy máy chủ MCP. Không có panel
+  sở hữu luồng nên không cần kho cất dịch vụ như tNetKit (`tnk_services`) – **thêm luồng / dữ liệu chỉ ở bộ nhớ thì để ở trường của form**
+  (ngoài khối giao diện), không trong component. Việc thoát app (`FormCloseQuery` / `FormDestroy`: dừng việc nền, lưu, `ApplyUpdate`,
+  `RelaunchSelf`, nhả khoá một phiên) **không** chạy khi dựng lại. Trạng thái không phải component (`FCollapsed`, `FDoneNotes`, `FDoneSize`,
+  `FRuleSortCol`) tạo ở constructor, không ở `Build…`.
+  **Quy tắc trường giao diện:** mọi trường của `TMainForm` trỏ tới component do `BuildUI` tạo khai báo **gom một khối giữa `FUiFirst` /
+  `FUiLast`**, trong khối chỉ kiểu lớp TComponent (hoặc mảng tĩnh của chúng) – không string / mảng động / số / record / đối tượng không phải
+  component (`TStringList`, luồng, `TRuleResult`…). Chạy thử với `TCK_RELIVE_LOG` ghi `uifields=ok` (`CheckUiFields`: mọi ô là nil hoặc component
+  còn sống của form – mục menu tính theo cây Items; cả `XMenuCb` / `FMcpCli`) sau `BuildUI` lần đầu và sau mỗi lần dựng lại. Đang mở hộp thoại
+  modal (`CanRebuild`) → **hoãn** (`FRelivePending`, thanh trạng thái báo, `TimerTick` tự áp dụng khi hộp thoại đóng – không hỏi mở lại, không ngắt việc đang chạy); lỗi giữa chừng → báo rồi mở lại app (`FRelaunch`). `I18nInit` dựng bảng mới rồi mới thay, giữ bảng
+  cũ một lượt (`GOldTbl`) – luồng nền đang gọi `_()` không đụng vùng đã giải phóng. Chữ sinh lúc quét / đo (ghi chú từng mục, thông báo của việc nền
+  đang chạy) giữ ngôn ngữ cũ tới lần quét / làm mới sau.
 - Lõi không phụ thuộc LCL để `tckcli` build bằng `fpc` thường (không dùng unit `Masks` – dùng `WildMatch`).
 - Unit có `Windows` trong `uses`: gọi rõ `SysUtils.DeleteFile / RenameFile / RemoveDir / FindClose`, `SyncObjs.TCriticalSection` (trùng tên).
   Hàm WinAPI FPC chưa khai báo (`GetFinalPathNameByHandleW`, `CreateHardLinkW`) tự khai `external 'kernel32.dll'`.
@@ -147,6 +171,13 @@ Free / Pro như tKit: Pro = lịch tự động, gói máy chủ, gộp model tr
   `TCK_STOPAGE=0..5` (Chuyển sang ổ khác · Nén · Thu gọn ổ ảo · Sẵn sàng cập nhật · Dự báo dung lượng · USB & thẻ nhớ – bảng mẫu `DemoNewTools`), `TCK_AIPAGE=0..3` (Kho model AI · Bộ nhớ đệm AI & lập trình · Dự án ít dùng – bảng mẫu `DemoProj` · Runtime & SDK),
   `TCK_APPPAGE=0..2` (Dung lượng ứng dụng · Zalo · Rác ứng dụng), `TCK_SETPAGE=0..5` (Chung · Dọn dẹp & an toàn · Lịch tự động · Trợ lý AI (MCP) · Ứng dụng liên kết · Bản quyền & cập nhật – giống tFA),
   `TCK_HISTPAGE=0..2` (Các lần dọn · Tìm & khôi phục – bảng mẫu · Tìm tệp đã xoá), `TCK_SOFTPAGE=0..4` (Đã cài đặt · Ứng dụng cài sẵn · Khởi động cùng máy · Đang chạy – bảng mẫu `DemoRun` · Cập nhật – `SoftNavChange` tự đọc trang lần đầu mở), `TCK_LEFT=1` (bảng tệp còn sót mẫu), `TCK_SOFT=1` (danh sách cập nhật mẫu), `TCK_DLG=about|pro|confirm|text|update|restart|clip`, `TCK_ADMIN=1|warn` (hiện nút Chạy quyền quản trị ngoài Windows; `warn` = giả chưa có quyền). `TCK_DATA` cũng tắt tự kiểm tra cập nhật.
+- **Thử đổi ngôn ngữ / cỡ chữ ngay** (`ReliveTestTick`, chỉ khi đặt biến): `TCK_RELANG=en,vi,en` · `TCK_REZOOM=135,110` (lượt thứ i dùng mục
+  thứ i của mỗi danh sách; cỡ chữ phải có trong `UI_ZOOMS`) · `TCK_RELIVE_EVERY=<ms>` (mặc định 2000) · `TCK_RELIVE_START=<ms>` (lượt đầu, mặc định
+  EVERY + 3000) · `TCK_RELIVE_LOG=<tệp>` (mỗi lượt: thời gian dựng, RSS, đang quét / dọn, khe việc nền, trạng thái màn hình lớn, `uifields`) ·
+  `TCK_RELIVE_QUIT=<ms>` (đóng app sau lượt cuối – đo rò bằng bản `UseHeaptrc`). Mở bằng `TCK_LANG=vi` rồi đổi sang `en`; đổi khi đang quét:
+  `--page scan` với HOME tạm có nhiều tệp giả trong `~/.cache/thumbnails`, `~/.npm/_cacache`…; khi đang dọn / hoàn tác: `xdotool` bấm Dọn / Hoàn
+  tác (dùng `TCK_POLICY` chỉ cho phép quy tắc trong HOME tạm – không chạy `journalctl` / dọn `/var` trên máy thử). Chuột thật: `xdotool` bấm nút
+  Ngôn ngữ / Cỡ chữ trên thanh đầu.
 - Tự cập nhật: `UpdateRepo` (`tinsoftware/tCleanKit-releases`) → `UpdateRepo2` (`tinsoftware/tCleanKit`) → `UpdateJsonUrl`; cách làm như tNetKit.
 - Phát hành: Actions › Run workflow › tích *Phát hành bản mới* – số tự tăng `VERSION` + `.n`; ghi chú tự sinh từ lịch sử git
   (`scripts/release-notes.sh`). Cần secret `RELEASES_TOKEN` để đăng lên `tCleanKit-releases`. CI đóng gói Windows (zip, tạo Release) · Linux `tCleanKit-linux-x86_64.tar.gz` (GTK2, build trên Ubuntu 24.04) · macOS `tCleanKit-macos.zip` (.app chưa ký, `continue-on-error`) – Linux / macOS chờ Release của Windows rồi thêm file + `.sha256` bằng `scripts/release-add.sh`. **Không** tự đổi `VERSION`.

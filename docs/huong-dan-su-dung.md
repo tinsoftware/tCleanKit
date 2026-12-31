@@ -437,7 +437,7 @@ gần như không được (phần mềm nào cũng vậy); HDD / USB / thẻ nh
 
 ## 10. Cài đặt
 
-- **Chung:** ngôn ngữ, cỡ chữ, hiệu ứng thẻ Dọn dẹp, ô giới thiệu app tinsoftware.
+- **Chung:** ngôn ngữ, cỡ chữ (đổi ở đây hoặc bằng nút trên thanh đầu – **áp dụng ngay**, không cần mở lại app; lần quét / dọn, việc đang chạy ở nền và trang đang xem giữ nguyên), hiệu ứng thẻ Dọn dẹp, ô giới thiệu app tinsoftware.
   **Menu chuột phải:** thêm menu con **t C l e a n K i t ▸** khi chuột phải ổ đĩa / thư mục (Windows: Explorer – Windows 11 nằm trong
   *Hiện thêm tuỳ chọn*; Linux: Nautilus, Dolphin, Nemo). Ghi cho tài khoản đang dùng, không cần quyền quản trị, bỏ dấu là gỡ sạch; bật / tắt
   từng lệnh. **Không lệnh nào xoá ngay** – mỗi lệnh chỉ mở tCleanKit đúng chỗ, bạn vẫn xem trước rồi mới bấm Dọn:

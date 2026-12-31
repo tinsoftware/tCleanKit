@@ -170,7 +170,7 @@ msgstr ""
 msgid "tCleanKit không dùng thủ thuật hù doạ: chỉ dọn mục bạn chọn, xem trước được từng tệp; mục Cân nhắc / Chuyên gia vào cách ly để hoàn tác được."
 msgstr ""
 
-#: src/tck_clean.pas:171 src/tck_main.pas:2079 src/tck_policy.pas:446
+#: src/tck_clean.pas:171 src/tck_main.pas:2112 src/tck_policy.pas:446
 msgid "Xoá hẳn"
 msgstr ""
 
@@ -398,7 +398,7 @@ msgstr ""
 msgid "Mã thoát: 0 xong · 1 lỗi · 2 sai cách dùng · 3 cần --yes · 4 PRO đang khoá."
 msgstr ""
 
-#: src/tck_cli.pas:158 src/tck_main.pas:1770 src/tck_report.pas:335 src/tck_report.pas:339
+#: src/tck_cli.pas:158 src/tck_main.pas:1803 src/tck_report.pas:335 src/tck_report.pas:339
 msgid "Bỏ qua"
 msgstr ""
 
@@ -466,15 +466,15 @@ msgstr ""
 msgid "Không thấy lần dọn %s."
 msgstr ""
 
-#: src/tck_cli.pas:382 src/tck_main.pas:7528
+#: src/tck_cli.pas:382 src/tck_main.pas:7564
 msgid "Đã lưu báo cáo: %s"
 msgstr ""
 
-#: src/tck_cli.pas:393 src/tck_cli.pas:449 src/tck_main.pas:8103 src/tck_main.pas:8114
+#: src/tck_cli.pas:393 src/tck_cli.pas:449 src/tck_main.pas:8139 src/tck_main.pas:8150
 msgid "Kho cách ly đang được tiến trình khác dùng (dọn tự động / dòng lệnh) – thử lại sau ít phút."
 msgstr ""
 
-#: src/tck_cli.pas:398 src/tck_main.pas:7371 src/tck_mcp.pas:314
+#: src/tck_cli.pas:398 src/tck_main.pas:7407 src/tck_mcp.pas:314
 msgid "Lần dọn này không có tệp nào đang cách ly (tệp xoá hẳn / lệnh dọn không hoàn tác được)."
 msgstr ""
 
@@ -486,7 +486,7 @@ msgstr ""
 msgid "Ghi tên tệp / thư mục cần trả (VD --restore bao-cao.docx), hoặc thêm --all để trả mọi tệp đang cách ly."
 msgstr ""
 
-#: src/tck_cli.pas:425 src/tck_main.pas:8135
+#: src/tck_cli.pas:425 src/tck_main.pas:8171
 msgid "Chỉ hiện 5000 tệp đầu – gõ tên để thu hẹp."
 msgstr ""
 
@@ -498,23 +498,23 @@ msgstr ""
 msgid "Thêm --yes để trả %d tệp đang cách ly."
 msgstr ""
 
-#: src/tck_cli.pas:453 src/tck_main.pas:8149
+#: src/tck_cli.pas:453 src/tck_main.pas:8185
 msgid "Đã khôi phục %d tệp."
 msgstr ""
 
-#: src/tck_cli.pas:454 src/tck_main.pas:8151
+#: src/tck_cli.pas:454 src/tck_main.pas:8187
 msgid "%d tệp không trả được (thiếu quyền / đường dẫn không còn)."
 msgstr ""
 
-#: src/tck_cli.pas:470 src/tck_main.pas:8116
+#: src/tck_cli.pas:470 src/tck_main.pas:8152
 msgid "Đã xả cách ly, giải phóng %s."
 msgstr ""
 
-#: src/tck_cli.pas:472 src/tck_main.pas:8117
+#: src/tck_cli.pas:472 src/tck_main.pas:8153
 msgid "%d lần dọn có tệp cách ly trên ổ đang không cắm / không truy cập được – giữ nguyên, lần xả sau làm tiếp."
 msgstr ""
 
-#: src/tck_cli.pas:485 src/tck_main.pas:7076
+#: src/tck_cli.pas:485 src/tck_main.pas:7112
 msgid "Không thấy Zalo PC trên máy này."
 msgstr ""
 
@@ -534,7 +534,7 @@ msgstr ""
 msgid "Cách dùng: --move-zalo <thư mục Zalo> --to <thư mục ổ khác>"
 msgstr ""
 
-#: src/tck_cli.pas:539 src/tck_main.pas:7963
+#: src/tck_cli.pas:539 src/tck_main.pas:7999
 msgid "Xong. Mở lại Zalo và kiểm tra tin nhắn, ảnh cũ."
 msgstr ""
 
@@ -542,11 +542,11 @@ msgstr ""
 msgid "Lỗi:"
 msgstr ""
 
-#: src/tck_cli.pas:560 src/tck_main.pas:6051
+#: src/tck_cli.pas:560 src/tck_main.pas:6087
 msgid "Có thể mồ côi"
 msgstr ""
 
-#: src/tck_cli.pas:560 src/tck_main.pas:6053
+#: src/tck_cli.pas:560 src/tck_main.pas:6089
 msgid "Tự phát hiện"
 msgstr ""
 
@@ -554,7 +554,7 @@ msgstr ""
 msgid "Menu chuột phải chưa hỗ trợ hệ điều hành này."
 msgstr ""
 
-#: src/tck_cli.pas:587 src/tck_main.pas:8358
+#: src/tck_cli.pas:587 src/tck_main.pas:8401
 msgid "Không ghi được menu chuột phải."
 msgstr ""
 
@@ -566,7 +566,7 @@ msgstr ""
 msgid "Đã gỡ menu chuột phải."
 msgstr ""
 
-#: src/tck_cli.pas:603 src/tck_cli.pas:1390 src/tck_cli.pas:1422 src/tck_main.pas:8587
+#: src/tck_cli.pas:603 src/tck_cli.pas:1390 src/tck_cli.pas:1422 src/tck_main.pas:8630
 msgid "đã thêm"
 msgstr ""
 
@@ -578,15 +578,15 @@ msgstr ""
 msgid "tắt"
 msgstr ""
 
-#: src/tck_cli.pas:617 src/tck_main.pas:4489
+#: src/tck_cli.pas:617 src/tck_main.pas:4525
 msgid "Bảng tạm:"
 msgstr ""
 
-#: src/tck_cli.pas:620 src/tck_clipform.pas:208 src/tck_main.pas:4491
+#: src/tck_cli.pas:620 src/tck_clipform.pas:208 src/tck_main.pas:4527
 msgid "Bảng tạm đang bị giữ bởi: %s"
 msgstr ""
 
-#: src/tck_cli.pas:620 src/tck_clipform.pas:210 src/tck_main.pas:4492
+#: src/tck_cli.pas:620 src/tck_clipform.pas:210 src/tck_main.pas:4528
 msgid "Bảng tạm đang bị giữ (không rõ ứng dụng)"
 msgstr ""
 
@@ -634,7 +634,7 @@ msgstr ""
 msgid "Dọn: %s"
 msgstr ""
 
-#: src/tck_cli.pas:714 src/tck_main.pas:5503
+#: src/tck_cli.pas:714 src/tck_main.pas:5539
 msgid "Máy sẵn sàng cho bản cập nhật lớn."
 msgstr ""
 
@@ -654,11 +654,11 @@ msgstr ""
 msgid "không đầy thêm (%d ngày số liệu)"
 msgstr ""
 
-#: src/tck_cli.pas:758 src/tck_main.pas:5808
+#: src/tck_cli.pas:758 src/tck_main.pas:5844
 msgid "đang dùng"
 msgstr ""
 
-#: src/tck_cli.pas:760 src/tck_main.pas:5810
+#: src/tck_cli.pas:760 src/tck_main.pas:5846
 msgid "nên gỡ"
 msgstr ""
 
@@ -682,7 +682,7 @@ msgstr ""
 msgid "Thêm --yes để dọn."
 msgstr ""
 
-#: src/tck_cli.pas:835 src/tck_main.pas:5725
+#: src/tck_cli.pas:835 src/tck_main.pas:5761
 msgid "Đã dọn %d tệp ẩn (%s)."
 msgstr ""
 
@@ -726,7 +726,7 @@ msgstr ""
 msgid "Đã cách ly %d tệp, %s · mã lần dọn %s"
 msgstr ""
 
-#: src/tck_cli.pas:998 src/tck_main.pas:6589
+#: src/tck_cli.pas:998 src/tck_main.pas:6625
 msgid "Không thấy dữ liệu ứng dụng nào trong danh mục trên máy này."
 msgstr ""
 
@@ -734,7 +734,7 @@ msgstr ""
 msgid "Cách chính thức:"
 msgstr ""
 
-#: src/tck_cli.pas:1006 src/tck_jobs.pas:146 src/tck_main.pas:3013 src/tck_main.pas:3981
+#: src/tck_cli.pas:1006 src/tck_jobs.pas:146 src/tck_main.pas:3049 src/tck_main.pas:4017
 msgid "đóng %s trước"
 msgstr ""
 
@@ -758,7 +758,7 @@ msgstr ""
 msgid "Thêm --yes để thực hiện."
 msgstr ""
 
-#: src/tck_cli.pas:1064 src/tck_main.pas:8193
+#: src/tck_cli.pas:1064 src/tck_main.pas:8229
 msgid "Xong. Mở lại %s và kiểm tra dữ liệu."
 msgstr ""
 
@@ -810,7 +810,7 @@ msgstr ""
 msgid "Sẽ tắt nén hệ điều hành (compact /CompactOS:never), ổ C cần thêm khoảng 2 GB."
 msgstr ""
 
-#: src/tck_cli.pas:1194 src/tck_main.pas:3773 src/tck_mcp.pas:192
+#: src/tck_cli.pas:1194 src/tck_main.pas:3809 src/tck_mcp.pas:192
 msgid "Không thấy kho model AI nào (Ollama, Hugging Face, LM Studio, thư mục tự thêm)."
 msgstr ""
 
@@ -826,11 +826,11 @@ msgstr ""
 msgid "Chưa gộp. Thêm --yes để gộp bằng hard link."
 msgstr ""
 
-#: src/tck_cli.pas:1238 src/tck_main.pas:7954
+#: src/tck_cli.pas:1238 src/tck_main.pas:7990
 msgid "Đã gộp, lấy lại %s."
 msgstr ""
 
-#: src/tck_cli.pas:1253 src/tck_main.pas:7241 src/tck_mcp.pas:238
+#: src/tck_cli.pas:1253 src/tck_main.pas:7277 src/tck_mcp.pas:238
 msgid "Mọi phần mềm đã là bản mới nhất."
 msgstr ""
 
@@ -842,11 +842,11 @@ msgstr ""
 msgid "Đã gỡ lịch dọn tự động."
 msgstr ""
 
-#: src/tck_cli.pas:1303 src/tck_main.pas:8285 src/tck_main.pas:8401
+#: src/tck_cli.pas:1303 src/tck_main.pas:8328 src/tck_main.pas:8444
 msgid "Đang bật:"
 msgstr ""
 
-#: src/tck_cli.pas:1305 src/tck_main.pas:8287 src/tck_main.pas:8420
+#: src/tck_cli.pas:1305 src/tck_main.pas:8330 src/tck_main.pas:8463
 msgid "Chưa đặt lịch dọn tự động."
 msgstr ""
 
@@ -866,11 +866,11 @@ msgstr ""
 msgid "Đã kích hoạt Pro cho %s. Cảm ơn bạn đã ủng hộ tinsoftware!"
 msgstr ""
 
-#: src/tck_cli.pas:1353 src/tck_main.pas:8452
+#: src/tck_cli.pas:1353 src/tck_main.pas:8495
 msgid "Không tải được bộ quy tắc mới."
 msgstr ""
 
-#: src/tck_cli.pas:1361 src/tck_main.pas:8463
+#: src/tck_cli.pas:1361 src/tck_main.pas:8506
 msgid "Bộ quy tắc tải về không hợp lệ:"
 msgstr ""
 
@@ -882,7 +882,7 @@ msgstr ""
 msgid "có trên máy – chưa thêm"
 msgstr ""
 
-#: src/tck_cli.pas:1391 src/tck_main.pas:8597
+#: src/tck_cli.pas:1391 src/tck_main.pas:8640
 msgid "không thấy trên máy"
 msgstr ""
 
@@ -918,7 +918,7 @@ msgstr ""
 msgid "Đang cách ly: %s (tự xả sau %d ngày)"
 msgstr ""
 
-#: src/tck_cli.pas:1632 src/tck_main.pas:9126
+#: src/tck_cli.pas:1632 src/tck_main.pas:9705
 msgid "Có bản mới %s."
 msgstr ""
 
@@ -1042,7 +1042,7 @@ msgstr ""
 msgid "Thử lại"
 msgstr ""
 
-#: src/tck_clipform.pas:148 src/tck_main.pas:1707
+#: src/tck_clipform.pas:148 src/tck_main.pas:1740
 msgid "Kết thúc tác vụ…"
 msgstr ""
 
@@ -1090,7 +1090,7 @@ msgstr ""
 msgid "Ẩn"
 msgstr ""
 
-#: src/tck_clipform.pas:293 src/tck_clipform.pas:321 src/tck_main.pas:4710 src/tck_main.pas:8047
+#: src/tck_clipform.pas:293 src/tck_clipform.pas:321 src/tck_main.pas:4746 src/tck_main.pas:8083
 msgid "Kết thúc tác vụ"
 msgstr ""
 
@@ -1098,11 +1098,11 @@ msgstr ""
 msgid "Đóng %s để nhả bảng tạm?"
 msgstr ""
 
-#: src/tck_clipform.pas:294 src/tck_main.pas:4712
+#: src/tck_clipform.pas:294 src/tck_main.pas:4748
 msgid "tCleanKit gửi lệnh đóng như khi bạn bấm X: ứng dụng còn tài liệu chưa lưu sẽ hỏi bạn. Nếu không thoát, bạn sẽ được hỏi có buộc kết thúc không."
 msgstr ""
 
-#: src/tck_clipform.pas:295 src/tck_main.pas:4713
+#: src/tck_clipform.pas:295 src/tck_main.pas:4749
 msgid "Kết thúc"
 msgstr ""
 
@@ -1114,19 +1114,19 @@ msgstr ""
 msgid "Ứng dụng đã thoát."
 msgstr ""
 
-#: src/tck_clipform.pas:320 src/tck_clipform.pas:327 src/tck_main.pas:8044
+#: src/tck_clipform.pas:320 src/tck_clipform.pas:327 src/tck_main.pas:8080
 msgid "Đã kết thúc %s."
 msgstr ""
 
-#: src/tck_clipform.pas:322 src/tck_main.pas:8048
+#: src/tck_clipform.pas:322 src/tck_main.pas:8084
 msgid "%s chưa thoát (%d tiến trình còn chạy) – có thể đang hỏi lưu tài liệu, hoặc chỉ thu xuống khay hệ thống."
 msgstr ""
 
-#: src/tck_clipform.pas:323 src/tck_main.pas:8050
+#: src/tck_clipform.pas:323 src/tck_main.pas:8086
 msgid "Xem cửa sổ của ứng dụng trước. Buộc kết thúc thì dữ liệu chưa lưu sẽ mất."
 msgstr ""
 
-#: src/tck_clipform.pas:324 src/tck_main.pas:8051
+#: src/tck_clipform.pas:324 src/tck_main.pas:8087
 msgid "Buộc kết thúc"
 msgstr ""
 
@@ -1210,7 +1210,7 @@ msgstr ""
 msgid "Chỉ nén được trên ổ NTFS."
 msgstr ""
 
-#: src/tck_compact.pas:284 src/tck_main.pas:9710
+#: src/tck_compact.pas:284 src/tck_main.pas:10301
 msgid "Game Steam"
 msgstr ""
 
@@ -1218,15 +1218,15 @@ msgstr ""
 msgid "Game Epic Games"
 msgstr ""
 
-#: src/tck_compact.pas:286 src/tck_main.pas:9712
+#: src/tck_compact.pas:286 src/tck_main.pas:10303
 msgid "Ứng dụng cài cho riêng bạn"
 msgstr ""
 
-#: src/tck_compact.pas:287 src/tck_main.pas:9714
+#: src/tck_compact.pas:287 src/tck_main.pas:10305
 msgid "Android SDK"
 msgstr ""
 
-#: src/tck_compact.pas:288 src/tck_main.pas:9716
+#: src/tck_compact.pas:288 src/tck_main.pas:10307
 msgid "Chương trình (64-bit)"
 msgstr ""
 
@@ -1238,7 +1238,7 @@ msgstr ""
 msgid "Giới thiệu "
 msgstr ""
 
-#: src/tck_dialogs.pas:269 src/tck_main.pas:1586 src/tck_main.pas:2254
+#: src/tck_dialogs.pas:269 src/tck_main.pas:1619 src/tck_main.pas:2287
 msgid "Kiểm tra bản mới"
 msgstr ""
 
@@ -1298,7 +1298,7 @@ msgstr ""
 msgid "  (portable – cạnh file exe)"
 msgstr ""
 
-#: src/tck_dialogs.pas:344 src/tck_main.pas:2088
+#: src/tck_dialogs.pas:344 src/tck_main.pas:2121
 msgid "Cam kết an toàn"
 msgstr ""
 
@@ -1406,7 +1406,7 @@ msgstr ""
 msgid "Theo xu hướng %d ngày qua (giảm khoảng %s mỗi ngày), ổ %s có thể đầy sau khoảng %d ngày."
 msgstr ""
 
-#: src/tck_guideform.pas:730 src/tck_guideform.pas:1136 src/tck_main.pas:2183
+#: src/tck_guideform.pas:730 src/tck_guideform.pas:1136 src/tck_main.pas:2216
 msgid "Sao chép"
 msgstr ""
 
@@ -1454,7 +1454,7 @@ msgstr ""
 msgid "Finder › Ứng dụng: kéo ứng dụng vào Thùng rác (hoặc dùng trình gỡ đi kèm nếu nhà phát triển có)."
 msgstr ""
 
-#: src/tck_installed.pas:596 src/tck_main.pas:4187
+#: src/tck_installed.pas:596 src/tck_main.pas:4223
 msgid "Phần mềm này không khai báo trình gỡ."
 msgstr ""
 
@@ -1466,11 +1466,11 @@ msgstr ""
 msgid "Không chạy được trình gỡ (%s)."
 msgstr ""
 
-#: src/tck_installed.pas:762 src/tck_main.pas:4372
+#: src/tck_installed.pas:762 src/tck_main.pas:4408
 msgid "Khoá registry – chỉ báo, tCleanKit không xoá registry"
 msgstr ""
 
-#: src/tck_installed.pas:789 src/tck_main.pas:4369
+#: src/tck_installed.pas:789 src/tck_main.pas:4405
 msgid "Thư mục cài đặt còn lại"
 msgstr ""
 
@@ -1478,7 +1478,7 @@ msgstr ""
 msgid "Trùng tên phần mềm"
 msgstr ""
 
-#: src/tck_installed.pas:819 src/tck_main.pas:4370 src/tck_main.pas:4371
+#: src/tck_installed.pas:819 src/tck_main.pas:4406 src/tck_main.pas:4407
 msgid "Nhà phát hành › tên phần mềm"
 msgstr ""
 
@@ -1494,15 +1494,15 @@ msgstr ""
 msgid "không phải mức An toàn"
 msgstr ""
 
-#: src/tck_jobs.pas:133 src/tck_main.pas:2994
+#: src/tck_jobs.pas:133 src/tck_main.pas:3030
 msgid "chỉ báo"
 msgstr ""
 
-#: src/tck_jobs.pas:135 src/tck_main.pas:2996 src/tck_main.pas:3973
+#: src/tck_jobs.pas:135 src/tck_main.pas:3032 src/tck_main.pas:4009
 msgid "chưa rõ"
 msgstr ""
 
-#: src/tck_jobs.pas:144 src/tck_main.pas:3011 src/tck_main.pas:3579
+#: src/tck_jobs.pas:144 src/tck_main.pas:3047 src/tck_main.pas:3615
 msgid "cần quyền quản trị"
 msgstr ""
 
@@ -1510,23 +1510,23 @@ msgstr ""
 msgid "Mã"
 msgstr ""
 
-#: src/tck_jobs.pas:170 src/tck_jobs.pas:192 src/tck_main.pas:1223 src/tck_main.pas:1320
+#: src/tck_jobs.pas:170 src/tck_jobs.pas:192 src/tck_main.pas:1261 src/tck_main.pas:1353
 msgid "Mục"
 msgstr ""
 
-#: src/tck_jobs.pas:170 src/tck_jobs.pas:192 src/tck_main.pas:1223 src/tck_main.pas:1320
+#: src/tck_jobs.pas:170 src/tck_jobs.pas:192 src/tck_main.pas:1261 src/tck_main.pas:1353
 msgid "Mức"
 msgstr ""
 
-#: src/tck_jobs.pas:170 src/tck_jobs.pas:192 src/tck_main.pas:1223 src/tck_main.pas:1292
+#: src/tck_jobs.pas:170 src/tck_jobs.pas:192 src/tck_main.pas:1261 src/tck_main.pas:1325
 msgid "Dung lượng"
 msgstr ""
 
-#: src/tck_jobs.pas:170 src/tck_jobs.pas:192 src/tck_main.pas:1223 src/tck_main.pas:1320
+#: src/tck_jobs.pas:170 src/tck_jobs.pas:192 src/tck_main.pas:1261 src/tck_main.pas:1353
 msgid "Tệp"
 msgstr ""
 
-#: src/tck_jobs.pas:171 src/tck_jobs.pas:193 src/tck_main.pas:1223 src/tck_main.pas:1320
+#: src/tck_jobs.pas:171 src/tck_jobs.pas:193 src/tck_main.pas:1261 src/tck_main.pas:1353
 msgid "Ghi chú"
 msgstr ""
 
@@ -1542,11 +1542,11 @@ msgstr ""
 msgid "Tổng có thể dọn (mục đã chọn): %s · %d tệp"
 msgstr ""
 
-#: src/tck_jobs.pas:295 src/tck_main.pas:5566
+#: src/tck_jobs.pas:295 src/tck_main.pas:5602
 msgid "Ổ đĩa"
 msgstr ""
 
-#: src/tck_jobs.pas:295 src/tck_main.pas:5566
+#: src/tck_jobs.pas:295 src/tck_main.pas:5602
 msgid "Còn trống"
 msgstr ""
 
@@ -1614,15 +1614,15 @@ msgstr ""
 msgid "Cài thẳng vào đây"
 msgstr ""
 
-#: src/tck_kitlink.pas:231 src/tck_kitlink.pas:236 src/tck_main.pas:8753 src/tck_main.pas:8758
+#: src/tck_kitlink.pas:231 src/tck_kitlink.pas:236 src/tck_main.pas:8796 src/tck_main.pas:8801
 msgid "Di chuyển %s"
 msgstr ""
 
-#: src/tck_kitlink.pas:237 src/tck_main.pas:8759
+#: src/tck_kitlink.pas:237 src/tck_main.pas:8802
 msgid "Từ: %s"
 msgstr ""
 
-#: src/tck_kitlink.pas:237 src/tck_main.pas:8759
+#: src/tck_kitlink.pas:237 src/tck_main.pas:8802
 msgid "Tới: %s"
 msgstr ""
 
@@ -1630,7 +1630,7 @@ msgstr ""
 msgid "Chép cả thư mục (giữ cấu hình), kiểm tra đủ tệp rồi mới xoá chỗ cũ; sửa lối tắt Desktop / Start menu. Lần mở đầu ở chỗ mới, app đó tự sửa menu Explorer, lịch chạy, trợ lý AI."
 msgstr ""
 
-#: src/tck_kitlink.pas:254 src/tck_main.pas:8773
+#: src/tck_kitlink.pas:254 src/tck_main.pas:8816
 msgid "Không chuyển được %s: %s"
 msgstr ""
 
@@ -1738,3051 +1738,3059 @@ msgstr ""
 msgid "Kích hoạt: Giới thiệu › Kích hoạt Pro."
 msgstr ""
 
-#: src/tck_main.pas:659
+#: src/tck_main.pas:687
 msgid "Đã sửa: %d lịch dọn tự động, %d trợ lý AI, lối tắt Desktop / Start menu."
 msgstr ""
 
-#: src/tck_main.pas:886
+#: src/tck_main.pas:924
 msgid "Giới thiệu %s"
 msgstr ""
 
-#: src/tck_main.pas:907 src/tck_main.pas:2043
+#: src/tck_main.pas:945 src/tck_main.pas:2076
 msgid "Cỡ chữ & giao diện"
 msgstr ""
 
-#: src/tck_main.pas:911
+#: src/tck_main.pas:949
 msgid "Hướng dẫn sử dụng tCleanKit (F1 – mở đúng mục của thẻ đang xem)"
 msgstr ""
 
-#: src/tck_main.pas:915
+#: src/tck_main.pas:953
 msgid "Giới thiệu, kiểm tra bản mới, phím tắt"
 msgstr ""
 
-#: src/tck_main.pas:919
+#: src/tck_main.pas:957
 msgid "Cài đặt (Ctrl+,)"
 msgstr ""
 
-#: src/tck_main.pas:928 src/tck_main.pas:2041
+#: src/tck_main.pas:966 src/tck_main.pas:2074
 msgid "Theo hệ thống"
 msgstr ""
 
-#: src/tck_main.pas:939
+#: src/tck_main.pas:977
 msgid "mặc định"
 msgstr ""
 
-#: src/tck_main.pas:965
+#: src/tck_main.pas:1003
 msgid "Hiện ô giới thiệu app tinsoftware"
 msgstr ""
 
-#: src/tck_main.pas:991
+#: src/tck_main.pas:1029
 msgid "Sẵn sàng. Bấm QUÉT RÁC (F5) – quét chỉ xem, chưa xoá gì."
 msgstr ""
 
-#: src/tck_main.pas:999 src/tck_nativehost.pas:55
+#: src/tck_main.pas:1037 src/tck_nativehost.pas:55
 msgid "Dọn dẹp"
 msgstr ""
 
-#: src/tck_main.pas:1056
+#: src/tck_main.pas:1094
 msgid "Kho hơn 100 tiện ích trên trình duyệt"
 msgstr ""
 
-#: src/tck_main.pas:1105 src/tck_nativehost.pas:56
+#: src/tck_main.pas:1143 src/tck_nativehost.pas:56
 msgid "Dọn tuỳ chọn"
 msgstr ""
 
-#: src/tck_main.pas:1107 src/tck_main.pas:1310 src/tck_main.pas:1378 src/tck_main.pas:1480
+#: src/tck_main.pas:1145 src/tck_main.pas:1343 src/tck_main.pas:1411 src/tck_main.pas:1513
 msgid "Quét"
 msgstr ""
 
-#: src/tck_main.pas:1108 src/tck_main.pas:1334
+#: src/tck_main.pas:1146 src/tck_main.pas:1367
 msgid "Dọn mục đã chọn"
 msgstr ""
 
-#: src/tck_main.pas:1111
+#: src/tck_main.pas:1149
 msgid "Dọn các mục đang đánh dấu (Ctrl+Enter) – hỏi lại trước khi dọn"
 msgstr ""
 
-#: src/tck_main.pas:1114
+#: src/tck_main.pas:1152
 msgid "Chọn mặc định"
 msgstr ""
 
-#: src/tck_main.pas:1115
+#: src/tck_main.pas:1153
 msgid "Chọn lại các mục An toàn theo bộ quy tắc"
 msgstr ""
 
-#: src/tck_main.pas:1117
+#: src/tck_main.pas:1155
 msgid "Bỏ chọn hết"
 msgstr ""
 
-#: src/tck_main.pas:1120
+#: src/tck_main.pas:1158
 msgid "Mở hết các nhóm"
 msgstr ""
 
-#: src/tck_main.pas:1124
+#: src/tck_main.pas:1162
 msgid "Thu gọn hết các nhóm"
 msgstr ""
 
-#: src/tck_main.pas:1128
+#: src/tck_main.pas:1166
 msgid "Lọc (Ctrl+F)"
 msgstr ""
 
-#: src/tck_main.pas:1199 src/tck_main.pas:2269
+#: src/tck_main.pas:1237 src/tck_main.pas:2302
 msgid "Mở thư mục"
 msgstr ""
 
-#: src/tck_main.pas:1205 src/tck_main.pas:2761 src/tck_main.pas:3609 src/tck_main.pas:3611
+#: src/tck_main.pas:1243 src/tck_main.pas:2797 src/tck_main.pas:3645 src/tck_main.pas:3647
 msgid "Dọn mục này"
 msgstr ""
 
-#: src/tck_main.pas:1206
+#: src/tck_main.pas:1244
 msgid "Chỉ dọn riêng mục đang xem (không đụng các mục khác đã chọn)"
 msgstr ""
 
-#: src/tck_main.pas:1213
+#: src/tck_main.pas:1251
 msgid "Xem từng mục bằng tFolderAudit"
 msgstr ""
 
-#: src/tck_main.pas:1214 src/tck_main.pas:3866
+#: src/tck_main.pas:1252 src/tck_main.pas:3902
 msgid "tFolderAudit liệt kê từng mục trong Thùng rác (tên, ngày xoá, chỗ cũ), khôi phục hoặc xoá riêng mục chọn"
 msgstr ""
 
-#: src/tck_main.pas:1255 src/tck_nativehost.pas:58
+#: src/tck_main.pas:1288 src/tck_nativehost.pas:58
 msgid "AI & Lập trình"
 msgstr ""
 
-#: src/tck_main.pas:1257
+#: src/tck_main.pas:1290
 msgid "Kho model AI"
 msgstr ""
 
-#: src/tck_main.pas:1259
+#: src/tck_main.pas:1292
 msgid "Quét kho model"
 msgstr ""
 
-#: src/tck_main.pas:1263
+#: src/tck_main.pas:1296
 msgid "Tìm model trùng"
 msgstr ""
 
-#: src/tck_main.pas:1264
+#: src/tck_main.pas:1297
 msgid "Gộp bản trùng"
 msgstr ""
 
-#: src/tck_main.pas:1265
+#: src/tck_main.pas:1298
 msgid "Gộp các bản model giống hệt nhau bằng hard link: ổ đĩa chỉ giữ một bản, mọi ứng dụng vẫn thấy tệp ở chỗ cũ."
 msgstr ""
 
-#: src/tck_main.pas:1269
+#: src/tck_main.pas:1302
 msgid "Dừng so / gộp model (gộp xong nhóm đang làm rồi dừng)"
 msgstr ""
 
-#: src/tck_main.pas:1271
+#: src/tck_main.pas:1304
 msgid "Thêm thư mục model…"
 msgstr ""
 
-#: src/tck_main.pas:1274 src/tck_main.pas:1337 src/tck_main.pas:1393 src/tck_main.pas:1443
+#: src/tck_main.pas:1307 src/tck_main.pas:1370 src/tck_main.pas:1426 src/tck_main.pas:1476
 msgid "Mở thư mục đang chọn"
 msgstr ""
 
-#: src/tck_main.pas:1278
+#: src/tck_main.pas:1311
 msgid "Tìm tệp trùng bất kỳ (bộ dữ liệu, ảnh, video, bộ cài…) trong thư mục đang chọn – hoặc thư mục người dùng – bằng tFolderAudit"
 msgstr ""
 
-#: src/tck_main.pas:1280
+#: src/tck_main.pas:1313
 msgid "Ollama, Hugging Face, LM Studio được tự tìm; thêm thư mục ComfyUI / Stable Diffusion… ở nút Thêm thư mục model. tCleanKit không tự xoá model – model nào không dùng nữa, bạn tự xoá trong ứng dụng AI đó."
 msgstr ""
 
-#: src/tck_main.pas:1292 src/tck_main.pas:1306 src/tck_mcp.pas:193 src/tck_mcp.pas:201
+#: src/tck_main.pas:1325 src/tck_main.pas:1339 src/tck_mcp.pas:193 src/tck_mcp.pas:201
 msgid "Kho"
 msgstr ""
 
-#: src/tck_main.pas:1292 src/tck_main.pas:1356 src/tck_main.pas:1409 src/tck_main.pas:1457
+#: src/tck_main.pas:1325 src/tck_main.pas:1389 src/tck_main.pas:1442 src/tck_main.pas:1490
 msgid "Thư mục"
 msgstr ""
 
-#: src/tck_main.pas:1292 src/tck_mcp.pas:193
+#: src/tck_main.pas:1325 src/tck_mcp.pas:193
 msgid "Tệp model"
 msgstr ""
 
-#: src/tck_main.pas:1306
+#: src/tck_main.pas:1339
 msgid "Model"
 msgstr ""
 
-#: src/tck_main.pas:1306
+#: src/tck_main.pas:1339
 msgid "Trùng"
 msgstr ""
 
-#: src/tck_main.pas:1306 src/tck_main.pas:6370 src/tck_main.pas:6400
+#: src/tck_main.pas:1339 src/tck_main.pas:6406 src/tck_main.pas:6436
 msgid "Đường dẫn"
 msgstr ""
 
-#: src/tck_main.pas:1308
+#: src/tck_main.pas:1341
 msgid "Bộ nhớ đệm AI & lập trình"
 msgstr ""
 
-#: src/tck_main.pas:1311 src/tck_main.pas:1481
+#: src/tck_main.pas:1344 src/tck_main.pas:1514
 msgid "Chọn & dọn ở thẻ Dọn tuỳ chọn"
 msgstr ""
 
-#: src/tck_main.pas:1313
+#: src/tck_main.pas:1346
 msgid "Bộ nhớ đệm của pip / conda / PyTorch / Hugging Face, npm / yarn / pnpm, Gradle, NuGet, Go, Cargo, Docker… Tải lại được khi cần, nhưng lần build / cài đặt kế tiếp sẽ chậm hơn một chút."
 msgstr ""
 
-#: src/tck_main.pas:1323
+#: src/tck_main.pas:1356
 msgid "Dự án ít dùng"
 msgstr ""
 
-#: src/tck_main.pas:1325
+#: src/tck_main.pas:1358
 msgid "Quét thư mục…"
 msgstr ""
 
-#: src/tck_main.pas:1331 src/tck_main.pas:1384 src/tck_main.pas:1622 src/tck_main.pas:6351
+#: src/tck_main.pas:1364 src/tck_main.pas:1417 src/tck_main.pas:1655 src/tck_main.pas:6387
 msgid "Dừng"
 msgstr ""
 
-#: src/tck_main.pas:1339
+#: src/tck_main.pas:1372
 msgid "Tìm node_modules, .venv, target, build, obj, Pods… cạnh tệp dự án (package.json, Cargo.toml…) trong thư mục bạn chọn."
 msgstr ""
 
-#: src/tck_main.pas:1340
+#: src/tck_main.pas:1373
 msgid "Dự án không sửa hơn %d ngày được chọn sẵn; dọn = vào cách ly, mã nguồn không bị đụng tới."
 msgstr ""
 
-#: src/tck_main.pas:1356
+#: src/tck_main.pas:1389
 msgid "Dự án"
 msgstr ""
 
-#: src/tck_main.pas:1356 src/tck_main.pas:1409 src/tck_main.pas:5774
+#: src/tck_main.pas:1389 src/tck_main.pas:1442 src/tck_main.pas:5810
 msgid "Loại"
 msgstr ""
 
-#: src/tck_main.pas:1356
+#: src/tck_main.pas:1389
 msgid "Sửa lần cuối"
 msgstr ""
 
-#: src/tck_main.pas:1362
+#: src/tck_main.pas:1395
 msgid "Runtime & SDK"
 msgstr ""
 
-#: src/tck_main.pas:1373 src/tck_nativehost.pas:59
+#: src/tck_main.pas:1406 src/tck_nativehost.pas:59
 msgid "Dữ liệu ứng dụng"
 msgstr ""
 
-#: src/tck_main.pas:1376
+#: src/tck_main.pas:1409
 msgid "Dung lượng ứng dụng"
 msgstr ""
 
-#: src/tck_main.pas:1387
+#: src/tck_main.pas:1420
 msgid "Dọn rác của ứng dụng"
 msgstr ""
 
-#: src/tck_main.pas:1388
+#: src/tck_main.pas:1421
 msgid "Mở thẻ Dọn tuỳ chọn, lọc sẵn các mục dọn của ứng dụng đang chọn"
 msgstr ""
 
-#: src/tck_main.pas:1390 src/tck_main.pas:1424 src/tck_main.pas:6271
+#: src/tck_main.pas:1423 src/tck_main.pas:1457 src/tck_main.pas:6307
 msgid "Chuyển sang ổ khác…"
 msgstr ""
 
-#: src/tck_main.pas:1397
+#: src/tck_main.pas:1430
 msgid "Xem trong tFolderAudit: thư mục nào, tệp nào của ứng dụng chiếm chỗ (cây thư mục, tệp lớn nhất)"
 msgstr ""
 
-#: src/tck_main.pas:1399
+#: src/tck_main.pas:1432
 msgid "tCleanKit tự tìm ứng dụng đang chiếm nhiều chỗ: ứng dụng phổ biến (liên lạc, trò chơi, trình duyệt, diệt virus…) và thư mục dữ liệu lớn khác."
 msgstr ""
 
-#: src/tck_main.pas:1400
+#: src/tck_main.pas:1433
 msgid "Chỉ đo, không xoá gì. Chọn một dòng để xem cách giảm dung lượng đúng cách."
 msgstr ""
 
-#: src/tck_main.pas:1409 src/tck_main.pas:1657 src/tck_main.pas:1697 src/tck_main.pas:1732
+#: src/tck_main.pas:1442 src/tck_main.pas:1690 src/tck_main.pas:1730 src/tck_main.pas:1765
 msgid "Ứng dụng"
 msgstr ""
 
-#: src/tck_main.pas:1409
+#: src/tck_main.pas:1442
 msgid "Cách giảm dung lượng"
 msgstr ""
 
-#: src/tck_main.pas:1419
+#: src/tck_main.pas:1452
 msgid "Quét Zalo"
 msgstr ""
 
-#: src/tck_main.pas:1423
+#: src/tck_main.pas:1456
 msgid "Dọn bộ đệm Zalo"
 msgstr ""
 
-#: src/tck_main.pas:1427
+#: src/tck_main.pas:1460
 msgid "Đưa về chỗ cũ – chép dữ liệu đã chuyển về ổ cũ rồi bỏ liên kết"
 msgstr ""
 
-#: src/tck_main.pas:1431
+#: src/tck_main.pas:1464
 msgid "Đặt tên gợi nhớ cho tài khoản đang chọn (chỉ lưu trên máy này)"
 msgstr ""
 
-#: src/tck_main.pas:1435
+#: src/tck_main.pas:1468
 msgid "Thêm thư mục Zalo ở chỗ khác (vị trí lưu trữ, thư mục lưu tệp tải về) mà tCleanKit chưa tự tìm thấy"
 msgstr ""
 
-#: src/tck_main.pas:1439
+#: src/tck_main.pas:1472
 msgid "Bỏ thư mục bạn đã thêm khỏi danh sách (không xoá gì trên ổ đĩa)"
 msgstr ""
 
-#: src/tck_main.pas:1445
+#: src/tck_main.pas:1478
 msgid "Bấm Quét Zalo để xem Zalo PC chiếm bao nhiêu chỗ."
 msgstr ""
 
-#: src/tck_main.pas:1457
+#: src/tck_main.pas:1490
 msgid "Phần"
 msgstr ""
 
-#: src/tck_main.pas:1457 src/tck_main.pas:6287
+#: src/tck_main.pas:1490 src/tck_main.pas:6323
 msgid "Đang ở"
 msgstr ""
 
-#: src/tck_main.pas:1473
+#: src/tck_main.pas:1506
 msgid "Tài khoản trên máy này"
 msgstr ""
 
-#: src/tck_main.pas:1473
+#: src/tck_main.pas:1506
 msgid "Mã tài khoản"
 msgstr ""
 
-#: src/tck_main.pas:1473
+#: src/tck_main.pas:1506
 msgid "Dùng gần nhất"
 msgstr ""
 
-#: src/tck_main.pas:1474
+#: src/tck_main.pas:1507
 msgid "Lần cuối"
 msgstr ""
 
-#: src/tck_main.pas:1474
+#: src/tck_main.pas:1507
 msgid "Dữ liệu ở"
 msgstr ""
 
-#: src/tck_main.pas:1478
+#: src/tck_main.pas:1511
 msgid "Rác ứng dụng"
 msgstr ""
 
-#: src/tck_main.pas:1483
+#: src/tck_main.pas:1516
 msgid "Bộ nhớ đệm ứng dụng liên lạc (Telegram, Discord, Teams), đa phương tiện (Spotify, Adobe, CapCut), trò chơi (Steam, Epic, shader) và Office. Tin nhắn, tài khoản, tệp bạn lưu không bị đụng tới."
 msgstr ""
 
-#: src/tck_main.pas:1500 src/tck_main.pas:1576 src/tck_main.pas:1600 src/tck_mcp.pas:239
+#: src/tck_main.pas:1533 src/tck_main.pas:1609 src/tck_main.pas:1633 src/tck_mcp.pas:239
 msgid "Phần mềm"
 msgstr ""
 
-#: src/tck_main.pas:1503
+#: src/tck_main.pas:1536
 msgid "Đã cài đặt"
 msgstr ""
 
-#: src/tck_main.pas:1512
+#: src/tck_main.pas:1545
 msgid "Thôi chờ"
 msgstr ""
 
-#: src/tck_main.pas:1515
+#: src/tck_main.pas:1548
 msgid "Gỡ cài đặt…"
 msgstr ""
 
-#: src/tck_main.pas:1516
+#: src/tck_main.pas:1549
 msgid "Chạy trình gỡ chính thức của phần mềm; gỡ xong tCleanKit tìm tệp còn sót"
 msgstr ""
 
-#: src/tck_main.pas:1518 src/tck_main.pas:4316
+#: src/tck_main.pas:1551 src/tck_main.pas:4352
 msgid "Dọn tệp còn sót"
 msgstr ""
 
-#: src/tck_main.pas:1522
+#: src/tck_main.pas:1555
 msgid "Mở thư mục cài đặt"
 msgstr ""
 
-#: src/tck_main.pas:1526 src/tck_main.pas:1633
+#: src/tck_main.pas:1559 src/tck_main.pas:1666
 msgid "Lọc"
 msgstr ""
 
-#: src/tck_main.pas:1532
+#: src/tck_main.pas:1565
 msgid "Cả gói hệ thống"
 msgstr ""
 
-#: src/tck_main.pas:1533
+#: src/tck_main.pas:1566
 msgid "Hiện cả thư viện, gói hệ thống (không có biểu tượng trong menu ứng dụng)"
 msgstr ""
 
-#: src/tck_main.pas:1538
+#: src/tck_main.pas:1571
 msgid "Bấm Quét để xem phần mềm đã cài và dung lượng cài đặt."
 msgstr ""
 
-#: src/tck_main.pas:1561
+#: src/tck_main.pas:1594
 msgid "Còn sót"
 msgstr ""
 
-#: src/tck_main.pas:1561 src/tck_main.pas:1657
+#: src/tck_main.pas:1594 src/tck_main.pas:1690
 msgid "Vì sao"
 msgstr ""
 
-#: src/tck_main.pas:1576
+#: src/tck_main.pas:1609
 msgid "Nhà phát hành"
 msgstr ""
 
-#: src/tck_main.pas:1576 src/tck_main.pas:5774
+#: src/tck_main.pas:1609 src/tck_main.pas:5810
 msgid "Phiên bản"
 msgstr ""
 
-#: src/tck_main.pas:1576
+#: src/tck_main.pas:1609
 msgid "Ngày cài"
 msgstr ""
 
-#: src/tck_main.pas:1576 src/tck_main.pas:1600 src/tck_main.pas:1769 src/tck_mcp.pas:217
+#: src/tck_main.pas:1609 src/tck_main.pas:1633 src/tck_main.pas:1802 src/tck_mcp.pas:217
 msgid "Nguồn"
 msgstr ""
 
-#: src/tck_main.pas:1584 src/tck_main.pas:2240
+#: src/tck_main.pas:1617 src/tck_main.pas:2273
 msgid "Cập nhật"
 msgstr ""
 
-#: src/tck_main.pas:1590
+#: src/tck_main.pas:1623
 msgid "Cập nhật mục đã tích"
 msgstr ""
 
-#: src/tck_main.pas:1591
+#: src/tck_main.pas:1624
 msgid "Dùng winget (Trình quản lý gói Windows chính thức của Microsoft): tải bộ cài từ nguồn của nhà phát triển, kiểm tra mã băm. Phần mềm cũ hay có lỗ hổng bảo mật – nên cập nhật."
 msgstr ""
 
-#: src/tck_main.pas:1591
+#: src/tck_main.pas:1624
 msgid "Dùng trình quản lý gói chính thức của hệ điều hành (apt / Homebrew). Phần mềm cũ hay có lỗ hổng bảo mật – nên cập nhật."
 msgstr ""
 
-#: src/tck_main.pas:1600 src/tck_main.pas:1657
+#: src/tck_main.pas:1633 src/tck_main.pas:1690
 msgid "Mã gói"
 msgstr ""
 
-#: src/tck_main.pas:1600 src/tck_mcp.pas:239
+#: src/tck_main.pas:1633 src/tck_mcp.pas:239
 msgid "Đang dùng"
 msgstr ""
 
-#: src/tck_main.pas:1600 src/tck_mcp.pas:239
+#: src/tck_main.pas:1633 src/tck_mcp.pas:239
 msgid "Bản mới"
 msgstr ""
 
-#: src/tck_main.pas:1613
+#: src/tck_main.pas:1646
 msgid "Ứng dụng cài sẵn"
 msgstr ""
 
-#: src/tck_main.pas:1625
+#: src/tck_main.pas:1658
 msgid "Gỡ cho tài khoản này…"
 msgstr ""
 
-#: src/tck_main.pas:1626
+#: src/tck_main.pas:1659
 msgid "Remove-AppxPackage của Windows, chỉ tài khoản đang đăng nhập – cài lại được từ Microsoft Store"
 msgstr ""
 
-#: src/tck_main.pas:1628
+#: src/tck_main.pas:1661
 msgid "Mở trong Store"
 msgstr ""
 
-#: src/tck_main.pas:1629
+#: src/tck_main.pas:1662
 msgid "Trang ứng dụng trong Microsoft Store – để cài lại ứng dụng đã gỡ"
 msgstr ""
 
-#: src/tck_main.pas:1638
+#: src/tck_main.pas:1671
 msgid "Hiện tất cả"
 msgstr ""
 
-#: src/tck_main.pas:1639
+#: src/tck_main.pas:1672
 msgid "Hiện cả mục Nên giữ (thành phần Windows, driver) và ứng dụng ngoài danh mục"
 msgstr ""
 
-#: src/tck_main.pas:1644
+#: src/tck_main.pas:1677
 msgid "Bấm Quét để xem ứng dụng Windows cài sẵn kèm lời khuyên: Gỡ được · Cân nhắc · Nên giữ. Gỡ chỉ cho tài khoản này, cài lại được từ Microsoft Store."
 msgstr ""
 
-#: src/tck_main.pas:1646
+#: src/tck_main.pas:1679
 msgid "Ứng dụng cài sẵn chỉ có trên Windows 10 / 11."
 msgstr ""
 
-#: src/tck_main.pas:1647
+#: src/tck_main.pas:1680
 msgid "Trên Linux / macOS, ứng dụng cài sẵn là gói của hệ điều hành – gỡ bằng trình quản lý gói có thể làm hỏng môi trường máy tính, tCleanKit không làm việc này."
 msgstr ""
 
-#: src/tck_main.pas:1657 src/tck_main.pas:1732
+#: src/tck_main.pas:1690 src/tck_main.pas:1765
 msgid "Lời khuyên"
 msgstr ""
 
-#: src/tck_main.pas:1667
+#: src/tck_main.pas:1700
 msgid "Khởi động cùng máy"
 msgstr ""
 
-#: src/tck_main.pas:1670 src/tck_main.pas:1703 src/tck_main.pas:5557
+#: src/tck_main.pas:1703 src/tck_main.pas:1736 src/tck_main.pas:5593
 msgid "Làm mới"
 msgstr ""
 
-#: src/tck_main.pas:1675
+#: src/tck_main.pas:1708
 msgid "Mở Cài đặt › Khởi động"
 msgstr ""
 
-#: src/tck_main.pas:1675
+#: src/tck_main.pas:1708
 msgid "Mở Mục đăng nhập"
 msgstr ""
 
-#: src/tck_main.pas:1679
+#: src/tck_main.pas:1712
 msgid "Mở thư mục chứa"
 msgstr ""
 
-#: src/tck_main.pas:1682
+#: src/tck_main.pas:1715
 msgid "Chỉ xem: ứng dụng tự chạy khi bật máy làm máy khởi động chậm, tốn RAM. Tắt / bật trong Cài đặt › Ứng dụng › Khởi động hoặc Trình quản lý tác vụ (Ctrl+Shift+Esc) – tCleanKit không sửa registry."
 msgstr ""
 
-#: src/tck_main.pas:1684
+#: src/tck_main.pas:1717
 msgid "Chỉ xem: ứng dụng tự chạy khi đăng nhập. Tắt / bật trong Cài đặt hệ thống › Chung › Mục đăng nhập."
 msgstr ""
 
-#: src/tck_main.pas:1686
+#: src/tck_main.pas:1719
 msgid "Chỉ xem: ứng dụng tự chạy khi đăng nhập (~/.config/autostart, /etc/xdg/autostart). Tắt / bật trong ứng dụng \"Ứng dụng khởi động\" của môi trường máy tính."
 msgstr ""
 
-#: src/tck_main.pas:1697
+#: src/tck_main.pas:1730
 msgid "Trạng thái"
 msgstr ""
 
-#: src/tck_main.pas:1697
+#: src/tck_main.pas:1730
 msgid "Nơi ghi"
 msgstr ""
 
-#: src/tck_main.pas:1697
+#: src/tck_main.pas:1730
 msgid "Lệnh"
 msgstr ""
 
-#: src/tck_main.pas:1700
+#: src/tck_main.pas:1733
 msgid "Đang chạy"
 msgstr ""
 
-#: src/tck_main.pas:1708
+#: src/tck_main.pas:1741
 msgid "Đóng ứng dụng đang chọn (mọi tiến trình của nó) – ứng dụng được hỏi lưu trước; không áp dụng cho tiến trình hệ thống"
 msgstr ""
 
-#: src/tck_main.pas:1710
+#: src/tck_main.pas:1743
 msgid "Mở Trình quản lý tác vụ"
 msgstr ""
 
-#: src/tck_main.pas:1710
+#: src/tck_main.pas:1743
 msgid "Mở Giám sát hoạt động"
 msgstr ""
 
-#: src/tck_main.pas:1710
+#: src/tck_main.pas:1743
 msgid "Mở Trình theo dõi hệ thống"
 msgstr ""
 
-#: src/tck_main.pas:1714
+#: src/tck_main.pas:1747
 msgid "Xem ứng dụng khởi động cùng máy – bớt ứng dụng chạy ngầm là cách giảm RAM thật sự"
 msgstr ""
 
-#: src/tck_main.pas:1718
+#: src/tck_main.pas:1751
 msgid "Cả tiến trình hệ thống"
 msgstr ""
 
-#: src/tck_main.pas:1719
+#: src/tck_main.pas:1752
 msgid "Hiện cả thành phần hệ thống và tiến trình của tài khoản khác (chỉ xem)"
 msgstr ""
 
-#: src/tck_main.pas:1723
+#: src/tck_main.pas:1756
 msgid "Ứng dụng đang chạy, gộp như Trình quản lý tác vụ, kèm lời khuyên. Chỉ xem – tCleanKit không \"dọn RAM\": đẩy dữ liệu khỏi RAM chỉ làm số đẹp vài giây rồi máy chậm hơn."
 msgstr ""
 
-#: src/tck_main.pas:1732
+#: src/tck_main.pas:1765
 msgid "Bộ nhớ"
 msgstr ""
 
-#: src/tck_main.pas:1732
+#: src/tck_main.pas:1765
 msgid "CPU"
 msgstr ""
 
-#: src/tck_main.pas:1732
+#: src/tck_main.pas:1765
 msgid "Tiến trình"
 msgstr ""
 
-#: src/tck_main.pas:1743 src/tck_nativehost.pas:61
+#: src/tck_main.pas:1776 src/tck_nativehost.pas:61
 msgid "Lịch sử & cách ly"
 msgstr ""
 
-#: src/tck_main.pas:1746 src/tck_report.pas:337
+#: src/tck_main.pas:1779 src/tck_report.pas:337
 msgid "Các lần dọn"
 msgstr ""
 
-#: src/tck_main.pas:1748 src/tck_main.pas:2860 src/tck_main.pas:2861 src/tck_main.pas:7374
+#: src/tck_main.pas:1781 src/tck_main.pas:2896 src/tck_main.pas:2897 src/tck_main.pas:7410
 msgid "Hoàn tác"
 msgstr ""
 
-#: src/tck_main.pas:1749
+#: src/tck_main.pas:1782
 msgid "Trả các tệp đang cách ly của lần dọn đã chọn về chỗ cũ"
 msgstr ""
 
-#: src/tck_main.pas:1750 src/tck_main.pas:7390 src/tck_main.pas:7391
+#: src/tck_main.pas:1783 src/tck_main.pas:7426 src/tck_main.pas:7427
 msgid "Xả cách ly"
 msgstr ""
 
-#: src/tck_main.pas:1751
+#: src/tck_main.pas:1784
 msgid "Xoá hẳn các tệp đang cách ly của lần dọn đã chọn (không hoàn tác được nữa)"
 msgstr ""
 
-#: src/tck_main.pas:1752
+#: src/tck_main.pas:1785
 msgid "Xả mục quá hạn"
 msgstr ""
 
-#: src/tck_main.pas:1753
+#: src/tck_main.pas:1786
 msgid "Mở nhật ký"
 msgstr ""
 
-#: src/tck_main.pas:1754
+#: src/tck_main.pas:1787
 msgid "Thư mục cách ly"
 msgstr ""
 
-#: src/tck_main.pas:1755
+#: src/tck_main.pas:1788
 msgid "Xuất báo cáo…"
 msgstr ""
 
-#: src/tck_main.pas:1756
+#: src/tck_main.pas:1789
 msgid "Báo cáo các lần dọn: HTML (mở bằng trình duyệt, in ra PDF được) hoặc CSV"
 msgstr ""
 
-#: src/tck_main.pas:1769 src/tck_mcp.pas:217 src/tck_report.pas:337
+#: src/tck_main.pas:1802 src/tck_mcp.pas:217 src/tck_report.pas:337
 msgid "Thời gian"
 msgstr ""
 
-#: src/tck_main.pas:1769 src/tck_mcp.pas:217 src/tck_report.pas:331 src/tck_report.pas:338
+#: src/tck_main.pas:1802 src/tck_mcp.pas:217 src/tck_report.pas:331 src/tck_report.pas:338
 msgid "Đã dọn"
 msgstr ""
 
-#: src/tck_main.pas:1769 src/tck_report.pas:332 src/tck_report.pas:338
+#: src/tck_main.pas:1802 src/tck_report.pas:332 src/tck_report.pas:338
 msgid "Giải phóng ngay"
 msgstr ""
 
-#: src/tck_main.pas:1769 src/tck_mcp.pas:217 src/tck_report.pas:333 src/tck_report.pas:339
+#: src/tck_main.pas:1802 src/tck_mcp.pas:217 src/tck_report.pas:333 src/tck_report.pas:339
 msgid "Đang cách ly"
 msgstr ""
 
-#: src/tck_main.pas:1770 src/tck_main.pas:4808 src/tck_main.pas:5460 src/tck_main.pas:5774
+#: src/tck_main.pas:1803 src/tck_main.pas:4844 src/tck_main.pas:5496 src/tck_main.pas:5810
 msgid "Tình trạng"
 msgstr ""
 
-#: src/tck_main.pas:1770
+#: src/tck_main.pas:1803
 msgid "Mã lần dọn"
 msgstr ""
 
-#: src/tck_main.pas:1797
+#: src/tck_main.pas:1830
 msgid "Tìm & khôi phục"
 msgstr ""
 
-#: src/tck_main.pas:1798
+#: src/tck_main.pas:1831
 msgid "Tìm tệp đã xoá"
 msgstr ""
 
-#: src/tck_main.pas:1822
+#: src/tck_main.pas:1855
 msgid "ổ đĩa"
 msgstr ""
 
-#: src/tck_main.pas:1824
+#: src/tck_main.pas:1857
 msgid "thư mục"
 msgstr ""
 
-#: src/tck_main.pas:2028 src/tck_nativehost.pas:62
+#: src/tck_main.pas:2061 src/tck_nativehost.pas:62
 msgid "Cài đặt"
 msgstr ""
 
-#: src/tck_main.pas:2030
+#: src/tck_main.pas:2063
 msgid "Lưu cài đặt"
 msgstr ""
 
-#: src/tck_main.pas:2039
+#: src/tck_main.pas:2072
 msgid "Chung"
 msgstr ""
 
-#: src/tck_main.pas:2040
+#: src/tck_main.pas:2073
 msgid "Giao diện"
 msgstr ""
 
-#: src/tck_main.pas:2041
+#: src/tck_main.pas:2074
 msgid "Ngôn ngữ"
 msgstr ""
 
-#: src/tck_main.pas:2042
-msgid "Đổi nhanh bằng nút trên thanh đầu. App tự mở lại để áp dụng."
-msgstr ""
-
-#: src/tck_main.pas:2046
-msgid "Hiệu ứng thẻ Dọn dẹp (màn hình bừa bộn, robot dọn rác)"
-msgstr ""
-
-#: src/tck_main.pas:2047
-msgid "Tắt nếu máy yếu hoặc bạn muốn giao diện tĩnh – số liệu vẫn y nguyên."
-msgstr ""
-
-#: src/tck_main.pas:2048
-msgid "Hiện ô giới thiệu app tinsoftware ở thanh trạng thái"
-msgstr ""
-
-#: src/tck_main.pas:2052
-msgid "Menu chuột phải"
-msgstr ""
-
-#: src/tck_main.pas:2053
-msgid "Thêm %s vào menu chuột phải của ổ đĩa và thư mục"
-msgstr ""
-
-#: src/tck_main.pas:2054
-msgid "Explorer (Windows 11: Hiện thêm tuỳ chọn), chỉ tài khoản này, không cần quyền quản trị. Mỗi lệnh chỉ mở tCleanKit đúng chỗ, không xoá gì."
-msgstr ""
-
-#: src/tck_main.pas:2054
-msgid "Nautilus, Dolphin, Nemo – chỉ lệnh cho thư mục. Mỗi lệnh chỉ mở tCleanKit đúng chỗ, không xoá gì."
-msgstr ""
-
-#: src/tck_main.pas:2070
-msgid "Dọn dẹp & an toàn"
-msgstr ""
-
-#: src/tck_main.pas:2074
-msgid "Chính sách của tổ chức"
-msgstr ""
-
-#: src/tck_main.pas:2077
-msgid "Cách dọn"
-msgstr ""
-
-#: src/tck_main.pas:2078
-msgid "Tệp đã chọn sẽ"
-msgstr ""
-
-#: src/tck_main.pas:2078 src/tck_policy.pas:443
-msgid "Theo mức an toàn (khuyên dùng)"
-msgstr ""
-
-#: src/tck_main.pas:2078 src/tck_policy.pas:444
-msgid "Luôn cách ly trước"
-msgstr ""
-
-#: src/tck_main.pas:2078 src/tck_policy.pas:445
-msgid "Vào Thùng rác của hệ điều hành"
+#: src/tck_main.pas:2075
+msgid "Đổi nhanh bằng nút trên thanh đầu. Áp dụng ngay, không cần mở lại app."
 msgstr ""
 
 #: src/tck_main.pas:2079
-msgid "Theo mức an toàn: mục An toàn (bộ nhớ đệm, tệp tạm) xoá hẳn; mục Cân nhắc / Chuyên gia vào cách ly để hoàn tác được."
+msgid "Hiệu ứng thẻ Dọn dẹp (màn hình bừa bộn, robot dọn rác)"
 msgstr ""
 
 #: src/tck_main.pas:2080
-msgid "Giữ cách ly (ngày)"
-msgstr ""
-
-#: src/tck_main.pas:2080
-msgid "Quá hạn thì tự xả (xoá hẳn) để lấy lại chỗ. Trước đó bấm Hoàn tác ở thẻ Lịch sử & cách ly."
+msgid "Tắt nếu máy yếu hoặc bạn muốn giao diện tĩnh – số liệu vẫn y nguyên."
 msgstr ""
 
 #: src/tck_main.pas:2081
-msgid "Giữ cả mục An toàn trong cách ly 1 ngày"
+msgid "Hiện ô giới thiệu app tinsoftware ở thanh trạng thái"
 msgstr ""
 
-#: src/tck_main.pas:2082
-msgid "Bộ nhớ đệm, tệp tạm vào cách ly thay vì xoá hẳn – lấy lại được trong 24 giờ (Lịch sử › Tìm & khôi phục), sau đó tự xả. Chỗ trống có sau 1 ngày."
-msgstr ""
-
-#: src/tck_main.pas:2083
-msgid "Loại trừ"
-msgstr ""
-
-#: src/tck_main.pas:2084
-msgid "Không bao giờ quét / dọn"
-msgstr ""
-
-#: src/tck_main.pas:2084
-msgid "Mỗi dòng một thư mục hoặc tệp (VD dự án đang làm, thư mục bộ đệm bạn muốn giữ). Dữ liệu cá nhân – chỉ lưu trên máy này."
+#: src/tck_main.pas:2085
+msgid "Menu chuột phải"
 msgstr ""
 
 #: src/tck_main.pas:2086
-msgid "Thư mục model AI tự thêm"
+msgid "Thêm %s vào menu chuột phải của ổ đĩa và thư mục"
 msgstr ""
 
-#: src/tck_main.pas:2086
-msgid "ComfyUI, Stable Diffusion WebUI, thư mục model riêng… mỗi dòng một thư mục."
+#: src/tck_main.pas:2087
+msgid "Explorer (Windows 11: Hiện thêm tuỳ chọn), chỉ tài khoản này, không cần quyền quản trị. Mỗi lệnh chỉ mở tCleanKit đúng chỗ, không xoá gì."
 msgstr ""
 
-#: src/tck_main.pas:2091
-msgid "Thư mục dữ liệu"
+#: src/tck_main.pas:2087
+msgid "Nautilus, Dolphin, Nemo – chỉ lệnh cho thư mục. Mỗi lệnh chỉ mở tCleanKit đúng chỗ, không xoá gì."
 msgstr ""
 
 #: src/tck_main.pas:2103
-msgid "Lịch tự động"
-msgstr ""
-
-#: src/tck_main.pas:2104
-msgid "Dọn tự động"
-msgstr ""
-
-#: src/tck_main.pas:2105
-msgid "Hệ điều hành tự chạy tCleanKit-cli --auto theo lịch (Task Scheduler / systemd / launchd) – không cần mở app. Chỉ dọn mục An toàn đang chọn, ghi lịch sử như lần dọn tay."
-msgstr ""
-
-#: src/tck_main.pas:2106
-msgid "Bật lịch dọn tự động"
+msgid "Dọn dẹp & an toàn"
 msgstr ""
 
 #: src/tck_main.pas:2107
-msgid "Lặp lại"
-msgstr ""
-
-#: src/tck_main.pas:2107
-msgid "Hằng ngày"
-msgstr ""
-
-#: src/tck_main.pas:2107
-msgid "Hằng tuần"
-msgstr ""
-
-#: src/tck_main.pas:2107
-msgid "Hằng tháng"
-msgstr ""
-
-#: src/tck_main.pas:2108
-msgid "Ngày"
-msgstr ""
-
-#: src/tck_main.pas:2108
-msgid "Hằng tuần: 0 = Chủ nhật, 1 = Thứ Hai … 6 = Thứ Bảy. Hằng tháng: ngày 1–28."
-msgstr ""
-
-#: src/tck_main.pas:2109
-msgid "Giờ"
+msgid "Chính sách của tổ chức"
 msgstr ""
 
 #: src/tck_main.pas:2110
-msgid "Chỉ chạy khi máy rảnh (không dùng 10 phút)"
+msgid "Cách dọn"
 msgstr ""
 
 #: src/tck_main.pas:2111
-msgid "Chỉ chạy khi đang cắm sạc (máy xách tay)"
+msgid "Tệp đã chọn sẽ"
+msgstr ""
+
+#: src/tck_main.pas:2111 src/tck_policy.pas:443
+msgid "Theo mức an toàn (khuyên dùng)"
+msgstr ""
+
+#: src/tck_main.pas:2111 src/tck_policy.pas:444
+msgid "Luôn cách ly trước"
+msgstr ""
+
+#: src/tck_main.pas:2111 src/tck_policy.pas:445
+msgid "Vào Thùng rác của hệ điều hành"
 msgstr ""
 
 #: src/tck_main.pas:2112
-msgid "Chỉ dọn khi ổ hệ thống trống dưới (%)"
-msgstr ""
-
-#: src/tck_main.pas:2112
-msgid "0 = lần nào cũng dọn."
+msgid "Theo mức an toàn: mục An toàn (bộ nhớ đệm, tệp tạm) xoá hẳn; mục Cân nhắc / Chuyên gia vào cách ly để hoàn tác được."
 msgstr ""
 
 #: src/tck_main.pas:2113
-msgid "Đặt lịch"
+msgid "Giữ cách ly (ngày)"
+msgstr ""
+
+#: src/tck_main.pas:2113
+msgid "Quá hạn thì tự xả (xoá hẳn) để lấy lại chỗ. Trước đó bấm Hoàn tác ở thẻ Lịch sử & cách ly."
 msgstr ""
 
 #: src/tck_main.pas:2114
-msgid "Gỡ lịch"
+msgid "Giữ cả mục An toàn trong cách ly 1 ngày"
 msgstr ""
 
-#: src/tck_main.pas:2121 src/tck_main.pas:8647
-msgid "Trợ lý AI (MCP)"
+#: src/tck_main.pas:2115
+msgid "Bộ nhớ đệm, tệp tạm vào cách ly thay vì xoá hẳn – lấy lại được trong 24 giờ (Lịch sử › Tìm & khôi phục), sau đó tự xả. Chỗ trống có sau 1 ngày."
 msgstr ""
 
-#: src/tck_main.pas:2122
-msgid "Trợ lý AI qua MCP"
+#: src/tck_main.pas:2116
+msgid "Loại trừ"
 msgstr ""
 
-#: src/tck_main.pas:2123
-msgid "Hỏi bằng lời trong Claude, Cursor, VS Code…: \"máy còn bao nhiêu rác?\", \"model AI nào trùng?\", \"Zalo chiếm bao nhiêu?\". Trợ lý AI tự chạy tCleanKit-cli --mcp – không cần mở app."
+#: src/tck_main.pas:2117
+msgid "Không bao giờ quét / dọn"
+msgstr ""
+
+#: src/tck_main.pas:2117
+msgid "Mỗi dòng một thư mục hoặc tệp (VD dự án đang làm, thư mục bộ đệm bạn muốn giữ). Dữ liệu cá nhân – chỉ lưu trên máy này."
+msgstr ""
+
+#: src/tck_main.pas:2119
+msgid "Thư mục model AI tự thêm"
+msgstr ""
+
+#: src/tck_main.pas:2119
+msgid "ComfyUI, Stable Diffusion WebUI, thư mục model riêng… mỗi dòng một thư mục."
 msgstr ""
 
 #: src/tck_main.pas:2124
-msgid "Dữ liệu chỉ đi tới trợ lý AI bạn dùng, không qua tinsoftware."
+msgid "Thư mục dữ liệu"
 msgstr ""
 
-#: src/tck_main.pas:2127
-msgid "Cho trợ lý AI dọn & hoàn tác"
+#: src/tck_main.pas:2136
+msgid "Lịch tự động"
 msgstr ""
 
-#: src/tck_main.pas:2130
-msgid "Mặc định chỉ xem. Bật thì vẫn luôn 2 bước: trợ lý lập kế hoạch kèm mã xác nhận, bạn đồng ý thì mới dọn."
+#: src/tck_main.pas:2137
+msgid "Dọn tự động"
 msgstr ""
 
-#: src/tck_main.pas:2131
-msgid "Thêm nhanh vào trợ lý AI trên máy này"
+#: src/tck_main.pas:2138
+msgid "Hệ điều hành tự chạy tCleanKit-cli --auto theo lịch (Task Scheduler / systemd / launchd) – không cần mở app. Chỉ dọn mục An toàn đang chọn, ghi lịch sử như lần dọn tay."
 msgstr ""
 
-#: src/tck_main.pas:2132
-msgid "tCleanKit tự ghi đúng tệp cấu hình (cả bản Claude Desktop cài từ Microsoft Store): sao lưu tệp cũ, giữ nguyên các mục khác, tự sửa tệp lỗi do dán thêm khối { } hoặc dán nhầm vào \"preferences\"."
+#: src/tck_main.pas:2139
+msgid "Bật lịch dọn tự động"
 msgstr ""
 
-#: src/tck_main.pas:2133
-msgid "Xong thì thoát hẳn trợ lý AI rồi mở lại."
+#: src/tck_main.pas:2140
+msgid "Lặp lại"
 msgstr ""
 
-#: src/tck_main.pas:2134
-msgid "Thêm vào mọi trợ lý AI có trên máy"
+#: src/tck_main.pas:2140
+msgid "Hằng ngày"
 msgstr ""
 
-#: src/tck_main.pas:2148
-msgid "Thêm / sửa"
+#: src/tck_main.pas:2140
+msgid "Hằng tuần"
 msgstr ""
 
-#: src/tck_main.pas:2150 src/tck_main.pas:5886 src/tck_main.pas:7677
-msgid "Gỡ"
+#: src/tck_main.pas:2140
+msgid "Hằng tháng"
+msgstr ""
+
+#: src/tck_main.pas:2141
+msgid "Ngày"
+msgstr ""
+
+#: src/tck_main.pas:2141
+msgid "Hằng tuần: 0 = Chủ nhật, 1 = Thứ Hai … 6 = Thứ Bảy. Hằng tháng: ngày 1–28."
+msgstr ""
+
+#: src/tck_main.pas:2142
+msgid "Giờ"
+msgstr ""
+
+#: src/tck_main.pas:2143
+msgid "Chỉ chạy khi máy rảnh (không dùng 10 phút)"
+msgstr ""
+
+#: src/tck_main.pas:2144
+msgid "Chỉ chạy khi đang cắm sạc (máy xách tay)"
+msgstr ""
+
+#: src/tck_main.pas:2145
+msgid "Chỉ dọn khi ổ hệ thống trống dưới (%)"
+msgstr ""
+
+#: src/tck_main.pas:2145
+msgid "0 = lần nào cũng dọn."
+msgstr ""
+
+#: src/tck_main.pas:2146
+msgid "Đặt lịch"
+msgstr ""
+
+#: src/tck_main.pas:2147
+msgid "Gỡ lịch"
+msgstr ""
+
+#: src/tck_main.pas:2154 src/tck_main.pas:8690
+msgid "Trợ lý AI (MCP)"
+msgstr ""
+
+#: src/tck_main.pas:2155
+msgid "Trợ lý AI qua MCP"
 msgstr ""
 
 #: src/tck_main.pas:2156
-msgid "Hoặc tự sửa tay – Claude Desktop từng bước"
+msgid "Hỏi bằng lời trong Claude, Cursor, VS Code…: \"máy còn bao nhiêu rác?\", \"model AI nào trùng?\", \"Zalo chiếm bao nhiêu?\". Trợ lý AI tự chạy tCleanKit-cli --mcp – không cần mở app."
 msgstr ""
 
 #: src/tck_main.pas:2157
-msgid "1. Mở Claude Desktop › Settings › Developer › Edit Config (mở đúng tệp claude_desktop_config.json đang dùng)."
+msgid "Dữ liệu chỉ đi tới trợ lý AI bạn dùng, không qua tinsoftware."
 msgstr ""
 
-#: src/tck_main.pas:2158
-msgid "2. Tệp trống hoặc chỉ có {} → thay bằng đoạn dưới. Tệp đã có nội dung → không dán thêm khối { } thứ hai: chỉ chép phần \"mcpServers\": {…} vào trong cặp { } ngoài cùng."
+#: src/tck_main.pas:2160
+msgid "Cho trợ lý AI dọn & hoàn tác"
 msgstr ""
 
-#: src/tck_main.pas:2159
-msgid "3. Lưu, thoát hẳn Claude (chuột phải biểu tượng ở khay hệ thống › Quit) rồi mở lại. Settings › Developer thấy tcleankit · running là xong."
+#: src/tck_main.pas:2163
+msgid "Mặc định chỉ xem. Bật thì vẫn luôn 2 bước: trợ lý lập kế hoạch kèm mã xác nhận, bạn đồng ý thì mới dọn."
 msgstr ""
 
-#: src/tck_main.pas:2168
-msgid "Sao chép cấu hình"
+#: src/tck_main.pas:2164
+msgid "Thêm nhanh vào trợ lý AI trên máy này"
 msgstr ""
 
-#: src/tck_main.pas:2171
-msgid "Claude Code · VS Code"
+#: src/tck_main.pas:2165
+msgid "tCleanKit tự ghi đúng tệp cấu hình (cả bản Claude Desktop cài từ Microsoft Store): sao lưu tệp cũ, giữ nguyên các mục khác, tự sửa tệp lỗi do dán thêm khối { } hoặc dán nhầm vào \"preferences\"."
 msgstr ""
 
-#: src/tck_main.pas:2172
-msgid "Claude Code: chạy lệnh dưới trong cửa sổ lệnh rồi kiểm tra bằng claude mcp list. VS Code (Copilot – chế độ Agent): tạo .vscode/mcp.json như đoạn dưới."
+#: src/tck_main.pas:2166
+msgid "Xong thì thoát hẳn trợ lý AI rồi mở lại."
 msgstr ""
 
-#: src/tck_main.pas:2186
-msgid "Kết nối xong – hỏi thử"
+#: src/tck_main.pas:2167
+msgid "Thêm vào mọi trợ lý AI có trên máy"
 msgstr ""
 
-#: src/tck_main.pas:2187
-msgid "Máy tôi có bao nhiêu rác? Mục nào an toàn để dọn?"
+#: src/tck_main.pas:2181
+msgid "Thêm / sửa"
 msgstr ""
 
-#: src/tck_main.pas:2188
-msgid "Kho model Ollama / Hugging Face chiếm bao nhiêu, có model trùng không?"
+#: src/tck_main.pas:2183 src/tck_main.pas:5922 src/tck_main.pas:7713
+msgid "Gỡ"
 msgstr ""
 
 #: src/tck_main.pas:2189
-msgid "Zalo đang chiếm bao nhiêu dung lượng, của tài khoản nào?"
+msgid "Hoặc tự sửa tay – Claude Desktop từng bước"
 msgstr ""
 
 #: src/tck_main.pas:2190
-msgid "Lập kế hoạch dọn các mục An toàn, cho tôi xem trước khi dọn."
+msgid "1. Mở Claude Desktop › Settings › Developer › Edit Config (mở đúng tệp claude_desktop_config.json đang dùng)."
 msgstr ""
 
-#: src/tck_main.pas:2220 src/tck_main.pas:8693 src/tck_main.pas:8696 src/tck_main.pas:8712
-msgid "Trình duyệt – extension tKit tinsoftware"
+#: src/tck_main.pas:2191
+msgid "2. Tệp trống hoặc chỉ có {} → thay bằng đoạn dưới. Tệp đã có nội dung → không dán thêm khối { } thứ hai: chỉ chép phần \"mcpServers\": {…} vào trong cặp { } ngoài cùng."
+msgstr ""
+
+#: src/tck_main.pas:2192
+msgid "3. Lưu, thoát hẳn Claude (chuột phải biểu tượng ở khay hệ thống › Quit) rồi mở lại. Settings › Developer thấy tcleankit · running là xong."
+msgstr ""
+
+#: src/tck_main.pas:2201
+msgid "Sao chép cấu hình"
+msgstr ""
+
+#: src/tck_main.pas:2204
+msgid "Claude Code · VS Code"
+msgstr ""
+
+#: src/tck_main.pas:2205
+msgid "Claude Code: chạy lệnh dưới trong cửa sổ lệnh rồi kiểm tra bằng claude mcp list. VS Code (Copilot – chế độ Agent): tạo .vscode/mcp.json như đoạn dưới."
+msgstr ""
+
+#: src/tck_main.pas:2219
+msgid "Kết nối xong – hỏi thử"
+msgstr ""
+
+#: src/tck_main.pas:2220
+msgid "Máy tôi có bao nhiêu rác? Mục nào an toàn để dọn?"
 msgstr ""
 
 #: src/tck_main.pas:2221
-msgid "Kết nối để extension tKit tinsoftware (Chrome, Edge, Brave, Cốc Cốc, Firefox) gọi được tCleanKit trên máy này."
+msgid "Kho model Ollama / Hugging Face chiếm bao nhiêu, có model trùng không?"
 msgstr ""
 
 #: src/tck_main.pas:2222
+msgid "Zalo đang chiếm bao nhiêu dung lượng, của tài khoản nào?"
+msgstr ""
+
+#: src/tck_main.pas:2223
+msgid "Lập kế hoạch dọn các mục An toàn, cho tôi xem trước khi dọn."
+msgstr ""
+
+#: src/tck_main.pas:2253 src/tck_main.pas:8736 src/tck_main.pas:8739 src/tck_main.pas:8755
+msgid "Trình duyệt – extension tKit tinsoftware"
+msgstr ""
+
+#: src/tck_main.pas:2254
+msgid "Kết nối để extension tKit tinsoftware (Chrome, Edge, Brave, Cốc Cốc, Firefox) gọi được tCleanKit trên máy này."
+msgstr ""
+
+#: src/tck_main.pas:2255
 msgid "Nút trong popup: quét nhanh rác (chỉ đọc), mở tCleanKit ở Dọn dẹp / bộ nhớ đệm trình duyệt. Extension không xoá gì và không đọc lịch sử duyệt web."
 msgstr ""
 
-#: src/tck_main.pas:2224
+#: src/tck_main.pas:2257
 msgid "Kết nối trình duyệt"
 msgstr ""
 
-#: src/tck_main.pas:2226
+#: src/tck_main.pas:2259
 msgid "Gỡ kết nối"
 msgstr ""
 
-#: src/tck_main.pas:2231
+#: src/tck_main.pas:2264
 msgid "Bản quyền & cập nhật"
 msgstr ""
 
-#: src/tck_main.pas:2232
+#: src/tck_main.pas:2265
 msgid "Bản quyền Pro"
 msgstr ""
 
-#: src/tck_main.pas:2235 src/tck_proform.pas:348
+#: src/tck_main.pas:2268 src/tck_proform.pas:348
 msgid "Kích hoạt Pro…"
 msgstr ""
 
-#: src/tck_main.pas:2236
+#: src/tck_main.pas:2269
 msgid "Mua bản quyền"
 msgstr ""
 
-#: src/tck_main.pas:2238
+#: src/tck_main.pas:2271
 msgid "Máy không có Internet: Kích hoạt Pro hiện \"Mã máy này\" – lấy mã cho máy đó ở tbox.tinsoftware.net/activate bằng điện thoại hoặc máy khác."
 msgstr ""
 
-#: src/tck_main.pas:2239
+#: src/tck_main.pas:2272
 msgid "Quét & dọn tay mọi nhóm rác, cách ly & hoàn tác, Zalo, phần mềm cũ, MCP chỉ đọc, dòng lệnh luôn miễn phí. Pro: lịch dọn tự động, gói máy chủ, gộp model AI trùng, cho trợ lý AI dọn, báo cáo sạch."
 msgstr ""
 
-#: src/tck_main.pas:2243
+#: src/tck_main.pas:2276
 msgid "Tự kiểm tra bản mới khi mở app"
 msgstr ""
 
-#: src/tck_main.pas:2245
+#: src/tck_main.pas:2278
 msgid "Hỏi GitHub có bản mới khi mở app (cách nhau ≥ 6 giờ) – không gửi dữ liệu"
 msgstr ""
 
-#: src/tck_main.pas:2250
+#: src/tck_main.pas:2283
 msgid "Tự cập nhật: tự tải bản mới và khởi động lại"
 msgstr ""
 
-#: src/tck_main.pas:2253
+#: src/tck_main.pas:2286
 msgid "Tải ở nền; khi không quét / dọn sẽ đếm ngược 10 giây rồi tCleanKit tự mở lại bản mới (bấm Để sau thì cài khi thoát app)."
 msgstr ""
 
-#: src/tck_main.pas:2265
+#: src/tck_main.pas:2298
 msgid "Bản mới lấy từ trang phát hành chính thức (GitHub Releases), kiểm tra mã SHA-256 trước khi cài."
 msgstr ""
 
-#: src/tck_main.pas:2267
+#: src/tck_main.pas:2300
 msgid "Thư mục cài"
 msgstr ""
 
-#: src/tck_main.pas:2270 src/tkit_link.pas:648
+#: src/tck_main.pas:2303 src/tkit_link.pas:648
 msgid "Di chuyển…"
 msgstr ""
 
-#: src/tck_main.pas:2272
+#: src/tck_main.pas:2305
 msgid "Di chuyển… chép cả thư mục cài sang chỗ mới (giữ cấu hình, giấy phép, dữ liệu portable, vùng cách ly), mở lại app ở chỗ mới rồi xoá chỗ cũ; tự sửa lối tắt, lịch dọn tự động, trợ lý AI."
 msgstr ""
 
-#: src/tck_main.pas:2274
+#: src/tck_main.pas:2307
 msgid "Nâng cao"
 msgstr ""
 
-#: src/tck_main.pas:2275
+#: src/tck_main.pas:2308
 msgid "Dọn dẹp bản cũ"
 msgstr ""
 
-#: src/tck_main.pas:2277
+#: src/tck_main.pas:2310
 msgid "Proxy (khi kiểm tra bản mới)"
 msgstr ""
 
-#: src/tck_main.pas:2277
+#: src/tck_main.pas:2310
 msgid "VD http://proxy.congty.vn:3128 – để trống nếu không dùng."
 msgstr ""
 
-#: src/tck_main.pas:2278
+#: src/tck_main.pas:2311
 msgid "Bộ quy tắc dọn"
 msgstr ""
 
-#: src/tck_main.pas:2279
+#: src/tck_main.pas:2312
 msgid "Tự tải bộ quy tắc mới (đường dẫn rác của ứng dụng mới / bản mới)"
 msgstr ""
 
-#: src/tck_main.pas:2280
+#: src/tck_main.pas:2313
 msgid "Bộ quy tắc là dữ liệu (JSON), không phải chương trình – tải từ tinsoftware.net, kiểm tra hợp lệ trước khi dùng."
 msgstr ""
 
-#: src/tck_main.pas:2281
+#: src/tck_main.pas:2314
 msgid "Tải bộ quy tắc mới"
 msgstr ""
 
-#: src/tck_main.pas:2409
+#: src/tck_main.pas:2444
 msgid "Cách dọn: luôn cách ly trước"
 msgstr ""
 
-#: src/tck_main.pas:2410
+#: src/tck_main.pas:2445
 msgid "Cách dọn: vào Thùng rác"
 msgstr ""
 
-#: src/tck_main.pas:2411
+#: src/tck_main.pas:2446
 msgid "Cách dọn: xoá hẳn"
 msgstr ""
 
-#: src/tck_main.pas:2413
+#: src/tck_main.pas:2448
 msgid "Cách dọn: theo mức an toàn · cách ly %d ngày"
 msgstr ""
 
-#: src/tck_main.pas:2425
+#: src/tck_main.pas:2460
 msgid "Lần dọn trước: %s · %s"
 msgstr ""
 
-#: src/tck_main.pas:2428
+#: src/tck_main.pas:2463
 msgid "Chưa dọn lần nào – quét chỉ xem, chưa xoá gì."
 msgstr ""
 
-#: src/tck_main.pas:2429
+#: src/tck_main.pas:2464
 msgid "Tổng đã giải phóng: %s · bấm nút hoặc F5"
 msgstr ""
 
-#: src/tck_main.pas:2468
+#: src/tck_main.pas:2503 src/tck_main.pas:9385
 msgid "Đang quét… (Esc để dừng)"
 msgstr ""
 
-#: src/tck_main.pas:2490 src/tck_main.pas:3787 src/tck_main.pas:6868 src/tck_main.pas:9402
+#: src/tck_main.pas:2525 src/tck_main.pas:3823 src/tck_main.pas:6904 src/tck_main.pas:9988
 msgid "Đang dừng…"
 msgstr ""
 
-#: src/tck_main.pas:2563 src/tck_main.pas:9578
+#: src/tck_main.pas:2599 src/tck_main.pas:10169
 msgid "đã dọn %s"
 msgstr ""
 
-#: src/tck_main.pas:2565 src/tck_main.pas:2797
+#: src/tck_main.pas:2601 src/tck_main.pas:2833
 msgid "đã dọn"
 msgstr ""
 
-#: src/tck_main.pas:2570
+#: src/tck_main.pas:2606
 msgid "Bỏ qua – ứng dụng đang mở"
 msgstr ""
 
-#: src/tck_main.pas:2572
+#: src/tck_main.pas:2608
 msgid "Không dọn được – xem Lịch sử"
 msgstr ""
 
-#: src/tck_main.pas:2575
+#: src/tck_main.pas:2611
 msgid "bỏ qua %d tệp đang dùng"
 msgstr ""
 
-#: src/tck_main.pas:2633
+#: src/tck_main.pas:2669
 msgid "Đã dừng quét. Tìm thấy %s có thể dọn."
 msgstr ""
 
-#: src/tck_main.pas:2635
+#: src/tck_main.pas:2671
 msgid "Quét xong: %s có thể dọn (%d tệp). Xem từng mục ở thẻ Dọn tuỳ chọn."
 msgstr ""
 
-#: src/tck_main.pas:2636
+#: src/tck_main.pas:2672
 msgid "%d mục cần quyền quản trị – bấm Chạy quyền quản trị trên thanh đầu nếu muốn dọn cả các mục đó."
 msgstr ""
 
-#: src/tck_main.pas:2666
+#: src/tck_main.pas:2702
 msgid "Chưa chọn mục nào có rác để dọn."
 msgstr ""
 
-#: src/tck_main.pas:2689
+#: src/tck_main.pas:2725
 msgid "Dọn %s (%d tệp) trong các mục đã chọn?"
 msgstr ""
 
-#: src/tck_main.pas:2691
+#: src/tck_main.pas:2727
 msgid "Xoá hẳn %s (bộ nhớ đệm, tệp tạm – ứng dụng tự tạo lại khi cần)"
 msgstr ""
 
-#: src/tck_main.pas:2693
+#: src/tck_main.pas:2729
 msgid "Cách ly %s trong %d ngày – hoàn tác được ở thẻ Lịch sử & cách ly"
 msgstr ""
 
-#: src/tck_main.pas:2696
+#: src/tck_main.pas:2732
 msgid "Chuyển %s vào Thùng rác"
 msgstr ""
 
-#: src/tck_main.pas:2698
+#: src/tck_main.pas:2734
 msgid "Chạy %d lệnh dọn của hệ thống / công cụ (DISM, journalctl, docker…)"
 msgstr ""
 
-#: src/tck_main.pas:2700
+#: src/tck_main.pas:2736
 msgid "Đang mở: %s – các mục của ứng dụng này sẽ được bỏ qua. Đóng ứng dụng rồi quét lại nếu muốn dọn cả phần đó."
 msgstr ""
 
-#: src/tck_main.pas:2701
+#: src/tck_main.pas:2737
 msgid "Tệp đang được dùng sẽ tự bỏ qua. Không đụng tới tài liệu, ảnh, tin nhắn của bạn."
 msgstr ""
 
-#: src/tck_main.pas:2702
+#: src/tck_main.pas:2738
 msgid "Dọn rác"
 msgstr ""
 
-#: src/tck_main.pas:2702 src/tck_main.pas:2761 src/tck_main.pas:5429 src/tck_main.pas:5743
+#: src/tck_main.pas:2738 src/tck_main.pas:2797 src/tck_main.pas:5465 src/tck_main.pas:5779
 msgid "Dọn ngay"
 msgstr ""
 
-#: src/tck_main.pas:2707
+#: src/tck_main.pas:2743 src/tck_main.pas:9387
 msgid "Đang dọn… (Esc để dừng)"
 msgstr ""
 
-#: src/tck_main.pas:2741
+#: src/tck_main.pas:2777
 msgid "Mục \"%s\" cần quyền quản trị."
 msgstr ""
 
-#: src/tck_main.pas:2746
+#: src/tck_main.pas:2782
 msgid "Chỉ dọn riêng mục \"%s\" – %s (%d tệp)?"
 msgstr ""
 
-#: src/tck_main.pas:2748
+#: src/tck_main.pas:2784
 msgid "Chỉ dọn riêng mục \"%s\"?"
 msgstr ""
 
-#: src/tck_main.pas:2751
+#: src/tck_main.pas:2787
 msgid "Cách ly %d ngày – hoàn tác được ở thẻ Lịch sử & cách ly"
 msgstr ""
 
-#: src/tck_main.pas:2753
+#: src/tck_main.pas:2789
 msgid "Chuyển vào Thùng rác"
 msgstr ""
 
-#: src/tck_main.pas:2755
+#: src/tck_main.pas:2791
 msgid "Chạy lệnh dọn của hệ thống / công cụ"
 msgstr ""
 
-#: src/tck_main.pas:2757
+#: src/tck_main.pas:2793
 msgid "Xoá hẳn (bộ nhớ đệm, tệp tạm – ứng dụng tự tạo lại khi cần)"
 msgstr ""
 
-#: src/tck_main.pas:2759
+#: src/tck_main.pas:2795
 msgid "Đang mở: %s – mục này sẽ được bỏ qua. Đóng ứng dụng rồi quét lại."
 msgstr ""
 
-#: src/tck_main.pas:2760
+#: src/tck_main.pas:2796
 msgid "Các mục khác không bị đụng tới."
 msgstr ""
 
-#: src/tck_main.pas:2765 src/tck_main.pas:5433
+#: src/tck_main.pas:2801 src/tck_main.pas:5469
 msgid "Bản mẫu: không dọn thật."
 msgstr ""
 
-#: src/tck_main.pas:2775
+#: src/tck_main.pas:2811
 msgid "Đang dọn %s…"
 msgstr ""
 
-#: src/tck_main.pas:2810 src/tck_main.pas:2835
+#: src/tck_main.pas:2846 src/tck_main.pas:2871
 msgid "Đã dọn %s (%d tệp). Đang cách ly %s."
 msgstr ""
 
-#: src/tck_main.pas:2811 src/tck_main.pas:2836
+#: src/tck_main.pas:2847 src/tck_main.pas:2872
 msgid "%d mục đang dùng nên bỏ qua."
 msgstr ""
 
-#: src/tck_main.pas:2860
+#: src/tck_main.pas:2896
 msgid "Trả %s đang cách ly của lần dọn vừa rồi về chỗ cũ?"
 msgstr ""
 
-#: src/tck_main.pas:2865 src/tck_main.pas:7380
+#: src/tck_main.pas:2901 src/tck_main.pas:7416
 msgid "Đang trả tệp về chỗ cũ…"
 msgstr ""
 
-#: src/tck_main.pas:3359
+#: src/tck_main.pas:3395
 msgid "Đã chọn: %s · %d tệp"
 msgstr ""
 
-#: src/tck_main.pas:3361
+#: src/tck_main.pas:3397
 msgid "Chưa quét"
 msgstr ""
 
-#: src/tck_main.pas:3561 src/tck_main.pas:5460
+#: src/tck_main.pas:3597 src/tck_main.pas:5496
 msgid "Chi tiết"
 msgstr ""
 
-#: src/tck_main.pas:3563
+#: src/tck_main.pas:3599
 msgid "Chọn một mục để xem nó xoá gì, ở đâu, mức an toàn và cách tự dọn bằng tay."
 msgstr ""
 
-#: src/tck_main.pas:3564
+#: src/tck_main.pas:3600
 msgid "An toàn: bộ nhớ đệm, tệp tạm – ứng dụng tự tạo lại."
 msgstr ""
 
-#: src/tck_main.pas:3565
+#: src/tck_main.pas:3601
 msgid "Cân nhắc: có thể cần tải lại / mất lịch sử nhỏ – vào cách ly trước."
 msgstr ""
 
-#: src/tck_main.pas:3566
+#: src/tck_main.pas:3602
 msgid "Chuyên gia: chỉ dọn khi hiểu rõ – vào cách ly, có thể làm máy chậm lần đầu."
 msgstr ""
 
-#: src/tck_main.pas:3585
+#: src/tck_main.pas:3621
 msgid "Nên đóng trước khi dọn: %s"
 msgstr ""
 
-#: src/tck_main.pas:3589 src/tck_mcp.pas:154
+#: src/tck_main.pas:3625 src/tck_mcp.pas:154
 msgid "Chỉ tệp cũ hơn %d ngày."
 msgstr ""
 
-#: src/tck_main.pas:3602 src/tck_mcp.pas:152
+#: src/tck_main.pas:3638 src/tck_mcp.pas:152
 msgid "Mẫu tên tệp:"
 msgstr ""
 
-#: src/tck_main.pas:3612
+#: src/tck_main.pas:3648
 msgid "Cách tự dọn bằng tay:"
 msgstr ""
 
-#: src/tck_main.pas:3757
+#: src/tck_main.pas:3793
 msgid "nhóm %d · %d bản"
 msgstr ""
 
-#: src/tck_main.pas:3775
+#: src/tck_main.pas:3811
 msgid "%d kho · %d tệp model · %d nhóm model trùng – gộp lại lấy được %s."
 msgstr ""
 
-#: src/tck_main.pas:3778
+#: src/tck_main.pas:3814
 msgid "%d kho · %d tệp model. Bấm Tìm model trùng để xem bản giống hệt nhau ở nhiều nơi."
 msgstr ""
 
-#: src/tck_main.pas:3793 src/tck_main.pas:3800
+#: src/tck_main.pas:3829 src/tck_main.pas:3836
 msgid "Đang đọc kho model AI…"
 msgstr ""
 
-#: src/tck_main.pas:3803
+#: src/tck_main.pas:3839
 msgid "Đang so model (băm đầu / cuối tệp)…"
 msgstr ""
 
-#: src/tck_main.pas:3818
+#: src/tck_main.pas:3854
 msgid "Chưa có nhóm model trùng – bấm Tìm model trùng trước."
 msgstr ""
 
-#: src/tck_main.pas:3824
+#: src/tck_main.pas:3860
 msgid "Gộp model trùng"
 msgstr ""
 
-#: src/tck_main.pas:3824
+#: src/tck_main.pas:3860
 msgid "Gộp %d nhóm model giống hệt nhau bằng hard link, lấy lại %s?"
 msgstr ""
 
-#: src/tck_main.pas:3826
+#: src/tck_main.pas:3862
 msgid "Mỗi tệp được so lại bằng SHA-256 toàn tệp trước khi gộp. Ứng dụng AI vẫn thấy tệp ở chỗ cũ. Nên tắt ứng dụng AI trong lúc gộp."
 msgstr ""
 
-#: src/tck_main.pas:3827
+#: src/tck_main.pas:3863
 msgid "Gộp"
 msgstr ""
 
-#: src/tck_main.pas:3829
+#: src/tck_main.pas:3865
 msgid "Đang gộp model trùng…"
 msgstr ""
 
-#: src/tck_main.pas:3838
+#: src/tck_main.pas:3874
 msgid "Chọn thư mục chứa model AI"
 msgstr ""
 
-#: src/tck_main.pas:3858
+#: src/tck_main.pas:3894
 msgid "Bản mẫu: không mở ứng dụng khác."
 msgstr ""
 
-#: src/tck_main.pas:3878
+#: src/tck_main.pas:3914
 msgid "tFolderAudit tìm tệp trùng bất kỳ trong thư mục (so nội dung, không chỉ tên), xem từng nhóm rồi mới quyết định xử lý."
 msgstr ""
 
-#: src/tck_main.pas:3888 src/tck_main.pas:4702 src/tck_main.pas:6115 src/tck_main.pas:6159
+#: src/tck_main.pas:3924 src/tck_main.pas:4738 src/tck_main.pas:6151 src/tck_main.pas:6195
 msgid "Chọn một ứng dụng trong danh sách trước."
 msgstr ""
 
-#: src/tck_main.pas:3891 src/tck_main.pas:3930
+#: src/tck_main.pas:3927 src/tck_main.pas:3966
 msgid "tFolderAudit cho xem thư mục nào, tệp nào chiếm chỗ (cây thư mục, tệp lớn nhất, theo loại, theo tuổi)."
 msgstr ""
 
-#: src/tck_main.pas:3916
+#: src/tck_main.pas:3952
 msgid "Xem dung lượng ổ %s (tFolderAudit)"
 msgstr ""
 
-#: src/tck_main.pas:3917
+#: src/tck_main.pas:3953
 msgid "Sức khoẻ ổ cứng – S.M.A.R.T. (tFolderAudit)"
 msgstr ""
 
-#: src/tck_main.pas:3931
+#: src/tck_main.pas:3967
 msgid "tFolderAudit đọc S.M.A.R.T. của ổ cứng (HDD, SSD, NVMe): Tốt / Cần chú ý / Nguy hiểm, tuổi thọ, dữ liệu đã ghi."
 msgstr ""
 
-#: src/tck_main.pas:3971
+#: src/tck_main.pas:4007
 msgid "chưa quét"
 msgstr ""
 
-#: src/tck_main.pas:4027
+#: src/tck_main.pas:4063
 msgid "Đang đọc danh sách phần mềm đã cài…"
 msgstr ""
 
-#: src/tck_main.pas:4135
+#: src/tck_main.pas:4171
 msgid "%d phần mềm · Tổng dung lượng cài đặt: %s"
 msgstr ""
 
-#: src/tck_main.pas:4136
+#: src/tck_main.pas:4172
 msgid "(%d phần mềm không khai báo dung lượng, không tính)"
 msgstr ""
 
-#: src/tck_main.pas:4137
+#: src/tck_main.pas:4173
 msgid "bấm tiêu đề cột để xếp"
 msgstr ""
 
-#: src/tck_main.pas:4138
+#: src/tck_main.pas:4174
 msgid "Dung lượng cài đặt = phần mềm chiếm trên ổ đĩa (theo trình cài đặt khai báo hoặc đo thư mục cài đặt), chưa tính dữ liệu người dùng – xem Dữ liệu ứng dụng › Dung lượng ứng dụng."
 msgstr ""
 
-#: src/tck_main.pas:4150
+#: src/tck_main.pas:4186
 msgid "Phần mềm này không khai báo thư mục cài đặt."
 msgstr ""
 
-#: src/tck_main.pas:4161
+#: src/tck_main.pas:4197
 msgid "%s vẫn còn trên máy – trình gỡ bị huỷ hoặc chưa xong. Gỡ xong thì bấm Quét."
 msgstr ""
 
-#: src/tck_main.pas:4178
+#: src/tck_main.pas:4214
 msgid "Chọn một phần mềm trong danh sách trước."
 msgstr ""
 
-#: src/tck_main.pas:4191 src/tck_main.pas:4204 src/tck_main.pas:4208
+#: src/tck_main.pas:4227 src/tck_main.pas:4240 src/tck_main.pas:4244
 msgid "Gỡ cài đặt"
 msgstr ""
 
-#: src/tck_main.pas:4191
+#: src/tck_main.pas:4227
 msgid "Gỡ %s bằng lệnh của hệ điều hành:"
 msgstr ""
 
-#: src/tck_main.pas:4192
+#: src/tck_main.pas:4228
 msgid "Gỡ xong, quay lại bấm Quét – tCleanKit tự tìm tệp còn sót để bạn chọn dọn."
 msgstr ""
 
-#: src/tck_main.pas:4193
+#: src/tck_main.pas:4229
 msgid "Chép lệnh"
 msgstr ""
 
-#: src/tck_main.pas:4204 src/tck_main.pas:7677
+#: src/tck_main.pas:4240 src/tck_main.pas:7713
 msgid "Gỡ %s?"
 msgstr ""
 
-#: src/tck_main.pas:4205
+#: src/tck_main.pas:4241
 msgid "tCleanKit chạy trình gỡ chính thức của %s – làm theo hướng dẫn trên màn hình (Windows có thể hỏi quyền quản trị)."
 msgstr ""
 
-#: src/tck_main.pas:4207
+#: src/tck_main.pas:4243
 msgid "Gỡ xong, tCleanKit tìm tệp còn sót để bạn chọn dọn (vào cách ly, hoàn tác được). Registry còn sót chỉ báo, không xoá."
 msgstr ""
 
-#: src/tck_main.pas:4212
+#: src/tck_main.pas:4248
 msgid "Đang chờ trình gỡ của %s – làm theo hướng dẫn trên màn hình…"
 msgstr ""
 
-#: src/tck_main.pas:4245
+#: src/tck_main.pas:4281
 msgid "Tệp còn sót sau khi gỡ %s: %d mục, %s"
 msgstr ""
 
-#: src/tck_main.pas:4246
+#: src/tck_main.pas:4282
 msgid "kiểm tra trước khi dọn – mục nào còn cần thì bỏ tích"
 msgstr ""
 
-#: src/tck_main.pas:4259
+#: src/tck_main.pas:4295
 msgid "tCleanKit không xoá registry – khoá còn sót vô hại, chỉ báo để bạn biết."
 msgstr ""
 
-#: src/tck_main.pas:4277
+#: src/tck_main.pas:4313
 msgid "Đã dọn %d tệp còn sót (%s) vào cách ly – hoàn tác ở Lịch sử & cách ly."
 msgstr ""
 
-#: src/tck_main.pas:4279 src/tck_main.pas:4410 src/tck_main.pas:5394 src/tck_main.pas:5726
+#: src/tck_main.pas:4315 src/tck_main.pas:4446 src/tck_main.pas:5430 src/tck_main.pas:5762
 msgid "%d tệp đang dùng nên bỏ qua."
 msgstr ""
 
-#: src/tck_main.pas:4311
+#: src/tck_main.pas:4347
 msgid "Tích mục còn sót cần dọn trước."
 msgstr ""
 
-#: src/tck_main.pas:4316
+#: src/tck_main.pas:4352
 msgid "Dọn %d mục còn sót của %s (%s)?"
 msgstr ""
 
-#: src/tck_main.pas:4317 src/tck_main.pas:6128
+#: src/tck_main.pas:4353 src/tck_main.pas:6164
 msgid "Tệp vào cách ly – hoàn tác được ở Lịch sử & cách ly. Tệp đang dùng tự bỏ qua; không đi theo liên kết thư mục."
 msgstr ""
 
-#: src/tck_main.pas:4318 src/tck_main.pas:5625 src/tck_main.pas:6129
+#: src/tck_main.pas:4354 src/tck_main.pas:5661 src/tck_main.pas:6165
 msgid "Dọn"
 msgstr ""
 
-#: src/tck_main.pas:4320
+#: src/tck_main.pas:4356
 msgid "Đang dọn tệp còn sót…"
 msgstr ""
 
-#: src/tck_main.pas:4408
+#: src/tck_main.pas:4444
 msgid "Đã chuyển %s (%d tệp) của %s vào cách ly – hoàn tác ở Lịch sử & cách ly."
 msgstr ""
 
-#: src/tck_main.pas:4457
+#: src/tck_main.pas:4493
 msgid "Cần khởi động lại"
 msgstr ""
 
-#: src/tck_main.pas:4459
+#: src/tck_main.pas:4495
 msgid "Đã chạy %s"
 msgstr ""
 
-#: src/tck_main.pas:4460
+#: src/tck_main.pas:4496
 msgid "Thời gian hoạt động: %s kể từ lần khởi động."
 msgstr ""
 
-#: src/tck_main.pas:4462 src/tck_main.pas:4551
+#: src/tck_main.pas:4498 src/tck_main.pas:4587
 msgid "Có bản cập nhật đang chờ khởi động lại (%s)."
 msgstr ""
 
-#: src/tck_main.pas:4464
+#: src/tck_main.pas:4500
 msgid "Máy đã chạy lâu – khởi động lại giúp giải phóng bộ nhớ và cài nốt bản cập nhật."
 msgstr ""
 
-#: src/tck_main.pas:4465
+#: src/tck_main.pas:4501
 msgid "Bấm để khởi động lại (có hỏi lại)."
 msgstr ""
 
-#: src/tck_main.pas:4473
+#: src/tck_main.pas:4509
 msgid "RAM %d%%"
 msgstr ""
 
-#: src/tck_main.pas:4474
+#: src/tck_main.pas:4510
 msgid "Bộ nhớ (RAM): đang dùng %s / %s (%d%%)."
 msgstr ""
 
-#: src/tck_main.pas:4476
+#: src/tck_main.pas:4512
 msgid "Gần đầy – máy sẽ chậm. Đóng ứng dụng không dùng; thường xuyên như vậy thì máy cần thêm RAM."
 msgstr ""
 
-#: src/tck_main.pas:4477
+#: src/tck_main.pas:4513
 msgid "Bấm để xem ứng dụng đang chạy."
 msgstr ""
 
-#: src/tck_main.pas:4493
+#: src/tck_main.pas:4529
 msgid "Bấm để xem, chẩn đoán lỗi chép / dán, xoá bảng tạm."
 msgstr ""
 
-#: src/tck_main.pas:4549
+#: src/tck_main.pas:4585
 msgid "Máy đã chạy %s kể từ lần khởi động."
 msgstr ""
 
-#: src/tck_main.pas:4552
+#: src/tck_main.pas:4588
 msgid "Khởi động lại giúp giải phóng bộ nhớ bị chiếm dần, cài nốt bản cập nhật và hết lỗi vặt do chạy lâu."
 msgstr ""
 
-#: src/tck_main.pas:4553
+#: src/tck_main.pas:4589
 msgid "Lưu công việc và đóng ứng dụng trước – ứng dụng còn tài liệu chưa lưu sẽ hỏi bạn."
 msgstr ""
 
-#: src/tck_main.pas:4555
+#: src/tck_main.pas:4591
 msgid "Mẹo: trên Windows 10 / 11, Tắt máy rồi bật lại không làm mới hẳn (do Khởi động nhanh) – muốn làm mới hãy dùng Khởi động lại."
 msgstr ""
 
-#: src/tck_main.pas:4557
+#: src/tck_main.pas:4593
 msgid "Khởi động lại máy"
 msgstr ""
 
-#: src/tck_main.pas:4557
+#: src/tck_main.pas:4593
 msgid "Khởi động lại"
 msgstr ""
 
-#: src/tck_main.pas:4641 src/tck_procs.pas:980
+#: src/tck_main.pas:4677 src/tck_procs.pas:980
 msgid "Thành phần hệ thống – không kết thúc."
 msgstr ""
 
-#: src/tck_main.pas:4643
+#: src/tck_main.pas:4679
 msgid "Tiến trình của hệ thống / tài khoản khác – chỉ xem."
 msgstr ""
 
-#: src/tck_main.pas:4654
+#: src/tck_main.pas:4690
 msgid "RAM đang dùng %s / %s (%d%%) · CPU %d%% · %d ứng dụng."
 msgstr ""
 
-#: src/tck_main.pas:4657
+#: src/tck_main.pas:4693
 msgid "RAM gần đầy: đóng ứng dụng không dùng, bớt ứng dụng khởi động cùng máy; thường xuyên trên 85% thì máy cần thêm RAM."
 msgstr ""
 
-#: src/tck_main.pas:4661
+#: src/tck_main.pas:4697
 msgid "Đang chạy: %d ứng dụng."
 msgstr ""
 
-#: src/tck_main.pas:4676 src/tck_main.pas:8060
+#: src/tck_main.pas:4712 src/tck_main.pas:8096
 msgid "Đang đọc ứng dụng đang chạy…"
 msgstr ""
 
-#: src/tck_main.pas:4687
+#: src/tck_main.pas:4723
 msgid "%d tiến trình"
 msgstr ""
 
-#: src/tck_main.pas:4707
+#: src/tck_main.pas:4743
 msgid "%s là tiến trình hệ thống / của tài khoản khác – tCleanKit không kết thúc."
 msgstr ""
 
-#: src/tck_main.pas:4710
+#: src/tck_main.pas:4746
 msgid "Kết thúc %s (%d tiến trình, %s)?"
 msgstr ""
 
-#: src/tck_main.pas:4722 src/tck_main.pas:8054
+#: src/tck_main.pas:4758 src/tck_main.pas:8090
 msgid "Đang kết thúc %s…"
 msgstr ""
 
-#: src/tck_main.pas:4728
+#: src/tck_main.pas:4764
 msgid "Không mở được trình quản lý tác vụ của hệ điều hành."
 msgstr ""
 
-#: src/tck_main.pas:4785
+#: src/tck_main.pas:4821
 msgid "Tên tệp hoặc thư mục (để trống = tất cả)"
 msgstr ""
 
-#: src/tck_main.pas:4789
+#: src/tck_main.pas:4825
 msgid "Tìm"
 msgstr ""
 
-#: src/tck_main.pas:4790 src/tck_main.pas:4935 src/tck_main.pas:4938
+#: src/tck_main.pas:4826 src/tck_main.pas:4971 src/tck_main.pas:4974
 msgid "Khôi phục"
 msgstr ""
 
-#: src/tck_main.pas:4794
+#: src/tck_main.pas:4830
 msgid "Trả các tệp đã tích về đúng chỗ cũ"
 msgstr ""
 
-#: src/tck_main.pas:4795
+#: src/tck_main.pas:4831
 msgid "Khôi phục vào thư mục…"
 msgstr ""
 
-#: src/tck_main.pas:4797 src/tck_main.pas:5025
+#: src/tck_main.pas:4833 src/tck_main.pas:5061
 msgid "Mở Thùng rác"
 msgstr ""
 
-#: src/tck_main.pas:4798
+#: src/tck_main.pas:4834
 msgid "Tệp đang cách ly trả lại được từng tệp, về chỗ cũ hoặc thư mục khác – không ghi đè: trùng tên thì đặt tên mới."
 msgstr ""
 
-#: src/tck_main.pas:4799
+#: src/tck_main.pas:4835
 msgid "Mục An toàn (bộ nhớ đệm, tệp tạm) xoá hẳn vì ứng dụng tự tạo lại – muốn giữ 1 ngày: Cài đặt › Dọn dẹp & an toàn."
 msgstr ""
 
-#: src/tck_main.pas:4808
+#: src/tck_main.pas:4844
 msgid "Lần dọn"
 msgstr ""
 
-#: src/tck_main.pas:4863
+#: src/tck_main.pas:4899
 msgid "Đang tìm trong các lần dọn…"
 msgstr ""
 
-#: src/tck_main.pas:4917
+#: src/tck_main.pas:4953
 msgid "Các tệp đã tích không còn trong cách ly – tệp trong Thùng rác: bấm Mở Thùng rác; tệp đã xoá hẳn: xem trang Tìm tệp đã xoá."
 msgstr ""
 
-#: src/tck_main.pas:4919
+#: src/tck_main.pas:4955
 msgid "Tích các tệp \"Đang cách ly\" cần lấy lại."
 msgstr ""
 
-#: src/tck_main.pas:4927
+#: src/tck_main.pas:4963
 msgid "Chọn thư mục nhận tệp khôi phục"
 msgstr ""
 
-#: src/tck_main.pas:4935
+#: src/tck_main.pas:4971
 msgid "Trả %d tệp (%s) %s?"
 msgstr ""
 
-#: src/tck_main.pas:4936
+#: src/tck_main.pas:4972
 msgid "về chỗ cũ"
 msgstr ""
 
-#: src/tck_main.pas:4936
+#: src/tck_main.pas:4972
 msgid "vào %s"
 msgstr ""
 
-#: src/tck_main.pas:4937
+#: src/tck_main.pas:4973
 msgid "%d tệp đã tích không còn trong cách ly nên bỏ qua."
 msgstr ""
 
-#: src/tck_main.pas:4942
+#: src/tck_main.pas:4978
 msgid "Bản mẫu: không khôi phục thật."
 msgstr ""
 
-#: src/tck_main.pas:4947
+#: src/tck_main.pas:4983
 msgid "Đang khôi phục %d tệp…"
 msgstr ""
 
-#: src/tck_main.pas:4953
+#: src/tck_main.pas:4989
 msgid "Không mở được Thùng rác."
 msgstr ""
 
-#: src/tck_main.pas:5017
+#: src/tck_main.pas:5053
 msgid "Tệp bị xoá ngoài tCleanKit (Shift+Delete, đã làm trống Thùng rác…)"
 msgstr ""
 
-#: src/tck_main.pas:5018
+#: src/tck_main.pas:5054
 msgid "tCleanKit không tự quét ổ để cứu tệp – làm lần lượt các bước dưới, thấy thì dừng. Quan trọng: ngừng chép / cài thêm vào ổ có tệp bị xoá, mỗi lần ghi có thể đè mất dữ liệu."
 msgstr ""
 
-#: src/tck_main.pas:5023
+#: src/tck_main.pas:5059
 msgid "Thùng rác"
 msgstr ""
 
-#: src/tck_main.pas:5024
+#: src/tck_main.pas:5060
 msgid "Tệp xoá bằng phím Delete nằm ở đây cho tới khi làm trống. Thùng rác của mọi người dùng / máy chủ: tFolderAudit."
 msgstr ""
 
-#: src/tck_main.pas:5028
+#: src/tck_main.pas:5064
 msgid "Thùng rác trên đám mây"
 msgstr ""
 
-#: src/tck_main.pas:5029
+#: src/tck_main.pas:5065
 msgid "Tệp trong thư mục OneDrive / Google Drive bị xoá vẫn nằm trong thùng rác trên web khoảng 30 ngày (tài khoản công ty có thể lâu hơn)."
 msgstr ""
 
-#: src/tck_main.pas:5034
+#: src/tck_main.pas:5070
 msgid "Phiên bản trước / bản sao lưu"
 msgstr ""
 
-#: src/tck_main.pas:5036
+#: src/tck_main.pas:5072
 msgid "Nếu có bật Lịch sử tệp (File History) hoặc điểm khôi phục / bản sao bóng (Shadow Copy): chuột phải thư mục từng chứa tệp › Thuộc tính › thẻ \"Phiên bản trước\" – mở phiên bản cũ rồi chép tệp ra."
 msgstr ""
 
-#: src/tck_main.pas:5037
+#: src/tck_main.pas:5073
 msgid "Phiên bản trước của thư mục…"
 msgstr ""
 
-#: src/tck_main.pas:5038
+#: src/tck_main.pas:5074
 msgid "Lịch sử tệp"
 msgstr ""
 
-#: src/tck_main.pas:5041
+#: src/tck_main.pas:5077
 msgid "Có Time Machine: mở thư mục từng chứa tệp trong Finder rồi mở Time Machine để quay về thời điểm trước khi xoá."
 msgstr ""
 
-#: src/tck_main.pas:5044
+#: src/tck_main.pas:5080
 msgid "Có Timeshift / ảnh chụp Btrfs, Snapper hoặc bản sao lưu (Déjà Dup…): mở công cụ đó và chép tệp từ bản trước khi xoá."
 msgstr ""
 
-#: src/tck_main.pas:5050
+#: src/tck_main.pas:5086
 msgid "Cứu tệp đã xoá khỏi ổ"
 msgstr ""
 
-#: src/tck_main.pas:5052
+#: src/tck_main.pas:5088
 msgid "Windows File Recovery (winfr) – công cụ miễn phí của Microsoft, chỉ có dòng lệnh. tCleanKit dựng sẵn câu lệnh, chạy trong cửa sổ dòng lệnh quyền quản trị để bạn thấy tiến độ."
 msgstr ""
 
-#: src/tck_main.pas:5062
+#: src/tck_main.pas:5098
 msgid "Thư mục nhận ở ổ KHÁC, VD E:\\Khoi-phuc"
 msgstr ""
 
-#: src/tck_main.pas:5065
+#: src/tck_main.pas:5101
 msgid "Chọn thư mục nhận"
 msgstr ""
 
-#: src/tck_main.pas:5067
+#: src/tck_main.pas:5103
 msgid "Lọc: *.docx hoặc \\Users\\Ten\\Documents\\"
 msgstr ""
 
-#: src/tck_main.pas:5071
+#: src/tck_main.pas:5107
 msgid "Quét kỹ (/extensive) – ổ đã format, USB / thẻ nhớ FAT / exFAT, xoá đã lâu; chậm hơn"
 msgstr ""
 
-#: src/tck_main.pas:5077
+#: src/tck_main.pas:5113
 msgid "Chạy Windows File Recovery"
 msgstr ""
 
-#: src/tck_main.pas:5078
+#: src/tck_main.pas:5114
 msgid "Tải từ Microsoft Store"
 msgstr ""
 
-#: src/tck_main.pas:5080
+#: src/tck_main.pas:5116
 msgid "Khôi phục cần quyền quản trị (Windows hỏi). Tệp tìm được ghi vào thư mục nhận, tên tệp có thể khác bản gốc."
 msgstr ""
 
-#: src/tck_main.pas:5082
+#: src/tck_main.pas:5118
 msgid "Ổ HDD / USB / thẻ nhớ: dùng công cụ cứu dữ liệu chuyên dụng của hệ điều hành (VD PhotoRec / TestDisk trên Linux – cài từ kho gói), ghi tệp tìm được sang ổ khác. tCleanKit không tự quét ổ."
 msgstr ""
 
-#: src/tck_main.pas:5085
+#: src/tck_main.pas:5121
 msgid "Tệp do tCleanKit dọn: xem trang Tìm & khôi phục – tệp đang cách ly trả lại được ngay."
 msgstr ""
 
-#: src/tck_main.pas:5114
+#: src/tck_main.pas:5150
 msgid "Ổ %s là SSD, TRIM đang tắt – còn cơ hội nếu tệp chưa bị ghi đè."
 msgstr ""
 
-#: src/tck_main.pas:5116
+#: src/tck_main.pas:5152
 msgid "Ổ %s là SSD (có TRIM): tệp xoá hẳn thường bị xoá thật sau ít giây / phút – các bước 1–3 có hy vọng hơn, cứu từ ổ gần như không được. Đây là cách SSD hoạt động, phần mềm nào cũng vậy."
 msgstr ""
 
-#: src/tck_main.pas:5118
+#: src/tck_main.pas:5154
 msgid "Ổ %s là ổ đĩa quay (HDD) – còn cơ hội cứu nếu chưa ghi thêm nhiều dữ liệu. USB / thẻ nhớ / ổ ngoài cũng vậy."
 msgstr ""
 
-#: src/tck_main.pas:5120
+#: src/tck_main.pas:5156
 msgid "Không rõ loại ổ %s. SSD (có TRIM): gần như không cứu được từ ổ; HDD / USB / thẻ nhớ: còn cơ hội nếu chưa ghi đè."
 msgstr ""
 
-#: src/tck_main.pas:5160
+#: src/tck_main.pas:5196
 msgid "Chọn thư mục từng chứa tệp bị xoá"
 msgstr ""
 
-#: src/tck_main.pas:5164
+#: src/tck_main.pas:5200
 msgid "Không mở được hộp Thuộc tính – chuột phải thư mục trong Explorer › Thuộc tính › Phiên bản trước."
 msgstr ""
 
-#: src/tck_main.pas:5177
+#: src/tck_main.pas:5213
 msgid "Không mở được Lịch sử tệp."
 msgstr ""
 
-#: src/tck_main.pas:5186
+#: src/tck_main.pas:5222
 msgid "Chọn thư mục nhận tệp khôi phục (ở ổ khác)"
 msgstr ""
 
-#: src/tck_main.pas:5201
+#: src/tck_main.pas:5237
 msgid "Máy chưa có Windows File Recovery. Mở Microsoft Store để tải (miễn phí, của Microsoft)?"
 msgstr ""
 
-#: src/tck_main.pas:5202
+#: src/tck_main.pas:5238
 msgid "Mở Microsoft Store"
 msgstr ""
 
-#: src/tck_main.pas:5213
+#: src/tck_main.pas:5249
 msgid "Chạy câu lệnh sau trong cửa sổ dòng lệnh có quyền quản trị?"
 msgstr ""
 
-#: src/tck_main.pas:5214
+#: src/tck_main.pas:5250
 msgid "winfr chỉ đọc ổ nguồn và ghi tệp tìm được vào thư mục nhận. Windows sẽ hỏi quyền quản trị; winfr hỏi \"Continue? (y/n)\" – gõ y."
 msgstr ""
 
-#: src/tck_main.pas:5215
+#: src/tck_main.pas:5251
 msgid "Chạy"
 msgstr ""
 
-#: src/tck_main.pas:5222
+#: src/tck_main.pas:5258
 msgid "Không chạy được (đã huỷ hộp hỏi quyền quản trị?)."
 msgstr ""
 
-#: src/tck_main.pas:5275
+#: src/tck_main.pas:5311
 msgid "Chọn thư mục chứa dự án"
 msgstr ""
 
-#: src/tck_main.pas:5284 src/tck_main.pas:9861
+#: src/tck_main.pas:5320 src/tck_main.pas:10452
 msgid "Đang tìm dự án trong %s…"
 msgstr ""
 
-#: src/tck_main.pas:5337
+#: src/tck_main.pas:5373
 msgid "ít dùng"
 msgstr ""
 
-#: src/tck_main.pas:5353
+#: src/tck_main.pas:5389
 msgid "Không thấy thư mục dựng lại được nào trong %s."
 msgstr ""
 
-#: src/tck_main.pas:5355
+#: src/tck_main.pas:5391
 msgid "%d dự án · thư mục dựng lại được %s · trong dự án ít dùng %s."
 msgstr ""
 
-#: src/tck_main.pas:5370
+#: src/tck_main.pas:5406
 msgid "(%d tệp)"
 msgstr ""
 
-#: src/tck_main.pas:5392
+#: src/tck_main.pas:5428
 msgid "Đã chuyển %s (%d tệp) vào cách ly – hoàn tác ở Lịch sử & cách ly."
 msgstr ""
 
-#: src/tck_main.pas:5423
+#: src/tck_main.pas:5459
 msgid "Tích ít nhất một thư mục để dọn."
 msgstr ""
 
-#: src/tck_main.pas:5426
+#: src/tck_main.pas:5462
 msgid "Dọn thư mục dự án"
 msgstr ""
 
-#: src/tck_main.pas:5426
+#: src/tck_main.pas:5462
 msgid "Chuyển %d thư mục (%s) vào cách ly?"
 msgstr ""
 
-#: src/tck_main.pas:5427
+#: src/tck_main.pas:5463
 msgid "Mã nguồn không bị đụng tới – chỉ các thư mục dựng lại được (thư viện, môi trường ảo, kết quả dựng)."
 msgstr ""
 
-#: src/tck_main.pas:5428
+#: src/tck_main.pas:5464
 msgid "Hoàn tác được ở Lịch sử & cách ly; làm lại dự án thì chạy lệnh cài / dựng (npm install, pip install…)."
 msgstr ""
 
-#: src/tck_main.pas:5436
+#: src/tck_main.pas:5472
 msgid "Đang dọn thư mục dự án…"
 msgstr ""
 
-#: src/tck_main.pas:5448
+#: src/tck_main.pas:5484
 msgid "Kiểm tra"
 msgstr ""
 
-#: src/tck_main.pas:5449
+#: src/tck_main.pas:5485
 msgid "Quét các mục giúp đủ chỗ"
 msgstr ""
 
-#: src/tck_main.pas:5452
+#: src/tck_main.pas:5488
 msgid "Trước bản cập nhật lớn của hệ điều hành (Windows 11 24H2, 25H2…): kiểm tra chỗ trống ổ hệ thống, máy có đang chờ khởi động lại, Windows.old và bộ nhớ đệm cập nhật cũ."
 msgstr ""
 
-#: src/tck_main.pas:5453
+#: src/tck_main.pas:5489
 msgid "Quét các mục giúp đủ chỗ chỉ quét các mục dọn liên quan – bạn vẫn xem trước rồi mới dọn."
 msgstr ""
 
-#: src/tck_main.pas:5470
+#: src/tck_main.pas:5506
 msgid "Đang kiểm tra sẵn sàng cập nhật…"
 msgstr ""
 
-#: src/tck_main.pas:5488
+#: src/tck_main.pas:5524
 msgid "Ổn"
 msgstr ""
 
-#: src/tck_main.pas:5489
+#: src/tck_main.pas:5525
 msgid "Nên xử lý"
 msgstr ""
 
-#: src/tck_main.pas:5490
+#: src/tck_main.pas:5526
 msgid "Chưa đạt"
 msgstr ""
 
-#: src/tck_main.pas:5492 src/tck_ui.pas:174
+#: src/tck_main.pas:5528 src/tck_ui.pas:174
 msgid "Thông tin"
 msgstr ""
 
-#: src/tck_main.pas:5505
+#: src/tck_main.pas:5541
 msgid "%d mục nên xử lý trước khi cập nhật – xem bảng Sẵn sàng cập nhật."
 msgstr ""
 
-#: src/tck_main.pas:5510
+#: src/tck_main.pas:5546
 msgid "Đang quét các mục giúp đủ chỗ cập nhật…"
 msgstr ""
 
-#: src/tck_main.pas:5538
+#: src/tck_main.pas:5574
 msgid "Không có mục dọn nào áp dụng cho máy này."
 msgstr ""
 
-#: src/tck_main.pas:5546
+#: src/tck_main.pas:5582
 msgid "(Esc để dừng)"
 msgstr ""
 
-#: src/tck_main.pas:5558
+#: src/tck_main.pas:5594
 msgid "tCleanKit ghi chỗ trống từng ổ mỗi ngày (khi mở app hoặc dọn tự động) và ước tính ổ sẽ đầy sau bao lâu theo xu hướng 30 ngày gần nhất. Cần ít nhất 5 ngày số liệu."
 msgstr ""
 
-#: src/tck_main.pas:5566
+#: src/tck_main.pas:5602
 msgid "Thay đổi mỗi ngày"
 msgstr ""
 
-#: src/tck_main.pas:5566
+#: src/tck_main.pas:5602
 msgid "Ước tính đầy sau"
 msgstr ""
 
-#: src/tck_main.pas:5566
+#: src/tck_main.pas:5602
 msgid "Số ngày có số liệu"
 msgstr ""
 
-#: src/tck_main.pas:5588
+#: src/tck_main.pas:5624
 msgid "/ngày"
 msgstr ""
 
-#: src/tck_main.pas:5592
+#: src/tck_main.pas:5628
 msgid "khoảng %d ngày"
 msgstr ""
 
-#: src/tck_main.pas:5594
+#: src/tck_main.pas:5630
 msgid "chưa đủ số liệu"
 msgstr ""
 
-#: src/tck_main.pas:5596
+#: src/tck_main.pas:5632
 msgid "không đầy thêm"
 msgstr ""
 
-#: src/tck_main.pas:5621
+#: src/tck_main.pas:5657
 msgid "Tìm lại USB / thẻ nhớ đang cắm"
 msgstr ""
 
-#: src/tck_main.pas:5623
+#: src/tck_main.pas:5659
 msgid "Chọn thư mục…"
 msgstr ""
 
-#: src/tck_main.pas:5628
+#: src/tck_main.pas:5664
 msgid "Trước khi đưa USB, thẻ nhớ cho người khác: dọn tệp ẩn do hệ điều hành tự tạo – .DS_Store, ._*, .Trashes, .Spotlight-V100, .fseventsd (macOS), Thumbs.db (Windows)."
 msgstr ""
 
-#: src/tck_main.pas:5629
+#: src/tck_main.pas:5665
 msgid "Không đụng tệp của bạn, desktop.ini hay System Volume Information. Xong nhớ \"Đẩy ổ an toàn\"."
 msgstr ""
 
-#: src/tck_main.pas:5653
+#: src/tck_main.pas:5689
 msgid "Không thấy USB / thẻ nhớ nào – cắm vào rồi bấm làm mới, hoặc Chọn thư mục…."
 msgstr ""
 
-#: src/tck_main.pas:5662
+#: src/tck_main.pas:5698
 msgid "Chọn ổ hoặc thư mục cần dọn tệp ẩn"
 msgstr ""
 
-#: src/tck_main.pas:5685
+#: src/tck_main.pas:5721
 msgid "Chọn USB / thẻ nhớ hoặc một thư mục trước."
 msgstr ""
 
-#: src/tck_main.pas:5689
+#: src/tck_main.pas:5725
 msgid "Đang quét %s…"
 msgstr ""
 
-#: src/tck_main.pas:5712
+#: src/tck_main.pas:5748
 msgid "Không có tệp ẩn hệ thống nào để dọn."
 msgstr ""
 
-#: src/tck_main.pas:5714
+#: src/tck_main.pas:5750
 msgid "%d tệp ẩn hệ thống (%s) – bấm Dọn để xoá."
 msgstr ""
 
-#: src/tck_main.pas:5739
+#: src/tck_main.pas:5775
 msgid "Bấm Quét trước."
 msgstr ""
 
-#: src/tck_main.pas:5742
+#: src/tck_main.pas:5778
 msgid "Dọn USB / thẻ nhớ"
 msgstr ""
 
-#: src/tck_main.pas:5742
+#: src/tck_main.pas:5778
 msgid "Xoá %d tệp ẩn do hệ điều hành tạo (%s) trên %s?"
 msgstr ""
 
-#: src/tck_main.pas:5747
+#: src/tck_main.pas:5783
 msgid "Đang dọn tệp ẩn…"
 msgstr ""
 
-#: src/tck_main.pas:5761
+#: src/tck_main.pas:5797
 msgid "Gỡ bằng công cụ chính thức"
 msgstr ""
 
-#: src/tck_main.pas:5762
+#: src/tck_main.pas:5798
 msgid "Sao chép lệnh"
 msgstr ""
 
-#: src/tck_main.pas:5767
+#: src/tck_main.pas:5803
 msgid ".NET SDK, Node (nvm), Python (pyenv), JDK, Android NDK, Rust cài chồng nhiều bản. Bản cũ đã có bản mới hơn cùng dòng được gợi ý gỡ – luôn bằng công cụ chính thức, tCleanKit không tự xoá thư mục."
 msgstr ""
 
-#: src/tck_main.pas:5774
+#: src/tck_main.pas:5810
 msgid "Cách gỡ"
 msgstr ""
 
-#: src/tck_main.pas:5786
+#: src/tck_main.pas:5822
 msgid "Đang tìm runtime & SDK…"
 msgstr ""
 
-#: src/tck_main.pas:5812
+#: src/tck_main.pas:5848
 msgid "mới nhất của dòng này"
 msgstr ""
 
-#: src/tck_main.pas:5827
+#: src/tck_main.pas:5863
 msgid "%d runtime / SDK – %d bản nên gỡ (%s)."
 msgstr ""
 
-#: src/tck_main.pas:5845
+#: src/tck_main.pas:5881
 msgid "Đã sao chép lệnh."
 msgstr ""
 
-#: src/tck_main.pas:5871
+#: src/tck_main.pas:5907
 msgid "Chọn một dòng trong bảng."
 msgstr ""
 
-#: src/tck_main.pas:5876
+#: src/tck_main.pas:5912
 msgid "Đây là bản đang dùng – không gỡ."
 msgstr ""
 
-#: src/tck_main.pas:5881
+#: src/tck_main.pas:5917
 msgid "Chưa có công cụ trên máy – chạy tay: %s"
 msgstr ""
 
-#: src/tck_main.pas:5884
+#: src/tck_main.pas:5920
 msgid "Gỡ runtime / SDK"
 msgstr ""
 
-#: src/tck_main.pas:5884
+#: src/tck_main.pas:5920
 msgid "Gỡ %s %s (%s) bằng lệnh chính thức?"
 msgstr ""
 
-#: src/tck_main.pas:5886
+#: src/tck_main.pas:5922
 msgid "Dự án cần đúng phiên bản này sẽ phải cài lại. Không hoàn tác bằng tCleanKit được."
 msgstr ""
 
-#: src/tck_main.pas:5892
+#: src/tck_main.pas:5928
 msgid "Đang gỡ %s %s…"
 msgstr ""
 
-#: src/tck_main.pas:5927
+#: src/tck_main.pas:5963
 msgid "Chỗ trống ổ hệ thống (C:\\)"
 msgstr ""
 
-#: src/tck_main.pas:5927 src/tck_upgready.pas:207
+#: src/tck_main.pas:5963 src/tck_upgready.pas:207
 msgid "Còn trống %s / %s; nên có từ %s trước khi cập nhật lớn. %s"
 msgstr ""
 
-#: src/tck_main.pas:5929 src/tck_upgready.pas:216 src/tck_upgready.pas:220
+#: src/tck_main.pas:5965 src/tck_upgready.pas:216 src/tck_upgready.pas:220
 msgid "Đang chờ khởi động lại"
 msgstr ""
 
-#: src/tck_main.pas:5929 src/tck_upgready.pas:220
+#: src/tck_main.pas:5965 src/tck_upgready.pas:220
 msgid "Không có bản cập nhật nào đang chờ khởi động lại."
 msgstr ""
 
-#: src/tck_main.pas:5930 src/tck_upgready.pas:260
+#: src/tck_main.pas:5966 src/tck_upgready.pas:260
 msgid "Windows.old (bản Windows trước)"
 msgstr ""
 
-#: src/tck_main.pas:5930 src/tck_upgready.pas:261
+#: src/tck_main.pas:5966 src/tck_upgready.pas:261
 msgid "Dùng để quay lại bản Windows trước; bản cập nhật lớn sẽ tạo thư mục mới. Chỉ xoá khi không cần quay lại."
 msgstr ""
 
-#: src/tck_main.pas:5931 src/tck_upgready.pas:262
+#: src/tck_main.pas:5967 src/tck_upgready.pas:262
 msgid "Bộ đệm Windows Update"
 msgstr ""
 
-#: src/tck_main.pas:5931 src/tck_upgready.pas:263
+#: src/tck_main.pas:5967 src/tck_upgready.pas:263
 msgid "Tệp tải về của Windows Update – Windows tự tải lại khi cần."
 msgstr ""
 
-#: src/tck_main.pas:5932 src/tck_upgready.pas:267
+#: src/tck_main.pas:5968 src/tck_upgready.pas:267
 msgid "Bộ đệm Delivery Optimization"
 msgstr ""
 
-#: src/tck_main.pas:5932 src/tck_upgready.pas:268
+#: src/tck_main.pas:5968 src/tck_upgready.pas:268
 msgid "Bản cập nhật chia sẻ giữa các máy – xoá an toàn, Windows tự tạo lại."
 msgstr ""
 
-#: src/tck_main.pas:5933 src/tck_upgready.pas:269
+#: src/tck_main.pas:5969 src/tck_upgready.pas:269
 msgid "Thư mục tạm"
 msgstr ""
 
-#: src/tck_main.pas:5933 src/tck_upgready.pas:270
+#: src/tck_main.pas:5969 src/tck_upgready.pas:270
 msgid "Tệp tạm của ứng dụng – đóng ứng dụng trước khi dọn."
 msgstr ""
 
-#: src/tck_main.pas:6003
+#: src/tck_main.pas:6039
 msgid "Đang đo dung lượng ứng dụng…"
 msgstr ""
 
-#: src/tck_main.pas:6062
+#: src/tck_main.pas:6098
 msgid "Không khớp phần mềm nào đang cài, không đổi từ %s – có thể còn sót sau khi gỡ. Mở xem trước; chắc chắn thì Dọn (vào cách ly)."
 msgstr ""
 
-#: src/tck_main.pas:6065
+#: src/tck_main.pas:6101
 msgid "Thư mục dữ liệu lớn – mở xem là của ứng dụng nào; còn dùng thì giữ, đã gỡ ứng dụng thì có thể là tệp còn sót."
 msgstr ""
 
-#: src/tck_main.pas:6067
+#: src/tck_main.pas:6103
 msgid "Bộ nhớ đệm dọn ở thẻ Dọn tuỳ chọn."
 msgstr ""
 
-#: src/tck_main.pas:6077
+#: src/tck_main.pas:6113
 msgid "Không thấy ứng dụng nào đáng kể."
 msgstr ""
 
-#: src/tck_main.pas:6079
+#: src/tck_main.pas:6115
 msgid "%d ứng dụng / thư mục dữ liệu, tổng %s. Dấu + = có thư mục cần quyền quản trị mới đo hết. Chọn một dòng để xem cách giảm dung lượng đúng cách."
 msgstr ""
 
-#: src/tck_main.pas:6082 src/tck_main.pas:8202
+#: src/tck_main.pas:6118 src/tck_main.pas:8238
 msgid "Đã dừng."
 msgstr ""
 
-#: src/tck_main.pas:6082
+#: src/tck_main.pas:6118
 msgid "%d mục, tổng %s."
 msgstr ""
 
-#: src/tck_main.pas:6099
+#: src/tck_main.pas:6135
 msgid "Có thể mồ côi: không khớp phần mềm nào đang cài, tệp mới nhất sửa ngày %s. Mở thư mục xem trước – còn dùng (ứng dụng portable, công cụ dòng lệnh) thì giữ."
 msgstr ""
 
-#: src/tck_main.pas:6102
+#: src/tck_main.pas:6138
 msgid "%d thư mục không đọc được (cần quyền quản trị) – dung lượng thật lớn hơn."
 msgstr ""
 
-#: src/tck_main.pas:6104
+#: src/tck_main.pas:6140
 msgid "Chưa có quy tắc dọn riêng cho ứng dụng này – giảm dung lượng ngay trong ứng dụng."
 msgstr ""
 
-#: src/tck_main.pas:6125
+#: src/tck_main.pas:6161
 msgid "Dọn dữ liệu có thể mồ côi"
 msgstr ""
 
-#: src/tck_main.pas:6125
+#: src/tck_main.pas:6161
 msgid "Dọn %s (%s)?"
 msgstr ""
 
-#: src/tck_main.pas:6127
+#: src/tck_main.pas:6163
 msgid "Không khớp phần mềm nào đang cài – nhưng ứng dụng portable / công cụ dòng lệnh cũng có thể dùng thư mục này. Mở xem trước nếu chưa chắc."
 msgstr ""
 
-#: src/tck_main.pas:6132
+#: src/tck_main.pas:6168
 msgid "Đang dọn…"
 msgstr ""
 
-#: src/tck_main.pas:6137
+#: src/tck_main.pas:6173
 msgid "Chưa có quy tắc dọn cho %s – xem cột Cách giảm dung lượng."
 msgstr ""
 
-#: src/tck_main.pas:6169
+#: src/tck_main.pas:6205
 msgid "%s chưa có trong danh mục Chuyển sang ổ khác – xem cột Cách giảm dung lượng (nhiều ứng dụng có cách chuyển riêng)."
 msgstr ""
 
-#: src/tck_main.pas:6261
+#: src/tck_main.pas:6297
 msgid "@tab|Dung lượng"
 msgstr ""
 
-#: src/tck_main.pas:6265 src/tck_main.pas:6644
+#: src/tck_main.pas:6301 src/tck_main.pas:6680
 msgid "Chuyển sang ổ khác"
 msgstr ""
 
-#: src/tck_main.pas:6272 src/tck_main.pas:6662
+#: src/tck_main.pas:6308 src/tck_main.pas:6698
 msgid "Đưa về chỗ cũ"
 msgstr ""
 
-#: src/tck_main.pas:6277
+#: src/tck_main.pas:6313
 msgid "Chuyển dữ liệu lớn của ứng dụng (kho model AI, bản sao lưu iPhone, SDK, bộ đệm gói…) sang ổ khác."
 msgstr ""
 
-#: src/tck_main.pas:6278
+#: src/tck_main.pas:6314
 msgid "Ở chỗ cũ tCleanKit đặt một liên kết thư mục nên ứng dụng vẫn chạy như thường. Không xoá gì – đưa về chỗ cũ được. Zalo: thẻ Dữ liệu ứng dụng › Zalo."
 msgstr ""
 
-#: src/tck_main.pas:6287
+#: src/tck_main.pas:6323
 msgid "Nội dung"
 msgstr ""
 
-#: src/tck_main.pas:6287
+#: src/tck_main.pas:6323
 msgid "Cách chính thức của ứng dụng"
 msgstr ""
 
-#: src/tck_main.pas:6291 src/tck_main.pas:6836
+#: src/tck_main.pas:6327 src/tck_main.pas:6872
 msgid "Nén"
 msgstr ""
 
-#: src/tck_main.pas:6310
+#: src/tck_main.pas:6346
 msgid "Nén hệ điều hành (Compact OS)"
 msgstr ""
 
-#: src/tck_main.pas:6321
+#: src/tck_main.pas:6357
 msgid "Nén các tệp của Windows bằng tính năng có sẵn (compact /CompactOS) – thường lấy lại khoảng 2 GB. Bấm Quét để xem trạng thái."
 msgstr ""
 
-#: src/tck_main.pas:6322 src/tck_main.pas:6895
+#: src/tck_main.pas:6358 src/tck_main.pas:6931
 msgid "Bật"
 msgstr ""
 
-#: src/tck_main.pas:6323 src/tck_main.pas:6909
+#: src/tck_main.pas:6359 src/tck_main.pas:6945
 msgid "Tắt"
 msgstr ""
 
-#: src/tck_main.pas:6340
+#: src/tck_main.pas:6376
 msgid "Thuật toán nén"
 msgstr ""
 
-#: src/tck_main.pas:6342
+#: src/tck_main.pas:6378
 msgid "XPRESS 8K hợp đa số thư mục; LZX nén nhiều nhất nhưng chậm, hợp thư mục ít dùng."
 msgstr ""
 
-#: src/tck_main.pas:6345 src/tck_main.pas:6831
+#: src/tck_main.pas:6381 src/tck_main.pas:6867
 msgid "Nén thư mục"
 msgstr ""
 
-#: src/tck_main.pas:6348 src/tck_main.pas:6856
+#: src/tck_main.pas:6384 src/tck_main.pas:6892
 msgid "Giải nén"
 msgstr ""
 
-#: src/tck_main.pas:6354
+#: src/tck_main.pas:6390
 msgid "Thêm thư mục…"
 msgstr ""
 
-#: src/tck_main.pas:6359
+#: src/tck_main.pas:6395
 msgid "Nén thư mục bằng nén trong suốt của Windows (như lệnh compact /exe): tệp vẫn mở như thường, không mất gì."
 msgstr ""
 
-#: src/tck_main.pas:6360
+#: src/tck_main.pas:6396
 msgid "Hợp với game, chương trình, SDK – thư mục ít ghi. Tệp ảnh, video, zip đã nén sẵn và tệp của chương trình đang chạy thì bỏ qua."
 msgstr ""
 
-#: src/tck_main.pas:6360
+#: src/tck_main.pas:6396
 msgid "Nén thư mục và Compact OS chỉ có trên Windows (ổ NTFS). Linux: hệ tệp Btrfs / ZFS có nén trong suốt (VD btrfs filesystem defragment -czstd). macOS: APFS tự quản lý."
 msgstr ""
 
-#: src/tck_main.pas:6370 src/tck_main.pas:6400
+#: src/tck_main.pas:6406 src/tck_main.pas:6436
 msgid "Kích thước"
 msgstr ""
 
-#: src/tck_main.pas:6370
+#: src/tck_main.pas:6406
 msgid "Trên ổ đĩa"
 msgstr ""
 
-#: src/tck_main.pas:6370
+#: src/tck_main.pas:6406
 msgid "Đã nén"
 msgstr ""
 
-#: src/tck_main.pas:6377
+#: src/tck_main.pas:6413
 msgid "Chỉ có trên Windows 10 trở lên."
 msgstr ""
 
-#: src/tck_main.pas:6381 src/tck_main.pas:6490
+#: src/tck_main.pas:6417 src/tck_main.pas:6526
 msgid "Thu gọn ổ ảo"
 msgstr ""
 
-#: src/tck_main.pas:6384 src/tck_main.pas:6492
+#: src/tck_main.pas:6420 src/tck_main.pas:6528
 msgid "Thu gọn"
 msgstr ""
 
-#: src/tck_main.pas:6391
+#: src/tck_main.pas:6427
 msgid "Ổ ảo .vhdx của WSL 2 / Docker Desktop không tự nhỏ lại khi xoá dữ liệu bên trong. Thu gọn: wsl --shutdown rồi diskpart compact vdisk – không xoá dữ liệu."
 msgstr ""
 
-#: src/tck_main.pas:6392
+#: src/tck_main.pas:6428
 msgid "Cần quyền quản trị, thoát Docker Desktop; chạy \"sudo fstrim -a\" trong bản phân phối trước."
 msgstr ""
 
-#: src/tck_main.pas:6393
+#: src/tck_main.pas:6429
 msgid "Ổ ảo WSL / Docker Desktop chỉ có trên Windows. Linux / macOS: Docker Desktop › Settings › Resources › Disk image size, hoặc docker system prune."
 msgstr ""
 
-#: src/tck_main.pas:6400
+#: src/tck_main.pas:6436
 msgid "Ổ ảo"
 msgstr ""
 
-#: src/tck_main.pas:6404
+#: src/tck_main.pas:6440
 msgid "Sẵn sàng cập nhật"
 msgstr ""
 
-#: src/tck_main.pas:6405
+#: src/tck_main.pas:6441
 msgid "Dự báo dung lượng"
 msgstr ""
 
-#: src/tck_main.pas:6406
+#: src/tck_main.pas:6442
 msgid "USB & thẻ nhớ"
 msgstr ""
 
-#: src/tck_main.pas:6424
+#: src/tck_main.pas:6460
 msgid "đã thu gọn, lấy lại %s"
 msgstr ""
 
-#: src/tck_main.pas:6432
+#: src/tck_main.pas:6468
 msgid "Không thấy ổ ảo WSL 2 / Docker Desktop nào trên máy này."
 msgstr ""
 
-#: src/tck_main.pas:6475
+#: src/tck_main.pas:6511
 msgid "Chọn một ổ ảo trong danh sách trước (bấm Quét nếu danh sách trống)."
 msgstr ""
 
-#: src/tck_main.pas:6481
+#: src/tck_main.pas:6517
 msgid "Thu gọn ổ ảo (diskpart) cần quyền quản trị."
 msgstr ""
 
-#: src/tck_main.pas:6487
+#: src/tck_main.pas:6523
 msgid "Thoát %s trước (chuột phải biểu tượng ở khay hệ thống › Quit) rồi thử lại."
 msgstr ""
 
-#: src/tck_main.pas:6490
+#: src/tck_main.pas:6526
 msgid "Thu gọn %s (%s)?"
 msgstr ""
 
-#: src/tck_main.pas:6491
+#: src/tck_main.pas:6527
 msgid "tCleanKit sẽ tắt WSL (wsl --shutdown – mọi bản phân phối, cửa sổ WSL đang mở đều đóng) rồi chạy diskpart compact vdisk."
 msgstr ""
 
-#: src/tck_main.pas:6492
+#: src/tck_main.pas:6528
 msgid "Không xoá dữ liệu; mất vài phút đến vài chục phút – đừng mở lại WSL / Docker cho tới khi xong."
 msgstr ""
 
-#: src/tck_main.pas:6500
+#: src/tck_main.pas:6536
 msgid "Đang thu gọn %s… (đừng mở WSL / Docker cho tới khi xong)"
 msgstr ""
 
-#: src/tck_main.pas:6542
+#: src/tck_main.pas:6578
 msgid "Đang đo dữ liệu ứng dụng…"
 msgstr ""
 
-#: src/tck_main.pas:6563 src/tck_main.pas:7046
+#: src/tck_main.pas:6599 src/tck_main.pas:7082
 msgid "đã chuyển →"
 msgstr ""
 
-#: src/tck_main.pas:6591
+#: src/tck_main.pas:6627
 msgid "%d mục, %s còn ở ổ gốc. Chọn một dòng rồi bấm Chuyển sang ổ khác."
 msgstr ""
 
-#: src/tck_main.pas:6620
+#: src/tck_main.pas:6656
 msgid "Bấm Quét, chọn một dòng ở bảng rồi bấm lại."
 msgstr ""
 
-#: src/tck_main.pas:6626 src/tck_relocate.pas:593
+#: src/tck_main.pas:6662 src/tck_relocate.pas:593
 msgid "Thư mục này đã được chuyển sang %s"
 msgstr ""
 
-#: src/tck_main.pas:6631
+#: src/tck_main.pas:6667
 msgid "Chọn thư mục ở ổ khác (VD D:\\AppData)"
 msgstr ""
 
-#: src/tck_main.pas:6639 src/tck_main.pas:7138
+#: src/tck_main.pas:6675 src/tck_main.pas:7174
 msgid "Chuyển %s (%s) sang %s?"
 msgstr ""
 
-#: src/tck_main.pas:6640
+#: src/tck_main.pas:6676
 msgid "Cách làm: chép sang ổ mới → so số tệp & dung lượng → tạo liên kết thư mục ở chỗ cũ → xoá bản cũ. Lỗi ở bước nào thì trả lại như cũ."
 msgstr ""
 
-#: src/tck_main.pas:6642
+#: src/tck_main.pas:6678
 msgid "Ứng dụng này có cách chính thức: %s. Nếu bạn quen dùng thì nên chọn cách đó."
 msgstr ""
 
-#: src/tck_main.pas:6644 src/tck_main.pas:7142
+#: src/tck_main.pas:6680 src/tck_main.pas:7178
 msgid "Chuyển"
 msgstr ""
 
-#: src/tck_main.pas:6648
+#: src/tck_main.pas:6684
 msgid "Đang chuyển %s… (đừng mở ứng dụng này)"
 msgstr ""
 
-#: src/tck_main.pas:6658 src/tck_main.pas:7156
+#: src/tck_main.pas:6694 src/tck_main.pas:7192
 msgid "Chọn dòng đã chuyển sang ổ khác rồi bấm lại."
 msgstr ""
 
-#: src/tck_main.pas:6662 src/tck_main.pas:7160
+#: src/tck_main.pas:6698 src/tck_main.pas:7196
 msgid "Chép dữ liệu từ %s về %s rồi bỏ liên kết?"
 msgstr ""
 
-#: src/tck_main.pas:6663 src/tck_main.pas:7161
+#: src/tck_main.pas:6699 src/tck_main.pas:7197
 msgid "Đưa về"
 msgstr ""
 
-#: src/tck_main.pas:6667
+#: src/tck_main.pas:6703
 msgid "Đang đưa %s về chỗ cũ…"
 msgstr ""
 
-#: src/tck_main.pas:6719
+#: src/tck_main.pas:6755
 msgid "Đang đo các thư mục (có thể mất vài phút với thư mục game lớn)…"
 msgstr ""
 
-#: src/tck_main.pas:6732
+#: src/tck_main.pas:6768
 msgid "Đang bật – các tệp của Windows đã được nén. Tắt nếu máy yếu và ổ còn rộng (Windows giải nén lại, cần thêm khoảng 2 GB)."
 msgstr ""
 
-#: src/tck_main.pas:6733
+#: src/tck_main.pas:6769
 msgid "Đang tắt. Bật để nén các tệp của Windows bằng tính năng có sẵn – thường lấy lại khoảng 2 GB, máy hơi tốn CPU khi đọc tệp. Cần quyền quản trị, mất 10–30 phút."
 msgstr ""
 
-#: src/tck_main.pas:6735
+#: src/tck_main.pas:6771
 msgid "Không rõ trạng thái (cần Windows 10 trở lên)."
 msgstr ""
 
-#: src/tck_main.pas:6765
+#: src/tck_main.pas:6801
 msgid "cần chạy tCleanKit với quyền quản trị"
 msgstr ""
 
-#: src/tck_main.pas:6787
+#: src/tck_main.pas:6823
 msgid "Chọn thư mục cần nén"
 msgstr ""
 
-#: src/tck_main.pas:6821
+#: src/tck_main.pas:6857
 msgid "Bấm Quét, chọn một thư mục ở bảng (hoặc Thêm thư mục…) rồi bấm lại."
 msgstr ""
 
-#: src/tck_main.pas:6831
+#: src/tck_main.pas:6867
 msgid "Nén %s bằng %s?"
 msgstr ""
 
-#: src/tck_main.pas:6833
+#: src/tck_main.pas:6869
 msgid "Tệp vẫn mở như thường, không mất gì; đọc tệp tốn thêm chút CPU. Tệp được ghi lại sau này sẽ tự bỏ nén. Muốn trả lại như cũ: chọn thư mục và bấm Giải nén."
 msgstr ""
 
-#: src/tck_main.pas:6835
+#: src/tck_main.pas:6871
 msgid "Thư mục này cần quyền quản trị – bấm Chạy quyền quản trị trên thanh đầu trước, nếu không nhiều tệp sẽ bị bỏ qua."
 msgstr ""
 
-#: src/tck_main.pas:6841
+#: src/tck_main.pas:6877
 msgid "Đang nén %s…"
 msgstr ""
 
-#: src/tck_main.pas:6852
+#: src/tck_main.pas:6888
 msgid "Chọn một thư mục ở bảng rồi bấm lại."
 msgstr ""
 
-#: src/tck_main.pas:6855
+#: src/tck_main.pas:6891
 msgid "Giải nén thư mục"
 msgstr ""
 
-#: src/tck_main.pas:6855
+#: src/tck_main.pas:6891
 msgid "Giải nén các tệp đã nén trong %s? Ổ đĩa cần thêm chỗ bằng phần đã tiết kiệm."
 msgstr ""
 
-#: src/tck_main.pas:6861
+#: src/tck_main.pas:6897
 msgid "Đang giải nén %s…"
 msgstr ""
 
-#: src/tck_main.pas:6891 src/tck_main.pas:6905
+#: src/tck_main.pas:6927 src/tck_main.pas:6941
 msgid "Bật / tắt nén hệ điều hành cần quyền quản trị."
 msgstr ""
 
-#: src/tck_main.pas:6894
+#: src/tck_main.pas:6930
 msgid "Bật nén hệ điều hành"
 msgstr ""
 
-#: src/tck_main.pas:6894
+#: src/tck_main.pas:6930
 msgid "Windows sẽ nén các tệp hệ thống (compact /CompactOS:always). Mất 10–30 phút, đừng tắt máy. Tắt lại được bất cứ lúc nào."
 msgstr ""
 
-#: src/tck_main.pas:6898
+#: src/tck_main.pas:6934
 msgid "Windows đang nén tệp hệ thống… (10–30 phút, đừng tắt máy)"
 msgstr ""
 
-#: src/tck_main.pas:6908
+#: src/tck_main.pas:6944
 msgid "Tắt nén hệ điều hành"
 msgstr ""
 
-#: src/tck_main.pas:6908
+#: src/tck_main.pas:6944
 msgid "Windows sẽ giải nén các tệp hệ thống (compact /CompactOS:never), ổ C cần thêm khoảng 2 GB trống. Mất 10–30 phút."
 msgstr ""
 
-#: src/tck_main.pas:6912
+#: src/tck_main.pas:6948
 msgid "Windows đang giải nén tệp hệ thống… (10–30 phút, đừng tắt máy)"
 msgstr ""
 
-#: src/tck_main.pas:6974
+#: src/tck_main.pas:7010
 msgid "Chọn thư mục Zalo (VD E:\\ZaloData hoặc thư mục lưu tệp tải về)"
 msgstr ""
 
-#: src/tck_main.pas:6997
+#: src/tck_main.pas:7033
 msgid "Chọn một thư mục bạn đã thêm (ở bảng trên) rồi bấm lại."
 msgstr ""
 
-#: src/tck_main.pas:7026
+#: src/tck_main.pas:7062
 msgid "%d tài khoản lâu không dùng (%s) – xoá trong Zalo (Quản lý dữ liệu, hoặc đăng xuất & xoá dữ liệu); tCleanKit không xoá tin nhắn."
 msgstr ""
 
-#: src/tck_main.pas:7048
+#: src/tck_main.pas:7084
 msgid "ổ %s – Zalo › Quản lý dữ liệu › Vị trí lưu trữ"
 msgstr ""
 
-#: src/tck_main.pas:7050
+#: src/tck_main.pas:7086
 msgid "ổ %s – Zalo › Cài đặt › Lưu tệp tải về"
 msgstr ""
 
-#: src/tck_main.pas:7052
+#: src/tck_main.pas:7088
 msgid "ổ %s – bạn thêm"
 msgstr ""
 
-#: src/tck_main.pas:7054
+#: src/tck_main.pas:7090
 msgid "ổ %s (mặc định)"
 msgstr ""
 
-#: src/tck_main.pas:7078
+#: src/tck_main.pas:7114
 msgid "Zalo PC dùng %s%s · %d tài khoản đã đăng nhập trên máy%s."
 msgstr ""
 
-#: src/tck_main.pas:7079
+#: src/tck_main.pas:7115
 msgid "Zalo đang mở"
 msgstr ""
 
-#: src/tck_main.pas:7085
+#: src/tck_main.pas:7121
 msgid "Đang đọc dữ liệu Zalo…"
 msgstr ""
 
-#: src/tck_main.pas:7117 src/tck_zalo.pas:610
+#: src/tck_main.pas:7153 src/tck_zalo.pas:610
 msgid "Chuyển dữ liệu Zalo hiện chỉ hỗ trợ Windows."
 msgstr ""
 
-#: src/tck_main.pas:7125
+#: src/tck_main.pas:7161
 msgid "Chọn một dòng ở bảng trên (VD Dữ liệu Zalo) rồi bấm lại."
 msgstr ""
 
-#: src/tck_main.pas:7130
+#: src/tck_main.pas:7166
 msgid "Chọn thư mục ở ổ khác (VD D:\\ZaloData)"
 msgstr ""
 
-#: src/tck_main.pas:7138
+#: src/tck_main.pas:7174
 msgid "Chuyển dữ liệu Zalo"
 msgstr ""
 
-#: src/tck_main.pas:7140
+#: src/tck_main.pas:7176
 msgid "Cách làm: chép sang ổ mới → so số tệp & dung lượng → tạo liên kết thư mục (junction) ở chỗ cũ → xoá bản cũ."
 msgstr ""
 
-#: src/tck_main.pas:7141
+#: src/tck_main.pas:7177
 msgid "Zalo vẫn chạy như thường, tin nhắn & ảnh không mất. Hãy thoát hẳn Zalo trước khi chuyển."
 msgstr ""
 
-#: src/tck_main.pas:7144
+#: src/tck_main.pas:7180
 msgid "Đang chuyển dữ liệu Zalo… (đừng mở Zalo)"
 msgstr ""
 
-#: src/tck_main.pas:7160
+#: src/tck_main.pas:7196
 msgid "Đưa dữ liệu Zalo về chỗ cũ"
 msgstr ""
 
-#: src/tck_main.pas:7163
+#: src/tck_main.pas:7199
 msgid "Đang đưa dữ liệu Zalo về chỗ cũ…"
 msgstr ""
 
-#: src/tck_main.pas:7173
+#: src/tck_main.pas:7209
 msgid "Chọn một tài khoản ở bảng dưới rồi bấm lại."
 msgstr ""
 
-#: src/tck_main.pas:7178 src/tck_main.pas:9668
+#: src/tck_main.pas:7214 src/tck_main.pas:10259
 msgid "Đặt tên gợi nhớ"
 msgstr ""
 
-#: src/tck_main.pas:7178 src/tck_main.pas:9668
+#: src/tck_main.pas:7214 src/tck_main.pas:10259
 msgid "Tên dễ nhớ cho tài khoản Zalo này (VD Zalo công ty, Zalo cá nhân). Chỉ lưu trên máy này."
 msgstr ""
 
-#: src/tck_main.pas:7193
+#: src/tck_main.pas:7229
 msgid "Bấm Quét để xem bộ đệm Zalo, rồi tích mục cần dọn."
 msgstr ""
 
-#: src/tck_main.pas:7243
+#: src/tck_main.pas:7279
 msgid "%d phần mềm có bản mới. Tích mục cần cập nhật rồi bấm Cập nhật mục đã tích."
 msgstr ""
 
-#: src/tck_main.pas:7262 src/tck_main.pas:8226
+#: src/tck_main.pas:7298 src/tck_main.pas:8262
 msgid "Đang hỏi trình quản lý gói…"
 msgstr ""
 
-#: src/tck_main.pas:7275
+#: src/tck_main.pas:7311
 msgid "Chưa tích phần mềm nào."
 msgstr ""
 
-#: src/tck_main.pas:7280
+#: src/tck_main.pas:7316
 msgid "Đang cập nhật phần mềm… (có thể mất vài phút)"
 msgstr ""
 
-#: src/tck_main.pas:7311
+#: src/tck_main.pas:7347
 msgid "Tổng đã giải phóng: %s · đang cách ly %s (tự xả sau %d ngày). Hoàn tác trả tệp đang cách ly về đúng chỗ cũ."
 msgstr ""
 
-#: src/tck_main.pas:7366
+#: src/tck_main.pas:7402
 msgid "Chọn một lần dọn trong danh sách."
 msgstr ""
 
-#: src/tck_main.pas:7374
+#: src/tck_main.pas:7410
 msgid "Trả %s đang cách ly của lần dọn %s về chỗ cũ?"
 msgstr ""
 
-#: src/tck_main.pas:7390
+#: src/tck_main.pas:7426
 msgid "Xoá hẳn các tệp đang cách ly của lần dọn %s? Sau đó không hoàn tác được nữa."
 msgstr ""
 
-#: src/tck_main.pas:7395
+#: src/tck_main.pas:7431
 msgid "Đang xả cách ly…"
 msgstr ""
 
-#: src/tck_main.pas:7402 src/tck_main.pas:9347
+#: src/tck_main.pas:7438 src/tck_main.pas:9926
 msgid "Đang xả cách ly quá hạn…"
 msgstr ""
 
-#: src/tck_main.pas:7444
+#: src/tck_main.pas:7480
 msgid "Lần dọn đang chọn – HTML"
 msgstr ""
 
-#: src/tck_main.pas:7445
+#: src/tck_main.pas:7481
 msgid "Mọi lần dọn – HTML"
 msgstr ""
 
-#: src/tck_main.pas:7446
+#: src/tck_main.pas:7482
 msgid "Mọi lần dọn – CSV (Excel)"
 msgstr ""
 
-#: src/tck_main.pas:7447
+#: src/tck_main.pas:7483
 msgid "Báo cáo sạch (không ghi tên tCleanKit)"
 msgstr ""
 
-#: src/tck_main.pas:7450
+#: src/tck_main.pas:7486
 msgid "Tên đơn vị trên báo cáo: %s…"
 msgstr ""
 
-#: src/tck_main.pas:7452
+#: src/tck_main.pas:7488
 msgid "Tên đơn vị trên báo cáo…"
 msgstr ""
 
-#: src/tck_main.pas:7477
+#: src/tck_main.pas:7513
 msgid "Báo cáo sạch: bật – báo cáo không ghi tên, logo tCleanKit."
 msgstr ""
 
-#: src/tck_main.pas:7478
+#: src/tck_main.pas:7514
 msgid "Báo cáo sạch: tắt."
 msgstr ""
 
-#: src/tck_main.pas:7484
+#: src/tck_main.pas:7520
 msgid "Tên đơn vị trên báo cáo"
 msgstr ""
 
-#: src/tck_main.pas:7484
+#: src/tck_main.pas:7520
 msgid "Tên công ty / phòng ban in ở đầu báo cáo (để trống: không in)."
 msgstr ""
 
-#: src/tck_main.pas:7508
+#: src/tck_main.pas:7544
 msgid "Lưu báo cáo"
 msgstr ""
 
-#: src/tck_main.pas:7525
+#: src/tck_main.pas:7561
 msgid "Không lưu được báo cáo: %s"
 msgstr ""
 
-#: src/tck_main.pas:7558
+#: src/tck_main.pas:7594
 msgid "Đang đọc danh sách ứng dụng cài sẵn…"
 msgstr ""
 
-#: src/tck_main.pas:7622
+#: src/tck_main.pas:7658
 msgid "(đã gỡ)"
 msgstr ""
 
-#: src/tck_main.pas:7634
+#: src/tck_main.pas:7670
 msgid "%d ứng dụng cài sẵn · Gỡ được: %d (%s) · Cân nhắc: %d · Nên giữ / ngoài danh mục: %d."
 msgstr ""
 
-#: src/tck_main.pas:7636
+#: src/tck_main.pas:7672
 msgid "Gỡ ứng dụng cài sẵn thường chỉ lấy lại vài trăm MB – lợi ích chính là menu Start gọn, bớt thông báo và tiến trình chạy nền."
 msgstr ""
 
-#: src/tck_main.pas:7663
+#: src/tck_main.pas:7699
 msgid "Đã gỡ %s – muốn dùng lại thì bấm Mở trong Store."
 msgstr ""
 
-#: src/tck_main.pas:7668
+#: src/tck_main.pas:7704
 msgid "%s – nên giữ: %s"
 msgstr ""
 
-#: src/tck_main.pas:7673
+#: src/tck_main.pas:7709
 msgid "Ứng dụng này ngoài danh mục của tCleanKit – chỉ gỡ khi bạn biết chắc nó là gì."
 msgstr ""
 
-#: src/tck_main.pas:7675
+#: src/tck_main.pas:7711
 msgid "tCleanKit chạy Remove-AppxPackage của Windows, chỉ cho tài khoản đang đăng nhập – tài khoản khác và bộ cài Windows không đổi. Dữ liệu riêng của ứng dụng trên máy bị xoá cùng."
 msgstr ""
 
-#: src/tck_main.pas:7676
+#: src/tck_main.pas:7712
 msgid "Muốn dùng lại: cài từ Microsoft Store (nút Mở trong Store)."
 msgstr ""
 
-#: src/tck_main.pas:7686
+#: src/tck_main.pas:7722
 msgid "Đang gỡ %s…"
 msgstr ""
 
-#: src/tck_main.pas:7714
+#: src/tck_main.pas:7750
 msgid "Đang bật"
 msgstr ""
 
-#: src/tck_main.pas:7714
+#: src/tck_main.pas:7750
 msgid "Đã tắt"
 msgstr ""
 
-#: src/tck_main.pas:7724
+#: src/tck_main.pas:7760
 msgid "Khởi động cùng máy: %d ứng dụng, %d đang bật."
 msgstr ""
 
-#: src/tck_main.pas:7782
+#: src/tck_main.pas:7818
 msgid "Mục này ghi ở %s."
 msgstr ""
 
-#: src/tck_main.pas:7857 src/tck_main.pas:7858 src/tck_main.pas:7859 src/tck_sysapps.pas:588
+#: src/tck_main.pas:7893 src/tck_main.pas:7894 src/tck_main.pas:7895 src/tck_sysapps.pas:588
 msgid "Tài khoản này (Run)"
 msgstr ""
 
-#: src/tck_main.pas:7860 src/tck_sysapps.pas:590
+#: src/tck_main.pas:7896 src/tck_sysapps.pas:590
 msgid "Mọi tài khoản (Run, 32 bit)"
 msgstr ""
 
-#: src/tck_main.pas:7861 src/tck_main.pas:7862 src/tck_sysapps.pas:589
+#: src/tck_main.pas:7897 src/tck_main.pas:7898 src/tck_sysapps.pas:589
 msgid "Mọi tài khoản (Run)"
 msgstr ""
 
-#: src/tck_main.pas:7863 src/tck_sysapps.pas:592
+#: src/tck_main.pas:7899 src/tck_sysapps.pas:592
 msgid "Thư mục Startup (tài khoản này)"
 msgstr ""
 
-#: src/tck_main.pas:7914
+#: src/tck_main.pas:7950
 msgid "Đang bận: %s – chờ xong (hoặc bấm Dừng ở trang đó) rồi thử lại."
 msgstr ""
 
-#: src/tck_main.pas:7949 src/tck_main.pas:8217
+#: src/tck_main.pas:7985 src/tck_main.pas:8253
 msgid "Xong."
 msgstr ""
 
-#: src/tck_main.pas:7999
+#: src/tck_main.pas:8035
 msgid "Đã gỡ %s. Không thấy tệp còn sót."
 msgstr ""
 
-#: src/tck_main.pas:8001
+#: src/tck_main.pas:8037
 msgid "Đã gỡ %s. Tìm thấy %d mục còn sót – xem bảng dưới, chọn rồi bấm Dọn tệp còn sót."
 msgstr ""
 
-#: src/tck_main.pas:8023
+#: src/tck_main.pas:8059
 msgid "Đã gỡ %s cho tài khoản này. Muốn dùng lại: chọn dòng rồi bấm Mở trong Store."
 msgstr ""
 
-#: src/tck_main.pas:8058
+#: src/tck_main.pas:8094
 msgid "%s vẫn đang chạy."
 msgstr ""
 
-#: src/tck_main.pas:8072
+#: src/tck_main.pas:8108
 msgid "Đã thu gọn ổ ảo: %s → %s (lấy lại %s)."
 msgstr ""
 
-#: src/tck_main.pas:8105
+#: src/tck_main.pas:8141
 msgid "Đã trả lại %d tệp, %d tệp không trả được (đã có tệp cùng tên ở chỗ cũ, thiếu quyền hoặc ổ không còn)."
 msgstr ""
 
-#: src/tck_main.pas:8134
+#: src/tck_main.pas:8170
 msgid "%d tệp đã dọn khớp – %d tệp (%s) còn lấy lại được."
 msgstr ""
 
-#: src/tck_main.pas:8150
+#: src/tck_main.pas:8186
 msgid "%d tệp bỏ qua vì chỗ cũ đã có tệp cùng tên (vẫn trong cách ly)."
 msgstr ""
 
-#: src/tck_main.pas:8178
+#: src/tck_main.pas:8214
 msgid "Đã gỡ %s %s."
 msgstr ""
 
-#: src/tck_main.pas:8180
+#: src/tck_main.pas:8216
 msgid "Không gỡ được %s %s: %s"
 msgstr ""
 
-#: src/tck_main.pas:8202
+#: src/tck_main.pas:8238
 msgid "Xong. Chọn một thư mục rồi bấm NÉN THƯ MỤC."
 msgstr ""
 
-#: src/tck_main.pas:8208
+#: src/tck_main.pas:8244
 msgid "Đã giải nén %d tệp, bỏ qua %d."
 msgstr ""
 
-#: src/tck_main.pas:8208
+#: src/tck_main.pas:8244
 msgid "Đã nén %d tệp, bỏ qua %d (đang mở, không có quyền hoặc nén không lợi)."
 msgstr ""
 
-#: src/tck_main.pas:8209
+#: src/tck_main.pas:8245
 msgid "Đã dừng giữa chừng."
 msgstr ""
 
-#: src/tck_main.pas:8210
+#: src/tck_main.pas:8246
 msgid "Trên ổ đĩa: %s / %s."
 msgstr ""
 
-#: src/tck_main.pas:8265 src/tck_main.pas:8467
+#: src/tck_main.pas:8308 src/tck_main.pas:8510
 msgid "Bộ quy tắc v%d (%s) – %d quy tắc"
 msgstr ""
 
-#: src/tck_main.pas:8373
+#: src/tck_main.pas:8416
 msgid "Đã lưu cài đặt."
 msgstr ""
 
-#: src/tck_main.pas:8430 src/tck_main.pas:8458
+#: src/tck_main.pas:8473 src/tck_main.pas:8501
 msgid "Đang quét / dọn – đợi xong rồi tải bộ quy tắc mới."
 msgstr ""
 
-#: src/tck_main.pas:8433 src/tck_main.pas:8434
+#: src/tck_main.pas:8476 src/tck_main.pas:8477 src/tck_main.pas:9213
 msgid "Đang tải bộ quy tắc mới…"
 msgstr ""
 
-#: src/tck_main.pas:8568
+#: src/tck_main.pas:8611
 msgid "Đã chép cấu hình MCP."
 msgstr ""
 
-#: src/tck_main.pas:8582
+#: src/tck_main.pas:8625
 msgid "cấu hình lỗi / đặt sai chỗ – bấm Thêm / sửa"
 msgstr ""
 
-#: src/tck_main.pas:8592
+#: src/tck_main.pas:8635
 msgid "có trên máy, chưa thêm"
 msgstr ""
 
-#: src/tck_main.pas:8625
+#: src/tck_main.pas:8668
 msgid "Không thấy trợ lý AI nào trên máy này – cài Claude Desktop (claude.ai/download) hoặc chọn từng dòng ở dưới để tạo cấu hình."
 msgstr ""
 
-#: src/tck_main.pas:8637
+#: src/tck_main.pas:8680
 msgid "Đã gỡ khỏi "
 msgstr ""
 
-#: src/tck_main.pas:8637
+#: src/tck_main.pas:8680
 msgid "Đã thêm vào "
 msgstr ""
 
-#: src/tck_main.pas:8637
+#: src/tck_main.pas:8680
 msgid "Lỗi – "
 msgstr ""
 
-#: src/tck_main.pas:8645
+#: src/tck_main.pas:8688
 msgid "Bước cuối: thoát hẳn trợ lý AI (Claude Desktop: chuột phải biểu tượng ở khay hệ thống › Quit) rồi mở lại."
 msgstr ""
 
-#: src/tck_main.pas:8646
+#: src/tck_main.pas:8689
 msgid "Trong chat mới hỏi: \"Dùng tcleankit xem máy tôi có bao nhiêu rác?\""
 msgstr ""
 
-#: src/tck_main.pas:8675
+#: src/tck_main.pas:8718
 msgid "bản portable – cấu hình nằm trong thư mục này, đi theo khi di chuyển"
 msgstr ""
 
-#: src/tck_main.pas:8676
+#: src/tck_main.pas:8719
 msgid "cấu hình ở %s (không di chuyển)"
 msgstr ""
 
-#: src/tck_main.pas:8693
+#: src/tck_main.pas:8736
 msgid "Đã kết nối %d trình duyệt. Cài extension tKit tinsoftware rồi bấm Làm mới trong extension."
 msgstr ""
 
-#: src/tck_main.pas:8712
+#: src/tck_main.pas:8755
 msgid "Chưa kết nối trình duyệt nào."
 msgstr ""
 
-#: src/tck_main.pas:8749
+#: src/tck_main.pas:8792
 msgid "Đang quét / dọn / chép – đợi xong rồi di chuyển."
 msgstr ""
 
-#: src/tck_main.pas:8760
+#: src/tck_main.pas:8803
 msgid "App sẽ chép cả thư mục cài sang chỗ mới, mở lại ở đó rồi xoá chỗ cũ. Lối tắt, lịch dọn tự động, trợ lý AI được sửa theo."
 msgstr ""
 
-#: src/tck_main.pas:8794
+#: src/tck_main.pas:8837
 msgid "Đã chép sang %s nhưng không mở được app ở đó: %s"
 msgstr ""
 
-#: src/tck_main.pas:8823
+#: src/tck_main.pas:8866
 msgid "Đã chuyển %s từ %s tới %s."
 msgstr ""
 
-#: src/tck_main.pas:8856
+#: src/tck_main.pas:8899
 msgid "Không có bản cũ / file tạm của lần cập nhật trước."
 msgstr ""
 
-#: src/tck_main.pas:8858
+#: src/tck_main.pas:8901
 msgid "Bản cũ & file tạm của lần cập nhật trước: %d mục · %s (tự dọn khi mở app)."
 msgstr ""
 
-#: src/tck_main.pas:8872
+#: src/tck_main.pas:8915
 msgid "Đã dọn %s."
 msgstr ""
 
-#: src/tck_main.pas:8940
-msgid "Đã lưu. Mở lại tCleanKit ngay để áp dụng?"
+#: src/tck_main.pas:9033
+msgid "Đã lưu. Ngôn ngữ / cỡ chữ mới sẽ áp dụng khi đóng hộp thoại đang mở."
 msgstr ""
 
-#: src/tck_main.pas:8942
-msgid "Việc quét / dọn đang chạy sẽ dừng."
+#: src/tck_main.pas:9053
+msgid "Không áp dụng ngay được ngôn ngữ / cỡ chữ mới: "
 msgstr ""
 
-#: src/tck_main.pas:8975 src/tck_main.pas:9062
+#: src/tck_main.pas:9054
+msgid "tCleanKit sẽ mở lại để áp dụng."
+msgstr ""
+
+#: src/tck_main.pas:9393
+msgid "Đã áp dụng ngôn ngữ và cỡ chữ mới."
+msgstr ""
+
+#: src/tck_main.pas:9554 src/tck_main.pas:9641
 msgid "Đang kiểm tra bản mới…"
 msgstr ""
 
-#: src/tck_main.pas:9005
+#: src/tck_main.pas:9584
 msgid "Khởi động lại để cập nhật"
 msgstr ""
 
-#: src/tck_main.pas:9007
+#: src/tck_main.pas:9586
 msgid "Đã tải bản %s – bấm để khởi động lại và dùng bản mới (đang dùng %s)."
 msgstr ""
 
-#: src/tck_main.pas:9015
+#: src/tck_main.pas:9594
 msgid "Đang tải bản %s ở nền (đang dùng %s)."
 msgstr ""
 
-#: src/tck_main.pas:9024
+#: src/tck_main.pas:9603
 msgid "Đang dùng bản mới nhất (%s) · kiểm tra lúc %s – bấm để xem Giới thiệu."
 msgstr ""
 
-#: src/tck_main.pas:9030
+#: src/tck_main.pas:9609
 msgid "Có bản %s"
 msgstr ""
 
-#: src/tck_main.pas:9032
+#: src/tck_main.pas:9611
 msgid "Có bản mới %s (đang dùng %s) – bấm để xem có gì mới và cập nhật."
 msgstr ""
 
-#: src/tck_main.pas:9038
+#: src/tck_main.pas:9617
 msgid "%s · đã cũ"
 msgstr ""
 
-#: src/tck_main.pas:9039
+#: src/tck_main.pas:9618
 msgid "Bấm để cập nhật."
 msgstr ""
 
-#: src/tck_main.pas:9046
+#: src/tck_main.pas:9625
 msgid "Phiên bản %s · chưa kiểm tra bản mới – bấm để kiểm tra ngay."
 msgstr ""
 
-#: src/tck_main.pas:9083 src/tck_main.pas:9161
+#: src/tck_main.pas:9662 src/tck_main.pas:9740
 msgid "Đang tải %s… %d%%"
 msgstr ""
 
-#: src/tck_main.pas:9100 src/tck_main.pas:9101
+#: src/tck_main.pas:9679 src/tck_main.pas:9680
 msgid "Không tải được bản mới: "
 msgstr ""
 
-#: src/tck_main.pas:9102
+#: src/tck_main.pas:9681
 msgid "Mở trang tải về để tải tay?"
 msgstr ""
 
-#: src/tck_main.pas:9109
+#: src/tck_main.pas:9688
 msgid "Đã tải bản mới %s – sẽ khởi động lại để cài khi không quét / dọn."
 msgstr ""
 
-#: src/tck_main.pas:9124 src/tck_main.pas:9132
+#: src/tck_main.pas:9703 src/tck_main.pas:9711
 msgid "Không kiểm tra được bản mới: "
 msgstr ""
 
-#: src/tck_main.pas:9128 src/tck_main.pas:9138
+#: src/tck_main.pas:9707 src/tck_main.pas:9717
 msgid "Bạn đang dùng bản mới nhất (%s)."
 msgstr ""
 
-#: src/tck_main.pas:9173
+#: src/tck_main.pas:9752
 msgid "Bản %s sẽ được cài khi bạn thoát tCleanKit."
 msgstr ""
 
-#: src/tck_main.pas:9399
+#: src/tck_main.pas:9985
 msgid "Dừng dọn? Tệp đã dọn vẫn ghi lịch sử, hoàn tác được."
 msgstr ""
 
-#: src/tck_main.pas:9418
+#: src/tck_main.pas:10004
 msgid "Đang chuyển dữ liệu / nén hệ điều hành – dừng giữa chừng có thể làm hỏng dữ liệu. Hãy chờ xong rồi thoát."
 msgstr ""
 
-#: src/tck_main.pas:9426
+#: src/tck_main.pas:10012
 msgid "Đang làm dở: %s – việc này không dừng giữa chừng được. Hãy chờ xong rồi thoát."
 msgstr ""
 
-#: src/tck_main.pas:9433
+#: src/tck_main.pas:10019
 msgid "Đang dọn dở. Dừng và thoát? (Tệp đã dọn vẫn ghi lịch sử, hoàn tác được.)"
 msgstr ""
 
-#: src/tck_main.pas:9495
+#: src/tck_main.pas:10081
 msgid "Không cài được bản mới: "
 msgstr ""
 
-#: src/tck_main.pas:9496
+#: src/tck_main.pas:10082
 msgid "tCleanKit sẽ mở lại bản đang dùng. Bạn có thể tải bản mới từ trang phát hành."
 msgstr ""
 
-#: src/tck_main.pas:9616
+#: src/tck_main.pas:10207
 msgid "Zalo công ty"
 msgstr ""
 
-#: src/tck_main.pas:9672
+#: src/tck_main.pas:10263
 msgid "Thêm quy tắc dọn mới"
 msgstr ""
 
-#: src/tck_main.pas:9741
+#: src/tck_main.pas:10332
 msgid "Quyền quản trị"
 msgstr ""
 
-#: src/tck_main.pas:9742
+#: src/tck_main.pas:10333
 msgid "Đang chạy với quyền quản trị – quét và dọn được cả mục hệ thống. Vẫn chỉ dọn mục bạn chọn, theo đúng mức an toàn."
 msgstr ""
 
-#: src/tck_main.pas:9749 src/tck_main.pas:9792
+#: src/tck_main.pas:10340 src/tck_main.pas:10383
 msgid "Chạy quyền quản trị"
 msgstr ""
 
-#: src/tck_main.pas:9750
+#: src/tck_main.pas:10341
 msgid "Mở lại tCleanKit với quyền quản trị (Windows hỏi qua UAC) để dọn cả mục hệ thống: Windows Update, tệp tạm của Windows, nén hệ điều hành… tCleanKit không bao giờ tự nâng quyền."
 msgstr ""
 
-#: src/tck_main.pas:9771
+#: src/tck_main.pas:10362
 msgid "Đang quét / dọn / chạy việc khác – chờ xong rồi mở lại với quyền quản trị."
 msgstr ""
 
-#: src/tck_main.pas:9782
+#: src/tck_main.pas:10373
 msgid "Không mở lại được với quyền quản trị (đã huỷ hoặc tài khoản không có quyền). tCleanKit vẫn chạy như cũ."
 msgstr ""
 
-#: src/tck_main.pas:9790
+#: src/tck_main.pas:10381
 msgid "Cần quyền quản trị"
 msgstr ""
 
-#: src/tck_main.pas:9791
+#: src/tck_main.pas:10382
 msgid "Mở lại tCleanKit với quyền quản trị? Windows sẽ hỏi xác nhận (UAC); tCleanKit mở lại đúng thẻ đang xem."
 msgstr ""
 
-#: src/tck_main.pas:9798
+#: src/tck_main.pas:10389
 msgid "Chạy tCleanKit bằng sudo hoặc dùng cách tự dọn trong thẻ Dọn tuỳ chọn."
 msgstr ""
 
-#: src/tck_main.pas:9847
+#: src/tck_main.pas:10438
 msgid "Đang quét / dọn / chạy việc nền – đợi xong rồi thử lại lệnh từ menu chuột phải."
 msgstr ""
 
-#: src/tck_main.pas:9941
+#: src/tck_main.pas:10532
 msgid "Trên ổ %s không có thư mục rác nào tCleanKit dọn được."
 msgstr ""
 
-#: src/tck_main.pas:9942
+#: src/tck_main.pas:10533
 msgid "Trên ổ %s không có thư mục rác nào tCleanKit dọn được (bộ nhớ đệm, tệp tạm… thường nằm ở ổ hệ thống)."
 msgstr ""
 
-#: src/tck_main.pas:9943
+#: src/tck_main.pas:10534
 msgid "Thử \"Tìm dự án ít dùng ở đây\" cho thư mục dự án trên ổ này."
 msgstr ""
 
-#: src/tck_main.pas:9951
+#: src/tck_main.pas:10542
 msgid "Đang quét rác trên ổ %s (%d nhóm)… (Esc để dừng)"
 msgstr ""
 
@@ -4862,7 +4870,7 @@ msgstr ""
 msgid "(đã sửa lỗi tệp có hai khối { })"
 msgstr ""
 
-#: src/tck_nativehost.pas:63 src/tck_stage.pas:915
+#: src/tck_nativehost.pas:63 src/tck_stage.pas:991
 msgid "Bộ nhớ đệm trình duyệt"
 msgstr ""
 
@@ -5682,103 +5690,103 @@ msgstr ""
 msgid "Không thấy trình quản lý gói hỗ trợ (apt / Homebrew)."
 msgstr ""
 
-#: src/tck_stage.pas:910
+#: src/tck_stage.pas:986
 msgid "Dung lượng – chuyển dữ liệu sang ổ khác, nén, thu gọn ổ ảo"
 msgstr ""
 
-#: src/tck_stage.pas:911
+#: src/tck_stage.pas:987
 msgid "Thùng rác – xem dung lượng và dọn"
 msgstr ""
 
-#: src/tck_stage.pas:912
+#: src/tck_stage.pas:988
 msgid "Dữ liệu ứng dụng – ứng dụng nào chiếm chỗ, Zalo"
 msgstr ""
 
-#: src/tck_stage.pas:913
+#: src/tck_stage.pas:989
 msgid "Phần mềm – đã cài đặt, khởi động cùng máy, đang chạy"
 msgstr ""
 
-#: src/tck_stage.pas:914
+#: src/tck_stage.pas:990
 msgid "Dọn tuỳ chọn – chọn từng mục để dọn"
 msgstr ""
 
-#: src/tck_stage.pas:916
+#: src/tck_stage.pas:992
 msgid "Zalo – dung lượng, tài khoản, chuyển sang ổ khác"
 msgstr ""
 
-#: src/tck_stage.pas:917
+#: src/tck_stage.pas:993
 msgid "AI & Lập trình – model AI, bộ nhớ đệm lập trình, dự án ít dùng"
 msgstr ""
 
-#: src/tck_stage.pas:918
+#: src/tck_stage.pas:994
 msgid "Lịch sử & cách ly – hoàn tác lần dọn"
 msgstr ""
 
-#: src/tck_stage.pas:1343 src/tck_stage.pas:1345 src/tck_stage.pas:1347
+#: src/tck_stage.pas:1419 src/tck_stage.pas:1421 src/tck_stage.pas:1423
 msgid "Máy của bạn đang chứa bao nhiêu rác?"
 msgstr ""
 
-#: src/tck_stage.pas:1355
+#: src/tck_stage.pas:1431
 msgid "Quét rác"
 msgstr ""
 
-#: src/tck_stage.pas:1372 src/tck_stage.pas:1373
+#: src/tck_stage.pas:1448 src/tck_stage.pas:1449
 msgid "rác tìm thấy · %d tệp"
 msgstr ""
 
-#: src/tck_stage.pas:1384
+#: src/tck_stage.pas:1460
 msgid "Đang quét:"
 msgstr ""
 
-#: src/tck_stage.pas:1398
+#: src/tck_stage.pas:1474
 msgid "rác có thể dọn trong %d tệp – bạn chọn, tCleanKit dọn"
 msgstr ""
 
-#: src/tck_stage.pas:1418
+#: src/tck_stage.pas:1494
 msgid "Tìm thấy"
 msgstr ""
 
-#: src/tck_stage.pas:1431
+#: src/tck_stage.pas:1507
 msgid "Máy đã sạch!"
 msgstr ""
 
-#: src/tck_stage.pas:1445 src/tck_stage.pas:1457 src/tck_stage.pas:1463
+#: src/tck_stage.pas:1521 src/tck_stage.pas:1533 src/tck_stage.pas:1539
 msgid "Chọn từng mục"
 msgstr ""
 
-#: src/tck_stage.pas:1446 src/tck_stage.pas:1456 src/tck_stage.pas:1465 src/tck_stage.pas:1471
+#: src/tck_stage.pas:1522 src/tck_stage.pas:1532 src/tck_stage.pas:1541 src/tck_stage.pas:1547
 msgid "Quét lại"
 msgstr ""
 
-#: src/tck_stage.pas:1481 src/tck_stage.pas:1482
+#: src/tck_stage.pas:1557 src/tck_stage.pas:1558
 msgid "đã giải phóng / %s · đang dọn…"
 msgstr ""
 
-#: src/tck_stage.pas:1505
+#: src/tck_stage.pas:1581
 msgid "Sạch bong!"
 msgstr ""
 
-#: src/tck_stage.pas:1508
+#: src/tck_stage.pas:1584
 msgid "Đã giải phóng %s"
 msgstr ""
 
-#: src/tck_stage.pas:1511
+#: src/tck_stage.pas:1587
 msgid "%d tệp đã dọn"
 msgstr ""
 
-#: src/tck_stage.pas:1511
+#: src/tck_stage.pas:1587
 msgid "%d mục đang dùng nên bỏ qua"
 msgstr ""
 
-#: src/tck_stage.pas:1519
+#: src/tck_stage.pas:1595
 msgid "%s đang cách ly – hoàn tác được trong vài ngày"
 msgstr ""
 
-#: src/tck_stage.pas:1735
+#: src/tck_stage.pas:1811
 msgid "Bấm để mở"
 msgstr ""
 
-#: src/tck_stage.pas:1735
+#: src/tck_stage.pas:1811
 msgid "Bấm để xem giới thiệu"
 msgstr ""
 
