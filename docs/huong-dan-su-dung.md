@@ -329,7 +329,8 @@ Lập trình.
 
 ## 8. Phần mềm
 
-Thẻ có 5 trang: **Đã cài đặt** · **Ứng dụng cài sẵn** · **Khởi động cùng máy** · **Đang chạy** · **Cập nhật**.
+Thẻ có 8 trang: **Đã cài đặt** · **Ứng dụng cài sẵn** · **Khởi động cùng máy** · **Đang chạy** · **Tiện ích trình duyệt** ·
+**Trình duyệt bị đổi cài đặt** · **Phần mềm độc hại** · **Cập nhật**.
 
 **Đã cài đặt** – danh sách phần mềm trên máy (tự đọc lần đầu mở thẻ, chỉ đọc) kèm **dung lượng cài đặt** từng phần mềm và
 **Tổng dung lượng cài đặt**. Dung lượng cài đặt là phần mềm chiếm trên ổ đĩa theo **trình cài đặt khai báo** (Windows:
@@ -392,6 +393,40 @@ OneDrive nếu bạn cần đồng bộ.
 **Cập nhật** – phần mềm lâu không cập nhật thường có **lỗ hổng bảo mật**. Bấm **Kiểm tra bản mới**: tCleanKit hỏi trình quản lý gói chính thức
 của hệ điều hành – **winget** (Windows), **apt** (Ubuntu / Debian), **Homebrew** (macOS) – và liệt kê phần mềm có bản mới. Tích
 mục cần cập nhật → **Cập nhật mục đã tích**. Bộ cài tải từ nguồn của nhà phát triển, trình quản lý gói kiểm tra mã băm.
+
+**Tiện ích trình duyệt** – tiện ích (extension) của Chrome, Edge, Brave, Cốc Cốc, Opera, Vivaldi và Firefox ở mọi hồ sơ: tên, trình duyệt,
+hồ sơ, bật / tắt, quyền, phiên bản, dung lượng. Cột **Nên xem lại** ghi: *ngoài cửa hàng* (không cài từ Chrome Web Store / Edge Add-ons /
+addons.mozilla.org), *do chính sách cài* (ép cài qua chính sách – trên máy cá nhân thường là dấu hiệu phần mềm quảng cáo), *quyền mọi trang*,
+*quyền nhạy cảm* (proxy, debugger, quản lý tiện ích khác…), *bản giải nén (nhà phát triển)*. Đây chỉ là gợi ý để bạn xem lại – nhiều tiện ích tốt
+(chặn quảng cáo, quản lý mật khẩu) cũng cần quyền mọi trang. **Gỡ tiện ích luôn làm trong trình duyệt**: **Mở trang tiện ích của trình duyệt**
+mở đúng trang quản lý của tiện ích đang chọn; **Xem trên cửa hàng** mở trang của tiện ích trên cửa hàng. tCleanKit **không tự gỡ** tiện ích
+đang cài, **không đọc** lịch sử / cookie / mật khẩu.
+Bảng dưới – **dữ liệu thừa**: bản cũ của tiện ích còn để lại, thư mục của tiện ích đã gỡ, dữ liệu (Local Extension Settings, IndexedDB) của tiện
+ích đã gỡ. Tích rồi bấm **Dọn dữ liệu thừa đã chọn** → vào **cách ly** (hoàn tác được). Đóng trình duyệt trước – dữ liệu của trình duyệt đang
+mở được bỏ qua. Dòng lệnh: `tCleanKit-cli --extensions [--junk] [--clean-junk --yes]`.
+
+**Trình duyệt bị đổi cài đặt** – **chỉ xem**, tham khảo cách các công cụ gỡ phần mềm quảng cáo kiểm tra: công cụ tìm kiếm mặc định, trang chủ,
+trang mở khi khởi động (Chrome / Edge / Brave / Cốc Cốc / Opera / Vivaldi, Firefox kể cả `user.js`), **chính sách trình duyệt** (Windows
+`HKLM` / `HKCU\Software\Policies`, Linux `/etc/opt/chrome/policies`… – đặt trang chủ, công cụ tìm kiếm, proxy, ép cài tiện ích), **lối tắt**
+trình duyệt trên màn hình nền / menu Start / thanh tác vụ mở kèm một trang web, **proxy** của Windows, **tệp hosts** (tên trang quen thuộc như
+ngân hàng, Google, Microsoft bị trỏ sang địa chỉ khác; danh sách chặn quảng cáo chỉ ghi một dòng thông tin). Mục khác thường ghi **Nên xem lại**,
+cột **Cách sửa** chỉ cách chính thức (Cài đặt của trình duyệt › Đặt lại chế độ cài đặt, `chrome://policy`, Thuộc tính lối tắt, Cài đặt ›
+Mạng & Internet › Proxy, Notepad quyền quản trị cho tệp hosts). Máy của cơ quan (vào miền) thì chính sách / proxy là bình thường.
+tCleanKit **không sửa thay** (không sửa registry). Dòng lệnh: `tCleanKit-cli --browser-check` (mã 3 = có mục nên xem lại).
+
+**Phần mềm độc hại** – **tCleanKit không phải phần mềm diệt virus** và không có bộ nhận diện riêng: trang này điều khiển công cụ bảo vệ **có sẵn**
+của hệ điều hành – **Microsoft Defender** (Windows), **ClamAV** nếu đã cài (Linux), **XProtect** (macOS, chỉ xem trạng thái).
+- Dòng trạng thái: bảo vệ thời gian thực, **chặn ứng dụng không mong muốn (PUA)**, phiên bản và tuổi định nghĩa, lần quét nhanh gần nhất, phần mềm
+  diệt virus khác đang dùng (khi đó Defender ở chế độ bị động).
+- **QUÉT NHANH** · **Quét toàn bộ** (một tới vài giờ) · **Quét thư mục…** – chạy `MpCmdRun.exe` của Defender / `clamscan` (không kèm
+  `--remove`); nút ✕ dừng. Tệp phát hiện do **chính công cụ đó** xử lý (Defender tự cách ly) – tCleanKit không tự xoá.
+- **Cập nhật định nghĩa** · **Bật chặn ứng dụng không mong muốn (PUA)** (cài đặt chính thức của Bảo mật Windows, cần quyền quản trị, tắt lại được)
+  · **Quét ngoại tuyến…** (Defender khởi động lại máy, quét trước khi Windows chạy ~15 phút – hỏi lại trước) · **Mở Bảo mật Windows**.
+- Bảng **Phát hiện**: lịch sử phát hiện 90 ngày của Defender (tên, mức, đã xử lý thế nào, tệp).
+- Bảng **Mục khởi động cùng máy nên xem lại** – chỉ xem: mục chạy từ thư mục tạm, nằm thẳng trong AppData / ProgramData, thư mục Public, tên trông
+  ngẫu nhiên, chạy tập lệnh qua wscript / mshta / PowerShell mã hoá, tệp không còn, không có chữ ký số (kể cả tác vụ theo lịch). Tắt ở Cài đặt ›
+  Ứng dụng › Khởi động, hoặc **Quét thư mục…** chứa tệp đó.
+Dòng lệnh: `tCleanKit-cli --malware` · `--malware-scan quick|full|<thư mục>` · `--malware-update`.
 
 ## 9. Lịch sử & cách ly
 

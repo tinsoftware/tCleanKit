@@ -311,6 +311,21 @@ begin
     r.Risk := 0;
     r.Kind := rkFiles;
     nr[High(nr)] := r;
+    SetLength(nr, Length(nr) + 1);
+    r := Default(TRule);
+    r.Id := 'tck.extjunk';   {noi18n}  // EXTJUNK_RULE (tck_browserext)
+    r.Group := 'browser';   {noi18n}
+    r.NameVi := 'Dữ liệu còn sót của extension trình duyệt';   {noi18n}
+    r.NameEn := 'Leftover browser extension data';   {noi18n}
+    r.DescVi := 'Dữ liệu của extension đã gỡ và phiên bản cũ của extension, do người dùng chọn. Không gỡ extension đang cài.';   {noi18n}
+    r.DescEn := 'Data of removed extensions and old extension versions, picked by the user. Installed extensions are not removed.';   {noi18n}
+    r.HowVi := 'Đóng trình duyệt trước khi dọn. Gỡ extension thì làm trong trang quản lý extension của trình duyệt.';   {noi18n}
+    r.HowEn := 'Close the browser first. To remove an extension, use the browser''s extensions page.';   {noi18n}
+    r.Recurse := True;
+    r.Risk := 1;
+    r.Kind := rkFiles;
+    r.KillBase := True;
+    nr[High(nr)] := r;
     if not Apply then
       Exit(True);
     Rules := nr;

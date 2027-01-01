@@ -14,7 +14,7 @@ uses
   Clipbrd, Math, StrUtils, tck_field, tck_ui, tck_combo, tck_menu, tck_subnav, tck_promo, tck_brand, tck_i18n, tck_sys,
   tck_rules, tck_scan, tck_clean, tck_model, tck_jobs, tck_zalo, tck_ai, tck_soft, tck_sched, tck_stage, tck_update,
   tck_guideform, tck_dialogs, tck_mcp, tck_license, tck_pro, tck_proform, tkit_link, tck_kitlink, tck_mcpclients,
-  tck_relocate, tck_compact, tck_drive, tck_appsize, tck_installed, tck_sysapps, tck_report, tck_projscan, tck_vdisk, tck_procs, tck_clip, tck_clipform, tck_xmenu, tck_single, tkit_browser, tck_undelete, tck_restore, tck_upgready, tck_forecast, tck_sdks, tck_usbjunk, tck_policy, tck_uistate, SyncObjs, Process, fpjson, jsonparser;
+  tck_relocate, tck_compact, tck_drive, tck_appsize, tck_installed, tck_sysapps, tck_report, tck_projscan, tck_vdisk, tck_procs, tck_clip, tck_clipform, tck_xmenu, tck_single, tkit_browser, tck_undelete, tck_restore, tck_upgready, tck_forecast, tck_sdks, tck_usbjunk, tck_policy, tck_uistate, tck_browserext, tck_hijack, tck_av, SyncObjs, Process, fpjson, jsonparser;
 
 type
   { Dung lượng › Nén: một dòng thư mục }
@@ -173,6 +173,11 @@ type
     LvProj: TListView;
     LblProjInfo: TLabel;
     BtnProjStop, BtnProjClean: TTckButton;
+    // Tiện ích trình duyệt · Trình duyệt bị đổi cài đặt · Phần mềm độc hại
+    LvExt, LvExtJunk, LvHij, LvAvThr, LvAvSus: TListView;
+    BtnExtJunk, BtnAvStop, BtnAvPua, BtnAvOffline, BtnAvApp: TTckButton;
+    LblAv, LblAvSus: TLabel;
+    PgExt, PgHij, PgAv: TPanel;
     FUiLast: Pointer;
     // ===== hết khối trường giao diện – dưới đây là trạng thái (giữ nguyên khi dựng lại giao diện) =====
     FVerFull, FVerShort, FVerDl: string;   // nút phiên bản (tGKIT mục 5): chữ đầy đủ / màn hình hẹp / tiến độ tải bản mới
@@ -278,6 +283,19 @@ type
     FSdks, FSdkNew: TSdkItems;
     FSdkSel: TSdkItem;
     FSdkErr, FFcWarn: string;
+    // Tiện ích trình duyệt · Trình duyệt bị đổi cài đặt · Phần mềm độc hại
+    FExts, FExtNew: TBrowserExts;
+    FExtJunk, FExtJunkNew: TExtJunks;
+    FExtJunkSel: array of Boolean;
+    FExtCancel, FHijCancel, FAvCancel, FAvOk, FExtShown, FHijShown, FAvShown: Boolean;
+    FExtMsg: string;
+    FHij, FHijNew: THijackItems;
+    FAv, FAvNew: TAvStatus;
+    FAvThr, FAvThrNew: TAvThreats;
+    FAvSus, FAvSusNew: TSuspects;
+    FAvKind: TAvScanKind;
+    FAvPath, FAvLog, FAvErr: string;
+    FAvFound: Integer;
     FProjSel: array of Boolean;
     FComp: array of TCompRow;
     FCompExtra: TStringArray;
@@ -429,6 +447,39 @@ type
     procedure VdOpenClick(Sender: TObject);
     procedure BgVd;
     procedure ShowVd;
+    procedure BuildExtPage(pg: TPanel);
+    procedure BgExtScan;
+    procedure ExtScanClick(Sender: TObject);
+    procedure ShowExts;
+    function SelExt: Integer;
+    procedure ExtOpenClick(Sender: TObject);
+    procedure ExtStoreClick(Sender: TObject);
+    procedure ExtFolderClick(Sender: TObject);
+    procedure BgExtJunkClean;
+    procedure ExtJunkCleanClick(Sender: TObject);
+    procedure BuildHijackPage(pg: TPanel);
+    procedure BgHijack;
+    procedure HijackScanClick(Sender: TObject);
+    procedure ShowHijack;
+    function SelHij: Integer;
+    procedure HijackCopyClick(Sender: TObject);
+    procedure HijackOpenClick(Sender: TObject);
+    procedure BuildAvPage(pg: TPanel);
+    procedure BgAvStatus;
+    procedure AvRefreshClick(Sender: TObject);
+    procedure ShowAv;
+    procedure BgAvScan;
+    procedure StartAvScan(K: TAvScanKind; const P, Msg: string);
+    procedure AvQuickClick(Sender: TObject);
+    procedure AvFullClick(Sender: TObject);
+    procedure AvCustomClick(Sender: TObject);
+    procedure AvStopClick(Sender: TObject);
+    procedure BgAvUpdate;
+    procedure AvUpdateClick(Sender: TObject);
+    procedure AvPuaClick(Sender: TObject);
+    procedure AvOfflineClick(Sender: TObject);
+    procedure AvAppClick(Sender: TObject);
+    procedure DemoSecurity;
     procedure BuildReadyPage(pg: TPanel);
     procedure BgReady;
     procedure ReadyCheckClick(Sender: TObject);
@@ -723,7 +774,13 @@ const
   BG_USBSCAN = 33;     // Dung lượng › USB & thẻ nhớ – quét (chỉ đọc)
   BG_USBCLEAN = 34;
   BG_SDKSCAN = 35;     // AI & Lập trình › Runtime & SDK (chỉ đọc)
-  BG_SDKREMOVE = 36;    // Cài đặt › Tải bộ quy tắc mới (mất mạng không treo cửa sổ)
+  BG_SDKREMOVE = 36;
+  BG_EXTSCAN = 37;     // Phần mềm › Tiện ích trình duyệt (chỉ đọc)
+  BG_EXTCLEAN = 38;
+  BG_HIJACK = 39;      // Phần mềm › Trình duyệt bị đổi cài đặt (chỉ đọc)
+  BG_AVSTATUS = 40;    // Phần mềm › Phần mềm độc hại – trạng thái (chỉ đọc)
+  BG_AVSCAN = 41;      // quét bằng Microsoft Defender / ClamAV
+  BG_AVUPDATE = 42;    // Cài đặt › Tải bộ quy tắc mới (mất mạng không treo cửa sổ)
 
 { ---------- TUpdTask ---------- }
 
@@ -1764,6 +1821,14 @@ begin
   bot.BorderSpacing.Around := S(10);
   LvRun := MkList(bot, [_('Ứng dụng'), _('Bộ nhớ'), _('CPU'), _('Tiến trình'), _('Lời khuyên')], [260, 110, 80, 90, 760]);
   LvRun.OnSelectItem := @ProcSelect;
+
+  // tham khảo cách làm của công cụ gỡ phần mềm quảng cáo – nhưng chỉ xem / dẫn tới cách chính thức, không sửa registry
+  PgExt := SoftNav.AddPage(_('Tiện ích trình duyệt'), 'puzzle');
+  BuildExtPage(PgExt);
+  PgHij := SoftNav.AddPage(_('Trình duyệt bị đổi cài đặt'), 'globe');
+  BuildHijackPage(PgHij);
+  PgAv := SoftNav.AddPage(_('Phần mềm độc hại'), 'shield');
+  BuildAvPage(PgAv);
 end;
 
 procedure TMainForm.BuildHistTab;
@@ -5988,6 +6053,646 @@ begin
   CUsb.ItemIndex := 0;
 end;
 
+
+{ ---------- Phần mềm › Tiện ích trình duyệt (tck_browserext) ---------- }
+
+procedure TMainForm.BuildExtPage(pg: TPanel);
+var
+  bar, bot, jb: TPanel;
+  b: TTckButton;
+begin
+  bar := MkBar(pg);
+  b := MkBtn(bar, _('Quét'), 'scan-search', bkPrimary, @ExtScanClick);
+  b.Upper := True;
+  b.FitWidth;
+  MkBtn(bar, _('Mở trang tiện ích của trình duyệt'), 'external-link', bkLight, @ExtOpenClick);
+  MkBtn(bar, _('Xem trên cửa hàng'), 'store', bkLight, @ExtStoreClick);
+  b := MkBtn(bar, '', 'folder-open', bkLight, @ExtFolderClick);
+  b.IconOnly := True;
+  b.Hint := _('Mở thư mục đang chọn');
+  b.ShowHint := True;
+  MkNote(pg, _('Tiện ích ngoài cửa hàng, do chính sách cài hoặc đọc được mọi trang nên xem lại – gỡ trong chính trình duyệt. Bảng dưới: dữ liệu thừa của tiện ích (đóng trình duyệt trước khi dọn).')).Font.Color := ClrText;
+  bot := TPanel.Create(Self);
+  bot.Parent := pg;
+  bot.Align := alClient;
+  bot.BevelOuter := bvNone;
+  bot.Color := clWhite;
+  bot.BorderSpacing.Around := S(10);
+  jb := TPanel.Create(Self);
+  jb.Parent := bot;
+  jb.Align := alBottom;
+  jb.Height := S(230);
+  jb.BevelOuter := bvNone;
+  jb.Color := clWhite;
+  jb.BorderSpacing.Top := S(8);
+  bar := MkBar(jb);
+  BtnExtJunk := MkBtn(bar, _('Dọn dữ liệu thừa đã chọn'), 'brush-cleaning', bkLight, @ExtJunkCleanClick);
+  LvExtJunk := MkList(jb, [_('Dữ liệu thừa'), _('Trình duyệt'), _('Hồ sơ'), _('Dung lượng'), _('Thư mục')], [230, 130, 130, 100, 560]);
+  LvExtJunk.Checkboxes := True;
+  LvExt := MkList(bot, [_('Tiện ích'), _('Trình duyệt'), _('Hồ sơ'), _('Trạng thái'), _('Nên xem lại'), _('Quyền'), _('Phiên bản'), _('Dung lượng')],
+    [230, 120, 110, 90, 250, 260, 90, 90]);
+end;
+
+procedure TMainForm.BgExtScan;
+begin
+  FExtCancel := False;
+  FExtNew := ListBrowserExts(@FExtCancel);
+  FExtJunkNew := FindExtJunk(@FExtCancel);
+end;
+
+procedure TMainForm.ExtScanClick(Sender: TObject);
+begin
+  StartBg(@BgExtScan, BG_EXTSCAN, _('Đang đọc tiện ích trình duyệt…'));
+end;
+
+function ExtKindText(const K: string): string;
+begin
+  if K = 'old-version' then   {noi18n}
+    Result := _('Bản cũ của tiện ích')
+  else if K = 'orphan-ext' then   {noi18n}
+    Result := _('Tiện ích đã gỡ còn sót tệp')
+  else
+    Result := _('Dữ liệu của tiện ích đã gỡ');
+end;
+
+procedure TMainForm.ShowExts;
+var
+  e: TBrowserExt;
+  j: TExtJunk;
+  it: TListItem;
+  rev: Integer;
+  jb: Int64;
+begin
+  rev := 0;
+  LvExt.Items.BeginUpdate;
+  try
+    LvExt.Items.Clear;
+    for e in FExts do
+    begin
+      it := LvExt.Items.Add;
+      it.Caption := e.Name;
+      it.SubItems.Add(ExtBrowserName(e.Browser));
+      it.SubItems.Add(e.Profile);
+      it.SubItems.Add(IfThen(e.Enabled, _('đang bật'), _('đã tắt')));
+      it.SubItems.Add(ExtFlagText(e.Flags - [efDisabled, efDefault]));
+      it.SubItems.Add(e.Perms);
+      it.SubItems.Add(e.Version);
+      it.SubItems.Add(IfThen(e.Bytes >= 0, HumanBytes(e.Bytes), '–'));
+      if e.Flags * [efNotStore, efPolicy, efBroadHosts, efRiskyPerms] <> [] then
+        Inc(rev);
+    end;
+  finally
+    LvExt.Items.EndUpdate;
+  end;
+  jb := 0;
+  LvExtJunk.Items.BeginUpdate;
+  try
+    LvExtJunk.Items.Clear;
+    for j in FExtJunk do
+    begin
+      it := LvExtJunk.Items.Add;
+      it.Caption := ExtKindText(j.Kind);
+      it.SubItems.Add(ExtBrowserName(j.Browser));
+      it.SubItems.Add(j.Profile);
+      it.SubItems.Add(HumanBytes(j.Bytes));
+      it.SubItems.Add(j.Path);
+      it.Checked := True;
+      Inc(jb, j.Bytes);
+    end;
+  finally
+    LvExtJunk.Items.EndUpdate;
+  end;
+  SetStatus(Format(_('%d tiện ích – %d nên xem lại · dữ liệu thừa %s.'), [Length(FExts), rev, HumanBytes(jb)]));
+end;
+
+function TMainForm.SelExt: Integer;
+begin
+  Result := -1;
+  if (LvExt.Selected <> nil) and (ListRow(LvExt.Selected) <= High(FExts)) then
+    Result := ListRow(LvExt.Selected);
+end;
+
+procedure TMainForm.ExtOpenClick(Sender: TObject);
+var
+  k: Integer;
+begin
+  k := SelExt;
+  if k < 0 then
+  begin
+    SetStatus(_('Chọn một tiện ích trong bảng.'));
+    Exit;
+  end;
+  if FDemo then
+    Exit;
+  if not OpenExtManager(FExts[k]) then
+    SetStatus(Format(_('Không tìm thấy %s – mở trình duyệt, vào trang Tiện ích (Extensions) để gỡ.'), [ExtBrowserName(FExts[k].Browser)]));
+end;
+
+procedure TMainForm.ExtStoreClick(Sender: TObject);
+var
+  k: Integer;
+  u: string;
+begin
+  k := SelExt;
+  if k < 0 then
+    Exit;
+  u := ExtStoreUrl(FExts[k]);
+  if u = '' then
+    SetStatus(_('Tiện ích này không có trên cửa hàng của trình duyệt.'))
+  else if not FDemo then
+    OpenURL(u);
+end;
+
+procedure TMainForm.ExtFolderClick(Sender: TObject);
+var
+  k: Integer;
+begin
+  k := SelExt;
+  if (k >= 0) and DirectoryExists(FExts[k].Path) then
+    OpenDocument(FExts[k].Path);
+end;
+
+procedure TMainForm.BgExtJunkClean;
+var
+  res: TRuleResult;
+  job: TCleanJob;
+begin
+  res := ExtJunkToResult(FExtJunk, FExtJunkSel);
+  job := TCleanJob.Create('gui');   {noi18n}
+  try
+    res.Selected := True;
+    job.Execute([res], CM_QUARANTINE);
+    FExtMsg := Format(_('Đã chuyển %s (%d tệp) vào cách ly – hoàn tác ở Lịch sử & cách ly.'), [HumanBytes(job.Run.Quarantined), job.Run.Files]) +
+      IfThen(job.Run.Failed > 0, ' ' + Format(_('%d tệp đang dùng nên bỏ qua.'), [job.Run.Failed]), '');
+  finally
+    job.Free;
+    res.Free;
+  end;
+  FExtCancel := False;
+  FExtNew := ListBrowserExts(@FExtCancel);
+  FExtJunkNew := FindExtJunk(@FExtCancel);
+end;
+
+procedure TMainForm.ExtJunkCleanClick(Sender: TObject);
+var
+  k, n: Integer;
+  it: TListItem;
+  b: Int64;
+  busy: string;
+  br: TExtBrowser;
+begin
+  SetLength(FExtJunkSel, Length(FExtJunk));
+  n := 0;
+  b := 0;
+  for k := 0 to High(FExtJunk) do
+  begin
+    it := ListItemOfRow(LvExtJunk, k);
+    FExtJunkSel[k] := (it <> nil) and it.Checked;
+    if FExtJunkSel[k] then
+    begin
+      Inc(n);
+      Inc(b, FExtJunk[k].Bytes);
+    end;
+  end;
+  if n = 0 then
+  begin
+    SetStatus(_('Tích các dòng dữ liệu thừa cần dọn.'));
+    Exit;
+  end;
+  busy := '';
+  for br := Low(TExtBrowser) to High(TExtBrowser) do
+    for k := 0 to High(FExtJunk) do
+      if FExtJunkSel[k] and (FExtJunk[k].Browser = br) and not FDemo and BrowserRunning(br) then
+      begin
+        busy := busy + IfThen(busy <> '', ', ', '') + ExtBrowserName(br);
+        Break;
+      end;
+  if busy <> '' then
+  begin
+    SetStatus(Format(_('Đóng %s trước rồi dọn lại (dữ liệu của trình duyệt đang mở được bỏ qua).'), [busy]));
+    Exit;
+  end;
+  if not AskConfirm(Self, _('Dọn dữ liệu tiện ích'), Format(_('Chuyển %d mục (%s) vào cách ly? Tiện ích đang cài không bị đụng tới.'), [n, HumanBytes(b)]),
+    _('Dọn'), 'brush-cleaning') then
+    Exit;
+  if FDemo then
+    Exit;
+  StartBg(@BgExtJunkClean, BG_EXTCLEAN, _('Đang dọn dữ liệu tiện ích…'));
+end;
+
+{ ---------- Phần mềm › Trình duyệt bị đổi cài đặt (tck_hijack) ---------- }
+
+procedure TMainForm.BuildHijackPage(pg: TPanel);
+var
+  bar, bot: TPanel;
+  b: TTckButton;
+begin
+  bar := MkBar(pg);
+  b := MkBtn(bar, _('Kiểm tra'), 'scan-search', bkPrimary, @HijackScanClick);
+  b.Upper := True;
+  b.FitWidth;
+  MkBtn(bar, _('Sao chép giá trị'), 'clipboard-copy', bkLight, @HijackCopyClick);
+  b := MkBtn(bar, '', 'folder-open', bkLight, @HijackOpenClick);
+  b.IconOnly := True;
+  b.Hint := _('Mở thư mục chứa');
+  b.ShowHint := True;
+  MkNote(pg, _('Chỉ xem: công cụ tìm kiếm, trang chủ, trang khởi động, chính sách trình duyệt, lối tắt trình duyệt, proxy, tệp hosts.') + ' ' + _('Mục khác thường ghi "Nên xem lại" kèm cách sửa chính thức – tCleanKit không sửa thay.')).Font.Color := ClrText;
+  bot := TPanel.Create(Self);
+  bot.Parent := pg;
+  bot.Align := alClient;
+  bot.BevelOuter := bvNone;
+  bot.Color := clWhite;
+  bot.BorderSpacing.Around := S(10);
+  LvHij := MkList(bot, [_('Mục'), _('Mức'), _('Trình duyệt'), _('Giá trị'), _('Cách sửa')], [220, 110, 150, 330, 560]);
+end;
+
+procedure TMainForm.BgHijack;
+begin
+  FHijCancel := False;
+  FHijNew := HijackScan(@FHijCancel);
+end;
+
+procedure TMainForm.HijackScanClick(Sender: TObject);
+begin
+  StartBg(@BgHijack, BG_HIJACK, _('Đang kiểm tra cài đặt trình duyệt…'));
+end;
+
+procedure TMainForm.ShowHijack;
+var
+  h: THijackItem;
+  it: TListItem;
+  rev: Integer;
+begin
+  rev := 0;
+  LvHij.Items.BeginUpdate;
+  try
+    LvHij.Items.Clear;
+    for h in FHij do
+    begin
+      it := LvHij.Items.Add;
+      it.Caption := h.Title;
+      it.SubItems.Add(IfThen(h.Sev = hsReview, _('Nên xem lại'), _('Thông tin')));
+      it.SubItems.Add(Trim(h.Browser + IfThen(h.Profile <> '', ' · ' + h.Profile, '')));
+      it.SubItems.Add(h.Value);
+      it.SubItems.Add(h.Advice);
+      if h.Sev = hsReview then
+        Inc(rev);
+    end;
+  finally
+    LvHij.Items.EndUpdate;
+  end;
+  if rev = 0 then
+    SetStatus(Format(_('%d mục – không thấy gì khác thường.'), [Length(FHij)]))
+  else
+    SetStatus(Format(_('%d mục – %d nên xem lại (xem cột Cách sửa).'), [Length(FHij), rev]));
+end;
+
+function TMainForm.SelHij: Integer;
+begin
+  Result := -1;
+  if (LvHij.Selected <> nil) and (ListRow(LvHij.Selected) <= High(FHij)) then
+    Result := ListRow(LvHij.Selected);
+end;
+
+procedure TMainForm.HijackCopyClick(Sender: TObject);
+var
+  k: Integer;
+begin
+  k := SelHij;
+  if k < 0 then
+    Exit;
+  Clipboard.AsText := FHij[k].Value + IfThen(FHij[k].Where <> '', LineEnding + FHij[k].Where, '');
+  SetStatus(_('Đã sao chép.'));
+end;
+
+procedure TMainForm.HijackOpenClick(Sender: TObject);
+var
+  k: Integer;
+  w: string;
+begin
+  k := SelHij;
+  if k < 0 then
+    Exit;
+  w := FHij[k].Where;
+  if FileExists(w) then
+    w := ExtractFileDir(w);
+  if DirectoryExists(w) then
+    OpenDocument(w)
+  else if w <> '' then
+  begin
+    Clipboard.AsText := w;
+    SetStatus(Format(_('Đã sao chép vị trí: %s'), [w]));
+  end;
+end;
+
+{ ---------- Phần mềm › Phần mềm độc hại (tck_av – Microsoft Defender / ClamAV / XProtect) ---------- }
+
+procedure TMainForm.BuildAvPage(pg: TPanel);
+var
+  bar, bar2, bot, sb: TPanel;
+  b: TTckButton;
+begin
+  // MkBar xếp alTop – thanh tạo sau nằm trên: tạo thanh phụ trước, thanh chính sau
+  bar2 := MkBar(pg);
+  bar := MkBar(pg);
+  b := MkBtn(bar, _('Quét nhanh'), 'scan-search', bkPrimary, @AvQuickClick);
+  b.Upper := True;
+  b.FitWidth;
+  MkBtn(bar, _('Quét toàn bộ'), 'shield-check', bkLight, @AvFullClick);
+  MkBtn(bar, _('Quét thư mục…'), 'folder-open', bkLight, @AvCustomClick);
+  BtnAvStop := MkBtn(bar, '', 'x', bkLight, @AvStopClick);
+  BtnAvStop.IconOnly := True;
+  BtnAvStop.Hint := _('Dừng');
+  BtnAvStop.ShowHint := True;
+  BtnAvStop.Enabled := False;
+  b := MkBtn(bar, '', 'refresh-cw', bkLight, @AvRefreshClick);
+  b.IconOnly := True;
+  b.Hint := _('Làm mới trạng thái');
+  b.ShowHint := True;
+  MkBtn(bar2, _('Cập nhật định nghĩa'), 'download', bkLight, @AvUpdateClick);
+  BtnAvPua := MkBtn(bar2, _('Bật chặn ứng dụng không mong muốn (PUA)'), 'shield', bkLight, @AvPuaClick);
+  BtnAvOffline := MkBtn(bar2, _('Quét ngoại tuyến…'), 'power', bkLight, @AvOfflineClick);
+  BtnAvApp := MkBtn(bar2, _('Mở Bảo mật Windows'), 'external-link', bkLight, @AvAppClick);
+  {$IFNDEF WINDOWS}
+  BtnAvPua.Enabled := False;
+  BtnAvOffline.Enabled := False;
+  BtnAvApp.Enabled := False;
+  {$ENDIF}
+  MkNote(pg, _('tCleanKit không phải phần mềm diệt virus: trang này dùng công cụ bảo vệ có sẵn – Microsoft Defender (Windows), ClamAV nếu đã cài (Linux), XProtect (macOS).') + ' ' + _('Tệp bị phát hiện do chính công cụ đó xử lý.')).Font.Color := ClrText;
+  LblAv := MkNote(pg, ' ');
+  LblAv.Font.Color := ClrPrimary;
+  LblAv.Font.Style := [fsBold];
+  bot := TPanel.Create(Self);
+  bot.Parent := pg;
+  bot.Align := alClient;
+  bot.BevelOuter := bvNone;
+  bot.Color := clWhite;
+  bot.BorderSpacing.Around := S(10);
+  sb := TPanel.Create(Self);
+  sb.Parent := bot;
+  sb.Align := alBottom;
+  sb.Height := S(210);
+  sb.BevelOuter := bvNone;
+  sb.Color := clWhite;
+  sb.BorderSpacing.Top := S(8);
+  LblAvSus := TLabel.Create(Self);
+  LblAvSus.Parent := sb;
+  LblAvSus.Align := alTop;
+  LblAvSus.Font.Color := ClrText;
+  LblAvSus.Caption := _('Mục khởi động cùng máy nên xem lại (chỉ xem – tắt trong Cài đặt › Ứng dụng › Khởi động hoặc quét bằng Quét thư mục…):');
+  LvAvSus := MkList(sb, [_('Ứng dụng'), _('Lý do'), _('Nơi ghi'), _('Lệnh')], [200, 300, 180, 560]);
+  LvAvThr := MkList(bot, [_('Phát hiện'), _('Mức'), _('Xử lý'), _('Thời gian'), _('Tệp')], [280, 100, 120, 150, 600]);
+end;
+
+procedure TMainForm.BgAvStatus;
+begin
+  FAvNew := AvStatus;
+  FAvThrNew := AvThreats(90);
+  FAvSusNew := StartupSuspects;
+end;
+
+procedure TMainForm.AvRefreshClick(Sender: TObject);
+begin
+  StartBg(@BgAvStatus, BG_AVSTATUS, _('Đang đọc trạng thái bảo vệ…'));
+end;
+
+procedure TMainForm.ShowAv;
+var
+  t: TAvThreat;
+  x: TSuspect;
+  it: TListItem;
+  st: string;
+begin
+  case FAv.Engine of
+    aeNone: st := IfThen(FAv.Err <> '', FAv.Err, _('Chưa có công cụ bảo vệ nào quét được.'));
+  else
+    begin
+      st := FAv.Name;
+      if FAv.Engine = aeDefender then
+        st := st + ' · ' + IfThen(FAv.RealTime, _('bảo vệ thời gian thực: bật'), _('bảo vệ thời gian thực: TẮT')) +
+          ' · ' + IfThen(FAv.PuaOn, _('chặn PUA: bật'), _('chặn PUA: tắt'));
+      if FAv.SigVersion <> '' then
+        st := st + ' · ' + Format(_('định nghĩa %s'), [FAv.SigVersion]) +
+          IfThen(FAv.SigAge >= 0, ' (' + Format(_('%d ngày trước'), [FAv.SigAge]) + ')', '');
+      if FAv.LastQuick > 0 then
+        st := st + ' · ' + Format(_('quét nhanh gần nhất %s'), [FormatDateTime('yyyy-mm-dd', FAv.LastQuick)]);
+      if FAv.Others <> '' then
+        st := st + ' · ' + Format(_('đang dùng: %s'), [FAv.Others]);
+    end;
+  end;
+  LblAv.Caption := st;
+  BtnAvPua.Enabled := (FAv.Engine = aeDefender) and not FAv.PuaOn;
+  LvAvThr.Items.BeginUpdate;
+  try
+    LvAvThr.Items.Clear;
+    for t in FAvThr do
+    begin
+      it := LvAvThr.Items.Add;
+      it.Caption := t.Name;
+      it.SubItems.Add(t.Severity);
+      it.SubItems.Add(t.Status);
+      it.SubItems.Add(IfThen(t.When > 0, FormatDateTime('yyyy-mm-dd hh:nn', t.When), '–'));
+      it.SubItems.Add(t.Path);
+    end;
+  finally
+    LvAvThr.Items.EndUpdate;
+  end;
+  LvAvSus.Items.BeginUpdate;
+  try
+    LvAvSus.Items.Clear;
+    for x in FAvSus do
+    begin
+      it := LvAvSus.Items.Add;
+      it.Caption := x.Name;
+      it.SubItems.Add(x.Why);
+      it.SubItems.Add(x.Where);
+      it.SubItems.Add(x.Command);
+    end;
+  finally
+    LvAvSus.Items.EndUpdate;
+  end;
+end;
+
+procedure TMainForm.BgAvScan;
+begin
+  FAvCancel := False;
+  FAvOk := AvScan(FAvKind, FAvPath, @FAvCancel, FAvFound, FAvLog, FAvErr);
+  FAvNew := AvStatus;
+  FAvThrNew := AvThreats(90);
+  FAvSusNew := FAvSus;
+end;
+
+procedure TMainForm.StartAvScan(K: TAvScanKind; const P, Msg: string);
+begin
+  if FDemo then
+    Exit;
+  FAvKind := K;
+  FAvPath := P;
+  if StartBg(@BgAvScan, BG_AVSCAN, Msg) then
+    BtnAvStop.Enabled := True;
+end;
+
+procedure TMainForm.AvQuickClick(Sender: TObject);
+begin
+  StartAvScan(askQuick, '', _('Đang quét nhanh – có thể mất vài phút…'));
+end;
+
+procedure TMainForm.AvFullClick(Sender: TObject);
+begin
+  if not AskConfirm(Self, _('Quét toàn bộ'), _('Quét toàn bộ ổ đĩa có thể mất một đến vài giờ và làm máy chậm hơn trong lúc quét. Tiếp tục?'), _('Quét'), 'shield-check') then
+    Exit;
+  StartAvScan(askFull, '', _('Đang quét toàn bộ – có thể mất vài giờ…'));
+end;
+
+procedure TMainForm.AvCustomClick(Sender: TObject);
+var
+  d: TSelectDirectoryDialog;
+begin
+  d := TSelectDirectoryDialog.Create(Self);
+  try
+    d.Title := _('Chọn thư mục cần quét');
+    if d.Execute then
+      StartAvScan(askCustom, d.FileName, Format(_('Đang quét %s…'), [d.FileName]));
+  finally
+    d.Free;
+  end;
+end;
+
+procedure TMainForm.AvStopClick(Sender: TObject);
+begin
+  FAvCancel := True;
+  BtnAvStop.Enabled := False;
+end;
+
+procedure TMainForm.BgAvUpdate;
+begin
+  FAvOk := AvUpdateSignatures(FAvErr);
+  FAvNew := AvStatus;
+  FAvThrNew := FAvThr;
+  FAvSusNew := FAvSus;
+end;
+
+procedure TMainForm.AvUpdateClick(Sender: TObject);
+begin
+  if not FDemo then
+    StartBg(@BgAvUpdate, BG_AVUPDATE, _('Đang cập nhật định nghĩa…'));
+end;
+
+procedure TMainForm.AvPuaClick(Sender: TObject);
+var
+  err: string;
+begin
+  if FDemo then
+    Exit;
+  if not AskConfirm(Self, _('Chặn ứng dụng không mong muốn'), _('Bật tính năng PUA của Microsoft Defender: chặn phần mềm quảng cáo, thanh công cụ, trình cài đặt kèm phần mềm khác.') + ' ' + _('Đây là cài đặt chính thức của Windows (Bảo mật Windows › Kiểm soát ứng dụng & trình duyệt), tắt lại được.'),
+    _('Bật'), 'shield') then
+    Exit;
+  if AvEnablePua(err) then
+  begin
+    SetStatus(_('Đã bật chặn ứng dụng không mong muốn (PUA).'));
+    AvRefreshClick(nil);
+  end
+  else
+    SetStatus(err);
+end;
+
+procedure TMainForm.AvOfflineClick(Sender: TObject);
+var
+  f: Integer;
+  lg, err: string;
+begin
+  if FDemo then
+    Exit;
+  if not AskConfirm(Self, _('Quét ngoại tuyến'), _('Microsoft Defender sẽ KHỞI ĐỘNG LẠI máy và quét trước khi Windows chạy (khoảng 15 phút) – tìm được phần mềm độc hại ẩn khi Windows đang chạy. Lưu và đóng mọi việc đang làm trước.'),
+    _('Khởi động lại & quét'), 'power', True) then
+    Exit;
+  if not AvScan(askOffline, '', nil, f, lg, err) then
+    SetStatus(err);
+end;
+
+procedure TMainForm.AvAppClick(Sender: TObject);
+begin
+  if not FDemo then
+    AvOpenSecurityApp;
+end;
+
+{ bảng mẫu cho ảnh chụp (TCK_DEMO) }
+procedure TMainForm.DemoSecurity;
+const
+  MB = Int64(1024) * 1024;
+  procedure E(Br: TExtBrowser; const Nm, V, Pr: string; Fl: TExtFlags; En: Boolean; const Pm: string; B: Int64);
+  begin
+    SetLength(FExts, Length(FExts) + 1);
+    FillChar(FExts[High(FExts)], SizeOf(TBrowserExt), 0);
+    FExts[High(FExts)].Browser := Br;
+    FExts[High(FExts)].Name := Nm;
+    FExts[High(FExts)].Version := V;
+    FExts[High(FExts)].Profile := Pr;
+    FExts[High(FExts)].Flags := Fl;
+    FExts[High(FExts)].Enabled := En;
+    FExts[High(FExts)].Perms := Pm;
+    FExts[High(FExts)].Bytes := B;
+  end;
+  procedure J(Br: TExtBrowser; const K, Pth: string; B: Int64);
+  begin
+    SetLength(FExtJunk, Length(FExtJunk) + 1);
+    FExtJunk[High(FExtJunk)].Browser := Br;
+    FExtJunk[High(FExtJunk)].Kind := K;
+    FExtJunk[High(FExtJunk)].Profile := 'Default';   {noi18n}
+    FExtJunk[High(FExtJunk)].Path := Pth;
+    FExtJunk[High(FExtJunk)].Bytes := B;
+  end;
+  procedure H(const T, V, A, Br: string; Sv: THijackSev);
+  begin
+    SetLength(FHij, Length(FHij) + 1);
+    FHij[High(FHij)].Title := T;
+    FHij[High(FHij)].Value := V;
+    FHij[High(FHij)].Advice := A;
+    FHij[High(FHij)].Browser := Br;
+    FHij[High(FHij)].Profile := '';
+    FHij[High(FHij)].Sev := Sv;
+  end;
+begin
+  FExts := nil;
+  E(ebChrome, 'uBlock Origin Lite', '2025.1', 'Default', [], True, 'declarativeNetRequest', 4 * MB);   {noi18n}
+  E(ebChrome, 'Google Docs Offline', '1.92', 'Default', [efDefault], True, '', 6 * MB);   {noi18n}
+  E(ebChrome, 'PDF Converter Pro', '3.4.1', 'Default', [efNotStore, efBroadHosts, efRiskyPerms], True, '<all_urls>, proxy, cookies', 2 * MB);   {noi18n}
+  E(ebEdge, 'Coupon Finder', '1.0.7', 'Profile 1', [efPolicy, efBroadHosts], True, '<all_urls>, tabs', 1 * MB);   {noi18n}
+  E(ebFirefox, 'Bitwarden', '2025.2.0', 'default-release', [], True, 'nativeMessaging', 18 * MB);   {noi18n}
+  E(ebBrave, 'Old Dark Theme', '0.9', 'Default', [efDisabled], False, '', 300 * 1024);   {noi18n}
+  FExtJunk := nil;
+  J(ebChrome, 'old-version', 'C:\Users\demo\AppData\Local\Google\Chrome\User Data\Default\Extensions\cjpalhdlnbpafiamejdnhcphjbkeiagm\1.61.0_0', 9 * MB);   {noi18n}
+  J(ebChrome, 'orphan-data', 'C:\Users\demo\AppData\Local\Google\Chrome\User Data\Default\IndexedDB\chrome-extension_nkbihfbeogaeaoehlefnkodbefgpgknn_0.indexeddb.leveldb', 140 * MB);   {noi18n}
+  J(ebEdge, 'orphan-ext', 'C:\Users\demo\AppData\Local\Microsoft\Edge\User Data\Default\Extensions\kbfnbcaeplbcioakkpcpgfkobkghlhen', 38 * MB);   {noi18n}
+  ShowExts;
+  FHij := nil;
+  H(_('Công cụ tìm kiếm mặc định'), 'Google (google.com)', _('Là công cụ tìm kiếm quen thuộc. Đổi ở Cài đặt của trình duyệt › Công cụ tìm kiếm.'), 'Google Chrome', hsInfo);   {noi18n}
+  H(_('Công cụ tìm kiếm mặc định khác thường'), 'search.example-find.net', _('Nếu không phải bạn chọn: mở Cài đặt của trình duyệt › Công cụ tìm kiếm để chọn lại, hoặc Cài đặt › Đặt lại chế độ cài đặt (Reset settings).'), 'Microsoft Edge', hsReview);   {noi18n}
+  H(_('Lối tắt trình duyệt mở kèm một trang web'), 'chrome.exe http://start.example-find.net', _('Mở Thuộc tính lối tắt, xoá đoạn địa chỉ sau tên chương trình, hoặc xoá lối tắt rồi tạo lại.'), 'Google Chrome', hsReview);   {noi18n}
+  H(_('Danh sách chặn quảng cáo, %d dòng'), '0.0.0.0 …', _('Các tên trỏ về 0.0.0.0 / 127.0.0.1 để chặn quảng cáo – thường do bạn hoặc phần mềm chặn quảng cáo thêm.'), '', hsInfo);   {noi18n}
+  FHij[High(FHij)].Title := Format(FHij[High(FHij)].Title, [1240]);
+  ShowHijack;
+  FillChar(FAv, SizeOf(FAv), 0);
+  FAv.Engine := aeDefender;
+  FAv.Name := 'Microsoft Defender';   {noi18n}
+  FAv.RealTime := True;
+  FAv.SigVersion := '1.421.512.0';   {noi18n}
+  FAv.SigAge := 0;
+  FAv.LastQuick := Now - 2;
+  SetLength(FAvThr, 1);
+  FAvThr[0].Name := 'PUA:Win32/Presenoker';   {noi18n}
+  FAvThr[0].Severity := _('thấp');
+  FAvThr[0].Status := _('đã cách ly');
+  FAvThr[0].When := Now - 12;
+  FAvThr[0].Path := 'C:\Users\demo\Downloads\free-pdf-setup.exe';   {noi18n}
+  SetLength(FAvSus, 1);
+  FAvSus[0].Name := 'updater';   {noi18n}
+  FAvSus[0].Why := _('nằm thẳng trong AppData, không trong thư mục của nhà phát hành');
+  FAvSus[0].Where := 'HKCU\…\Run';   {noi18n}
+  FAvSus[0].Command := 'C:\Users\demo\AppData\Roaming\xk3qz9vd.exe /silent';   {noi18n}
+  ShowAv;
+end;
+
 procedure TMainForm.DemoProj;
 const
   MB = Int64(1024) * 1024;
@@ -7918,6 +8623,8 @@ begin
     BG_SOFT, BG_SOFTUP: Result := 10;
     BG_USBSCAN, BG_USBCLEAN: Result := 11;
     BG_SDKSCAN, BG_SDKREMOVE: Result := 12;
+    BG_EXTSCAN, BG_EXTCLEAN: Result := 13;
+    BG_AVSTATUS, BG_AVSCAN, BG_AVUPDATE: Result := 14;
   else
     Result := 100 + K;
   end;
@@ -7926,7 +8633,7 @@ end;
 const
   // liệt kê chỉ đọc – được chạy ở khe thứ hai khi khe chính đang bận việc khác nhóm
   BG_READ_KINDS = [BG_RELSCAN, BG_ZALO, BG_INSTLIST, BG_SYSLIST, BG_RUNLIST, BG_AI, BG_COMPSCAN, BG_PROJSCAN, BG_APPSIZE,
-    BG_RESTFIND, BG_SOFT, BG_READY, BG_USBSCAN, BG_SDKSCAN];
+    BG_RESTFIND, BG_SOFT, BG_READY, BG_USBSCAN, BG_SDKSCAN, BG_EXTSCAN, BG_HIJACK, BG_AVSTATUS];
 
 function TMainForm.BgCanRun(Kind: Integer): Boolean;
 begin
@@ -8193,6 +8900,46 @@ begin
         ShowReady;
       end;
     BG_USBSCAN: ShowUsb;
+    BG_EXTSCAN, BG_EXTCLEAN:
+      begin
+        FExts := FExtNew;
+        FExtJunk := FExtJunkNew;
+        FExtShown := True;
+        ShowExts;
+        if FBgKind = BG_EXTCLEAN then
+        begin
+          SetStatus(FExtMsg);
+          Store.LoadRuns;
+          RefreshHistory;
+          RefreshDisks;
+        end;
+      end;
+    BG_HIJACK:
+      begin
+        FHij := FHijNew;
+        FHijShown := True;
+        ShowHijack;
+      end;
+    BG_AVSTATUS, BG_AVSCAN, BG_AVUPDATE:
+      begin
+        FAv := FAvNew;
+        FAvThr := FAvThrNew;
+        FAvSus := FAvSusNew;
+        FAvShown := True;
+        BtnAvStop.Enabled := False;
+        ShowAv;
+        if FBgKind = BG_AVSCAN then
+        begin
+          if not FAvOk then
+            SetStatus(IfThen(FAvErr <> '', FAvErr, _('Quét không xong.')))
+          else if FAvFound > 0 then
+            SetStatus(Format(_('Công cụ bảo vệ phát hiện %d mục – xem bảng Phát hiện; xử lý trong Bảo mật Windows / theo công cụ đó.'), [FAvFound]))
+          else
+            SetStatus(_('Quét xong – không phát hiện gì.'));
+        end
+        else if FBgKind = BG_AVUPDATE then
+          SetStatus(IfThen(FAvOk, _('Đã cập nhật định nghĩa.'), FAvErr));
+      end;
     BG_USBCLEAN:
       begin
         ShowUsb;
@@ -9208,6 +9955,9 @@ procedure TMainForm.RestoreBusyUi;
       BG_SYSLIST:
         if BtnSysStop <> nil then
           BtnSysStop.Enabled := True;
+      BG_AVSCAN:
+        if BtnAvStop <> nil then
+          BtnAvStop.Enabled := True;
       BG_RULESDL:
         if LblRules <> nil then
           LblRules.Caption := _('Đang tải bộ quy tắc mới…');
@@ -9357,6 +10107,12 @@ begin
       ShowStartup;
     if FRunShown then
       ShowRun;
+    if FExtShown or (Length(FExts) > 0) then
+      ShowExts;
+    if FHijShown or (Length(FHij) > 0) then
+      ShowHijack;
+    if FAvShown or (FAv.Engine <> aeNone) then
+      ShowAv;
     if FAppScanned or (Length(FAppUse) > 0) then
       ShowAppSize;
     if FRestSearched or (Length(FRest) > 0) then
@@ -9851,7 +10607,13 @@ begin
   else if (SoftNav.ActivePage = PgSysApps) and not FSysScanned and SysAppsSupported and BgCanRun(BG_SYSLIST) then
     SysScanClick(nil)
   else if (SoftNav.ActivePage = PgRun) and not FRunShown and BgCanRun(BG_RUNLIST) then
-    RunRefreshClick(nil);
+    RunRefreshClick(nil)
+  else if (SoftNav.ActivePage = PgExt) and not FExtShown and BgCanRun(BG_EXTSCAN) then
+    ExtScanClick(nil)
+  else if (SoftNav.ActivePage = PgHij) and not FHijShown and BgCanRun(BG_HIJACK) then
+    HijackScanClick(nil)
+  else if (SoftNav.ActivePage = PgAv) and not FAvShown and BgCanRun(BG_AVSTATUS) then
+    AvRefreshClick(nil);
 end;
 
 procedure TMainForm.TimerTick(Sender: TObject);
@@ -10040,6 +10802,9 @@ begin
     FCancelComp := True;
     FAppCancel := True;
     FProjCancel := True;
+    FExtCancel := True;
+    FHijCancel := True;
+    FAvCancel := True;   // quét Defender / ClamAV đang chạy: dừng tiến trình quét
     FInstCancel := True;
     FSysCancel := True;
     if FBg <> nil then
@@ -10117,6 +10882,7 @@ begin
     DemoProj;   // AI & Lập trình › Dự án ít dùng: bảng mẫu
     VdScanClick(nil);   // Dung lượng › Thu gọn ổ ảo: bảng mẫu
     DemoNewTools;       // Sẵn sàng cập nhật · Dự báo dung lượng · Runtime & SDK: bảng mẫu
+    DemoSecurity;       // Tiện ích trình duyệt · Trình duyệt bị đổi cài đặt · Phần mềm độc hại: bảng mẫu
   end;
   v := EnvUtf8('TCK_APPPAGE');
   if v <> '' then

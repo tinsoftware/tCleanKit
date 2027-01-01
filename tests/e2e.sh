@@ -289,6 +289,45 @@ python3 -c "import json,sys; d=json.load(open(sys.argv[1])); assert d.get('quara
 echo '{hong' > "$T/policy.json"
 set +e; TCK_POLICY=$T/policy.json "$CLI" --lang vi --policy > /dev/null; rc=$?; set -e; [ $rc -eq 1 ] || fail '--policy tệp lỗi phải trả mã 1'
 
+echo '== Tiện ích trình duyệt (--extensions): liệt kê + dọn dữ liệu của tiện ích đã gỡ'
+H9=$T/home9; CP=$H9/.config/google-chrome/Default
+IDA=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa; IDB=bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb; IDO=cccccccccccccccccccccccccccccccc
+mkdir -p "$CP/Extensions/$IDA/1.0_0" "$CP/Extensions/$IDA/2.0_0" "$CP/Extensions/$IDB/3.1_0" "$CP/Extensions/$IDO/9.9_0" "$CP/Local Extension Settings/$IDO" "$CP/Local Extension Settings/$IDA"
+printf '{"manifest_version":3,"name":"Cua hang","version":"2.0","update_url":"https://clients2.google.com/service/update2/crx"}' > "$CP/Extensions/$IDA/2.0_0/manifest.json"
+cp "$CP/Extensions/$IDA/2.0_0/manifest.json" "$CP/Extensions/$IDA/1.0_0/manifest.json"; head -c 4000 /dev/urandom > "$CP/Extensions/$IDA/1.0_0/old.js"
+printf '{"manifest_version":3,"name":"Ngoai cua hang","version":"3.1","permissions":["proxy"],"host_permissions":["<all_urls>"]}' > "$CP/Extensions/$IDB/3.1_0/manifest.json"
+head -c 3000 /dev/urandom > "$CP/Local Extension Settings/$IDO/000003.log"; echo giu > "$CP/Local Extension Settings/$IDA/000003.log"
+printf '{"extensions":{"settings":{"%s":{"state":1,"location":1,"from_webstore":true,"path":"%s/2.0_0"},"%s":{"state":1,"location":1,"path":"%s/3.1_0"}}}}' $IDA $IDA $IDB $IDB > "$CP/Preferences"
+X="env HOME=$H9 XDG_CONFIG_HOME=$H9/.config TCK_EXT_POLICY_DIR=$T/nopol"
+$X "$CLI" --lang vi --extensions > "$T/ext.txt" || fail '--extensions lỗi'
+grep -q 'Ngoai cua hang' "$T/ext.txt" && grep -q 'ngoài cửa hàng' "$T/ext.txt" || { cat "$T/ext.txt"; fail '--extensions không gắn cờ tiện ích ngoài cửa hàng'; }
+$X "$CLI" --lang vi --extensions --junk | grep -q 'Dữ liệu thừa của tiện ích: 3 mục' || { $X "$CLI" --lang vi --extensions --junk; fail '--extensions --junk đếm sai (bản cũ + tiện ích đã gỡ + dữ liệu)'; }
+$X "$CLI" --lang vi --extensions --clean-junk --yes > /dev/null || fail '--extensions --clean-junk lỗi'
+[ ! -e "$CP/Extensions/$IDA/1.0_0" ] && [ ! -e "$CP/Local Extension Settings/$IDO" ] && [ ! -e "$CP/Extensions/$IDO" ] || fail 'dữ liệu thừa của tiện ích còn sót'
+[ -f "$CP/Extensions/$IDA/2.0_0/manifest.json" ] && [ -f "$CP/Extensions/$IDB/3.1_0/manifest.json" ] && [ -f "$CP/Local Extension Settings/$IDA/000003.log" ] || fail 'đã đụng tiện ích đang cài'
+[ -f "$CP/Preferences" ] || fail 'đã đụng Preferences'
+
+echo '== Trình duyệt bị đổi cài đặt (--browser-check): chỉ đọc'
+R=$T/hijroot; mkdir -p "$R/etc"
+printf '127.0.0.1 localhost\n1.2.3.4 www.vietcombank.com.vn\n' > "$R/etc/hosts"
+printf '{"search_provider":{}}' > /dev/null
+python3 - "$CP/Preferences" <<'PY'
+import json,sys; p=sys.argv[1]; d=json.load(open(p)); d['default_search_provider_data']={'template_url_data':{'url':'https://search.example-find.net/?q={searchTerms}','short_name':'Find'}}; json.dump(d,open(p,'w'))
+PY
+cp "$CP/Preferences" "$T/prefs.before"; cp "$R/etc/hosts" "$T/hosts.before"
+set +e; env HOME=$H9 XDG_CONFIG_HOME=$H9/.config TCK_HIJACK_ROOT=$R "$CLI" --lang vi --browser-check > "$T/hij.txt"; rc=$?; set -e
+[ $rc -eq 3 ] || { cat "$T/hij.txt"; fail '--browser-check phải trả mã 3 khi có mục nên xem lại'; }
+grep -q 'search.example-find.net' "$T/hij.txt" && grep -q 'vietcombank' "$T/hij.txt" || { cat "$T/hij.txt"; fail '--browser-check thiếu mục'; }
+cmp -s "$CP/Preferences" "$T/prefs.before" && cmp -s "$R/etc/hosts" "$T/hosts.before" || fail '--browser-check đã sửa tệp'
+
+echo '== Phần mềm độc hại (--malware / --malware-scan qua ClamAV giả – tCleanKit không xoá gì)'
+FK=$T/fakeav; mkdir -p "$FK" "$T/avscan"; echo x > "$T/avscan/eicar.com"
+printf '#!/bin/sh\nif [ "$1" = "--version" ]; then echo "ClamAV 1.0.3/27150/Tue Dec 29 09:00:00 2026"; exit 0; fi\nfor a in "$@"; do case "$a" in --remove*|--move*) echo BAD; exit 9;; esac; done\necho "%s/avscan/eicar.com: Win.Test.EICAR_HDB-1 FOUND"\necho "Infected files: 1"\nexit 1\n' "$T" > "$FK/clamscan"; chmod +x "$FK/clamscan"
+TCK_CLAMSCAN=$FK/clamscan "$CLI" --lang vi --malware | grep -q 'ClamAV 1.0.3' || fail '--malware không đọc được ClamAV'
+set +e; TCK_CLAMSCAN=$FK/clamscan "$CLI" --lang vi --malware-scan "$T/avscan" > "$T/av.txt"; rc=$?; set -e
+[ $rc -eq 3 ] && grep -q 'phát hiện 1 mục' "$T/av.txt" || { cat "$T/av.txt"; fail '--malware-scan sai'; }
+[ -f "$T/avscan/eicar.com" ] || fail '--malware-scan không được tự xoá tệp'
+
 [ -f "$HOME/Private/khong-xoa.txt" ] || fail 'dọn đã đi theo liên kết và xoá tệp ngoài thư mục quy tắc'
 [ -f "$HOME/Documents/bao-cao.docx" ] || fail 'đã đụng tài liệu người dùng'
 

@@ -333,7 +333,8 @@ untouched. Items of **running** apps are skipped. VS Code is in the Developer gr
 
 ## 8. Software
 
-The tab has 5 pages: **Installed** · **Preinstalled apps** · **Startup apps** · **Running** · **Updates**.
+The tab has 8 pages: **Installed** · **Preinstalled apps** · **Startup apps** · **Running** · **Browser extensions** ·
+**Changed browser settings** · **Malware** · **Updates**.
 
 **Installed** – the software on this PC (read on first visit, read-only) with the **installed size** of each program and the
 **Total installed size**. Installed size is what the program takes on disk as **declared by its installer** (Windows:
@@ -397,6 +398,40 @@ notification area, cloud sync → pause instead of ending, AI models → `ollama
 **Updates** – old software often has **security holes**. **Check for updates** asks the official package manager – **winget** (Windows),
 **apt** (Ubuntu / Debian), **Homebrew** (macOS) – and lists software with newer versions. Tick and **Update ticked**. Installers come
 from the publisher; the package manager verifies hashes.
+
+**Browser extensions** – extensions of Chrome, Edge, Brave, Cốc Cốc, Opera, Vivaldi and Firefox in every profile: name, browser, profile,
+on / off, permissions, version, size. **Worth reviewing** says: *not from the store* (not from Chrome Web Store / Edge Add-ons /
+addons.mozilla.org), *installed by policy* (force-installed by a policy – on a personal computer often a sign of adware), *access to all sites*,
+*sensitive permissions* (proxy, debugger, managing other extensions…), *unpacked (developer)*. It's only a hint – many good extensions (ad
+blockers, password managers) need access to all sites too. **Extensions are always removed in the browser**: **Open the browser's extensions
+page** opens the selected extension's page; **View in store** opens its store page. tCleanKit **never removes** installed extensions and
+**never reads** history / cookies / passwords.
+Lower table – **leftover data**: old versions left behind, folders of removed extensions, data (Local Extension Settings, IndexedDB) of removed
+extensions. Tick and press **Clean selected leftovers** → **quarantine** (undoable). Close the browser first – data of open browsers is skipped.
+Command line: `tCleanKit-cli --extensions [--junk] [--clean-junk --yes]`.
+
+**Changed browser settings** – **view only**, modeled on the checks adware removal tools do: default search engine, homepage, startup pages
+(Chrome / Edge / Brave / Cốc Cốc / Opera / Vivaldi, Firefox including `user.js`), **browser policies** (Windows `HKLM` / `HKCU\Software\Policies`,
+Linux `/etc/opt/chrome/policies`… – setting the homepage, search engine, proxy, force-installing extensions), browser **shortcuts** on the
+desktop / Start menu / taskbar that also open a website, the Windows **proxy**, the **hosts file** (well-known sites such as banks, Google,
+Microsoft pointed elsewhere; an ad-blocking list is one info line). Unusual items say **Worth reviewing**; **How to fix** gives the official way
+(browser Settings › Reset settings, `chrome://policy`, shortcut Properties, Settings › Network & internet › Proxy, Notepad as administrator for
+the hosts file). On a work (domain-joined) computer, policies / proxies are normal. tCleanKit **doesn't change them for you** (no registry edits).
+Command line: `tCleanKit-cli --browser-check` (exit code 3 = something worth reviewing).
+
+**Malware** – **tCleanKit is not an antivirus** and has no signatures of its own: this page drives the OS's **built-in** protection –
+**Microsoft Defender** (Windows), **ClamAV** if installed (Linux), **XProtect** (macOS, status only).
+- Status line: real-time protection, **potentially unwanted app (PUA) blocking**, definition version and age, last quick scan, other antivirus in
+  use (Defender is then passive).
+- **QUICK SCAN** · **Full scan** (one to several hours) · **Scan folder…** – runs Defender's `MpCmdRun.exe` / `clamscan` (never with `--remove`);
+  ✕ stops it. Detected files are handled by **that tool itself** (Defender quarantines them) – tCleanKit deletes nothing.
+- **Update definitions** · **Turn on unwanted app blocking (PUA)** (an official Windows Security setting, needs admin, can be turned off) ·
+  **Offline scan…** (Defender restarts the PC and scans before Windows starts, ~15 minutes – asks first) · **Open Windows Security**.
+- **Detection** table: Defender's detections of the last 90 days (name, severity, action taken, file).
+- **Startup items worth reviewing** – view only: items running from temp folders, directly in AppData / ProgramData, the Public folder, random-looking
+  names, scripts via wscript / mshta / encoded PowerShell, missing files, unsigned files (scheduled tasks too). Turn them off in Settings › Apps ›
+  Startup, or **Scan folder…** on the file's folder.
+Command line: `tCleanKit-cli --malware` · `--malware-scan quick|full|<folder>` · `--malware-update`.
 
 ## 9. History & quarantine
 

@@ -16,7 +16,8 @@ uses
   Classes, SysUtils, StrUtils, Math, fpjson, tck_brand, tck_sys, tck_i18n, tck_rules, tck_scan, tck_model, tck_clean,
   tck_jobs, tck_zalo, tck_ai, tck_soft, tck_sched, tck_mcp, tck_update, tck_license, tck_pro, tkit_link, tck_kitlink, tck_mcpclients,
   tck_relocate, tck_compact, tck_appsize, tck_installed, tck_sysapps, tck_report, tck_projscan, tck_procs, tck_clip, tck_xmenu, tkit_browser, tck_restore,
-  tck_upgready, tck_forecast, tck_sdks, tck_usbjunk, tck_policy;
+  tck_upgready, tck_forecast, tck_sdks, tck_usbjunk, tck_policy,
+  tck_browserext, tck_hijack, tck_av;
 
 function HasOpt(const Name: string): Boolean;
 var
@@ -39,14 +40,14 @@ begin
 end;
 
 const
-  CLI_OPTS: array[0..62] of string = ('--scan', '--clean', '--auto', '--rules', '--explain', '--history', '--undo',
+  CLI_OPTS: array[0..67] of string = ('--scan', '--clean', '--auto', '--rules', '--explain', '--history', '--undo',
     '--purge', '--quarantine', '--disk', '--zalo', '--move-zalo', '--unmove-zalo', '--ai', '--ai-dups', '--ai-dedup',
     '--outdated', '--upgrade', '--schedule', '--mcp', '--mcp-config', '--capabilities', '--find-app', '--version',
     '--help', '-h', '--check-update', '--license', '--machine-id', '--activate', '--deactivate', '--rules-json',
     '--update-rules', '--paths', '--mcp-clients', '--mcp-install', '--mcp-uninstall', '--relocate', '--move',
     '--move-back', '--compact', '--uncompact', '--compact-info', '--compact-os', '--apps', '--installed', '--leftovers',
     '--system-apps', '--startup-apps', '--report', '--projects', '--running', '--clipboard', '--explorer-menu', '--browser-status',
-    '--browser-install', '--browser-uninstall', '--restore', '--upgrade-ready', '--forecast', '--sdks', '--usb-junk', '--policy');   {noi18n}
+    '--browser-install', '--browser-uninstall', '--restore', '--upgrade-ready', '--forecast', '--sdks', '--usb-junk', '--policy', '--extensions', '--browser-check', '--malware', '--malware-scan', '--malware-update');   {noi18n}
 
 function IsCliMode: Boolean;
 var
@@ -86,6 +87,11 @@ begin
   WriteLn('  --clipboard                                        ' + _('bảng tạm: loại / cỡ, ứng dụng đang giữ + cách sửa (không in nội dung)'));  {noi18n}
   WriteLn(_('Dung lượng:'));
   WriteLn('  --apps [--min <MB>]                                ' + _('ứng dụng chiếm nhiều chỗ (danh mục + tự phát hiện), cách giảm dung lượng'));  {noi18n}
+  WriteLn('  --extensions [--junk] [--clean-junk --yes]         ' + _('tiện ích trình duyệt: nguồn cài, quyền, mục nên xem lại; dữ liệu thừa của tiện ích đã gỡ (dọn vào cách ly)'));  {noi18n}
+  WriteLn('  --browser-check                                    ' + _('trình duyệt bị đổi cài đặt: công cụ tìm kiếm, trang chủ, chính sách, lối tắt, proxy, tệp hosts – chỉ xem'));  {noi18n}
+  WriteLn('  --malware                                          ' + _('công cụ bảo vệ có sẵn (Microsoft Defender / ClamAV / XProtect): trạng thái, phát hiện gần đây, mục khởi động nên xem lại'));  {noi18n}
+  WriteLn('  --malware-scan quick|full|<thư mục>                ' + _('quét bằng công cụ bảo vệ có sẵn – tCleanKit không tự xoá tệp'));  {noi18n}
+  WriteLn('  --malware-update                                   ' + _('cập nhật định nghĩa của công cụ bảo vệ'));  {noi18n}
   WriteLn('  --sdks [--suggested]                               ' + _('runtime & SDK đã cài (.NET, Node, Python, JDK, NDK, Rust), bản nên gỡ và lệnh gỡ chính thức – chỉ xem'));  {noi18n}
   WriteLn('  --policy [template]                                ' + _('chính sách dọn của tổ chức đang áp dụng; template = in tệp mẫu policy.json'));  {noi18n}
   WriteLn('  --projects <thư mục> [--days <N>]                  ' + _('dự án lập trình: thư mục dựng lại được (node_modules, .venv…), dự án ít dùng – chỉ xem'));  {noi18n}
@@ -851,6 +857,188 @@ begin
   Result := IfThen(Policy.Err <> '', 1, 0);
 end;
 
+function CmdExtensions: Integer;
+var
+  l: TBrowserExts;
+  e: TBrowserExt;
+  j: TExtJunks;
+  x: TExtJunk;
+  sel: array of Boolean;
+  res: TRuleResult;
+  job: TCleanJob;
+  i, rev: Integer;
+  tot: Int64;
+begin
+  rev := 0;
+  if not HasOpt('--junk') and not HasOpt('--clean-junk') then
+  begin
+    l := ListBrowserExts(nil);
+    for e in l do
+    begin
+      WriteLn(Format('%-16s %-14s %-32s %-10s %s', [ExtBrowserName(e.Browser), e.Profile, e.Name, e.Version,   {noi18n}
+        IfThen(e.Enabled, _('đang bật'), _('đã tắt'))]));
+      if e.Flags - [efDisabled, efDefault] <> [] then
+        WriteLn('      ' + _('Nên xem lại:') + ' ' + ExtFlagText(e.Flags - [efDisabled, efDefault]));   {noi18n}
+      if e.Perms <> '' then
+        WriteLn('      ' + e.Perms);   {noi18n}
+      if e.PolicySource <> '' then
+        WriteLn('      ' + e.PolicySource);   {noi18n}
+      if e.Flags * [efNotStore, efPolicy, efBroadHosts, efRiskyPerms] <> [] then
+        Inc(rev);
+    end;
+    WriteLn(Format(_('%d tiện ích, %d nên xem lại – gỡ trong trang tiện ích của trình duyệt.'), [Length(l), rev]));
+  end;
+  j := FindExtJunk(nil);
+  tot := 0;
+  for x in j do
+  begin
+    if HasOpt('--junk') or HasOpt('--clean-junk') then
+      WriteLn(Format('%-16s %-12s %10s  %s', [ExtBrowserName(x.Browser), x.Kind, HumanBytes(x.Bytes), x.Path]));   {noi18n}
+    Inc(tot, x.Bytes);
+  end;
+  WriteLn(Format(_('Dữ liệu thừa của tiện ích: %d mục, %s.'), [Length(j), HumanBytes(tot)]));
+  Result := 0;
+  if not HasOpt('--clean-junk') or (Length(j) = 0) then
+    Exit;
+  if not HasOpt('--yes') then
+  begin
+    WriteLn(_('Thêm --yes để dọn.'));
+    Exit(2);
+  end;
+  SetLength(sel, Length(j));
+  for i := 0 to High(sel) do
+    sel[i] := True;
+  res := ExtJunkToResult(j, sel);
+  try
+    if res.Running <> '' then
+      WriteLn(Format(_('Bỏ qua dữ liệu của trình duyệt đang mở: %s'), [res.Running]));
+    res.Selected := True;
+    job := TCleanJob.Create('cli');   {noi18n}
+    try
+      job.Execute([res], CM_QUARANTINE);
+      WriteLn(Format(_('Đã chuyển %s (%d tệp) vào cách ly – hoàn tác: --undo %s'), [HumanBytes(job.Run.Quarantined), job.Run.Files, job.Run.Id]));
+    finally
+      job.Free;
+    end;
+  finally
+    res.Free;
+  end;
+end;
+
+function CmdBrowserCheck: Integer;
+var
+  h: THijackItem;
+  rev: Integer;
+begin
+  rev := 0;
+  for h in HijackScan(nil) do
+  begin
+    WriteLn(IfThen(h.Sev = hsReview, '[!] ', '[i] ') + h.Title + IfThen(h.Browser <> '', ' – ' + h.Browser +   {noi18n}
+      IfThen(h.Profile <> '', ' · ' + h.Profile, ''), ''));   {noi18n}
+    if h.Value <> '' then
+      WriteLn('    ' + h.Value);   {noi18n}
+    if h.Where <> '' then
+      WriteLn('    ' + h.Where);   {noi18n}
+    WriteLn('    ' + h.Advice);   {noi18n}
+    if h.Sev = hsReview then
+      Inc(rev);
+  end;
+  if rev = 0 then
+    WriteLn(_('Không thấy gì khác thường.'))
+  else
+    WriteLn(Format(_('%d mục nên xem lại.'), [rev]));
+  Result := IfThen(rev = 0, 0, 3);
+end;
+
+procedure PrintAvStatus(const A: TAvStatus);
+begin
+  if A.Engine = aeNone then
+  begin
+    WriteLn(IfThen(A.Err <> '', A.Err, _('Chưa có công cụ bảo vệ nào quét được.')));
+    Exit;
+  end;
+  WriteLn(A.Name);
+  if A.Engine in [aeDefender, aeThirdParty] then
+    WriteLn('  ' + IfThen(A.RealTime, _('bảo vệ thời gian thực: bật'), _('bảo vệ thời gian thực: TẮT')) + ' · ' +   {noi18n}
+      IfThen(A.PuaOn, _('chặn PUA: bật'), _('chặn PUA: tắt')));
+  if A.SigVersion <> '' then
+    WriteLn('  ' + Format(_('định nghĩa %s'), [A.SigVersion]) + IfThen(A.SigAge >= 0, ' (' + Format(_('%d ngày trước'), [A.SigAge]) + ')', ''));   {noi18n}
+  if A.LastQuick > 0 then
+    WriteLn('  ' + Format(_('quét nhanh gần nhất %s'), [FormatDateTime('yyyy-mm-dd', A.LastQuick)]));   {noi18n}
+  if A.Others <> '' then
+    WriteLn('  ' + Format(_('đang dùng: %s'), [A.Others]));   {noi18n}
+end;
+
+function CmdMalware: Integer;
+var
+  t: TAvThreat;
+  x: TSuspect;
+  th: TAvThreats;
+  su: TSuspects;
+begin
+  PrintAvStatus(AvStatus);
+  th := AvThreats(90);
+  if Length(th) > 0 then
+  begin
+    WriteLn(_('Phát hiện trong 90 ngày:'));
+    for t in th do
+      WriteLn(Format('  %s  %-36s %-12s %-14s %s', [IfThen(t.When > 0, FormatDateTime('yyyy-mm-dd', t.When), '–'), t.Name, t.Severity, t.Status, t.Path]));   {noi18n}
+  end;
+  su := StartupSuspects;
+  if Length(su) > 0 then
+  begin
+    WriteLn(_('Mục khởi động cùng máy nên xem lại:'));
+    for x in su do
+      WriteLn(Format('  %-24s %s'#10'      %s', [x.Name, x.Why, x.Command]));   {noi18n}
+  end;
+  Result := IfThen(Length(su) > 0, 3, 0);
+end;
+
+function CmdMalwareScan: Integer;
+var
+  v, lg, err: string;
+  k: TAvScanKind;
+  f: Integer;
+begin
+  v := OptVal('--malware-scan');
+  if SameText(v, 'quick') or (v = '') then   {noi18n}
+    k := askQuick
+  else if SameText(v, 'full') then   {noi18n}
+    k := askFull
+  else
+    k := askCustom;
+  WriteLn(_('Đang quét bằng công cụ bảo vệ có sẵn…'));
+  if not AvScan(k, IfThen(k = askCustom, v, ''), nil, f, lg, err) then
+  begin
+    WriteLn(StdErr, err);
+    Exit(1);
+  end;
+  if f > 0 then
+  begin
+    WriteLn(Format(_('Công cụ bảo vệ phát hiện %d mục.'), [f]));
+    WriteLn(lg);
+    Exit(3);
+  end;
+  WriteLn(_('Quét xong – không phát hiện gì.'));
+  Result := 0;
+end;
+
+function CmdMalwareUpdate: Integer;
+var
+  err: string;
+begin
+  if AvUpdateSignatures(err) then
+  begin
+    WriteLn(_('Đã cập nhật định nghĩa.'));
+    Result := 0;
+  end
+  else
+  begin
+    WriteLn(StdErr, err);
+    Result := 1;
+  end;
+end;
+
 function CmdInstalled: Integer;
 var
   l: TInstalledApps;
@@ -1519,6 +1707,16 @@ begin
     Result := CmdScan
   else if HasOpt('--usb-junk') then
     Result := CmdUsbJunk   // trước --clean: --usb-junk <ổ> --clean --yes
+  else if HasOpt('--extensions') then
+    Result := CmdExtensions
+  else if HasOpt('--browser-check') then
+    Result := CmdBrowserCheck
+  else if HasOpt('--malware-scan') then
+    Result := CmdMalwareScan
+  else if HasOpt('--malware-update') then
+    Result := CmdMalwareUpdate
+  else if HasOpt('--malware') then
+    Result := CmdMalware
   else if HasOpt('--clean') then
     Result := CmdClean(False)
   else if HasOpt('--auto') then
